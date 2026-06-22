@@ -1,0 +1,115 @@
+import type { ReactNode } from "react";
+
+export type Product = {
+  slug: string;
+  name: string;
+  tagline: string;
+  priceFrom: number;
+  description: string[];
+  highlights: string[];
+  metals: string[];
+  icon: ReactNode;
+};
+
+export const products: Product[] = [
+  {
+    slug: "collar-tags",
+    name: "Pet Collar Tags",
+    tagline: "A portrait that rides along on every walk.",
+    priceFrom: 49,
+    description: [
+      "Your pet's face, engraved into a solid metal tag that clips onto any collar. Durable enough for daily adventures, detailed enough to stop strangers in their tracks.",
+      "Each tag is laser-traced from your photo, then hand-finished so the contours of their face catch the light. Add their name and your number on the back for a keepsake that's as practical as it is personal.",
+    ],
+    highlights: [
+      "Double-sided engraving (portrait + custom text)",
+      "Scratch- and weather-resistant finish",
+      "Split-ring included, fits any collar",
+      "Ø 30mm — sized for cats to large dogs",
+    ],
+    metals: ["Stainless steel", "18k gold-plated", "Sterling silver"],
+    icon: (
+      <svg viewBox="0 0 80 80" aria-hidden="true">
+        <circle cx="40" cy="44" r="26" fill="none" stroke="currentColor" strokeWidth="2" />
+        <circle cx="40" cy="14" r="6" fill="none" stroke="currentColor" strokeWidth="2" />
+        <path d="M40 60c7 0 12-4 12-10 0-5-4-8-7-8-2 0-3 1-5 1s-3-1-5-1c-3 0-7 3-7 8 0 6 5 10 12 10z" fill="currentColor" />
+      </svg>
+    ),
+  },
+  {
+    slug: "keychains",
+    name: "Keychains",
+    tagline: "Keep them close, from pocket to door.",
+    priceFrom: 44,
+    description: [
+      "A pocket-sized portrait you'll reach for a dozen times a day. Solid, weighty, and built to survive years of keys, bags, and being dropped on the sidewalk.",
+      "We engrave your pet's likeness into a polished metal fob and pair it with a sturdy ring and clasp. A quiet little reminder of them, everywhere you go.",
+    ],
+    highlights: [
+      "Heavyweight solid-metal fob",
+      "Reinforced ring + lobster clasp",
+      "Optional name engraving",
+      "Gift-boxed and ready to give",
+    ],
+    metals: ["Stainless steel", "18k gold-plated"],
+    icon: (
+      <svg viewBox="0 0 80 80" aria-hidden="true">
+        <circle cx="40" cy="34" r="22" fill="none" stroke="currentColor" strokeWidth="2" />
+        <rect x="36" y="52" width="8" height="20" rx="3" fill="currentColor" />
+        <path d="M40 46c6 0 10-3 10-8 0-4-3-6-6-6-1 0-2 1-4 1s-3-1-4-1c-3 0-6 2-6 6 0 5 4 8 10 8z" fill="currentColor" />
+      </svg>
+    ),
+  },
+  {
+    slug: "necklaces",
+    name: "Necklaces",
+    tagline: "Wear their portrait over your heart.",
+    priceFrom: 69,
+    description: [
+      "A delicate pendant that keeps your companion close, all day. The engraving is fine enough to capture the softness of an ear or the shine of an eye.",
+      "Choose your chain length and metal, and we'll handcraft a pendant from your favorite photo — an heirloom meant to be worn for a lifetime and passed on.",
+    ],
+    highlights: [
+      "Pendant Ø 20mm with fine detail engraving",
+      "Adjustable 16–20\" chain included",
+      "Hypoallergenic, tarnish-resistant",
+      "Optional engraved message on the reverse",
+    ],
+    metals: ["Stainless steel", "18k gold-plated", "Sterling silver"],
+    icon: (
+      <svg viewBox="0 0 80 80" aria-hidden="true">
+        <path d="M16 18c0 18 11 30 24 30s24-12 24-30" fill="none" stroke="currentColor" strokeWidth="2" />
+        <circle cx="40" cy="54" r="14" fill="none" stroke="currentColor" strokeWidth="2" />
+        <path d="M40 62c4 0 7-2 7-5 0-3-2-4-4-4-1 0-1 1-3 1s-2-1-3-1c-2 0-4 1-4 4 0 3 3 5 7 5z" fill="currentColor" />
+      </svg>
+    ),
+  },
+  {
+    slug: "bracelets",
+    name: "Bracelets",
+    tagline: "A quiet reminder around your wrist.",
+    priceFrom: 59,
+    description: [
+      "An engraved charm set into a refined bracelet — understated, but unmistakably them. The kind of piece people lean in to look at.",
+      "We finish each charm by hand and fit it to an adjustable band so it sits comfortably whether you're at your desk or out for a walk.",
+    ],
+    highlights: [
+      "Engraved charm on an adjustable band",
+      "One size fits most wrists",
+      "Comfortable, everyday-wear finish",
+      "Optional name or date engraving",
+    ],
+    metals: ["Stainless steel", "18k gold-plated"],
+    icon: (
+      <svg viewBox="0 0 80 80" aria-hidden="true">
+        <ellipse cx="40" cy="40" rx="30" ry="20" fill="none" stroke="currentColor" strokeWidth="2" />
+        <circle cx="40" cy="40" r="11" fill="none" stroke="currentColor" strokeWidth="2" />
+        <path d="M40 46c3 0 6-2 6-4 0-2-2-3-3-3-1 0-1 1-3 1s-2-1-3-1c-1 0-3 1-3 3 0 2 3 4 6 4z" fill="currentColor" />
+      </svg>
+    ),
+  },
+];
+
+export function getProduct(slug: string): Product | undefined {
+  return products.find((p) => p.slug === slug);
+}
