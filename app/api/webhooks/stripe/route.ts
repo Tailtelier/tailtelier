@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { getWebhookSecret } from "@/lib/stripe-webhook";
+import { recordOrderFromSession } from "@/lib/db/orders";
 
 // Pin this route to the Node.js runtime.
 //
@@ -54,10 +55,17 @@ export async function POST(req: Request) {
   switch (event.type) {
     case "checkout.session.completed": {
       const session = event.data.object as Stripe.Checkout.Session;
-      // TODO: fulfill the order — mark paid, send confirmation, etc.
       console.info(
         `[stripe-webhook] checkout.session.completed: ${session.id}`
       );
+      try {
+        await recordOrderFromSession(stripe, session.id);
+      } catch (err) {
+        // Don't fail the webhook on persistence errors — returning non-2xx
+        // would make Stripe retry. Log so the order can be reconciled.
+        const message = err instanceof Error ? err.message : String(err);
+        console.error(`[orders] Failed to record order: ${message}`);
+      }
       break;
     }
     default:

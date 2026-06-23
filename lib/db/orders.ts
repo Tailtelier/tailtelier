@@ -1,0 +1,73 @@
+import type Stripe from "stripe";
+import { getDb, isDbConfigured } from "./index";
+import { orders, type NewOrder, type OrderItem } from "./schema";
+
+// Persist a completed Checkout Session as an order.
+//
+// Idempotent: keyed on the Stripe session id, so Stripe's webhook retries
+// won't create duplicates. Best-effort: if no database is configured we skip
+// silently so Stripe-only deployments keep working.
+//
+// The webhook event's session object does not include line items, so we
+// retrieve them (and customer details) from the API before persisting.
+export async function recordOrderFromSession(
+  stripe: Stripe,
+  sessionId: string
+): Promise<void> {
+  if (!isDbConfigured()) {
+    console.info(
+      "[orders] DATABASE_URL not set — skipping order persistence."
+    );
+    return;
+  }
+
+  const session = await stripe.checkout.sessions.retrieve(sessionId, {
+    expand: ["line_items", "customer_details", "shipping_details"],
+  });
+
+  const items: OrderItem[] =
+    session.line_items?.data.map((line) => ({
+      name: line.description ?? "Item",
+      quantity: line.quantity ?? 1,
+      unitAmount: line.price?.unit_amount ?? 0,
+    })) ?? [];
+
+  // `shipping_details` is present on Checkout Sessions but not yet in some
+  // Stripe type versions; read it defensively.
+  const shipping = (session as { shipping_details?: Stripe.Checkout.Session["customer_details"] })
+    .shipping_details;
+
+  const order: NewOrder = {
+    stripeSessionId: session.id,
+    stripePaymentIntentId:
+      typeof session.payment_intent === "string"
+        ? session.payment_intent
+        : (session.payment_intent?.id ?? null),
+    email: session.customer_details?.email ?? null,
+    status: "paid",
+    amountTotal: session.amount_total ?? null,
+    currency: session.currency ?? null,
+    items,
+    shipping: shipping
+      ? {
+          name: shipping.name,
+          address: shipping.address
+            ? {
+                line1: shipping.address.line1,
+                line2: shipping.address.line2,
+                city: shipping.address.city,
+                state: shipping.address.state,
+                postalCode: shipping.address.postal_code,
+                country: shipping.address.country,
+              }
+            : null,
+        }
+      : null,
+  };
+
+  await getDb().insert(orders).values(order).onConflictDoNothing({
+    target: orders.stripeSessionId,
+  });
+
+  console.info(`[orders] Recorded order for session ${session.id}`);
+}
