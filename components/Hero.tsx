@@ -1,12 +1,6 @@
 export function Hero() {
   return (
     <section className="hero">
-      {/* Temporary portrait hero photo from silvercut.com (mobile only) */}
-      <div
-        className="hero-photo"
-        role="img"
-        aria-label="A pet parent holding their dog and an engraved metal keepsake"
-      />
       <div className="container hero-grid">
         <div className="hero-copy">
           <p className="eyebrow">Handcrafted pet keepsakes</p>
