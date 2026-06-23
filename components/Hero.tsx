@@ -30,19 +30,7 @@ export function Hero() {
             </span>
           </div>
         </div>
-        <div className="hero-art">
-          <div className="medallion">
-            <div className="medallion-inner">
-              <svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true">
-                <circle cx="60" cy="60" r="58" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.5" />
-                <path d="M60 96c14 0 23-9 23-20 0-9-7-16-14-16-4 0-6 2-9 2s-5-2-9-2c-7 0-14 7-14 16 0 11 9 20 23 20z" fill="currentColor" />
-                <circle cx="42" cy="42" r="6" fill="currentColor" />
-                <circle cx="60" cy="36" r="6.5" fill="currentColor" />
-                <circle cx="78" cy="42" r="6" fill="currentColor" />
-              </svg>
-            </div>
-            <span className="medallion-tag">Engraved in solid steel</span>
-          </div>
+        <div className="hero-art" aria-hidden="true">
           <div className="float-card float-card-1">
             <span className="dot" /> Made by hand
           </div>

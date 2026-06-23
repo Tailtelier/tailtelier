@@ -87,8 +87,18 @@ a { color: inherit; text-decoration: none; }
 .nav-toggle span { width: 24px; height: 2px; background: var(--ink); border-radius: 2px; transition: .25s; }
 
 /* ===== Hero ===== */
-.hero { padding: 84px 0 72px; }
-.hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; }
+.hero {
+  padding: 96px 0 88px;
+  /* Temporary hero photo from silvercut.com, scrimmed for text legibility */
+  background-image:
+    linear-gradient(90deg, var(--bg) 4%, rgba(247, 243, 236, 0.82) 36%, rgba(247, 243, 236, 0.32) 60%, rgba(247, 243, 236, 0) 80%),
+    url("/silvercut/hero-bg.jpg");
+  background-size: cover;
+  background-position: center right;
+  background-repeat: no-repeat;
+  border-bottom: 1px solid var(--line);
+}
+.hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; min-height: 460px; }
 .hero h1 { font-size: clamp(2.5rem, 5.2vw, 4rem); margin-bottom: 22px; }
 .hero .lead { font-size: 1.18rem; color: var(--ink-soft); max-width: 480px; margin-bottom: 32px; }
 .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 30px; }
@@ -98,7 +108,7 @@ a { color: inherit; text-decoration: none; }
 .trust-center { justify-content: center; margin-top: 16px; }
 
 /* Hero art */
-.hero-art { position: relative; display: flex; justify-content: center; }
+.hero-art { position: relative; display: flex; justify-content: center; align-self: stretch; min-height: 380px; }
 .medallion {
   position: relative; width: 340px; height: 340px; border-radius: 50%;
   background: radial-gradient(circle at 32% 28%, #fffaf2, #efe6d6 70%, #e3d6bf);
@@ -388,7 +398,8 @@ a { color: inherit; text-decoration: none; }
   .hero-grid, .feature-grid, .about-grid, .faq-wrap, .detail-grid, .cart-grid { grid-template-columns: 1fr; gap: 40px; }
   .detail-art { position: static; }
   .cart-summary { position: static; }
-  .hero-art { order: -1; }
+  .hero-grid { min-height: 0; }
+  .hero-art { display: none; }
   .product-grid, .steps { grid-template-columns: repeat(2, 1fr); }
   .review-grid { grid-template-columns: 1fr; }
   .value-grid { grid-template-columns: repeat(2, 1fr); }
