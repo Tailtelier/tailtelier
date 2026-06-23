@@ -1,0 +1,71 @@
+# Email
+
+Transactional email is sent via [Resend](https://resend.com) with
+[React Email](https://react.email) templates.
+
+## Architecture
+
+- **`lib/env.ts`** — validates `RESEND_API_KEY` (must start with `re_`) and
+  `EMAIL_FROM`. Both optional; the app runs without them.
+- **`lib/email.ts`** — `sendEmail()` helper. Lazily creates and caches the
+  Resend client (mirrors `lib/db/index.ts`). It is **best-effort and
+  non-throwing**: it no-ops with a log when `RESEND_API_KEY`/`EMAIL_FROM` are
+  unset, and catches Resend errors so a failed send never breaks the flow that
+  triggered it. `isEmailConfigured()` reports whether both vars are set.
+- **`lib/emails/*.tsx`** — one React Email component per email.
+
+## Configuration
+
+Set in `.env.local` (see `.env.example`):
+
+```
+RESEND_API_KEY=re_...
+EMAIL_FROM=Tailtelier <orders@tailtelier.com>
+```
+
+The `EMAIL_FROM` domain must be **verified in Resend**
+(https://resend.com/domains) or delivery will fail in production. With the
+vars unset, the app behaves exactly as before — email is silently skipped.
+
+## Implemented
+
+### #1 — Order confirmation / receipt ✅
+
+- Template: `lib/emails/order-confirmation.tsx`
+- Sent from `recordOrderFromSession` (`lib/db/orders.ts`) on
+  `checkout.session.completed`, after the order is persisted.
+- **Idempotent**: the email is gated on the DB insert creating a *new* row, so
+  Stripe webhook retries don't resend. (With no `DATABASE_URL` there's nothing
+  to dedupe against, so a retry could resend — acceptable for the DB-less
+  path.)
+
+## TODO — remaining emails
+
+Build order roughly by value. Each new email is a `lib/emails/*.tsx` template
+plus a trigger; reuse `sendEmail()`.
+
+- [ ] **#2 Shipping / fulfillment notification** — "Your order is on its way"
+      with a tracking number. Needs a fulfillment flow: extend the order
+      `status` beyond `paid` (e.g. `shipped`) and a trigger (admin action or a
+      Stripe order-update webhook).
+- [ ] **#3 Payment failed / action required** — prefer enabling **Stripe's
+      built-in customer emails** (Smart Retries) over building this, unless full
+      branding control is needed. If self-built, trigger on
+      `payment_intent.payment_failed`.
+- [ ] **#4 Newsletter welcome / double opt-in** — make `components/Newsletter.tsx`
+      real (it currently fakes success). Add a `/api/newsletter` route that adds
+      the address to a Resend Audience and sends a welcome email.
+- [ ] **#5 Refund / cancellation confirmation** — trigger on `charge.refunded`.
+      Small, builds trust; cheap once the helper exists.
+- [ ] **#6 Abandoned cart** — needs an email captured pre-checkout (the cart in
+      `components/CartContext.tsx` / `app/cart` has none yet) plus a scheduled
+      job.
+- [ ] **#7 Review request** — N days after delivery; tie to the `Reviews`
+      component. Needs delivery tracking (#2) + scheduling.
+- [ ] **#8 Back-in-stock / restock** — only once inventory tracking exists.
+
+## Testing locally
+
+With `RESEND_API_KEY`/`EMAIL_FROM` unset, sends are logged and skipped — useful
+for exercising the flow without sending. To preview templates in a browser,
+run React Email's dev server, or send to a real address with a Resend test key.

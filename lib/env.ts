@@ -50,6 +50,22 @@ const schema = z.object({
       )
       .optional()
   ),
+  // Resend API key for transactional email. Leave unset to run without email
+  // (sends are skipped and logged — see lib/email.ts).
+  RESEND_API_KEY: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .refine(
+        (v) => v.startsWith("re_"),
+        "RESEND_API_KEY must start with 're_'"
+      )
+      .optional()
+  ),
+  // The verified "from" address transactional email is sent as, e.g.
+  // "Tailtelier <orders@tailtelier.com>". Required for sending; when unset,
+  // email is skipped just like a missing API key.
+  EMAIL_FROM: z.preprocess(emptyToUndefined, z.string().optional()),
 });
 
 // Reference each var explicitly (rather than passing `process.env` wholesale)
@@ -59,6 +75,8 @@ const parsed = schema.safeParse({
   STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   DATABASE_URL: process.env.DATABASE_URL,
+  RESEND_API_KEY: process.env.RESEND_API_KEY,
+  EMAIL_FROM: process.env.EMAIL_FROM,
 });
 
 if (!parsed.success) {

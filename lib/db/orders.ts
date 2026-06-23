@@ -2,12 +2,17 @@ import type Stripe from "stripe";
 import { getDb } from "./index";
 import { orders, type NewOrder, type OrderItem } from "./schema";
 import { env } from "@/lib/env";
+import { sendEmail } from "@/lib/email";
+import { OrderConfirmationEmail } from "@/lib/emails/order-confirmation";
 
-// Persist a completed Checkout Session as an order.
+// Persist a completed Checkout Session as an order and email the customer a
+// confirmation.
 //
 // Idempotent: keyed on the Stripe session id, so Stripe's webhook retries
-// won't create duplicates. Best-effort: if no database is configured we skip
-// silently so Stripe-only deployments keep working.
+// won't create duplicates — nor send duplicate confirmation emails (the email
+// is gated on the insert actually creating a new row). Best-effort throughout:
+// persistence is skipped when no database is configured and email is skipped
+// when Resend isn't configured, so Stripe-only deployments keep working.
 //
 // The webhook event's session object does not include line items, so we
 // retrieve them (and customer details) from the API before persisting.
@@ -15,13 +20,6 @@ export async function recordOrderFromSession(
   stripe: Stripe,
   sessionId: string
 ): Promise<void> {
-  if (!env.DATABASE_URL) {
-    console.info(
-      "[orders] DATABASE_URL not set — skipping order persistence."
-    );
-    return;
-  }
-
   const session = await stripe.checkout.sessions.retrieve(sessionId, {
     expand: ["line_items", "customer_details", "shipping_details"],
   });
@@ -66,9 +64,39 @@ export async function recordOrderFromSession(
       : null,
   };
 
-  await getDb().insert(orders).values(order).onConflictDoNothing({
-    target: orders.stripeSessionId,
-  });
+  // When a database is configured, persist the order and use the insert result
+  // to decide whether this is the first time we've seen the session. With no
+  // database there's nothing to dedupe against, so we treat it as new.
+  let isNewOrder = true;
+  if (env.DATABASE_URL) {
+    const inserted = await getDb()
+      .insert(orders)
+      .values(order)
+      .onConflictDoNothing({ target: orders.stripeSessionId })
+      .returning({ id: orders.id });
+    isNewOrder = inserted.length > 0;
+    console.info(
+      isNewOrder
+        ? `[orders] Recorded order for session ${session.id}`
+        : `[orders] Order for session ${session.id} already recorded — skipping.`
+    );
+  } else {
+    console.info("[orders] DATABASE_URL not set — skipping order persistence.");
+  }
 
-  console.info(`[orders] Recorded order for session ${session.id}`);
+  // Send the confirmation exactly once per order. sendEmail() is non-throwing
+  // and no-ops when email isn't configured, so this never breaks the webhook.
+  if (isNewOrder && order.email) {
+    await sendEmail({
+      to: order.email,
+      subject: "Your Tailtelier order is confirmed ✦",
+      react: OrderConfirmationEmail({
+        orderRef: session.id,
+        items: order.items as OrderItem[],
+        amountTotal: order.amountTotal ?? null,
+        currency: order.currency ?? null,
+        shipping: order.shipping,
+      }),
+    });
+  }
 }
