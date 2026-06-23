@@ -1,6 +1,12 @@
 export function Hero() {
   return (
     <section className="hero">
+      {/* Temporary portrait hero photo from silvercut.com (mobile only) */}
+      <div
+        className="hero-photo"
+        role="img"
+        aria-label="A pet parent holding their dog and an engraved metal keepsake"
+      />
       <div className="container hero-grid">
         <div className="hero-copy">
           <p className="eyebrow">Handcrafted pet keepsakes</p>
@@ -29,12 +35,17 @@ export function Hero() {
               <strong>4.9/5</strong> from 2,400+ pet parents
             </span>
           </div>
-        </div>
-        <div className="hero-art" aria-hidden="true">
-          <div className="float-card float-card-1">
-            <span className="dot" /> Made by hand
-          </div>
-          <div className="float-card float-card-2">❤ Loved by 50,000+ pets</div>
+          <ul className="hero-badges">
+            <li>
+              <span className="dot" /> Made by hand
+            </li>
+            <li>
+              <span className="badge-heart" aria-hidden="true">
+                ❤
+              </span>{" "}
+              Loved by 50,000+ pets
+            </li>
+          </ul>
         </div>
       </div>
     </section>
