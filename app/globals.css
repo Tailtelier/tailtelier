@@ -401,17 +401,26 @@ a { color: inherit; text-decoration: none; }
   .hero-grid, .feature-grid, .about-grid, .faq-wrap, .detail-grid, .cart-grid { grid-template-columns: 1fr; gap: 40px; }
   .detail-art { position: static; }
   .cart-summary { position: static; }
-  /* Mobile hero: portrait photo as a full-bleed background, copy overlaid
-     at the bottom over a cream scrim (matches silvercut.com) */
+  /* Mobile hero: portrait photo as a full-bleed background with the copy
+     overlaid at the bottom. A warm-dark scrim lets light, on-theme text
+     stand out clearly against the photo. */
   .hero {
     padding: 0;
     background-image:
-      linear-gradient(to top, var(--bg) 32%, rgba(247, 243, 236, 0.72) 48%, rgba(247, 243, 236, 0.15) 64%, rgba(247, 243, 236, 0) 76%),
+      linear-gradient(to top, rgba(28, 23, 18, 0.88) 6%, rgba(28, 23, 18, 0.62) 30%, rgba(28, 23, 18, 0.22) 52%, rgba(28, 23, 18, 0) 70%),
       url("/silvercut/hero-bg-mobile.jpg");
     background-position: center top;
+    border-bottom: 0;
   }
-  .hero-grid { min-height: 86vh; align-content: end; padding-bottom: 32px; }
+  .hero-grid { min-height: 86vh; align-content: end; padding-bottom: 36px; }
   .hero-copy { max-width: none; }
+  .hero .eyebrow { color: #e8caa1; }
+  .hero h1 { color: var(--bg-soft); }
+  .hero .lead { color: rgba(255, 253, 249, 0.92); }
+  .hero .trust { color: rgba(255, 253, 249, 0.9); }
+  .hero .trust strong { color: #fff; }
+  .hero .btn-primary { background: var(--bg-soft); color: var(--ink); }
+  .hero .btn-ghost { color: var(--bg-soft); border-color: rgba(255, 253, 249, 0.55); }
   .product-grid, .steps { grid-template-columns: repeat(2, 1fr); }
   .review-grid { grid-template-columns: 1fr; }
   .value-grid { grid-template-columns: repeat(2, 1fr); }
