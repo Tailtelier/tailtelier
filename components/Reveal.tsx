@@ -1,12 +1,20 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 /**
  * Mounts a single IntersectionObserver that animates any element
  * carrying the `data-reveal` attribute as it scrolls into view.
+ *
+ * Keyed to the current pathname so the observer is re-created on
+ * client-side navigation — the root layout persists across route
+ * changes, so an effect that ran only once would never see the new
+ * page's elements (leaving them stuck hidden until a full refresh).
  */
 export function Reveal() {
+  const pathname = usePathname();
+
   useEffect(() => {
     const els = document.querySelectorAll<HTMLElement>("[data-reveal]");
     if (!("IntersectionObserver" in window)) {
@@ -29,7 +37,7 @@ export function Reveal() {
       io.observe(el);
     });
     return () => io.disconnect();
-  }, []);
+  }, [pathname]);
 
   return null;
 }
