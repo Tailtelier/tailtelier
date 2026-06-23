@@ -26,10 +26,4 @@ export function getDb() {
   return cached;
 }
 
-// True when a database connection string is configured. Lets callers degrade
-// gracefully (e.g. skip order persistence) instead of throwing.
-export function isDbConfigured(): boolean {
-  return !!env.DATABASE_URL;
-}
-
 export { schema };

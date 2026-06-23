@@ -1,6 +1,7 @@
 import type Stripe from "stripe";
-import { getDb, isDbConfigured } from "./index";
+import { getDb } from "./index";
 import { orders, type NewOrder, type OrderItem } from "./schema";
+import { env } from "@/lib/env";
 
 // Persist a completed Checkout Session as an order.
 //
@@ -14,7 +15,7 @@ export async function recordOrderFromSession(
   stripe: Stripe,
   sessionId: string
 ): Promise<void> {
-  if (!isDbConfigured()) {
+  if (!env.DATABASE_URL) {
     console.info(
       "[orders] DATABASE_URL not set — skipping order persistence."
     );
