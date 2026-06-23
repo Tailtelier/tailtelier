@@ -1,6 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import * as schema from "./schema";
+import { getDatabaseUrl } from "@/lib/env";
 
 // Serverless-friendly Postgres client backed by Neon's HTTP driver. Each query
 // is a stateless fetch, which suits short-lived Next.js route handlers and
@@ -11,7 +12,7 @@ import * as schema from "./schema";
 let cached: ReturnType<typeof createDb> | null = null;
 
 function createDb() {
-  const url = process.env.DATABASE_URL;
+  const url = getDatabaseUrl();
   if (!url) {
     throw new Error(
       "DATABASE_URL is not set. Add your Neon connection string to .env.local."
@@ -28,7 +29,7 @@ export function getDb() {
 // True when a database connection string is configured. Lets callers degrade
 // gracefully (e.g. skip order persistence) instead of throwing.
 export function isDbConfigured(): boolean {
-  return Boolean(process.env.DATABASE_URL);
+  return getDatabaseUrl() !== null;
 }
 
 export { schema };

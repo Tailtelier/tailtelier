@@ -42,6 +42,16 @@ const schema = z.object({
     emptyToUndefined,
     z.url("NEXT_PUBLIC_SITE_URL must be a valid URL").optional()
   ),
+  DATABASE_URL: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .refine(
+        (v) => v.startsWith("postgres://") || v.startsWith("postgresql://"),
+        "DATABASE_URL must be a Postgres connection string (postgres:// or postgresql://)"
+      )
+      .optional()
+  ),
 });
 
 // Reference each var explicitly (rather than passing `process.env` wholesale)
@@ -50,6 +60,7 @@ const parsed = schema.safeParse({
   STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
   STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+  DATABASE_URL: process.env.DATABASE_URL,
 });
 
 if (!parsed.success) {
@@ -72,4 +83,9 @@ export function isStripeConfigured(): boolean {
 // The validated Stripe secret key, or null when not configured.
 export function getStripeSecretKey(): string | null {
   return isStripeConfigured() ? env.STRIPE_SECRET_KEY! : null;
+}
+
+// The validated Postgres connection string, or null when not configured.
+export function getDatabaseUrl(): string | null {
+  return env.DATABASE_URL ?? null;
 }
