@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { getProduct } from "@/lib/products";
-import { env, getStripeSecretKey } from "@/lib/env";
+import { env } from "@/lib/env";
 
 type IncomingItem = {
   slug: string;
@@ -11,7 +11,7 @@ type IncomingItem = {
 };
 
 export async function POST(req: Request) {
-  const secret = getStripeSecretKey();
+  const secret = env.STRIPE_SECRET_KEY;
   if (!secret) {
     return NextResponse.json(
       {

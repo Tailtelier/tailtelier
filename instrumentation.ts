@@ -9,9 +9,9 @@ export async function register() {
   // network call are unavailable/undesirable.
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
 
-  const { isStripeConfigured, getStripeSecretKey } = await import("@/lib/env");
-  const secret = getStripeSecretKey();
-  if (!isStripeConfigured() || !secret) {
+  const { env } = await import("@/lib/env");
+  const secret = env.STRIPE_SECRET_KEY;
+  if (!secret) {
     console.info(
       "[stripe-webhook] STRIPE_SECRET_KEY not configured — skipping webhook auto-config."
     );

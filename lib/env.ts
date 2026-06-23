@@ -1,17 +1,15 @@
 import { z } from "zod";
 
 // Single source of truth for environment variables. All env access in the app
-// should go through the exported `env` object and helpers below rather than
-// reading `process.env` directly, so validation and types live in one place.
+// should go through the exported `env` object rather than reading `process.env`
+// directly, so validation and types live in one place.
 //
 // Validation policy: every user-facing var is OPTIONAL — the app intentionally
 // degrades gracefully (e.g. checkout returns a friendly error and webhook
 // auto-config is skipped when Stripe is not configured). What we DO enforce is
 // the *format* of a value when one is provided, so a malformed key fails fast
-// at startup instead of producing a confusing error deep in a request.
-
-// Placeholder shipped in `.env.example`; treated as "not configured".
-const STRIPE_PLACEHOLDER_PREFIX = "sk_test_REPLACE";
+// at startup instead of producing a confusing error deep in a request. A var
+// is considered "configured" simply when it is set.
 
 // Treat empty strings as unset so a blank `FOO=` doesn't trip format checks.
 const emptyToUndefined = (v: unknown) =>
@@ -71,21 +69,3 @@ if (!parsed.success) {
 }
 
 export const env = parsed.data;
-
-// True when a real Stripe key is present (i.e. set and not the placeholder).
-// Replaces the ad-hoc `!secret || secret.startsWith("sk_test_REPLACE")` guard
-// that was previously duplicated across routes and instrumentation.
-export function isStripeConfigured(): boolean {
-  const key = env.STRIPE_SECRET_KEY;
-  return !!key && !key.startsWith(STRIPE_PLACEHOLDER_PREFIX);
-}
-
-// The validated Stripe secret key, or null when not configured.
-export function getStripeSecretKey(): string | null {
-  return isStripeConfigured() ? env.STRIPE_SECRET_KEY! : null;
-}
-
-// The validated Postgres connection string, or null when not configured.
-export function getDatabaseUrl(): string | null {
-  return env.DATABASE_URL ?? null;
-}
