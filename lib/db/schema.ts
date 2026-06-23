@@ -1,0 +1,52 @@
+import {
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+// A snapshot of a single line in an order. Orders are immutable records of
+// what was bought at the time of purchase, so we store the resolved details
+// rather than foreign keys into mutable product data.
+export type OrderItem = {
+  name: string;
+  metal?: string;
+  quantity: number;
+  // Unit amount in the order currency's smallest unit (e.g. cents).
+  unitAmount: number;
+};
+
+// Shipping details as captured by Stripe Checkout.
+export type ShippingDetails = {
+  name?: string | null;
+  address?: {
+    line1?: string | null;
+    line2?: string | null;
+    city?: string | null;
+    state?: string | null;
+    postalCode?: string | null;
+    country?: string | null;
+  } | null;
+};
+
+export const orders = pgTable("orders", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  // The Stripe Checkout Session id. Unique so webhook retries are idempotent.
+  stripeSessionId: text("stripe_session_id").notNull().unique(),
+  stripePaymentIntentId: text("stripe_payment_intent_id"),
+  email: text("email"),
+  status: text("status").notNull().default("paid"),
+  // Total in the smallest currency unit (e.g. cents), as Stripe reports it.
+  amountTotal: integer("amount_total"),
+  currency: text("currency"),
+  items: jsonb("items").$type<OrderItem[]>().notNull().default([]),
+  shipping: jsonb("shipping").$type<ShippingDetails>(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+export type Order = typeof orders.$inferSelect;
+export type NewOrder = typeof orders.$inferInsert;
