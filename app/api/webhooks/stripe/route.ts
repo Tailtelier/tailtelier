@@ -2,8 +2,17 @@ import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { getWebhookSecret } from "@/lib/stripe-webhook";
 
-// Stripe signature verification needs the raw, unparsed request body, so this
-// route must run on the Node.js runtime and read the body as text.
+// Pin this route to the Node.js runtime.
+//
+// Node is already the default for App Router route handlers, so this line is
+// redundant in isolation — but it is a deliberate, defensive pin rather than
+// noise: `stripe.webhooks.constructEvent` (below) verifies signatures using
+// synchronous Node `crypto`, which is not available on the Edge runtime. If
+// the project default is ever flipped to Edge (e.g. a parent segment sets
+// `export const runtime = "edge"`, or a future Next.js config change), this
+// keeps the webhook on Node so signature verification keeps working. We also
+// read the raw request body via `req.text()` for the same verification, which
+// relies on the Node runtime's request handling.
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
