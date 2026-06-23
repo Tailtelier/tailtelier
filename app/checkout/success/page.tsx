@@ -1,12 +1,13 @@
 import Link from "next/link";
 import Stripe from "stripe";
 import { ClearCart } from "@/components/ClearCart";
+import { getStripeSecretKey } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
 async function getSession(sessionId: string | undefined) {
-  const secret = process.env.STRIPE_SECRET_KEY;
-  if (!sessionId || !secret || secret.startsWith("sk_test_REPLACE")) return null;
+  const secret = getStripeSecretKey();
+  if (!sessionId || !secret) return null;
   try {
     const stripe = new Stripe(secret);
     return await stripe.checkout.sessions.retrieve(sessionId);

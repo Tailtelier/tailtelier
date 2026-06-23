@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { getProduct } from "@/lib/products";
+import { env, getStripeSecretKey } from "@/lib/env";
 
 type IncomingItem = {
   slug: string;
@@ -10,8 +11,8 @@ type IncomingItem = {
 };
 
 export async function POST(req: Request) {
-  const secret = process.env.STRIPE_SECRET_KEY;
-  if (!secret || secret.startsWith("sk_test_REPLACE")) {
+  const secret = getStripeSecretKey();
+  if (!secret) {
     return NextResponse.json(
       {
         error:
@@ -65,7 +66,7 @@ export async function POST(req: Request) {
 
   const origin =
     req.headers.get("origin") ??
-    process.env.NEXT_PUBLIC_SITE_URL ??
+    env.NEXT_PUBLIC_SITE_URL ??
     "http://localhost:4321";
 
   try {

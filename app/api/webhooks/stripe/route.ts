@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { getWebhookSecret } from "@/lib/stripe-webhook";
 import { recordOrderFromSession } from "@/lib/db/orders";
+import { getStripeSecretKey } from "@/lib/env";
 
 // Pin this route to the Node.js runtime.
 //
@@ -17,8 +18,8 @@ import { recordOrderFromSession } from "@/lib/db/orders";
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
-  const secret = process.env.STRIPE_SECRET_KEY;
-  if (!secret || secret.startsWith("sk_test_REPLACE")) {
+  const secret = getStripeSecretKey();
+  if (!secret) {
     return NextResponse.json(
       { error: "Stripe is not configured." },
       { status: 500 }

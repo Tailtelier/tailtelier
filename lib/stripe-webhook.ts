@@ -1,4 +1,5 @@
 import type Stripe from "stripe";
+import { env } from "@/lib/env";
 
 // Single source of truth for the webhook endpoint, shared by the receiver
 // route (app/api/webhooks/stripe/route.ts) and the startup auto-config
@@ -24,25 +25,23 @@ export function setRuntimeWebhookSecret(secret: string): void {
 }
 
 export function getWebhookSecret(): string | null {
-  return process.env.STRIPE_WEBHOOK_SECRET || runtimeWebhookSecret;
+  return env.STRIPE_WEBHOOK_SECRET || runtimeWebhookSecret;
 }
 
 // Public base URL Stripe must be able to reach. Stripe cannot deliver to
 // localhost, so auto-registration only runs when this is a public https URL.
+// `env` guarantees a syntactically valid URL when set, so we only need the
+// feature-specific https/non-local checks here.
 export function getPublicBaseUrl(): string | null {
-  const url = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  const url = env.NEXT_PUBLIC_SITE_URL;
   if (!url) return null;
-  try {
-    const { hostname, protocol } = new URL(url);
-    const isLocal =
-      hostname === "localhost" ||
-      hostname === "127.0.0.1" ||
-      hostname.endsWith(".local");
-    if (isLocal || protocol !== "https:") return null;
-    return url.replace(/\/$/, "");
-  } catch {
-    return null;
-  }
+  const { hostname, protocol } = new URL(url);
+  const isLocal =
+    hostname === "localhost" ||
+    hostname === "127.0.0.1" ||
+    hostname.endsWith(".local");
+  if (isLocal || protocol !== "https:") return null;
+  return url.replace(/\/$/, "");
 }
 
 /**
