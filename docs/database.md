@@ -74,7 +74,7 @@ Typical schema-change flow:
 ## Layout
 
 - `lib/db/schema.ts` — table definitions (`orders`).
-- `lib/db/index.ts` — the Neon-backed Drizzle client (`getDb()`, `isDbConfigured()`).
+- `lib/db/index.ts` — the Neon-backed Drizzle client (`getDb()`).
 - `lib/db/orders.ts` — persists a Checkout Session as an order (idempotent).
 - `lib/db/migrations/` — generated SQL migrations and metadata.
 - `drizzle.config.ts` — drizzle-kit configuration.
