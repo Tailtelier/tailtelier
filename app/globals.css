@@ -86,14 +86,6 @@ a { color: inherit; text-decoration: none; }
 .nav-toggle { display: none; flex-direction: column; gap: 5px; background: none; border: 0; cursor: pointer; padding: 6px; margin-left: auto; }
 .nav-toggle span { width: 24px; height: 2px; background: var(--ink); border-radius: 2px; transition: .25s; }
 
-/* ===== Star rating & trust ===== */
-/* The Hero now styles itself via Emotion (components/Hero.tsx); these rules
-   remain because .stars / .trust are shared by other sections (e.g. Reviews). */
-.stars { color: var(--gold); letter-spacing: 2px; }
-.trust { display: flex; align-items: center; gap: 12px; font-size: 0.92rem; color: var(--ink-soft); }
-.trust strong { color: var(--ink); }
-.trust-center { justify-content: center; margin-top: 16px; }
-
 /* Hero art */
 .medallion {
   position: relative; width: 340px; height: 340px; border-radius: 50%;
@@ -168,17 +160,7 @@ a { color: inherit; text-decoration: none; }
 .step h3 { font-size: 1.18rem; margin-bottom: 8px; }
 .step p { font-size: 0.92rem; color: var(--ink-soft); }
 
-/* ===== Reviews ===== */
-.reviews { background: var(--bg-soft); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.review-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-.review {
-  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 28px; box-shadow: var(--shadow-sm);
-}
-.review .stars { margin-bottom: 14px; }
-.review p { font-size: 1rem; margin-bottom: 18px; }
-.review footer { font-size: 0.9rem; font-weight: 600; }
-.review footer span { color: var(--ink-soft); font-weight: 400; }
+/* Reviews styles itself via Emotion (components/Reviews.tsx). */
 
 /* ===== About ===== */
 .about-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 60px; align-items: center; }
@@ -440,7 +422,6 @@ a { color: inherit; text-decoration: none; }
   .cart-summary { position: static; }
   /* The Hero owns its own responsive styling via Emotion (components/Hero.tsx). */
   .product-grid, .steps { grid-template-columns: repeat(2, 1fr); }
-  .review-grid { grid-template-columns: 1fr; }
   .value-grid { grid-template-columns: repeat(2, 1fr); }
   .value:nth-child(2) { border-right: 0; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
