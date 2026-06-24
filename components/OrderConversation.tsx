@@ -27,11 +27,23 @@ export function OrderConversation({
     confirm,
   } = useOrderConversation({ orderId, initialStatus, initialMessages });
   const [input, setInput] = useState("");
-  const endRef = useRef<HTMLDivElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
+  const prevCountRef = useRef(messages.length);
 
-  // Keep the latest message in view.
+  // Keep the latest message in view when a new one arrives. We scroll the chat
+  // log container itself (never `scrollIntoView`, which would scroll the whole
+  // page) and only on an actual new message — the 3s poll hands back a fresh
+  // array each tick, so reacting to every `messages` change would yank the view
+  // down constantly. We also skip the auto-scroll when the user has scrolled up
+  // to read history, so an incoming message doesn't interrupt them.
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
+    const log = logRef.current;
+    const isNewMessage = messages.length > prevCountRef.current;
+    prevCountRef.current = messages.length;
+    if (!log || !isNewMessage) return;
+    const nearBottom =
+      log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+    if (nearBottom) log.scrollTop = log.scrollHeight;
   }, [messages]);
 
   async function handleSend(e: React.FormEvent) {
@@ -43,7 +55,7 @@ export function OrderConversation({
 
   return (
     <div className="chat">
-      <div className="chat-log" role="log" aria-live="polite">
+      <div className="chat-log" role="log" aria-live="polite" ref={logRef}>
         {messages.length === 0 ? (
           <p className="chat-empty">
             No messages yet. Share any engraving notes or questions below — our
@@ -59,7 +71,6 @@ export function OrderConversation({
             </div>
           ))
         )}
-        <div ref={endRef} />
       </div>
 
       {error && <p className="chat-error">{error}</p>}
