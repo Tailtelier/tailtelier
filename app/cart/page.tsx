@@ -1,8 +1,201 @@
 "use client";
 
 import Link from "next/link";
+import styled from "@emotion/styled";
+import { CartEmpty } from "@/components/Cart";
 import { useCart } from "@/components/CartContext";
 import { useCheckout } from "@/lib/trpc/use-checkout";
+
+/**
+ * Design tokens, inlined so these components are self-contained and do not
+ * depend on the `:root` custom properties declared in globals.css. The font
+ * stacks reference the next/font CSS variables set on <html> by app/layout.tsx.
+ */
+const token = {
+  bgSoft: "#fffdf9",
+  ink: "#2b2620",
+  inkSoft: "#6b6256",
+  line: "#e6ddcf",
+  goldDeep: "#8a6d3f",
+  radiusLg: "28px",
+  danger: "#b3261e",
+  serif: "var(--font-fraunces), Georgia, serif",
+  sans: "var(--font-inter), system-ui, sans-serif",
+};
+
+const tablet = "@media (max-width: 900px)";
+
+const CartGrid = styled.div`
+  display: grid;
+  grid-template-columns: 1.6fr 0.9fr;
+  gap: 40px;
+  align-items: start;
+
+  ${tablet} {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+`;
+
+const CartItems = styled.ul`
+  list-style: none;
+  display: grid;
+  gap: 0;
+`;
+
+const CartItem = styled.li`
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 24px;
+  align-items: center;
+  padding: 22px 0;
+  border-bottom: 1px solid ${token.line};
+
+  &:first-of-type {
+    border-top: 1px solid ${token.line};
+  }
+`;
+
+const CartItemMain = styled.div`
+  h3 {
+    font-size: 1.15rem;
+  }
+
+  h3 a:hover {
+    color: ${token.goldDeep};
+  }
+`;
+
+const CartItemMeta = styled.p`
+  font-size: 0.88rem;
+  color: ${token.inkSoft};
+  margin-top: 4px;
+`;
+
+const CartItemPhoto = styled.p`
+  font-size: 0.8rem;
+  color: ${token.inkSoft};
+  margin-top: 2px;
+`;
+
+const CartRemove = styled.button`
+  background: none;
+  border: 0;
+  padding: 0;
+  margin-top: 10px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  color: ${token.inkSoft};
+  text-decoration: underline;
+  font-family: ${token.sans};
+
+  &:hover {
+    color: ${token.ink};
+  }
+`;
+
+const CartQty = styled.div`
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid ${token.line};
+  border-radius: 999px;
+  padding: 6px 14px;
+
+  button {
+    background: none;
+    border: 0;
+    cursor: pointer;
+    font-size: 1.1rem;
+    line-height: 1;
+    color: ${token.ink};
+    width: 18px;
+    font-family: ${token.sans};
+  }
+
+  span {
+    min-width: 16px;
+    text-align: center;
+    font-weight: 600;
+  }
+`;
+
+const CartItemPrice = styled.div`
+  font-family: ${token.serif};
+  font-weight: 600;
+  font-size: 1.1rem;
+  min-width: 64px;
+  text-align: right;
+`;
+
+const CartSummary = styled.aside`
+  position: sticky;
+  top: 96px;
+  background: ${token.bgSoft};
+  border: 1px solid ${token.line};
+  border-radius: ${token.radiusLg};
+  padding: 28px;
+
+  h3 {
+    font-size: 1.25rem;
+    margin-bottom: 18px;
+  }
+
+  ${tablet} {
+    position: static;
+  }
+`;
+
+const SummaryRow = styled.div`
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  font-size: 0.95rem;
+  color: ${token.inkSoft};
+`;
+
+const SummaryTotal = styled(SummaryRow)`
+  border-top: 1px solid ${token.line};
+  margin-top: 8px;
+  padding-top: 16px;
+  color: ${token.ink};
+  font-family: ${token.serif};
+  font-size: 1.2rem;
+  font-weight: 600;
+`;
+
+const CartCheckout = styled.button`
+  width: 100%;
+  margin-top: 18px;
+`;
+
+const CartClear = styled.button`
+  width: 100%;
+  background: none;
+  border: 0;
+  margin-top: 12px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  color: ${token.inkSoft};
+  text-decoration: underline;
+  font-family: ${token.sans};
+
+  &:hover {
+    color: ${token.ink};
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+`;
+
+const CartError = styled.p`
+  margin-top: 12px;
+  font-size: 0.85rem;
+  color: ${token.danger};
+  text-align: center;
+`;
 
 export default function CartPage() {
   const { items, subtotal, count, setQty, removeItem, clear } = useCart();
@@ -37,33 +230,30 @@ export default function CartPage() {
           </div>
 
           {count === 0 ? (
-            <div className="cart-empty">
+            <CartEmpty>
               <p>Your cart is empty — let&apos;s make something to remember.</p>
               <Link href="/shop" className="btn btn-primary">
                 Browse keepsakes
               </Link>
-            </div>
+            </CartEmpty>
           ) : (
-            <div className="cart-grid">
-              <ul className="cart-items">
+            <CartGrid>
+              <CartItems>
                 {items.map((item) => (
-                  <li className="cart-item" key={item.id}>
-                    <div className="cart-item-main">
+                  <CartItem key={item.id}>
+                    <CartItemMain>
                       <h3>
                         <Link href={`/shop/${item.slug}`}>{item.name}</Link>
                       </h3>
-                      <p className="cart-item-meta">{item.metal}</p>
+                      <CartItemMeta>{item.metal}</CartItemMeta>
                       {item.photo && (
-                        <p className="cart-item-photo">Photo: {item.photo}</p>
+                        <CartItemPhoto>Photo: {item.photo}</CartItemPhoto>
                       )}
-                      <button
-                        className="cart-remove"
-                        onClick={() => removeItem(item.id)}
-                      >
+                      <CartRemove onClick={() => removeItem(item.id)}>
                         Remove
-                      </button>
-                    </div>
-                    <div className="cart-qty">
+                      </CartRemove>
+                    </CartItemMain>
+                    <CartQty>
                       <button
                         aria-label="Decrease quantity"
                         onClick={() => setQty(item.id, item.qty - 1)}
@@ -77,41 +267,39 @@ export default function CartPage() {
                       >
                         +
                       </button>
-                    </div>
-                    <div className="cart-item-price">
-                      ${item.price * item.qty}
-                    </div>
-                  </li>
+                    </CartQty>
+                    <CartItemPrice>${item.price * item.qty}</CartItemPrice>
+                  </CartItem>
                 ))}
-              </ul>
+              </CartItems>
 
-              <aside className="cart-summary">
+              <CartSummary>
                 <h3>Order summary</h3>
-                <div className="summary-row">
+                <SummaryRow>
                   <span>Subtotal ({count} items)</span>
                   <span>${subtotal}</span>
-                </div>
-                <div className="summary-row">
+                </SummaryRow>
+                <SummaryRow>
                   <span>Shipping</span>
                   <span>Free</span>
-                </div>
-                <div className="summary-row summary-total">
+                </SummaryRow>
+                <SummaryTotal>
                   <span>Total</span>
                   <span>${subtotal}</span>
-                </div>
-                <button
-                  className="btn btn-primary btn-lg cart-checkout"
+                </SummaryTotal>
+                <CartCheckout
+                  className="btn btn-primary btn-lg"
                   onClick={handleCheckout}
                   disabled={loading}
                 >
                   {loading ? "Redirecting…" : "Checkout"}
-                </button>
-                {error && <p className="cart-error">{error}</p>}
-                <button className="cart-clear" onClick={clear} disabled={loading}>
+                </CartCheckout>
+                {error && <CartError>{error}</CartError>}
+                <CartClear onClick={clear} disabled={loading}>
                   Clear cart
-                </button>
-              </aside>
-            </div>
+                </CartClear>
+              </CartSummary>
+            </CartGrid>
           )}
         </div>
       </section>

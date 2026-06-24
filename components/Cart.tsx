@@ -1,0 +1,34 @@
+"use client";
+
+import styled from "@emotion/styled";
+
+/**
+ * Reusable cart UI shared across more than one surface. Only components used in
+ * multiple places live here; cart-page-only styles are colocated in
+ * app/cart/page.tsx.
+ *
+ * Design tokens are inlined so this component is self-contained and does not
+ * depend on the `:root` custom properties declared in globals.css. The font
+ * stacks reference the next/font CSS variables set on <html> by app/layout.tsx.
+ */
+const token = {
+  inkSoft: "#6b6256",
+};
+
+/**
+ * Centered single-column layout used for the empty-cart state (cart page) and
+ * the order confirmation page (checkout success). Compose with `.container`
+ * when page-width padding is wanted: `<CartEmpty className="container">`.
+ */
+export const CartEmpty = styled.div`
+  text-align: center;
+  padding: 40px 0 20px;
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+
+  p {
+    color: ${token.inkSoft};
+    font-size: 1.05rem;
+  }
+`;

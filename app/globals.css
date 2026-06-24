@@ -161,50 +161,8 @@ a { color: inherit; text-decoration: none; }
 
 /* The header cart icon owns its styling via Emotion (components/Header.tsx). */
 
-/* ===== Cart page ===== */
-.cart-empty { text-align: center; padding: 40px 0 20px; display: grid; gap: 18px; justify-items: center; }
-.cart-empty p { color: var(--ink-soft); font-size: 1.05rem; }
-.cart-grid { display: grid; grid-template-columns: 1.6fr 0.9fr; gap: 40px; align-items: start; }
-.cart-items { list-style: none; display: grid; gap: 0; }
-.cart-item {
-  display: grid; grid-template-columns: 1fr auto auto; gap: 24px; align-items: center;
-  padding: 22px 0; border-bottom: 1px solid var(--line);
-}
-.cart-item:first-child { border-top: 1px solid var(--line); }
-.cart-item-main h3 { font-size: 1.15rem; }
-.cart-item-main h3 a:hover { color: var(--gold-deep); }
-.cart-item-meta { font-size: 0.88rem; color: var(--ink-soft); margin-top: 4px; }
-.cart-item-photo { font-size: 0.8rem; color: var(--ink-soft); margin-top: 2px; }
-.cart-remove {
-  background: none; border: 0; padding: 0; margin-top: 10px; cursor: pointer;
-  font-size: 0.82rem; color: var(--ink-soft); text-decoration: underline; font-family: var(--sans);
-}
-.cart-remove:hover { color: var(--ink); }
-.cart-qty { display: inline-flex; align-items: center; gap: 14px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; }
-.cart-qty button {
-  background: none; border: 0; cursor: pointer; font-size: 1.1rem; line-height: 1;
-  color: var(--ink); width: 18px; font-family: var(--sans);
-}
-.cart-qty span { min-width: 16px; text-align: center; font-weight: 600; }
-.cart-item-price { font-family: var(--serif); font-weight: 600; font-size: 1.1rem; min-width: 64px; text-align: right; }
-.cart-summary {
-  position: sticky; top: 96px; background: var(--bg-soft); border: 1px solid var(--line);
-  border-radius: var(--radius-lg); padding: 28px;
-}
-.cart-summary h3 { font-size: 1.25rem; margin-bottom: 18px; }
-.summary-row { display: flex; justify-content: space-between; padding: 10px 0; font-size: 0.95rem; color: var(--ink-soft); }
-.summary-total {
-  border-top: 1px solid var(--line); margin-top: 8px; padding-top: 16px;
-  color: var(--ink); font-family: var(--serif); font-size: 1.2rem; font-weight: 600;
-}
-.cart-checkout { width: 100%; margin-top: 18px; }
-.cart-clear {
-  width: 100%; background: none; border: 0; margin-top: 12px; cursor: pointer;
-  font-size: 0.82rem; color: var(--ink-soft); text-decoration: underline; font-family: var(--sans);
-}
-.cart-clear:hover { color: var(--ink); }
-.cart-clear:disabled { opacity: 0.5; cursor: not-allowed; }
-.cart-error { margin-top: 12px; font-size: 0.85rem; color: #b3261e; text-align: center; }
+/* The cart page and empty/confirmation states own their styling via Emotion
+   (components/Cart.tsx). */
 .success-detail { color: var(--ink-soft); font-size: 0.95rem; }
 
 /* ===== Shop page ===== */
@@ -333,9 +291,8 @@ a { color: inherit; text-decoration: none; }
 
 /* ===== Responsive ===== */
 @media (max-width: 900px) {
-  .feature-grid, .about-grid, .detail-grid, .cart-grid, .order-grid { grid-template-columns: 1fr; gap: 40px; }
+  .feature-grid, .about-grid, .detail-grid, .order-grid { grid-template-columns: 1fr; gap: 40px; }
   .detail-art { position: static; }
-  .cart-summary { position: static; }
   /* The Hero and ValueStrip own their responsive styling via Emotion
      (components/Hero.tsx, components/ValueStrip.tsx). */
   .product-grid { grid-template-columns: repeat(2, 1fr); }
