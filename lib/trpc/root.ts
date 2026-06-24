@@ -1,9 +1,11 @@
 import { router } from "./init";
 import { checkoutRouter } from "./routers/checkout";
+import { ordersRouter } from "./routers/orders";
 
 // The application's single root router. Add new feature routers here.
 export const appRouter = router({
   checkout: checkoutRouter,
+  orders: ordersRouter,
 });
 
 // The type the client imports (type-only, so no server code is bundled) to get

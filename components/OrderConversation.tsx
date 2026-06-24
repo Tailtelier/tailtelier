@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { TRPCClientError } from "@trpc/client";
+import { trpc } from "@/lib/trpc/client";
 
 export type ConversationMessage = {
   id: string;
@@ -34,14 +36,7 @@ export function OrderConversation({
   // Poll for new messages and status changes while the conversation is open.
   const refresh = useCallback(async () => {
     try {
-      const res = await fetch(`/api/orders/${orderId}/messages`, {
-        cache: "no-store",
-      });
-      if (!res.ok) return;
-      const data = (await res.json()) as {
-        status: string;
-        messages: ConversationMessage[];
-      };
+      const data = await trpc.orders.messages.query({ id: orderId });
       setStatus(data.status);
       setMessages(data.messages);
     } catch {
@@ -67,22 +62,17 @@ export function OrderConversation({
     setSending(true);
     setError(null);
     try {
-      const res = await fetch(`/api/orders/${orderId}/messages`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ body }),
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        setError(data.error ?? "Could not send your message.");
-        // A 409 means the order was just confirmed elsewhere — resync.
-        if (res.status === 409) await refresh();
-        return;
-      }
+      await trpc.orders.sendMessage.mutate({ id: orderId, body });
       setInput("");
       await refresh();
-    } catch {
-      setError("Could not send your message.");
+    } catch (err) {
+      if (err instanceof TRPCClientError) {
+        setError(err.message);
+        // CONFLICT means the order was just confirmed elsewhere — resync.
+        if (err.data?.code === "CONFLICT") await refresh();
+      } else {
+        setError("Could not send your message.");
+      }
     } finally {
       setSending(false);
     }
@@ -93,17 +83,16 @@ export function OrderConversation({
     setConfirming(true);
     setError(null);
     try {
-      const res = await fetch(`/api/orders/${orderId}/confirm`, {
-        method: "POST",
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok || res.status === 409) {
-        setStatus(data.status ?? "confirmed");
-      } else {
-        setError(data.error ?? "Could not confirm your order.");
-      }
-    } catch {
-      setError("Could not confirm your order.");
+      // confirm is idempotent — it returns the resulting (or current) status,
+      // so there's no separate "already confirmed" case to handle here.
+      const { status } = await trpc.orders.confirm.mutate({ id: orderId });
+      setStatus(status);
+    } catch (err) {
+      const message =
+        err instanceof TRPCClientError
+          ? err.message
+          : "Could not confirm your order.";
+      setError(message);
     } finally {
       setConfirming(false);
     }
