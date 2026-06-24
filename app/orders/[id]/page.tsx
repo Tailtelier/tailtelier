@@ -5,6 +5,17 @@ import {
   type ConversationMessage,
 } from "@/components/OrderConversation";
 import { OrderStatusBadge } from "@/components/OrderStatusBadge";
+import {
+  OrderGrid,
+  OrderHeader,
+  OrderItems,
+  OrderMeta,
+  OrderPage,
+  OrderSectionTitle,
+  OrderShip,
+  OrderSummary,
+  OrderTotal,
+} from "@/components/OrderDetailLayout";
 import { getOrderById } from "@/lib/db/orders";
 import { getMessagesForOrder } from "@/lib/db/messages";
 
@@ -16,7 +27,7 @@ function formatMoney(amount: number | null, currency: string | null) {
   return currency ? `${value} ${currency.toUpperCase()}` : `$${value}`;
 }
 
-export default async function OrderPage({
+export default async function OrderDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -44,28 +55,26 @@ export default async function OrderPage({
   return (
     <main>
       <section className="section">
-        <div className="container order-page">
+        <OrderPage>
           <nav className="crumbs" aria-label="Breadcrumb">
             <Link href="/shop">Shop</Link>
             <span>/</span>
             <span>Your order</span>
           </nav>
 
-          <header className="order-header">
+          <OrderHeader>
             <div>
               <p className="eyebrow">Order #{order.id.slice(0, 8)}</p>
               <h1>Your order</h1>
-              {placed && (
-                <p className="order-meta">Placed {placed}</p>
-              )}
+              {placed && <OrderMeta>Placed {placed}</OrderMeta>}
             </div>
             <OrderStatusBadge status={order.status} />
-          </header>
+          </OrderHeader>
 
-          <div className="order-grid">
-            <div className="order-summary">
-              <h2>Summary</h2>
-              <ul className="order-items">
+          <OrderGrid>
+            <OrderSummary>
+              <OrderSectionTitle>Summary</OrderSectionTitle>
+              <OrderItems>
                 {order.items.map((item, i) => (
                   <li key={i}>
                     <span>
@@ -75,37 +84,37 @@ export default async function OrderPage({
                     <span>{formatMoney(item.unitAmount, order.currency)}</span>
                   </li>
                 ))}
-              </ul>
+              </OrderItems>
               {total && (
-                <p className="order-total">
+                <OrderTotal>
                   <span>Total</span>
                   <strong>{total}</strong>
-                </p>
+                </OrderTotal>
               )}
               {order.shipping?.name && (
-                <p className="order-ship">Shipping to {order.shipping.name}</p>
+                <OrderShip>Shipping to {order.shipping.name}</OrderShip>
               )}
-            </div>
+            </OrderSummary>
 
-            <div className="order-conversation">
-              <h2>
+            <div>
+              <OrderSectionTitle>
                 {order.status === "pending"
                   ? "Confirm your order"
                   : "Conversation"}
-              </h2>
-              <p className="order-meta">
+              </OrderSectionTitle>
+              <OrderMeta>
                 {order.status === "pending"
                   ? "Chat with our studio about engraving details, then confirm when you're ready."
                   : "Chat with our studio about your order — we'll reply here as it progresses."}
-              </p>
+              </OrderMeta>
               <OrderConversation
                 orderId={order.id}
                 initialStatus={order.status}
                 initialMessages={initialMessages}
               />
             </div>
-          </div>
-        </div>
+          </OrderGrid>
+        </OrderPage>
       </section>
     </main>
   );
