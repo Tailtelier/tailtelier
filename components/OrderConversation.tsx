@@ -1,14 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import {
+  useOrderConversation,
+  type ConversationMessage,
+} from "@/lib/trpc/use-order-conversation";
 
-export type ConversationMessage = {
-  id: string;
-  sender: "customer" | "studio";
-  body: string;
-};
-
-const POLL_INTERVAL_MS = 3000;
+export type { ConversationMessage };
 
 export function OrderConversation({
   orderId,
@@ -19,94 +17,28 @@ export function OrderConversation({
   initialStatus: string;
   initialMessages: ConversationMessage[];
 }) {
-  const [messages, setMessages] = useState<ConversationMessage[]>(
-    initialMessages
-  );
-  const [status, setStatus] = useState(initialStatus);
+  const {
+    messages,
+    isOpen,
+    sending,
+    confirming,
+    error,
+    sendMessage,
+    confirm,
+  } = useOrderConversation({ orderId, initialStatus, initialMessages });
   const [input, setInput] = useState("");
-  const [sending, setSending] = useState(false);
-  const [confirming, setConfirming] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
-
-  const isOpen = status === "pending";
-
-  // Poll for new messages and status changes while the conversation is open.
-  const refresh = useCallback(async () => {
-    try {
-      const res = await fetch(`/api/orders/${orderId}/messages`, {
-        cache: "no-store",
-      });
-      if (!res.ok) return;
-      const data = (await res.json()) as {
-        status: string;
-        messages: ConversationMessage[];
-      };
-      setStatus(data.status);
-      setMessages(data.messages);
-    } catch {
-      // Transient network errors are ignored; the next poll will retry.
-    }
-  }, [orderId]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const timer = setInterval(refresh, POLL_INTERVAL_MS);
-    return () => clearInterval(timer);
-  }, [isOpen, refresh]);
 
   // Keep the latest message in view.
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  async function sendMessage(e: React.FormEvent) {
+  async function handleSend(e: React.FormEvent) {
     e.preventDefault();
-    const body = input.trim();
-    if (!body || sending) return;
-    setSending(true);
-    setError(null);
-    try {
-      const res = await fetch(`/api/orders/${orderId}/messages`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ body }),
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        setError(data.error ?? "Could not send your message.");
-        // A 409 means the order was just confirmed elsewhere — resync.
-        if (res.status === 409) await refresh();
-        return;
-      }
-      setInput("");
-      await refresh();
-    } catch {
-      setError("Could not send your message.");
-    } finally {
-      setSending(false);
-    }
-  }
-
-  async function confirm() {
-    if (confirming) return;
-    setConfirming(true);
-    setError(null);
-    try {
-      const res = await fetch(`/api/orders/${orderId}/confirm`, {
-        method: "POST",
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok || res.status === 409) {
-        setStatus(data.status ?? "confirmed");
-      } else {
-        setError(data.error ?? "Could not confirm your order.");
-      }
-    } catch {
-      setError("Could not confirm your order.");
-    } finally {
-      setConfirming(false);
-    }
+    // Clear the input only if the message actually went through, so a failed
+    // send leaves the text in place for the user to retry.
+    if (await sendMessage(input)) setInput("");
   }
 
   return (
@@ -134,7 +66,7 @@ export function OrderConversation({
 
       {isOpen ? (
         <>
-          <form className="chat-input" onSubmit={sendMessage}>
+          <form className="chat-input" onSubmit={handleSend}>
             <input
               type="text"
               value={input}

@@ -1,0 +1,131 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { TRPCClientError } from "@trpc/client";
+import { trpc } from "./client";
+
+export type ConversationMessage = {
+  id: string;
+  sender: "customer" | "studio";
+  body: string;
+};
+
+const POLL_INTERVAL_MS = 3000;
+
+type UseOrderConversation = {
+  messages: ConversationMessage[];
+  status: string;
+  /** True while the order is pending — messages can be sent and confirmed. */
+  isOpen: boolean;
+  sending: boolean;
+  confirming: boolean;
+  /** User-facing error from the last send/confirm attempt, or null. */
+  error: string | null;
+  /** Send a customer message. Returns true if it was sent (so the caller can
+   *  clear its input); false for empty/whitespace input or on error. */
+  sendMessage: (body: string) => Promise<boolean>;
+  /** Confirm the order, closing the conversation. */
+  confirm: () => Promise<void>;
+};
+
+// Wraps the order-conversation tRPC calls (orders.messages / orders.sendMessage
+// / orders.confirm) together with the state they share: messages, status, and
+// the live poll. They're bundled in one hook because they're coupled — sending
+// triggers a refresh, confirming updates the status that gates the poll — so
+// splitting them into independent hooks would just push that orchestration back
+// into the component.
+export function useOrderConversation({
+  orderId,
+  initialStatus,
+  initialMessages,
+}: {
+  orderId: string;
+  initialStatus: string;
+  initialMessages: ConversationMessage[];
+}): UseOrderConversation {
+  const [messages, setMessages] = useState<ConversationMessage[]>(
+    initialMessages
+  );
+  const [status, setStatus] = useState(initialStatus);
+  const [sending, setSending] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const isOpen = status === "pending";
+
+  // Pull the latest status and messages. Errors are swallowed: this runs on a
+  // poll, so the next tick simply retries.
+  const refresh = useCallback(async () => {
+    try {
+      const data = await trpc.orders.messages.query({ id: orderId });
+      setStatus(data.status);
+      setMessages(data.messages);
+    } catch {
+      // Transient network errors are ignored; the next poll will retry.
+    }
+  }, [orderId]);
+
+  // Poll for new messages and status changes while the conversation is open.
+  useEffect(() => {
+    if (!isOpen) return;
+    const timer = setInterval(refresh, POLL_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [isOpen, refresh]);
+
+  const sendMessage = useCallback(
+    async (body: string) => {
+      const trimmed = body.trim();
+      if (!trimmed || sending) return false;
+      setSending(true);
+      setError(null);
+      try {
+        await trpc.orders.sendMessage.mutate({ id: orderId, body: trimmed });
+        await refresh();
+        return true;
+      } catch (err) {
+        if (err instanceof TRPCClientError) {
+          setError(err.message);
+          // CONFLICT means the order was just confirmed elsewhere — resync.
+          if (err.data?.code === "CONFLICT") await refresh();
+        } else {
+          setError("Could not send your message.");
+        }
+        return false;
+      } finally {
+        setSending(false);
+      }
+    },
+    [orderId, sending, refresh]
+  );
+
+  const confirm = useCallback(async () => {
+    if (confirming) return;
+    setConfirming(true);
+    setError(null);
+    try {
+      // confirm is idempotent — it returns the resulting (or current) status,
+      // so there's no separate "already confirmed" case to handle here.
+      const result = await trpc.orders.confirm.mutate({ id: orderId });
+      setStatus(result.status);
+    } catch (err) {
+      const message =
+        err instanceof TRPCClientError
+          ? err.message
+          : "Could not confirm your order.";
+      setError(message);
+    } finally {
+      setConfirming(false);
+    }
+  }, [orderId, confirming]);
+
+  return {
+    messages,
+    status,
+    isOpen,
+    sending,
+    confirming,
+    error,
+    sendMessage,
+    confirm,
+  };
+}
