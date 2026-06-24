@@ -15,16 +15,27 @@ const token = {
   sans: "var(--font-inter), system-ui, sans-serif",
 };
 
+const mobile = "@media (max-width: 560px)";
+
 const Form = styled.form`
   display: flex;
   gap: 10px;
   justify-content: center;
   max-width: 480px;
   margin: 0 auto;
+
+  ${mobile} {
+    /* Stack on narrow phones: a row of input + button is wider than the
+       viewport and would push the layout sideways (horizontal-overflow band). */
+    flex-direction: column;
+  }
 `;
 
 const Input = styled.input`
   flex: 1;
+  /* Allow the flex item to shrink below its intrinsic width so it can never
+     force the row wider than the available space. */
+  min-width: 0;
   padding: 14px 18px;
   border-radius: 999px;
   border: 1px solid #5a5042;
