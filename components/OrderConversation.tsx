@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/Button";
 import {
   useOrderConversation,
   type ConversationMessage,
@@ -87,25 +88,25 @@ export function OrderConversation({
               aria-label="Message"
               disabled={sending}
             />
-            <button
+            <Button
               type="submit"
-              className="btn btn-ghost"
+              variant="ghost"
               disabled={sending || !input.trim()}
             >
               Send
-            </button>
+            </Button>
           </form>
           {canConfirm && (
             <div className="chat-confirm">
               <p>Happy with the details? Confirm to start crafting.</p>
-              <button
+              <Button
                 type="button"
-                className="btn btn-primary"
+                variant="primary"
                 onClick={confirm}
                 disabled={confirming}
               >
                 {confirming ? "Confirming…" : "Confirm order"}
-              </button>
+              </Button>
             </div>
           )}
         </>

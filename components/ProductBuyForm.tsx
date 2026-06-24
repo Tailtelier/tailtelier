@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/Button";
 import { useCart } from "./CartContext";
 
 export function ProductBuyForm({
@@ -60,9 +61,9 @@ export function ProductBuyForm({
         </p>
       </div>
 
-      <button type="submit" className="btn btn-primary btn-lg buy-cta">
+      <Button type="submit" variant="primary" size="lg" className="buy-cta">
         {added ? "Added to cart ✓" : `Add to cart — $${price}`}
-      </button>
+      </Button>
     </form>
   );
 }

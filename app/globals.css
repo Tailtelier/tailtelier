@@ -54,20 +54,8 @@ a { color: inherit; text-decoration: none; }
   margin-bottom: 14px;
 }
 
-/* ===== Buttons ===== */
-.btn {
-  display: inline-flex; align-items: center; justify-content: center;
-  font-family: var(--sans); font-weight: 600; font-size: 0.95rem;
-  padding: 13px 26px; border-radius: 999px; cursor: pointer;
-  border: 1px solid transparent; transition: transform .15s ease, background .2s ease, box-shadow .2s ease;
-  white-space: nowrap;
-}
-.btn:hover { transform: translateY(-2px); }
-.btn-primary { background: var(--ink); color: var(--bg-soft); }
-.btn-primary:hover { background: #1d1914; box-shadow: var(--shadow-sm); }
-.btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
-.btn-ghost:hover { border-color: var(--ink); }
-.btn-lg { padding: 16px 32px; font-size: 1rem; }
+/* Buttons own their styling via Emotion (components/Button.tsx — the Button
+   and ButtonLink components, with `variant` and `size` props). */
 
 /* ===== Announcement ===== */
 .announce {
@@ -131,7 +119,6 @@ a { color: inherit; text-decoration: none; }
 }
 .feature-copy h2 { font-size: clamp(2rem, 3.6vw, 2.75rem); margin-bottom: 20px; }
 .feature-copy p { color: var(--ink-soft); margin-bottom: 18px; max-width: 480px; }
-.feature-copy .btn { margin-top: 8px; }
 
 /* The Process section owns its own styling via Emotion (components/Process.tsx). */
 

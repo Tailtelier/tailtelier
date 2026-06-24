@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import styled from "@emotion/styled";
+import { Button, ButtonLink } from "@/components/Button";
 import { CartEmpty } from "@/components/Cart";
 import { useCart } from "@/components/CartContext";
 import { useCheckout } from "@/lib/trpc/use-checkout";
@@ -164,7 +165,7 @@ const SummaryTotal = styled(SummaryRow)`
   font-weight: 600;
 `;
 
-const CartCheckout = styled.button`
+const CartCheckout = styled(Button)`
   width: 100%;
   margin-top: 18px;
 `;
@@ -232,9 +233,9 @@ export default function CartPage() {
           {count === 0 ? (
             <CartEmpty>
               <p>Your cart is empty — let&apos;s make something to remember.</p>
-              <Link href="/shop" className="btn btn-primary">
+              <ButtonLink href="/shop" variant="primary">
                 Browse keepsakes
-              </Link>
+              </ButtonLink>
             </CartEmpty>
           ) : (
             <CartGrid>
@@ -288,7 +289,8 @@ export default function CartPage() {
                   <span>${subtotal}</span>
                 </SummaryTotal>
                 <CartCheckout
-                  className="btn btn-primary btn-lg"
+                  variant="primary"
+                  size="lg"
                   onClick={handleCheckout}
                   disabled={loading}
                 >
