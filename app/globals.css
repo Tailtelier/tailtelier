@@ -28,7 +28,15 @@ body {
   background: var(--bg);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  /* Sticky footer: fill the viewport and let the page content (main) grow so
+     the footer sits at the bottom even on short pages, instead of floating up
+     and leaving the body background showing beneath it. */
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
 }
+
+main { flex: 1 0 auto; }
 
 .container { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
 
