@@ -87,11 +87,20 @@ export async function recordOrderFromSession(
   // Send the confirmation exactly once per order. sendEmail() is non-throwing
   // and no-ops when email isn't configured, so this never breaks the webhook.
   if (isNewOrder && order.email) {
+    const base = env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+    const orderUrl = base
+      ? `${base}/checkout/success?session_id=${session.id}`
+      : null;
+
     await sendEmail({
       to: order.email,
       subject: "Your Tailtelier order is confirmed ✦",
       react: OrderConfirmationEmail({
         orderRef: session.id,
+        customerName: session.customer_details?.name ?? shipping?.name ?? null,
+        customerEmail: order.email,
+        placedAt: session.created,
+        orderUrl,
         items: order.items as OrderItem[],
         amountTotal: order.amountTotal ?? null,
         currency: order.currency ?? null,
