@@ -58,6 +58,12 @@ const Row = styled(Link)`
   grid-template-columns: 104px minmax(0, 1fr) 128px 104px 168px;
   align-items: center;
   gap: 16px;
+
+  /* The status badge is a grid item; without this it stretches to fill its
+     track. Pin it to the start so the chip stays max-content. */
+  .order-status {
+    justify-self: start;
+  }
   padding: 16px 20px;
   background: ${token.card};
   border: 1px solid ${token.line};
