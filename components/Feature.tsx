@@ -63,8 +63,11 @@ const Art = styled.div`
 `;
 
 const Circle = styled.div`
-  width: 320px;
-  height: 320px;
+  /* Cap at 320px but never exceed the column width, so on narrow phones the
+     circle (+ the container's 24px side padding) can't push the layout wider
+     than the viewport and create a horizontal-overflow gutter strip. */
+  width: min(320px, 100%);
+  aspect-ratio: 1 / 1;
   border-radius: 50%;
   color: ${token.goldDeep};
   background: radial-gradient(circle at 32% 28%, #fffaf2, #efe6d6 70%, #e3d6bf);

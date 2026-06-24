@@ -22,10 +22,15 @@
 
 html {
   scroll-behavior: smooth;
-  /* Clip any stray horizontal overflow (a few-px-wide element leaking past the
-     viewport) so it can't produce a horizontal scrollbar / empty gutter strip
-     that's revealed when zooming out. `clip` (not `hidden`) avoids creating a
-     scroll container, so the sticky header keeps working. */
+  /* Paint the page background on <html> too. The viewport canvas (and any area
+     revealed past the layout width on mobile, e.g. when pinch-zooming out) then
+     shows cream instead of the browser's default white/grey — so a stray
+     overflow band blends in rather than reading as a contrasting strip. */
+  background: var(--bg);
+  /* Belt-and-suspenders against stray horizontal overflow. `clip` (not
+     `hidden`) avoids creating a scroll container, so the sticky header keeps
+     working. Note: iOS Safari ignores this for genuine child overflow, so the
+     real fix is sizing wide elements responsively (see Feature.tsx). */
   overflow-x: clip;
 }
 
