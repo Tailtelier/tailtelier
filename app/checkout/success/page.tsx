@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Stripe from "stripe";
 import { ClearCart } from "@/components/ClearCart";
+import { getOrderBySessionId } from "@/lib/db/orders";
 import { env } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
@@ -29,6 +30,18 @@ export default async function SuccessPage({
       ? `$${(session.amount_total / 100).toFixed(2)}`
       : null;
 
+  // Link to the order page if the webhook has already recorded the order. If
+  // not (a brief race after payment), we simply omit the link.
+  let orderId: string | null = null;
+  if (session_id && env.DATABASE_URL) {
+    try {
+      const order = await getOrderBySessionId(session_id);
+      orderId = order?.id ?? null;
+    } catch {
+      orderId = null;
+    }
+  }
+
   return (
     <main>
       <ClearCart />
@@ -46,9 +59,19 @@ export default async function SuccessPage({
               {email ? ` · Receipt sent to ${email}` : ""}
             </p>
           )}
-          <Link href="/shop" className="btn btn-primary">
-            Back to the shop
-          </Link>
+          <div className="success-actions">
+            {orderId && (
+              <Link href={`/orders/${orderId}`} className="btn btn-primary">
+                View your order
+              </Link>
+            )}
+            <Link
+              href="/shop"
+              className={orderId ? "btn btn-ghost" : "btn btn-primary"}
+            >
+              Back to the shop
+            </Link>
+          </div>
         </div>
       </section>
     </main>
