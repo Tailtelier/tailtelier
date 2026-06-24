@@ -52,7 +52,10 @@ const List = styled.div`
 
 const Row = styled(Link)`
   display: grid;
-  grid-template-columns: 1.1fr 1.6fr 1fr 0.9fr auto;
+  /* Fixed tracks (not fr/auto) so every row lines up: the status badge's width
+     varies per row, and an auto/fr last track would otherwise rebalance the
+     other columns differently on each line. Email flexes; the rest are fixed. */
+  grid-template-columns: 104px minmax(0, 1fr) 128px 104px 168px;
   align-items: center;
   gap: 16px;
   padding: 16px 20px;
