@@ -1,18 +1,19 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/Button";
 import { products } from "@/lib/products";
+import { Section, SectionHead, SectionSub } from "@/components/Section";
 
 export function Shop() {
   return (
-    <section className="section" id="shop">
+    <Section id="shop">
       <div className="container">
-        <div className="section-head">
+        <SectionHead>
           <p className="eyebrow">The collection</p>
           <h2>Keepsakes for every kind of love</h2>
-          <p className="section-sub">
+          <SectionSub>
             Choose a piece, upload a photo, and we&apos;ll handcraft the rest.
-          </p>
-        </div>
+          </SectionSub>
+        </SectionHead>
         <div className="product-grid">
           {products.map((p) => (
             <Link
@@ -37,6 +38,6 @@ export function Shop() {
           </ButtonLink>
         </div>
       </div>
-    </section>
+    </Section>
   );
 }

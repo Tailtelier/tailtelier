@@ -6,6 +6,7 @@ import { Button, ButtonLink } from "@/components/Button";
 import { CartEmpty } from "@/components/Cart";
 import { useCart } from "@/components/CartContext";
 import { useCheckout } from "@/lib/trpc/use-checkout";
+import { Section, SectionHead } from "@/components/Section";
 
 /**
  * Design tokens, inlined so these components are self-contained and do not
@@ -216,7 +217,7 @@ export default function CartPage() {
 
   return (
     <main>
-      <section className="section">
+      <Section>
         <div className="container">
           <nav className="crumbs" aria-label="Breadcrumb">
             <Link href="/">Home</Link>
@@ -225,10 +226,10 @@ export default function CartPage() {
             <span>/</span>
             <span>Cart</span>
           </nav>
-          <div className="section-head section-head-left">
+          <SectionHead $align="left">
             <p className="eyebrow">Your bag</p>
             <h1>Shopping cart</h1>
-          </div>
+          </SectionHead>
 
           {count === 0 ? (
             <CartEmpty>
@@ -304,7 +305,7 @@ export default function CartPage() {
             </CartGrid>
           )}
         </div>
-      </section>
+      </Section>
     </main>
   );
 }
