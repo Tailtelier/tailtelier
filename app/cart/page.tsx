@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { TRPCClientError } from "@trpc/client";
 import { useCart } from "@/components/CartContext";
+import { trpc } from "@/lib/trpc/client";
 
 export default function CartPage() {
   const { items, subtotal, count, setQty, removeItem, clear } = useCart();
@@ -13,25 +15,23 @@ export default function CartPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          items: items.map((i) => ({
-            slug: i.slug,
-            metal: i.metal,
-            qty: i.qty,
-            photo: i.photo,
-          })),
-        }),
+      // Fully typed call: the input is checked against the server's Zod schema
+      // at compile time, and `url` is known to be a string on success.
+      const { url } = await trpc.checkout.create.mutate({
+        items: items.map((i) => ({
+          slug: i.slug,
+          metal: i.metal,
+          qty: i.qty,
+          photo: i.photo,
+        })),
       });
-      const data = await res.json();
-      if (!res.ok || !data.url) {
-        throw new Error(data.error || "Could not start checkout.");
-      }
-      window.location.href = data.url; // redirect to Stripe-hosted checkout
+      window.location.href = url; // redirect to Stripe-hosted checkout
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Checkout failed.");
+      // TRPCClientError carries the server's message (and `data.zodError` with
+      // per-field validation details when the payload was rejected).
+      const message =
+        err instanceof TRPCClientError ? err.message : "Could not start checkout.";
+      setError(message);
       setLoading(false);
     }
   }
