@@ -49,7 +49,7 @@ const sans =
   "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
 // Format a Stripe minor-unit amount (e.g. cents) in the order currency.
-function formatMoney(minorUnits: number, currency: string | null): string {
+export function formatMoney(minorUnits: number, currency: string | null): string {
   const value = minorUnits / 100;
   if (currency) {
     try {
@@ -64,7 +64,7 @@ function formatMoney(minorUnits: number, currency: string | null): string {
   return `$${value.toFixed(2)}`;
 }
 
-function formatDate(placedAt: Date | number | null | undefined): string | null {
+export function formatDate(placedAt: Date | number | null | undefined): string | null {
   if (placedAt == null) return null;
   // Stripe reports timestamps in Unix seconds; Date expects milliseconds.
   const date =
@@ -77,7 +77,7 @@ function formatDate(placedAt: Date | number | null | undefined): string | null {
   }).format(date);
 }
 
-function firstName(name: string | null | undefined): string | null {
+export function firstName(name: string | null | undefined): string | null {
   if (!name) return null;
   return name.trim().split(/\s+/)[0] || null;
 }
