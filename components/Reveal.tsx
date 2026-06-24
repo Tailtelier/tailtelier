@@ -1,7 +1,27 @@
 "use client";
 
 import { useEffect } from "react";
+import { css } from "@emotion/react";
 import { usePathname } from "next/navigation";
+
+/**
+ * Shared reveal-on-scroll styling — formerly the global `[data-reveal]` /
+ * `[data-reveal].is-visible` rules in globals.css. Interpolate it into any
+ * styled component that also carries the `data-reveal` attribute; the
+ * <Reveal> observer below toggles the `is-visible` class as the element
+ * scrolls into view. Kept beside the observer so the animation's look and
+ * behavior live in one place.
+ */
+export const revealStyles = css`
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+
+  &.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+`;
 
 /**
  * Mounts a single IntersectionObserver that animates any element

@@ -1,6 +1,7 @@
 "use client";
 
 import styled from "@emotion/styled";
+import { revealStyles } from "@/components/Reveal";
 
 /**
  * Design tokens, inlined so this component is fully self-contained and does
@@ -50,6 +51,7 @@ const Grid = styled.div`
 `;
 
 const Value = styled.div`
+  ${revealStyles}
   padding: 26px 18px;
   text-align: center;
   border-right: 1px solid ${token.line};
