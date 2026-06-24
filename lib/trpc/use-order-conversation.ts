@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { TRPCClientError } from "@trpc/client";
+import { canMessage as statusCanMessage } from "@/lib/orders/status";
 import { trpc } from "./client";
 
 export type ConversationMessage = {
@@ -15,8 +16,11 @@ const POLL_INTERVAL_MS = 3000;
 type UseOrderConversation = {
   messages: ConversationMessage[];
   status: string;
-  /** True while the order is pending — messages can be sent and confirmed. */
-  isOpen: boolean;
+  /** True while the conversation is open (order not delivered/cancelled) —
+   *  messages can be sent and the live poll runs. */
+  canMessage: boolean;
+  /** True while the order is pending — the customer can still confirm it. */
+  canConfirm: boolean;
   sending: boolean;
   confirming: boolean;
   /** User-facing error from the last send/confirm attempt, or null. */
@@ -51,7 +55,10 @@ export function useOrderConversation({
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const isOpen = status === "pending";
+  // The thread is open for messaging until the order reaches a terminal state;
+  // confirming is only offered while the order is still pending.
+  const canMessage = statusCanMessage(status);
+  const canConfirm = status === "pending";
 
   // Pull the latest status and messages. Errors are swallowed: this runs on a
   // poll, so the next tick simply retries.
@@ -65,12 +72,14 @@ export function useOrderConversation({
     }
   }, [orderId]);
 
-  // Poll for new messages and status changes while the conversation is open.
+  // Poll for new messages and status changes while the conversation is open, so
+  // the customer sees studio replies and status changes as the order moves
+  // through production and shipping.
   useEffect(() => {
-    if (!isOpen) return;
+    if (!canMessage) return;
     const timer = setInterval(refresh, POLL_INTERVAL_MS);
     return () => clearInterval(timer);
-  }, [isOpen, refresh]);
+  }, [canMessage, refresh]);
 
   const sendMessage = useCallback(
     async (body: string) => {
@@ -121,7 +130,8 @@ export function useOrderConversation({
   return {
     messages,
     status,
-    isOpen,
+    canMessage,
+    canConfirm,
     sending,
     confirming,
     error,

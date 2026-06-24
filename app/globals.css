@@ -303,6 +303,10 @@ a { color: inherit; text-decoration: none; }
 }
 .order-status-pending { background: #faf0dc; color: var(--gold-deep); border-color: #ecd8b4; }
 .order-status-confirmed { background: #e4f1e6; color: #2f6b3c; border-color: #c4e2c9; }
+.order-status-in_production { background: #eaf0fb; color: #34508c; border-color: #cdddf4; }
+.order-status-shipped { background: #ece6f7; color: #553c8b; border-color: #d6c9ee; }
+.order-status-delivered { background: #e4f1e6; color: #2f6b3c; border-color: #c4e2c9; }
+.order-status-cancelled { background: #f7e7e7; color: #8b3c3c; border-color: #eccaca; }
 .order-status-neutral { background: var(--bg); color: var(--ink-soft); border-color: var(--line); }
 
 /* ===== Conversation / chat ===== */

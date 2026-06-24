@@ -1,15 +1,13 @@
-// Presentational status pill for an order. Known states get a dedicated style;
-// anything else falls back to a neutral label.
-const LABELS: Record<string, string> = {
-  pending: "Pending confirmation",
-  confirmed: "Confirmed",
-};
+import { isOrderStatus, orderStatusLabel } from "@/lib/orders/status";
 
+// Presentational status pill for an order. Known lifecycle states get a
+// dedicated style (driven by the shared status module so labels stay in sync);
+// anything else falls back to a neutral label.
 export function OrderStatusBadge({ status }: { status: string }) {
-  const label = LABELS[status] ?? status;
-  const variant =
-    status === "pending" || status === "confirmed" ? status : "neutral";
+  const variant = isOrderStatus(status) ? status : "neutral";
   return (
-    <span className={`order-status order-status-${variant}`}>{label}</span>
+    <span className={`order-status order-status-${variant}`}>
+      {orderStatusLabel(status)}
+    </span>
   );
 }
