@@ -21,10 +21,15 @@ const Form = styled.form`
   justify-content: center;
   max-width: 480px;
   margin: 0 auto;
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+  }
 `;
 
 const Input = styled.input`
   flex: 1;
+  min-width: 0;
   padding: 14px 18px;
   border-radius: 999px;
   border: 1px solid #5a5042;
@@ -57,6 +62,10 @@ const SubmitButton = styled.button`
   &:hover {
     transform: translateY(-2px);
     background: #c29a63;
+  }
+
+  @media (max-width: 480px) {
+    width: 100%;
   }
 `;
 
