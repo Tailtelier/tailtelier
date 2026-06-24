@@ -3,6 +3,7 @@ import { TRPCError } from "@trpc/server";
 import { confirmOrder, getOrderById } from "@/lib/db/orders";
 import { createMessage, getMessagesForOrder } from "@/lib/db/messages";
 import type { MessageSender } from "@/lib/db/schema";
+import { canMessage } from "@/lib/orders/status";
 import { router, publicProcedure } from "../init";
 
 const orderIdInput = z.object({ id: z.string().min(1) });
@@ -27,7 +28,8 @@ export const ordersRouter = router({
     return { status: order.status, messages: messages.map(toMessageDto) };
   }),
 
-  // Post a new customer message. Closed once the order is confirmed.
+  // Post a new customer message. The thread stays open through the order's
+  // lifecycle and only closes once the order is delivered or cancelled.
   sendMessage: publicProcedure
     .input(
       orderIdInput.extend({
@@ -43,7 +45,7 @@ export const ordersRouter = router({
       if (!order) {
         throw new TRPCError({ code: "NOT_FOUND", message: "Order not found." });
       }
-      if (order.status !== "pending") {
+      if (!canMessage(order.status)) {
         throw new TRPCError({
           code: "CONFLICT",
           message: "This conversation is closed.",

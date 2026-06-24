@@ -19,7 +19,8 @@ export function OrderConversation({
 }) {
   const {
     messages,
-    isOpen,
+    canMessage,
+    canConfirm,
     sending,
     confirming,
     error,
@@ -75,7 +76,7 @@ export function OrderConversation({
 
       {error && <p className="chat-error">{error}</p>}
 
-      {isOpen ? (
+      {canMessage ? (
         <>
           <form className="chat-input" onSubmit={handleSend}>
             <input
@@ -94,22 +95,24 @@ export function OrderConversation({
               Send
             </button>
           </form>
-          <div className="chat-confirm">
-            <p>Happy with the details? Confirm to start crafting.</p>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={confirm}
-              disabled={confirming}
-            >
-              {confirming ? "Confirming…" : "Confirm order"}
-            </button>
-          </div>
+          {canConfirm && (
+            <div className="chat-confirm">
+              <p>Happy with the details? Confirm to start crafting.</p>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={confirm}
+                disabled={confirming}
+              >
+                {confirming ? "Confirming…" : "Confirm order"}
+              </button>
+            </div>
+          )}
         </>
       ) : (
         <p className="chat-closed">
-          Conversation closed — this order has been confirmed and is now in our
-          studio.
+          Conversation closed — this order is complete. Thank you for choosing
+          our studio.
         </p>
       )}
     </div>

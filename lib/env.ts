@@ -66,6 +66,18 @@ const schema = z.object({
   // "Tailtelier <orders@tailtelier.com>". Required for sending; when unset,
   // email is skipped just like a missing API key.
   EMAIL_FROM: z.preprocess(emptyToUndefined, z.string().optional()),
+  // Password that gates the studio admin portal (/admin). Also used as the key
+  // that signs the admin session cookie (see lib/admin/auth.ts). Optional like
+  // every other service: when unset, the admin portal is disabled entirely
+  // (middleware 404s the routes). A short value is rejected so the cookie
+  // signing key isn't trivially weak.
+  ADMIN_PASSWORD: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .min(8, "ADMIN_PASSWORD must be at least 8 characters")
+      .optional()
+  ),
 });
 
 // The validation schema, exported so it can be exercised directly in tests
@@ -86,6 +98,7 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
     DATABASE_URL: source.DATABASE_URL,
     RESEND_API_KEY: source.RESEND_API_KEY,
     EMAIL_FROM: source.EMAIL_FROM,
+    ADMIN_PASSWORD: source.ADMIN_PASSWORD,
   });
 
   if (!parsed.success) {
@@ -107,4 +120,5 @@ export const env = parseEnv({
   DATABASE_URL: process.env.DATABASE_URL,
   RESEND_API_KEY: process.env.RESEND_API_KEY,
   EMAIL_FROM: process.env.EMAIL_FROM,
+  ADMIN_PASSWORD: process.env.ADMIN_PASSWORD,
 });

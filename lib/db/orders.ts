@@ -1,7 +1,8 @@
 import type Stripe from "stripe";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "./index";
 import { orders, type NewOrder, type Order, type OrderItem } from "./schema";
+import { ORDER_STATUSES, canTransition } from "@/lib/orders/status";
 import { env } from "@/lib/env";
 import { sendEmail } from "@/lib/email";
 import { OrderConfirmationEmail } from "@/lib/emails/order-confirmation";
@@ -147,6 +148,37 @@ export async function confirmOrder(id: string): Promise<Order | null> {
     .update(orders)
     .set({ status: "confirmed" })
     .where(and(eq(orders.id, id), eq(orders.status, "pending")))
+    .returning();
+  return rows[0] ?? null;
+}
+
+// All orders for the studio admin list, newest first. Optionally filtered to a
+// single status.
+export async function listOrders(status?: string): Promise<Order[]> {
+  const db = getDb();
+  const base = db.select().from(orders).orderBy(desc(orders.createdAt));
+  return status
+    ? base.where(eq(orders.status, status))
+    : base;
+}
+
+// Apply an admin-driven status change. Guarded twice: the caller validates the
+// transition against the lifecycle, and the UPDATE's WHERE only matches when the
+// order is still in a status from which `next` is reachable — so a stale admin
+// view can't force an illegal move. Returns the updated order, or null if the
+// order is missing or no longer in a state that permits the transition.
+export async function updateOrderStatus(
+  id: string,
+  next: string
+): Promise<Order | null> {
+  // The current statuses from which `next` is a legal step — the inverse of the
+  // lifecycle's forward transitions.
+  const from = ORDER_STATUSES.filter((s) => canTransition(s, next));
+  if (from.length === 0) return null;
+  const rows = await getDb()
+    .update(orders)
+    .set({ status: next })
+    .where(and(eq(orders.id, id), inArray(orders.status, from as string[])))
     .returning();
   return rows[0] ?? null;
 }

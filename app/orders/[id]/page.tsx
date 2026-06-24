@@ -96,7 +96,7 @@ export default async function OrderPage({
               <p className="order-meta">
                 {order.status === "pending"
                   ? "Chat with our studio about engraving details, then confirm when you're ready."
-                  : "A record of your conversation with our studio."}
+                  : "Chat with our studio about your order — we'll reply here as it progresses."}
               </p>
               <OrderConversation
                 orderId={order.id}

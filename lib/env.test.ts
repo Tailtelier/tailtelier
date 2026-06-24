@@ -32,6 +32,21 @@ describe("parseEnv", () => {
     expect(env.DATABASE_URL).toBe("postgresql://user@host/db");
   });
 
+  it("accepts an ADMIN_PASSWORD of at least 8 characters", () => {
+    const env = parseEnv({ ADMIN_PASSWORD: "long-enough" });
+    expect(env.ADMIN_PASSWORD).toBe("long-enough");
+  });
+
+  it("leaves ADMIN_PASSWORD unset when absent (admin portal disabled)", () => {
+    expect(parseEnv({}).ADMIN_PASSWORD).toBeUndefined();
+  });
+
+  it("rejects a too-short ADMIN_PASSWORD with a descriptive message", () => {
+    expect(() => parseEnv({ ADMIN_PASSWORD: "short" })).toThrow(
+      "ADMIN_PASSWORD must be at least 8 characters"
+    );
+  });
+
   it.each([
     ["STRIPE_SECRET_KEY", "pk_live_oops", "STRIPE_SECRET_KEY must start with 'sk_'"],
     ["STRIPE_WEBHOOK_SECRET", "nope", "STRIPE_WEBHOOK_SECRET must start with 'whsec_'"],
