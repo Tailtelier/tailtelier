@@ -107,7 +107,6 @@ const LinkArrow = styled.span`
   font-size: 0.88rem;
   font-weight: 600;
   color: ${token.goldDeep};
-  transition: color 0.15s ease;
 
   &:hover {
     color: ${token.ink};
