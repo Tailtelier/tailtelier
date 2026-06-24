@@ -168,19 +168,7 @@ a { color: inherit; text-decoration: none; }
 .quote-card p { font-family: var(--serif); font-size: 1.5rem; line-height: 1.3; margin-bottom: 18px; }
 .quote-card span { font-size: 0.88rem; color: var(--steel); }
 
-/* ===== FAQ ===== */
-.faq-wrap { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 48px; align-items: start; }
-.accordion details {
-  border-bottom: 1px solid var(--line); padding: 6px 0;
-}
-.accordion summary {
-  cursor: pointer; list-style: none; padding: 18px 0; font-family: var(--serif);
-  font-size: 1.12rem; font-weight: 500; display: flex; justify-content: space-between; align-items: center;
-}
-.accordion summary::-webkit-details-marker { display: none; }
-.accordion summary::after { content: "+"; font-size: 1.4rem; color: var(--gold-deep); transition: transform .2s; }
-.accordion details[open] summary::after { content: "−"; }
-.accordion p { padding: 0 0 20px; color: var(--ink-soft); max-width: 560px; }
+/* The FAQ section owns its own styling via Emotion (components/Faq.tsx). */
 
 /* ===== CTA band ===== */
 .cta-band { text-align: center; }
@@ -408,7 +396,7 @@ a { color: inherit; text-decoration: none; }
 
 /* ===== Responsive ===== */
 @media (max-width: 900px) {
-  .feature-grid, .about-grid, .faq-wrap, .detail-grid, .cart-grid, .order-grid { grid-template-columns: 1fr; gap: 40px; }
+  .feature-grid, .about-grid, .detail-grid, .cart-grid, .order-grid { grid-template-columns: 1fr; gap: 40px; }
   .detail-art { position: static; }
   .cart-summary { position: static; }
   /* The Hero and ValueStrip own their responsive styling via Emotion
