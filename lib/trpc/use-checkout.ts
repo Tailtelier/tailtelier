@@ -11,17 +11,18 @@ import type { AppRouter } from "./root";
 type CheckoutInput = inferRouterInputs<AppRouter>["checkout"]["create"];
 
 type UseCheckout = {
-  /** Start a Stripe checkout for the given cart. Redirects on success. */
-  checkout: (input: CheckoutInput) => Promise<void>;
-  /** True from the moment checkout starts until it errors (stays true through
-   *  the redirect on success, since the page is navigating away). */
+  /** Start a Stripe checkout for the given cart. Returns the checkout URL on
+   *  success (the caller performs the redirect), or null on failure. */
+  checkout: (input: CheckoutInput) => Promise<string | null>;
+  /** True from the moment checkout starts until it errors (stays true on
+   *  success, since the caller is expected to navigate away). */
   loading: boolean;
   /** User-facing error message from the last attempt, or null. */
   error: string | null;
 };
 
-// Wraps the typed tRPC checkout mutation with the loading/error state and the
-// success redirect, so components just call `checkout(...)` and render state.
+// Wraps the typed tRPC checkout mutation with its loading/error state. The
+// redirect is intentionally left to the caller — the hook just returns the URL.
 export function useCheckout(): UseCheckout {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +34,7 @@ export function useCheckout(): UseCheckout {
       // Fully typed call: the input is checked against the server's Zod schema
       // at compile time, and `url` is known to be a string on success.
       const { url } = await trpc.checkout.create.mutate(input);
-      window.location.href = url; // redirect to Stripe-hosted checkout
+      return url;
     } catch (err) {
       // TRPCClientError carries the server's message (and `data.zodError` with
       // per-field validation details when the payload was rejected).
@@ -43,6 +44,7 @@ export function useCheckout(): UseCheckout {
           : "Could not start checkout.";
       setError(message);
       setLoading(false);
+      return null;
     }
   }, []);
 

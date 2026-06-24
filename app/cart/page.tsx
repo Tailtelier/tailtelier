@@ -8,8 +8,8 @@ export default function CartPage() {
   const { items, subtotal, count, setQty, removeItem, clear } = useCart();
   const { checkout, loading, error } = useCheckout();
 
-  function handleCheckout() {
-    checkout({
+  async function handleCheckout() {
+    const url = await checkout({
       items: items.map((i) => ({
         slug: i.slug,
         metal: i.metal,
@@ -17,6 +17,7 @@ export default function CartPage() {
         photo: i.photo,
       })),
     });
+    if (url) window.location.href = url; // redirect to Stripe-hosted checkout
   }
 
   return (
