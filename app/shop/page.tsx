@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { products } from "@/lib/products";
+import { SectionHead, SectionSub } from "@/components/Section";
+import { ShopHero, ShopList } from "@/components/ShopSections";
 
 export const metadata: Metadata = {
   title: "Shop — Tailtelier Pet Keepsakes",
@@ -11,25 +13,25 @@ export const metadata: Metadata = {
 export default function ShopPage() {
   return (
     <main>
-      <section className="section shop-hero">
+      <ShopHero>
         <div className="container">
           <nav className="crumbs" aria-label="Breadcrumb">
             <Link href="/">Home</Link>
             <span>/</span>
             <span>Shop</span>
           </nav>
-          <div className="section-head section-head-left">
+          <SectionHead $align="left">
             <p className="eyebrow">The collection</p>
             <h1>Keepsakes for every kind of love</h1>
-            <p className="section-sub">
+            <SectionSub>
               Every piece is engraved from your photo and finished by hand. Pick
               a favorite to start.
-            </p>
-          </div>
+            </SectionSub>
+          </SectionHead>
         </div>
-      </section>
+      </ShopHero>
 
-      <section className="section shop-list">
+      <ShopList>
         <div className="container">
           <div className="product-grid">
             {products.map((p) => (
@@ -50,7 +52,7 @@ export default function ShopPage() {
             ))}
           </div>
         </div>
-      </section>
+      </ShopList>
     </main>
   );
 }

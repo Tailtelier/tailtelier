@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { products, getProduct } from "@/lib/products";
 import { ProductBuyForm } from "@/components/ProductBuyForm";
+import { Section, SectionHead } from "@/components/Section";
+import { RelatedSection } from "@/components/ProductSections";
 
 type Params = { slug: string };
 
@@ -37,7 +39,7 @@ export default async function ProductPage({
 
   return (
     <main>
-      <section className="section product-detail">
+      <Section>
         <div className="container">
           <nav className="crumbs" aria-label="Breadcrumb">
             <Link href="/">Home</Link>
@@ -82,14 +84,14 @@ export default async function ProductPage({
             </div>
           </div>
         </div>
-      </section>
+      </Section>
 
-      <section className="section reviews related">
+      <RelatedSection>
         <div className="container">
-          <div className="section-head section-head-left">
+          <SectionHead $align="left">
             <p className="eyebrow">Keep exploring</p>
             <h2>More keepsakes</h2>
-          </div>
+          </SectionHead>
           <div className="product-grid">
             {related.map((p) => (
               <Link
@@ -109,7 +111,7 @@ export default async function ProductPage({
             ))}
           </div>
         </div>
-      </section>
+      </RelatedSection>
     </main>
   );
 }

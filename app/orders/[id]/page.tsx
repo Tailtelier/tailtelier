@@ -18,6 +18,7 @@ import {
 } from "@/components/OrderDetailLayout";
 import { getOrderById } from "@/lib/db/orders";
 import { getMessagesForOrder } from "@/lib/db/messages";
+import { Section } from "@/components/Section";
 
 export const dynamic = "force-dynamic";
 
@@ -54,7 +55,7 @@ export default async function OrderDetailPage({
 
   return (
     <main>
-      <section className="section">
+      <Section>
         <OrderPage>
           <nav className="crumbs" aria-label="Breadcrumb">
             <Link href="/shop">Shop</Link>
@@ -115,7 +116,7 @@ export default async function OrderDetailPage({
             </div>
           </OrderGrid>
         </OrderPage>
-      </section>
+      </Section>
     </main>
   );
 }
