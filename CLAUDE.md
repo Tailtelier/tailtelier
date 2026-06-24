@@ -2,8 +2,9 @@
 
 Next.js 15 (App Router) storefront for custom pet-portrait jewelry. Stripe
 Checkout for payments, Neon Postgres + Drizzle ORM for order persistence, and
-Resend for transactional email. React 19, TypeScript (strict), no CSS
-framework — styling lives in `app/globals.css`.
+Resend for transactional email. React 19, TypeScript (strict). Component
+styling uses Emotion styled-components (`@emotion/styled`); `app/globals.css`
+holds only design tokens, resets, and base element styles.
 
 ## Commands
 
@@ -27,6 +28,17 @@ for anything non-trivial, `npm run build`.
 ## Architecture & conventions
 
 - **Path alias:** `@/*` maps to the repo root (e.g. `import { env } from "@/lib/env"`).
+- **Styling lives in components, not `globals.css`.** Style with Emotion
+  `styled` components (see any file under `components/` and the
+  `EmotionRegistry`). Do **not** add new rules, utility classes, or selectors to
+  `app/globals.css` unless the change is genuinely global: a design token
+  (the `:root` CSS variables), an element-level reset, or a base typography/link
+  default. Anything scoped to a component — layout, colors, spacing, variants —
+  belongs in a `styled` component, reusing the `--*` tokens. Reach for the
+  existing shared utility classes (`.container`, `.eyebrow`, `.btn`) rather than
+  duplicating them. When in doubt, prefer a styled component over a new
+  global rule.
+
 - **Everything degrades gracefully.** Stripe, the database, and email are all
   *optional*. The app boots and the marketing site works with none of them
   configured; the corresponding feature is simply skipped. Preserve this — do
