@@ -60,9 +60,9 @@ const Row = styled(Link)`
   gap: 16px;
 
   /* The status badge is a grid item; without this it stretches to fill its
-     track. Pin it to the start so the chip stays max-content. */
+     track. Right-align it so the chips form a clean trailing column. */
   .order-status {
-    justify-self: start;
+    justify-self: end;
   }
   padding: 16px 20px;
   background: ${token.card};
