@@ -14,6 +14,8 @@ npm run build      # production build — the closest thing to a full check
 npm run start      # serve the production build on 4321
 npm run typecheck  # tsc --noEmit — run this to verify type-level changes
 npm run lint       # next lint (note: no ESLint config is committed yet)
+npm test           # vitest run — the unit-test suite (one shot)
+npm run test:watch # vitest in watch mode while developing
 
 # Database (Drizzle). These require .env.local to exist (--env-file).
 npm run db:generate  # generate a migration from schema.ts changes
@@ -22,8 +24,14 @@ npm run db:push      # push schema directly (dev convenience)
 npm run db:studio    # Drizzle Studio
 ```
 
-There is no test suite. After changes, verify with `npm run typecheck` and,
-for anything non-trivial, `npm run build`.
+Unit tests run on Vitest (jsdom + React Testing Library), co-located as
+`*.test.ts`/`*.test.tsx` next to the code they cover (config in
+`vitest.config.ts`). The suite covers pure logic (formatting, env/checkout
+validation, product lookup, webhook URL/secret rules), the cart hook
+(`components/CartContext.tsx`), and presentational components. CI
+(`.github/workflows/ci.yml`) runs `typecheck` + `test` on push/PR. After
+changes, verify with `npm test` and `npm run typecheck`, and for anything
+non-trivial `npm run build`.
 
 ## Architecture & conventions
 

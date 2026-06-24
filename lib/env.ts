@@ -68,9 +68,39 @@ const schema = z.object({
   EMAIL_FROM: z.preprocess(emptyToUndefined, z.string().optional()),
 });
 
+// The validation schema, exported so it can be exercised directly in tests
+// without relying on the module's import-time `process.env` read.
+export const envSchema = schema;
+
+export type Env = z.infer<typeof schema>;
+
+// Validate a raw env source against the schema. Returns the parsed (typed) env
+// on success and throws a single, aggregated error listing every issue on
+// failure. Pure — it reads only the object passed in — so tests can craft
+// inputs and assert on the messages.
+export function parseEnv(source: Record<string, string | undefined>): Env {
+  const parsed = schema.safeParse({
+    STRIPE_SECRET_KEY: source.STRIPE_SECRET_KEY,
+    STRIPE_WEBHOOK_SECRET: source.STRIPE_WEBHOOK_SECRET,
+    NEXT_PUBLIC_SITE_URL: source.NEXT_PUBLIC_SITE_URL,
+    DATABASE_URL: source.DATABASE_URL,
+    RESEND_API_KEY: source.RESEND_API_KEY,
+    EMAIL_FROM: source.EMAIL_FROM,
+  });
+
+  if (!parsed.success) {
+    const issues = parsed.error.issues
+      .map((i) => `  - ${i.path.join(".") || "(root)"}: ${i.message}`)
+      .join("\n");
+    throw new Error(`Invalid environment variables:\n${issues}`);
+  }
+
+  return parsed.data;
+}
+
 // Reference each var explicitly (rather than passing `process.env` wholesale)
 // so Next.js can statically inline `NEXT_PUBLIC_*` vars into client bundles.
-const parsed = schema.safeParse({
+export const env = parseEnv({
   STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
   STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
@@ -78,12 +108,3 @@ const parsed = schema.safeParse({
   RESEND_API_KEY: process.env.RESEND_API_KEY,
   EMAIL_FROM: process.env.EMAIL_FROM,
 });
-
-if (!parsed.success) {
-  const issues = parsed.error.issues
-    .map((i) => `  - ${i.path.join(".") || "(root)"}: ${i.message}`)
-    .join("\n");
-  throw new Error(`Invalid environment variables:\n${issues}`);
-}
-
-export const env = parsed.data;
