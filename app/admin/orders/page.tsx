@@ -1,10 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import styled from "@emotion/styled";
-import { TRPCClientError } from "@trpc/client";
-import { trpc } from "@/lib/trpc/client";
 import { OrderStatusBadge } from "@/components/OrderStatusBadge";
 import { AdminTopBar } from "@/components/admin/AdminTopBar";
 import {
@@ -15,15 +13,12 @@ import {
   token,
   mobile,
 } from "@/components/admin/ui";
+import { useAdminOrders } from "@/lib/trpc/use-admin-orders";
 import {
   ORDER_STATUSES,
   ORDER_STATUS_LABELS,
   type OrderStatus,
 } from "@/lib/orders/status";
-
-type AdminOrder = NonNullable<
-  Awaited<ReturnType<typeof trpc.admin.listOrders.query>>["orders"][number]
->;
 
 const Filters = styled.div`
   display: flex;
@@ -58,12 +53,6 @@ const Row = styled(Link)`
   grid-template-columns: 104px minmax(0, 1fr) 128px 104px 168px;
   align-items: center;
   gap: 16px;
-
-  /* The status badge is a grid item; without this it stretches to fill its
-     track. Right-align it so the chips form a clean trailing column. */
-  .order-status {
-    justify-self: end;
-  }
   padding: 16px 20px;
   background: ${token.card};
   border: 1px solid ${token.line};
@@ -97,6 +86,12 @@ const Ref = styled.span`
   color: ${token.ink};
 `;
 
+// Right-align the badge within its track so the chips form a clean trailing
+// column without stretching to fill it.
+const StatusCell = styled.span`
+  justify-self: end;
+`;
+
 function formatMoney(amount: number | null, currency: string | null) {
   if (amount == null) return "—";
   const value = (amount / 100).toFixed(2);
@@ -113,32 +108,7 @@ function formatDate(iso: string) {
 
 export default function AdminOrdersPage() {
   const [status, setStatus] = useState<OrderStatus | null>(null);
-  const [orders, setOrders] = useState<AdminOrder[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await trpc.admin.listOrders.query(
-        status ? { status } : undefined
-      );
-      setOrders(data.orders.filter((o): o is AdminOrder => o !== null));
-    } catch (err) {
-      setError(
-        err instanceof TRPCClientError
-          ? err.message
-          : "Could not load orders."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [status]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+  const { orders, loading, error } = useAdminOrders(status);
 
   return (
     <>
@@ -172,7 +142,9 @@ export default function AdminOrdersPage() {
                 <Cell>{o.email ?? "—"}</Cell>
                 <Cell>{formatDate(o.createdAt)}</Cell>
                 <Cell>{formatMoney(o.amountTotal, o.currency)}</Cell>
-                <OrderStatusBadge status={o.status} />
+                <StatusCell>
+                  <OrderStatusBadge status={o.status} />
+                </StatusCell>
               </Row>
             ))}
           </List>
