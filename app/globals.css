@@ -115,36 +115,11 @@ a { color: inherit; text-decoration: none; }
    components — see components/OrderDetailLayout.tsx. The order status pill is
    likewise a styled component — see components/OrderStatusBadge.tsx. */
 
-/* ===== Conversation / chat ===== */
-.chat {
-  display: flex; flex-direction: column; gap: 14px;
-  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 18px; box-shadow: var(--shadow-sm);
-}
-.chat-log {
-  display: flex; flex-direction: column; gap: 12px;
-  max-height: 380px; min-height: 160px; overflow-y: auto; padding-right: 4px;
-}
-.chat-empty { color: var(--ink-soft); font-size: 0.92rem; text-align: center; margin: auto 0; }
-.chat-bubble { max-width: 78%; padding: 10px 14px; border-radius: 16px; font-size: 0.95rem; }
-.chat-bubble p { margin: 0; }
-.chat-author { display: block; font-size: 0.72rem; font-weight: 600; opacity: 0.7; margin-bottom: 3px; }
-.chat-bubble-customer { align-self: flex-end; background: var(--ink); color: var(--bg-soft); border-bottom-right-radius: 4px; }
-.chat-bubble-studio { align-self: flex-start; background: var(--bg); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
-.chat-input { display: flex; gap: 10px; }
-.chat-input input {
-  flex: 1; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px;
-  font-family: var(--sans); font-size: 0.95rem; background: var(--bg-soft); color: var(--ink);
-}
-.chat-input input:focus { outline: none; border-color: var(--gold); }
-.chat-confirm {
-  display: flex; align-items: center; justify-content: space-between; gap: 14px;
-  flex-wrap: wrap; padding-top: 14px; border-top: 1px solid var(--line);
-}
-.chat-confirm p { color: var(--ink-soft); font-size: 0.9rem; }
-.chat-closed { color: var(--ink-soft); font-size: 0.92rem; text-align: center; padding: 8px 0; }
-.chat-error { color: #b3392f; font-size: 0.88rem; }
-.success-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+/* The conversation/chat UI owns its styling via Emotion (components/Chat.tsx),
+   consumed by components/OrderConversation.tsx. */
+
+/* The checkout success page's centered button group is a self-contained styled
+   component — see components/ActionRow.tsx. */
 
 /* The reveal-on-scroll animation owns its styling via Emotion: the shared
    `revealStyles` fragment in components/Reveal.tsx, interpolated into each

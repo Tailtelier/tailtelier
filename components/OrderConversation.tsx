@@ -3,6 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/Button";
 import {
+  Chat,
+  ChatAuthor,
+  ChatBubble,
+  ChatClosed,
+  ChatConfirm,
+  ChatEmpty,
+  ChatError,
+  ChatInput,
+  ChatLog,
+} from "@/components/Chat";
+import {
   useOrderConversation,
   type ConversationMessage,
 } from "@/lib/trpc/use-order-conversation";
@@ -56,30 +67,30 @@ export function OrderConversation({
   }
 
   return (
-    <div className="chat">
-      <div className="chat-log" role="log" aria-live="polite" ref={logRef}>
+    <Chat>
+      <ChatLog role="log" aria-live="polite" ref={logRef}>
         {messages.length === 0 ? (
-          <p className="chat-empty">
+          <ChatEmpty>
             No messages yet. Share any engraving notes or questions below — our
             studio will reply here.
-          </p>
+          </ChatEmpty>
         ) : (
           messages.map((m) => (
-            <div key={m.id} className={`chat-bubble chat-bubble-${m.sender}`}>
-              <span className="chat-author">
+            <ChatBubble key={m.id} sender={m.sender}>
+              <ChatAuthor>
                 {m.sender === "studio" ? "Tailtelier studio" : "You"}
-              </span>
+              </ChatAuthor>
               <p>{m.body}</p>
-            </div>
+            </ChatBubble>
           ))
         )}
-      </div>
+      </ChatLog>
 
-      {error && <p className="chat-error">{error}</p>}
+      {error && <ChatError>{error}</ChatError>}
 
       {canMessage ? (
         <>
-          <form className="chat-input" onSubmit={handleSend}>
+          <ChatInput onSubmit={handleSend}>
             <input
               type="text"
               value={input}
@@ -95,9 +106,9 @@ export function OrderConversation({
             >
               Send
             </Button>
-          </form>
+          </ChatInput>
           {canConfirm && (
-            <div className="chat-confirm">
+            <ChatConfirm>
               <p>Happy with the details? Confirm to start crafting.</p>
               <Button
                 type="button"
@@ -107,15 +118,15 @@ export function OrderConversation({
               >
                 {confirming ? "Confirming…" : "Confirm order"}
               </Button>
-            </div>
+            </ChatConfirm>
           )}
         </>
       ) : (
-        <p className="chat-closed">
+        <ChatClosed>
           Conversation closed — this order is complete. Thank you for choosing
           our studio.
-        </p>
+        </ChatClosed>
       )}
-    </div>
+    </Chat>
   );
 }
