@@ -40,7 +40,7 @@ const COLUMNS = [
       { label: "About", href: "#about" },
       { label: "Reviews", href: "#reviews" },
       { label: "FAQ", href: "#faq" },
-      { label: "Manage Order", href: "#" },
+      { label: "Manage Order", href: "/orders" },
     ],
   },
   {

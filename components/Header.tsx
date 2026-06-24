@@ -35,6 +35,7 @@ const NAV_LINKS = [
   { href: "/#reviews", label: "Reviews" },
   { href: "/#about", label: "About" },
   { href: "/#faq", label: "FAQ" },
+  { href: "/orders", label: "Manage order" },
 ];
 
 const HeaderRoot = styled.header`
