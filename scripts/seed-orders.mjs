@@ -1,10 +1,14 @@
 import { neon } from "@neondatabase/serverless";
 
-// Seed the orders table with a handful of realistic sample orders. Amounts are
-// in the currency's smallest unit (cents), matching how Stripe reports them.
+// Seed the orders table (and each order's confirmation conversation) with a
+// handful of realistic samples. Amounts are in the currency's smallest unit
+// (cents), matching how Stripe reports them.
 //
-// Idempotent: each order uses a deterministic, fake Stripe session id and we
-// ON CONFLICT DO NOTHING on stripe_session_id, so re-running won't duplicate.
+// Idempotent:
+//   - orders use deterministic, fake Stripe session ids and ON CONFLICT DO
+//     NOTHING on stripe_session_id, so re-running won't duplicate them.
+//   - messages are only inserted for an order that currently has none, so
+//     re-runs won't pile up duplicate conversations.
 const sql = neon(process.env.DATABASE_URL);
 
 const orders = [
@@ -134,7 +138,52 @@ const orders = [
   },
 ];
 
+// The confirmation conversation for each order, keyed by Stripe session id.
+// Each message carries a minute offset from the order's `at` anchor so the
+// thread renders in order (messages are sorted by created_at). pending orders
+// have an in-progress thread; confirmed orders have a thread that ends in
+// confirmation; the legacy "paid" orders have no thread.
+const conversations = {
+  cs_test_seed_0001: {
+    at: "2026-06-20T15:00:00Z",
+    messages: [
+      { sender: "studio", min: 0, body: "Hi Amelia! We've received your order for a Pet Collar Tag ✦ Before we start engraving, could you confirm the photo you'd like us to use, plus the name and phone number for the back?" },
+      { sender: "customer", min: 42, body: "Hi! Please use the photo of Biscuit (the golden retriever) I uploaded at checkout. Engrave \"BISCUIT\" with my number 503-555-0142 on the back." },
+      { sender: "studio", min: 55, body: "Perfect, thank you! We'll trace a proof from Biscuit's photo and share it here for your approval shortly." },
+    ],
+  },
+  cs_test_seed_0002: {
+    at: "2026-06-18T09:30:00Z",
+    messages: [
+      { sender: "studio", min: 0, body: "Hi Marcus! Thanks for your order. We'd love to confirm a few details before crafting your necklace, keychain, and collar tag. Which pet photo should we use for each piece?" },
+      { sender: "customer", min: 38, body: "Use the close-up of Mochi for the necklace and keychain. The collar tag should have Mochi's name and my number, 617-555-0188." },
+      { sender: "studio", min: 51, body: "Got it. For the necklace, would you like the included engraved message on the reverse?" },
+      { sender: "customer", min: 70, body: "Yes please — engrave \"Always by my side\" on the back of the necklace." },
+      { sender: "studio", min: 240, body: "Wonderful. Here's the proof for all three pieces — does everything look good to confirm?" },
+      { sender: "customer", min: 305, body: "They look amazing, confirmed! 🐾" },
+      { sender: "studio", min: 312, body: "Thank you, Marcus! Your order is now confirmed and heading into the studio. ✦" },
+    ],
+  },
+  cs_test_seed_0004: {
+    at: "2026-06-19T11:15:00Z",
+    messages: [
+      { sender: "studio", min: 0, body: "Hello Oliver! Thanks for ordering a sterling silver necklace. Could you confirm which photo you'd like us to engrave?" },
+      { sender: "customer", min: 64, body: "Please use the portrait of Luna I uploaded. No message on the reverse, thanks." },
+      { sender: "studio", min: 180, body: "Lovely. Sharing a proof of Luna's portrait now — happy to confirm whenever you're ready." },
+      { sender: "customer", min: 220, body: "Looks perfect, please go ahead!" },
+      { sender: "studio", min: 226, body: "Confirmed — thank you, Oliver! ✦" },
+    ],
+  },
+  cs_test_seed_0005: {
+    at: "2026-06-23T16:45:00Z",
+    messages: [
+      { sender: "studio", min: 0, body: "Hi Hana! We've received your order for two 18k gold-plated keychains. Which photo(s) would you like engraved, and should we add any names? Reply here and we'll prepare your proof." },
+    ],
+  },
+};
+
 let inserted = 0;
+let messagesInserted = 0;
 for (const o of orders) {
   const rows = await sql`
     INSERT INTO orders (
@@ -149,13 +198,48 @@ for (const o of orders) {
     ON CONFLICT (stripe_session_id) DO NOTHING
     RETURNING id
   `;
+
+  // Resolve the order id whether it was just inserted or already existed, so
+  // we can attach its conversation in both cases.
+  let orderId = rows[0]?.id;
   if (rows.length > 0) {
     inserted++;
-    console.log(`inserted ${o.stripeSessionId} -> ${rows[0].id}`);
+    console.log(`inserted order ${o.stripeSessionId} -> ${orderId}`);
   } else {
-    console.log(`skipped ${o.stripeSessionId} (already exists)`);
+    const existing = await sql`
+      SELECT id FROM orders WHERE stripe_session_id = ${o.stripeSessionId} LIMIT 1
+    `;
+    orderId = existing[0]?.id;
+    console.log(`skipped order ${o.stripeSessionId} (already exists)`);
   }
+
+  const convo = conversations[o.stripeSessionId];
+  if (!orderId || !convo) continue;
+
+  // Only seed messages if this order has none, so re-runs don't duplicate.
+  const [{ n }] = await sql`
+    SELECT count(*)::int AS n FROM order_messages WHERE order_id = ${orderId}
+  `;
+  if (n > 0) {
+    console.log(`  skipped messages (order already has ${n})`);
+    continue;
+  }
+
+  const base = new Date(convo.at).getTime();
+  for (const m of convo.messages) {
+    const createdAt = new Date(base + m.min * 60_000).toISOString();
+    await sql`
+      INSERT INTO order_messages (order_id, sender, body, created_at)
+      VALUES (${orderId}, ${m.sender}, ${m.body}, ${createdAt})
+    `;
+    messagesInserted++;
+  }
+  console.log(`  seeded ${convo.messages.length} message(s)`);
 }
 
-const total = await sql`SELECT count(*)::int AS n FROM orders`;
-console.log(`\nSeed complete. Inserted ${inserted} new order(s). orders table now has ${total[0].n} row(s).`);
+const [{ n: orderCount }] = await sql`SELECT count(*)::int AS n FROM orders`;
+const [{ n: msgCount }] = await sql`SELECT count(*)::int AS n FROM order_messages`;
+console.log(
+  `\nSeed complete. Inserted ${inserted} new order(s) and ${messagesInserted} new message(s).` +
+    ` orders=${orderCount} row(s), order_messages=${msgCount} row(s).`
+);
