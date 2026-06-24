@@ -5,6 +5,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Reveal } from "@/components/Reveal";
 import { CartProvider } from "@/components/CartContext";
+import { EmotionRegistry } from "@/components/EmotionRegistry";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -40,17 +41,19 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${fraunces.variable} ${inter.variable}`}>
       <body>
-        <CartProvider>
-          <div className="announce">
-            <span>
-              ✦ Free engraving &amp; worldwide shipping on every keepsake ✦
-            </span>
-          </div>
-          <Header />
-          {children}
-          <Footer />
-          <Reveal />
-        </CartProvider>
+        <EmotionRegistry>
+          <CartProvider>
+            <div className="announce">
+              <span>
+                ✦ Free engraving &amp; worldwide shipping on every keepsake ✦
+              </span>
+            </div>
+            <Header />
+            {children}
+            <Footer />
+            <Reveal />
+          </CartProvider>
+        </EmotionRegistry>
       </body>
     </html>
   );
