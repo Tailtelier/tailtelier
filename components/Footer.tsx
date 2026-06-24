@@ -153,7 +153,7 @@ export function Footer() {
       <Grid>
         <Brand>
           <BrandLink href="#top">
-            <Logo height={38} />
+            <Logo height={42} />
           </BrandLink>
           <p>
             Handcrafted pet keepsakes, engraved in solid metal and made to be
