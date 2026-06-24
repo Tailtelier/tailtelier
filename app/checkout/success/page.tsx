@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { ActionRow } from "@/components/ActionRow";
 import { ButtonLink } from "@/components/Button";
 import { CartEmpty } from "@/components/Cart";
 import { ClearCart } from "@/components/ClearCart";
@@ -62,7 +63,7 @@ export default async function SuccessPage({
               {email ? ` · Receipt sent to ${email}` : ""}
             </p>
           )}
-          <div className="success-actions">
+          <ActionRow>
             {orderId && (
               <ButtonLink href={`/orders/${orderId}`} variant="primary">
                 View your order
@@ -74,7 +75,7 @@ export default async function SuccessPage({
             >
               Back to the shop
             </ButtonLink>
-          </div>
+          </ActionRow>
         </CartEmpty>
       </Section>
     </main>
