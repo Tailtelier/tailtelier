@@ -53,38 +53,14 @@ a { color: inherit; text-decoration: none; }
 
 /* The header owns its own styling via Emotion (components/Header.tsx). */
 
-/* Hero art */
-.medallion {
-  position: relative; width: 340px; height: 340px; border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, #fffaf2, #efe6d6 70%, #e3d6bf);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  box-shadow: var(--shadow), inset 0 2px 6px rgba(255,255,255,0.7), inset 0 -10px 30px rgba(138,109,63,0.15);
-}
-.medallion-inner { width: 200px; height: 200px; color: var(--gold-deep); display: flex; align-items: center; justify-content: center; }
-.medallion-tag {
-  position: absolute; bottom: 40px; font-size: 0.72rem; letter-spacing: 0.16em;
-  text-transform: uppercase; color: var(--gold-deep); font-weight: 600;
-}
+/* The hero owns its own styling via Emotion (components/Hero.tsx); the
+   product-detail medallion is a self-contained styled component
+   (components/Medallion.tsx). */
 
 /* ===== Shop ===== */
-.product-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
-.product-card {
-  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 22px; transition: transform .2s ease, box-shadow .2s ease;
-}
-.product-card:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
-.product-img {
-  aspect-ratio: 1; border-radius: 14px; margin-bottom: 18px;
-  background: radial-gradient(circle at 35% 30%, #fffaf2, #ece2d2);
-  display: flex; align-items: center; justify-content: center; color: var(--gold-deep);
-}
-.product-img svg { width: 56%; height: 56%; }
-.product-card h3 { font-size: 1.22rem; margin-bottom: 6px; }
-.product-card p { font-size: 0.9rem; color: var(--ink-soft); margin-bottom: 16px; min-height: 40px; }
-.product-meta { display: flex; align-items: center; justify-content: space-between; }
-.price { font-family: var(--serif); font-weight: 600; font-size: 1.05rem; }
-.link-arrow { font-size: 0.88rem; font-weight: 600; color: var(--gold-deep); }
-.link-arrow:hover { color: var(--ink); }
+/* The product card grid is a shared styled component, reused by the home-page
+   collection, the shop index, and the product-detail "More keepsakes" band —
+   see components/ProductCard.tsx (ProductGrid + ProductCard). */
 
 /* The Feature section owns its own styling via Emotion (components/Feature.tsx). */
 
@@ -92,20 +68,7 @@ a { color: inherit; text-decoration: none; }
 
 /* Reviews styles itself via Emotion (components/Reviews.tsx). */
 
-/* ===== About ===== */
-.about-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 60px; align-items: center; }
-.about-copy h2 { font-size: clamp(2rem, 3.6vw, 2.75rem); margin-bottom: 20px; }
-.about-copy p { color: var(--ink-soft); margin-bottom: 16px; max-width: 520px; }
-.about-stats { display: flex; gap: 40px; margin-top: 28px; }
-.about-stats strong { display: block; font-family: var(--serif); font-size: 1.9rem; color: var(--gold-deep); }
-.about-stats span { font-size: 0.85rem; color: var(--ink-soft); }
-.about-art { display: flex; justify-content: center; }
-.quote-card {
-  background: var(--ink); color: var(--bg); border-radius: var(--radius-lg);
-  padding: 44px 38px; max-width: 360px; box-shadow: var(--shadow);
-}
-.quote-card p { font-family: var(--serif); font-size: 1.5rem; line-height: 1.3; margin-bottom: 18px; }
-.quote-card span { font-size: 0.88rem; color: var(--steel); }
+/* The About section owns its own styling via Emotion (components/About.tsx). */
 
 /* The FAQ section owns its own styling via Emotion (components/Faq.tsx). */
 
@@ -129,20 +92,8 @@ a { color: inherit; text-decoration: none; }
 
 /* ===== Product detail ===== */
 .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
-.detail-art {
-  position: sticky; top: 96px; display: flex; flex-direction: column;
-  align-items: center; gap: 18px;
-  background: var(--bg-soft); border: 1px solid var(--line);
-  border-radius: var(--radius-lg); padding: 56px 32px;
-}
-.detail-medallion {
-  width: 300px; height: 300px; border-radius: 50%; color: var(--gold-deep);
-  background: radial-gradient(circle at 32% 28%, #fffaf2, #efe6d6 70%, #e3d6bf);
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: var(--shadow), inset 0 2px 6px rgba(255,255,255,0.7);
-}
-.detail-medallion svg { width: 55%; height: 55%; }
-.detail-art .medallion-tag { position: static; }
+/* The medallion that fills the left column is a self-contained styled
+   component — see components/Medallion.tsx. */
 .detail-info h1 { font-size: clamp(2rem, 4vw, 3rem); margin: 6px 0 10px; }
 .detail-tagline { font-size: 1.15rem; color: var(--ink-soft); margin-bottom: 16px; }
 .detail-price { font-family: var(--serif); font-size: 1.2rem; margin-bottom: 24px; }
@@ -223,23 +174,14 @@ a { color: inherit; text-decoration: none; }
 /* ===== Responsive ===== */
 @media (max-width: 900px) {
   /* .order-grid is responsive within components/OrderDetailLayout.tsx. */
-  .about-grid, .detail-grid { grid-template-columns: 1fr; gap: 40px; }
-  .detail-art { position: static; }
+  .detail-grid { grid-template-columns: 1fr; gap: 40px; }
   /* The Hero, Feature, and ValueStrip own their responsive styling via Emotion
-     (components/Hero.tsx, components/Feature.tsx, components/ValueStrip.tsx). */
-  .product-grid { grid-template-columns: repeat(2, 1fr); }
-  .about-art { order: -1; }
+     (components/Hero.tsx, components/Feature.tsx, components/ValueStrip.tsx).
+     The product grid and medallion carry their own responsive rules
+     (components/ProductCard.tsx, components/Medallion.tsx). */
 }
 
 @media (max-width: 640px) {
   /* The header's responsive nav is handled in components/Header.tsx. */
-  .medallion { width: 280px; height: 280px; }
-  /* Keep the medallion and its frame from forcing the single-column grid
-     wider than the viewport (which pushed the copy off the right edge). */
-  .detail-art { padding: 40px 24px; }
-  .detail-medallion { width: min(300px, 70vw); height: min(300px, 70vw); }
-  .product-grid { grid-template-columns: 1fr; }
-  .about-stats { gap: 24px; flex-wrap: wrap; }
   .signup { flex-direction: column; }
-  .product-card p { min-height: auto; }
 }
