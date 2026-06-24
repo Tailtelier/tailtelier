@@ -1,6 +1,64 @@
 "use client";
 
+import styled from "@emotion/styled";
 import { useState } from "react";
+
+/**
+ * Design tokens, inlined so this component (rendered inside the self-contained
+ * CtaBand) does not depend on the `:root` custom properties declared in
+ * globals.css. The font stack references the next/font CSS variable set on the
+ * <html> element by app/layout.tsx.
+ */
+const token = {
+  bg: "#f7f3ec",
+  gold: "#b08d57",
+  sans: "var(--font-inter), system-ui, sans-serif",
+};
+
+const Form = styled.form`
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  max-width: 480px;
+  margin: 0 auto;
+`;
+
+const Input = styled.input`
+  flex: 1;
+  padding: 14px 18px;
+  border-radius: 999px;
+  border: 1px solid #5a5042;
+  background: rgba(255, 255, 255, 0.06);
+  color: ${token.bg};
+  font-size: 0.95rem;
+  font-family: ${token.sans};
+
+  &::placeholder {
+    color: #9b9180;
+  }
+`;
+
+const SubmitButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: ${token.sans};
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 13px 26px;
+  border-radius: 999px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  background: ${token.gold};
+  color: #1d1914;
+  transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    background: #c29a63;
+  }
+`;
 
 export function Newsletter() {
   const [email, setEmail] = useState("");
@@ -15,8 +73,8 @@ export function Newsletter() {
   }
 
   return (
-    <form className="signup" onSubmit={handleSubmit}>
-      <input
+    <Form onSubmit={handleSubmit}>
+      <Input
         type="email"
         placeholder="you@email.com"
         aria-label="Email address"
@@ -24,9 +82,9 @@ export function Newsletter() {
         onChange={(e) => setEmail(e.target.value)}
         required
       />
-      <button type="submit" className="btn btn-primary" disabled={sent}>
+      <SubmitButton type="submit" disabled={sent}>
         {sent ? "Check your inbox ✓" : "Claim my Polaroid"}
-      </button>
-    </form>
+      </SubmitButton>
+    </Form>
   );
 }
