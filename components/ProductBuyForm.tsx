@@ -1,7 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/Button";
+import {
+  BuyCta,
+  BuyField,
+  BuyFields,
+  BuyLabel,
+  MetalChip,
+  MetalOptions,
+  UploadDropzone,
+  UploadHint,
+} from "@/components/BuyForm";
 import { useCart } from "./CartContext";
 
 export function ProductBuyForm({
@@ -28,42 +37,41 @@ export function ProductBuyForm({
   }
 
   return (
-    <form className="buy" onSubmit={handleSubmit}>
-      <div className="buy-field">
-        <span className="buy-label">Choose your metal</span>
-        <div className="metal-options">
+    <BuyFields onSubmit={handleSubmit}>
+      <BuyField>
+        <BuyLabel>Choose your metal</BuyLabel>
+        <MetalOptions>
           {metals.map((m) => (
-            <button
+            <MetalChip
               type="button"
               key={m}
-              className={`metal-chip${metal === m ? " selected" : ""}`}
               onClick={() => setMetal(m)}
               aria-pressed={metal === m}
             >
               {m}
-            </button>
+            </MetalChip>
           ))}
-        </div>
-      </div>
+        </MetalOptions>
+      </BuyField>
 
-      <div className="buy-field">
-        <span className="buy-label">Upload your pet&apos;s photo</span>
-        <label className="upload">
+      <BuyField>
+        <BuyLabel>Upload your pet&apos;s photo</BuyLabel>
+        <UploadDropzone>
           <input
             type="file"
             accept="image/*"
             onChange={(e) => setFileName(e.target.files?.[0]?.name ?? null)}
           />
           <span>{fileName ? `✓ ${fileName}` : "Choose a photo…"}</span>
-        </label>
-        <p className="upload-hint">
+        </UploadDropzone>
+        <UploadHint>
           Any clear photo works — our team reviews every order.
-        </p>
-      </div>
+        </UploadHint>
+      </BuyField>
 
-      <Button type="submit" variant="primary" size="lg" className="buy-cta">
+      <BuyCta type="submit" variant="primary" size="lg">
         {added ? "Added to cart ✓" : `Add to cart — $${price}`}
-      </Button>
-    </form>
+      </BuyCta>
+    </BuyFields>
   );
 }
