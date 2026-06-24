@@ -1,4 +1,5 @@
 import {
+  index,
   integer,
   jsonb,
   pgTable,
@@ -50,3 +51,28 @@ export const orders = pgTable("orders", {
 
 export type Order = typeof orders.$inferSelect;
 export type NewOrder = typeof orders.$inferInsert;
+
+// Who authored a message in an order's confirmation conversation.
+export type MessageSender = "customer" | "studio";
+
+// Messages exchanged between the customer and the studio while a pending order
+// is being confirmed. The thread is closed (read-only) once the order moves to
+// the "confirmed" status.
+export const orderMessages = pgTable(
+  "order_messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    sender: text("sender").$type<MessageSender>().notNull(),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [index("order_messages_order_id_idx").on(table.orderId)]
+);
+
+export type OrderMessage = typeof orderMessages.$inferSelect;
+export type NewOrderMessage = typeof orderMessages.$inferInsert;

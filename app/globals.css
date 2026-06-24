@@ -392,13 +392,75 @@ a { color: inherit; text-decoration: none; }
 .buy-cta { width: 100%; margin-top: 4px; }
 .related { background: var(--bg-soft); border-top: 1px solid var(--line); }
 
+/* ===== Order page ===== */
+.order-page { max-width: 980px; }
+.order-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 20px; flex-wrap: wrap; margin: 12px 0 32px;
+}
+.order-meta { color: var(--ink-soft); font-size: 0.92rem; margin-top: 6px; }
+.order-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 32px; align-items: start; }
+.order-summary {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 24px; box-shadow: var(--shadow-sm);
+}
+.order-summary h2, .order-conversation h2 { font-size: 1.3rem; margin-bottom: 14px; }
+.order-items { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.order-items li { display: flex; justify-content: space-between; gap: 12px; font-size: 0.95rem; }
+.order-total {
+  display: flex; justify-content: space-between; margin-top: 18px; padding-top: 16px;
+  border-top: 1px solid var(--line); font-family: var(--serif); font-size: 1.1rem;
+}
+.order-ship { color: var(--ink-soft); font-size: 0.9rem; margin-top: 12px; }
+
+/* Status badge */
+.order-status {
+  display: inline-flex; align-items: center; padding: 8px 16px; border-radius: 999px;
+  font-size: 0.82rem; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap;
+  border: 1px solid transparent;
+}
+.order-status-pending { background: #faf0dc; color: var(--gold-deep); border-color: #ecd8b4; }
+.order-status-confirmed { background: #e4f1e6; color: #2f6b3c; border-color: #c4e2c9; }
+.order-status-neutral { background: var(--bg); color: var(--ink-soft); border-color: var(--line); }
+
+/* ===== Conversation / chat ===== */
+.chat {
+  display: flex; flex-direction: column; gap: 14px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 18px; box-shadow: var(--shadow-sm);
+}
+.chat-log {
+  display: flex; flex-direction: column; gap: 12px;
+  max-height: 380px; min-height: 160px; overflow-y: auto; padding-right: 4px;
+}
+.chat-empty { color: var(--ink-soft); font-size: 0.92rem; text-align: center; margin: auto 0; }
+.chat-bubble { max-width: 78%; padding: 10px 14px; border-radius: 16px; font-size: 0.95rem; }
+.chat-bubble p { margin: 0; }
+.chat-author { display: block; font-size: 0.72rem; font-weight: 600; opacity: 0.7; margin-bottom: 3px; }
+.chat-bubble-customer { align-self: flex-end; background: var(--ink); color: var(--bg-soft); border-bottom-right-radius: 4px; }
+.chat-bubble-studio { align-self: flex-start; background: var(--bg); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.chat-input { display: flex; gap: 10px; }
+.chat-input input {
+  flex: 1; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px;
+  font-family: var(--sans); font-size: 0.95rem; background: var(--bg-soft); color: var(--ink);
+}
+.chat-input input:focus { outline: none; border-color: var(--gold); }
+.chat-confirm {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  flex-wrap: wrap; padding-top: 14px; border-top: 1px solid var(--line);
+}
+.chat-confirm p { color: var(--ink-soft); font-size: 0.9rem; }
+.chat-closed { color: var(--ink-soft); font-size: 0.92rem; text-align: center; padding: 8px 0; }
+.chat-error { color: #b3392f; font-size: 0.88rem; }
+.success-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
 /* ===== Reveal animation ===== */
 [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity .5s ease, transform .5s ease; }
 [data-reveal].is-visible { opacity: 1; transform: none; }
 
 /* ===== Responsive ===== */
 @media (max-width: 900px) {
-  .hero-grid, .feature-grid, .about-grid, .faq-wrap, .detail-grid, .cart-grid { grid-template-columns: 1fr; gap: 40px; }
+  .hero-grid, .feature-grid, .about-grid, .faq-wrap, .detail-grid, .cart-grid, .order-grid { grid-template-columns: 1fr; gap: 40px; }
   .detail-art { position: static; }
   .cart-summary { position: static; }
   /* Mobile hero: portrait photo as a full-bleed background with the copy

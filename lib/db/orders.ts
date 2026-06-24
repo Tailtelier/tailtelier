@@ -1,6 +1,7 @@
 import type Stripe from "stripe";
+import { and, eq } from "drizzle-orm";
 import { getDb } from "./index";
-import { orders, type NewOrder, type OrderItem } from "./schema";
+import { orders, type NewOrder, type Order, type OrderItem } from "./schema";
 import { env } from "@/lib/env";
 import { sendEmail } from "@/lib/email";
 import { OrderConfirmationEmail } from "@/lib/emails/order-confirmation";
@@ -43,7 +44,9 @@ export async function recordOrderFromSession(
         ? session.payment_intent
         : (session.payment_intent?.id ?? null),
     email: session.customer_details?.email ?? null,
-    status: "paid",
+    // New orders await the customer's confirmation of engraving details before
+    // we begin crafting. The customer confirms via the order page conversation.
+    status: "pending",
     amountTotal: session.amount_total ?? null,
     currency: session.currency ?? null,
     items,
@@ -108,4 +111,42 @@ export async function recordOrderFromSession(
       }),
     });
   }
+}
+
+// Fetch a single order by its UUID. The UUID doubles as an unguessable
+// capability token for the customer-facing order page, so no other auth is
+// required to view it. Returns null when not found.
+export async function getOrderById(id: string): Promise<Order | null> {
+  const rows = await getDb()
+    .select()
+    .from(orders)
+    .where(eq(orders.id, id))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+// Look up the order recorded for a given Stripe Checkout Session. Used by the
+// success page to link the customer to their order page. Returns null when the
+// webhook has not yet recorded the order (or there is no database).
+export async function getOrderBySessionId(
+  stripeSessionId: string
+): Promise<Order | null> {
+  const rows = await getDb()
+    .select()
+    .from(orders)
+    .where(eq(orders.stripeSessionId, stripeSessionId))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+// Move a pending order to "confirmed". Guarded so the transition only applies
+// to orders that are still pending — returns the updated order, or null if the
+// order does not exist or was not in the pending state.
+export async function confirmOrder(id: string): Promise<Order | null> {
+  const rows = await getDb()
+    .update(orders)
+    .set({ status: "confirmed" })
+    .where(and(eq(orders.id, id), eq(orders.status, "pending")))
+    .returning();
+  return rows[0] ?? null;
 }
