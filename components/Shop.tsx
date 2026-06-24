@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { ButtonLink } from "@/components/Button";
 import { products } from "@/lib/products";
 import { Section, SectionHead, SectionSub } from "@/components/Section";
 import { Eyebrow } from "@/components/Eyebrow";
+import { ProductGrid, ProductCard } from "@/components/ProductCard";
 
 export function Shop() {
   return (
@@ -15,24 +15,11 @@ export function Shop() {
             Choose a piece, upload a photo, and we&apos;ll handcraft the rest.
           </SectionSub>
         </SectionHead>
-        <div className="product-grid">
+        <ProductGrid>
           {products.map((p) => (
-            <Link
-              className="product-card"
-              key={p.slug}
-              href={`/shop/${p.slug}`}
-              data-reveal
-            >
-              <div className="product-img">{p.icon}</div>
-              <h3>{p.name}</h3>
-              <p>{p.tagline}</p>
-              <div className="product-meta">
-                <span className="price">from ${p.priceFrom}</span>
-                <span className="link-arrow">Customize →</span>
-              </div>
-            </Link>
+            <ProductCard key={p.slug} product={p} />
           ))}
-        </div>
+        </ProductGrid>
         <div className="shop-all">
           <ButtonLink href="/shop" variant="ghost">
             View all keepsakes

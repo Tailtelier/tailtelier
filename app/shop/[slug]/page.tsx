@@ -6,6 +6,8 @@ import { ProductBuyForm } from "@/components/ProductBuyForm";
 import { Section, SectionHead } from "@/components/Section";
 import { Eyebrow } from "@/components/Eyebrow";
 import { RelatedSection } from "@/components/ProductSections";
+import { Medallion } from "@/components/Medallion";
+import { ProductGrid, ProductCard } from "@/components/ProductCard";
 
 type Params = { slug: string };
 
@@ -51,10 +53,7 @@ export default async function ProductPage({
           </nav>
 
           <div className="detail-grid">
-            <div className="detail-art" aria-hidden="true">
-              <div className="detail-medallion">{product.icon}</div>
-              <span className="medallion-tag">Engraved &amp; hand-finished</span>
-            </div>
+            <Medallion icon={product.icon} tag="Engraved & hand-finished" />
 
             <div className="detail-info">
               <Eyebrow>Tailtelier keepsake</Eyebrow>
@@ -93,24 +92,11 @@ export default async function ProductPage({
             <Eyebrow>Keep exploring</Eyebrow>
             <h2>More keepsakes</h2>
           </SectionHead>
-          <div className="product-grid">
+          <ProductGrid>
             {related.map((p) => (
-              <Link
-                className="product-card"
-                key={p.slug}
-                href={`/shop/${p.slug}`}
-                data-reveal
-              >
-                <div className="product-img">{p.icon}</div>
-                <h3>{p.name}</h3>
-                <p>{p.tagline}</p>
-                <div className="product-meta">
-                  <span className="price">from ${p.priceFrom}</span>
-                  <span className="link-arrow">Customize →</span>
-                </div>
-              </Link>
+              <ProductCard key={p.slug} product={p} />
             ))}
-          </div>
+          </ProductGrid>
         </div>
       </RelatedSection>
     </main>
