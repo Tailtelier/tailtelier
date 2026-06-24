@@ -1,6 +1,7 @@
 "use client";
 
 import styled from "@emotion/styled";
+import { revealStyles } from "@/components/Reveal";
 
 /**
  * Design tokens, inlined so this component is fully self-contained and does
@@ -120,23 +121,12 @@ const Grid = styled.div`
 `;
 
 const Review = styled.blockquote`
+  ${revealStyles}
   background: ${token.card};
   border: 1px solid ${token.line};
   border-radius: ${token.radius};
   padding: 28px;
   box-shadow: ${token.shadowSm};
-
-  /* Reveal-on-scroll: the shared <Reveal> IntersectionObserver toggles the
-     .is-visible class. Styles are inlined here so the animation does not
-     depend on the global [data-reveal] rules in globals.css. */
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.5s ease, transform 0.5s ease;
-
-  &.is-visible {
-    opacity: 1;
-    transform: none;
-  }
 `;
 
 const ReviewStars = styled(Stars)`

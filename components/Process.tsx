@@ -1,6 +1,7 @@
 "use client";
 
 import styled from "@emotion/styled";
+import { revealStyles } from "@/components/Reveal";
 
 /**
  * Design tokens, inlined so this component is fully self-contained and does
@@ -100,6 +101,7 @@ const Steps = styled.ol`
 `;
 
 const Step = styled.li`
+  ${revealStyles}
   position: relative;
   padding-top: 8px;
 

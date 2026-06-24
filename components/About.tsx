@@ -1,6 +1,7 @@
 "use client";
 
 import styled from "@emotion/styled";
+import { revealStyles } from "@/components/Reveal";
 
 /**
  * Design tokens, inlined so this component is fully self-contained and does
@@ -53,7 +54,9 @@ const Grid = styled.div`
   }
 `;
 
-const Copy = styled.div``;
+const Copy = styled.div`
+  ${revealStyles}
+`;
 
 const Eyebrow = styled.p`
   font-family: ${token.sans};

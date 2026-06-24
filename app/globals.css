@@ -167,9 +167,10 @@ a { color: inherit; text-decoration: none; }
 .chat-error { color: #b3392f; font-size: 0.88rem; }
 .success-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 
-/* ===== Reveal animation ===== */
-[data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity .5s ease, transform .5s ease; }
-[data-reveal].is-visible { opacity: 1; transform: none; }
+/* The reveal-on-scroll animation owns its styling via Emotion: the shared
+   `revealStyles` fragment in components/Reveal.tsx, interpolated into each
+   styled section that carries the `data-reveal` attribute. The <Reveal>
+   IntersectionObserver toggles the `is-visible` class as elements scroll in. */
 
 /* ===== Responsive ===== */
 @media (max-width: 900px) {

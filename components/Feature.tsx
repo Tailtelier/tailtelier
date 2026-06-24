@@ -1,6 +1,7 @@
 "use client";
 
 import styled from "@emotion/styled";
+import { revealStyles } from "@/components/Reveal";
 
 /**
  * Design tokens, inlined so this component is fully self-contained and does
@@ -75,6 +76,7 @@ const Circle = styled.div`
 `;
 
 const Copy = styled.div`
+  ${revealStyles}
   font-family: ${token.sans};
 `;
 

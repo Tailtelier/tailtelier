@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import styled from "@emotion/styled";
+import { revealStyles } from "@/components/Reveal";
 import type { Product } from "@/lib/products";
 
 /**
@@ -47,11 +48,15 @@ export const ProductGrid = styled.div`
 `;
 
 const Card = styled(Link)`
+  ${revealStyles}
   background: ${token.bg};
   border: 1px solid ${token.line};
   border-radius: ${token.radius};
   padding: 22px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  /* Fold the reveal's opacity fade into the card's own transition so the
+     hover lift stays snappy (0.2s) while the entrance still fades over 0.5s.
+     This overrides the transition from revealStyles above. */
+  transition: opacity 0.5s ease, transform 0.2s ease, box-shadow 0.2s ease;
 
   &:hover {
     transform: translateY(-6px);
