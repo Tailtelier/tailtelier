@@ -20,7 +20,25 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  /* Opt into a light scrollbar so the gutter track inherits the warm cream
+     theme instead of rendering as a default grey/white strip down the edge. */
+  color-scheme: light;
+  /* thumb / track — keeps the gutter visually part of the page (Firefox). */
+  scrollbar-color: var(--line) var(--bg);
+}
+
+/* WebKit/Blink: blend the scrollbar track into the page background so the
+   gutter no longer reads as an empty foreign-colored strip taking up space. */
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border: 3px solid var(--bg);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--steel); }
 
 body {
   font-family: var(--sans);
