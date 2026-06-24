@@ -98,13 +98,6 @@ const BrandLink = styled.a`
   color: ${token.ink};
 `;
 
-const BrandName = styled.span`
-  font-family: ${token.serif};
-  font-weight: 700;
-  font-size: 1.32rem;
-  letter-spacing: -0.02em;
-`;
-
 const Column = styled.div`
   h4 {
     font-family: ${token.sans};
@@ -160,8 +153,7 @@ export function Footer() {
       <Grid>
         <Brand>
           <BrandLink href="#top">
-            <Logo size={26} />
-            <BrandName>Tailtelier</BrandName>
+            <Logo height={44} />
           </BrandLink>
           <p>
             Handcrafted pet keepsakes, engraved in solid metal and made to be

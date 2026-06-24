@@ -1,20 +1,18 @@
-export function Logo({ size = 28 }: { size?: number }) {
+import Image from "next/image";
+
+import logo from "@/public/logo.png";
+
+// The Tailtelier wordmark. The source asset already includes the brand name and
+// "Handcrafted Pet Keepsakes" tagline, so it stands alone — callers no longer
+// pair it with a separate text wordmark. `height` controls the rendered size;
+// width scales automatically to preserve the artwork's aspect ratio.
+export function Logo({ height = 30 }: { height?: number }) {
   return (
-    <svg
-      className="brand-mark"
-      width={size}
-      height={size}
-      viewBox="0 0 32 32"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M16 28c6 0 10-4 10-9 0-4-3-7-6-7-2 0-3 1-4 1s-2-1-4-1c-3 0-6 3-6 7 0 5 4 9 10 9z"
-        fill="currentColor"
-      />
-      <circle cx="9" cy="9" r="2.4" fill="currentColor" />
-      <circle cx="16" cy="6.5" r="2.6" fill="currentColor" />
-      <circle cx="23" cy="9" r="2.4" fill="currentColor" />
-    </svg>
+    <Image
+      src={logo}
+      alt="Tailtelier — Handcrafted Pet Keepsakes"
+      priority
+      style={{ height, width: "auto" }}
+    />
   );
 }
