@@ -182,7 +182,7 @@ export function Footer() {
         ))}
       </Grid>
       <Bottom>
-        <span>© 2026 Tailtelier. Made by hand, with love.</span>
+        <span>© 2026 Tailtelier. Made by hand, with ❤️ in Los Angeles.</span>
         <Legal>
           <a href="#">Privacy</a>
           <a href="#">Terms</a>
