@@ -1,39 +1,22 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { TRPCClientError } from "@trpc/client";
 import { useCart } from "@/components/CartContext";
-import { trpc } from "@/lib/trpc/client";
+import { useCheckout } from "@/lib/trpc/use-checkout";
 
 export default function CartPage() {
   const { items, subtotal, count, setQty, removeItem, clear } = useCart();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { checkout, loading, error } = useCheckout();
 
-  async function handleCheckout() {
-    setLoading(true);
-    setError(null);
-    try {
-      // Fully typed call: the input is checked against the server's Zod schema
-      // at compile time, and `url` is known to be a string on success.
-      const { url } = await trpc.checkout.create.mutate({
-        items: items.map((i) => ({
-          slug: i.slug,
-          metal: i.metal,
-          qty: i.qty,
-          photo: i.photo,
-        })),
-      });
-      window.location.href = url; // redirect to Stripe-hosted checkout
-    } catch (err) {
-      // TRPCClientError carries the server's message (and `data.zodError` with
-      // per-field validation details when the payload was rejected).
-      const message =
-        err instanceof TRPCClientError ? err.message : "Could not start checkout.";
-      setError(message);
-      setLoading(false);
-    }
+  function handleCheckout() {
+    checkout({
+      items: items.map((i) => ({
+        slug: i.slug,
+        metal: i.metal,
+        qty: i.qty,
+        photo: i.photo,
+      })),
+    });
   }
 
   return (
