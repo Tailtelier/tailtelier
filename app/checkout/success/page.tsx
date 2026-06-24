@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Stripe from "stripe";
+import { CartEmpty } from "@/components/Cart";
 import { ClearCart } from "@/components/ClearCart";
 import { getOrderBySessionId } from "@/lib/db/orders";
 import { env } from "@/lib/env";
@@ -46,7 +47,7 @@ export default async function SuccessPage({
     <main>
       <ClearCart />
       <section className="section">
-        <div className="container cart-empty">
+        <CartEmpty className="container">
           <p className="eyebrow">Order confirmed</p>
           <h1>Thank you ✦</h1>
           <p>
@@ -72,7 +73,7 @@ export default async function SuccessPage({
               Back to the shop
             </Link>
           </div>
-        </div>
+        </CartEmpty>
       </section>
     </main>
   );

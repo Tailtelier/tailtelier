@@ -2,6 +2,24 @@
 
 import Link from "next/link";
 import { useCart } from "@/components/CartContext";
+import {
+  CartCheckout,
+  CartClear,
+  CartEmpty,
+  CartError,
+  CartGrid,
+  CartItem,
+  CartItemMain,
+  CartItemMeta,
+  CartItemPhoto,
+  CartItemPrice,
+  CartItems,
+  CartQty,
+  CartRemove,
+  CartSummary,
+  SummaryRow,
+  SummaryTotal,
+} from "@/components/Cart";
 import { useCheckout } from "@/lib/trpc/use-checkout";
 
 export default function CartPage() {
@@ -37,33 +55,30 @@ export default function CartPage() {
           </div>
 
           {count === 0 ? (
-            <div className="cart-empty">
+            <CartEmpty>
               <p>Your cart is empty — let&apos;s make something to remember.</p>
               <Link href="/shop" className="btn btn-primary">
                 Browse keepsakes
               </Link>
-            </div>
+            </CartEmpty>
           ) : (
-            <div className="cart-grid">
-              <ul className="cart-items">
+            <CartGrid>
+              <CartItems>
                 {items.map((item) => (
-                  <li className="cart-item" key={item.id}>
-                    <div className="cart-item-main">
+                  <CartItem key={item.id}>
+                    <CartItemMain>
                       <h3>
                         <Link href={`/shop/${item.slug}`}>{item.name}</Link>
                       </h3>
-                      <p className="cart-item-meta">{item.metal}</p>
+                      <CartItemMeta>{item.metal}</CartItemMeta>
                       {item.photo && (
-                        <p className="cart-item-photo">Photo: {item.photo}</p>
+                        <CartItemPhoto>Photo: {item.photo}</CartItemPhoto>
                       )}
-                      <button
-                        className="cart-remove"
-                        onClick={() => removeItem(item.id)}
-                      >
+                      <CartRemove onClick={() => removeItem(item.id)}>
                         Remove
-                      </button>
-                    </div>
-                    <div className="cart-qty">
+                      </CartRemove>
+                    </CartItemMain>
+                    <CartQty>
                       <button
                         aria-label="Decrease quantity"
                         onClick={() => setQty(item.id, item.qty - 1)}
@@ -77,41 +92,39 @@ export default function CartPage() {
                       >
                         +
                       </button>
-                    </div>
-                    <div className="cart-item-price">
-                      ${item.price * item.qty}
-                    </div>
-                  </li>
+                    </CartQty>
+                    <CartItemPrice>${item.price * item.qty}</CartItemPrice>
+                  </CartItem>
                 ))}
-              </ul>
+              </CartItems>
 
-              <aside className="cart-summary">
+              <CartSummary>
                 <h3>Order summary</h3>
-                <div className="summary-row">
+                <SummaryRow>
                   <span>Subtotal ({count} items)</span>
                   <span>${subtotal}</span>
-                </div>
-                <div className="summary-row">
+                </SummaryRow>
+                <SummaryRow>
                   <span>Shipping</span>
                   <span>Free</span>
-                </div>
-                <div className="summary-row summary-total">
+                </SummaryRow>
+                <SummaryTotal>
                   <span>Total</span>
                   <span>${subtotal}</span>
-                </div>
-                <button
-                  className="btn btn-primary btn-lg cart-checkout"
+                </SummaryTotal>
+                <CartCheckout
+                  className="btn btn-primary btn-lg"
                   onClick={handleCheckout}
                   disabled={loading}
                 >
                   {loading ? "Redirecting…" : "Checkout"}
-                </button>
-                {error && <p className="cart-error">{error}</p>}
-                <button className="cart-clear" onClick={clear} disabled={loading}>
+                </CartCheckout>
+                {error && <CartError>{error}</CartError>}
+                <CartClear onClick={clear} disabled={loading}>
                   Clear cart
-                </button>
-              </aside>
-            </div>
+                </CartClear>
+              </CartSummary>
+            </CartGrid>
           )}
         </div>
       </section>
