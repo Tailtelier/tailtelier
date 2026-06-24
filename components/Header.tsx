@@ -199,7 +199,7 @@ export function Header() {
     <HeaderRoot id="top">
       <Nav>
         <Brand href="/" aria-label="Tailtelier home">
-          <Logo height={34} />
+          <Logo height={44} />
         </Brand>
         <NavLinks data-open={open}>
           {NAV_LINKS.map((link) => (
