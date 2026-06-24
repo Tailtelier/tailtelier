@@ -76,9 +76,7 @@ a { color: inherit; text-decoration: none; }
   padding: 9px 16px;
 }
 
-/* The header owns its own styling via Emotion (components/Header.tsx).
-   The Logo's .brand-mark accent is styled below. */
-.brand-mark { color: var(--gold-deep); }
+/* The header owns its own styling via Emotion (components/Header.tsx). */
 
 /* Hero art */
 .medallion {

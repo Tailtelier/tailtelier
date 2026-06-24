@@ -69,13 +69,6 @@ const Brand = styled(Link)`
   color: ${token.ink};
 `;
 
-const BrandName = styled.span`
-  font-family: ${token.serif};
-  font-weight: 700;
-  font-size: 1.32rem;
-  letter-spacing: -0.02em;
-`;
-
 const NavLinks = styled.ul`
   list-style: none;
   display: flex;
@@ -206,8 +199,7 @@ export function Header() {
     <HeaderRoot id="top">
       <Nav>
         <Brand href="/" aria-label="Tailtelier home">
-          <Logo />
-          <BrandName>Tailtelier</BrandName>
+          <Logo height={34} />
         </Brand>
         <NavLinks data-open={open}>
           {NAV_LINKS.map((link) => (
