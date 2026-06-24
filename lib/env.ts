@@ -98,6 +98,7 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
     DATABASE_URL: source.DATABASE_URL,
     RESEND_API_KEY: source.RESEND_API_KEY,
     EMAIL_FROM: source.EMAIL_FROM,
+    ADMIN_PASSWORD: source.ADMIN_PASSWORD,
   });
 
   if (!parsed.success) {

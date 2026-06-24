@@ -15,9 +15,20 @@ describe("OrderStatusBadge", () => {
     expect(badge).toHaveClass("order-status", "order-status-confirmed");
   });
 
+  it.each([
+    ["in_production", "In production", "order-status-in_production"],
+    ["shipped", "Shipped", "order-status-shipped"],
+    ["delivered", "Delivered", "order-status-delivered"],
+    ["cancelled", "Cancelled", "order-status-cancelled"],
+  ])("labels and styles the %s state", (status, label, variantClass) => {
+    render(<OrderStatusBadge status={status} />);
+    const badge = screen.getByText(label);
+    expect(badge).toHaveClass("order-status", variantClass);
+  });
+
   it("falls back to the raw status and a neutral variant for unknown states", () => {
-    render(<OrderStatusBadge status="shipped" />);
-    const badge = screen.getByText("shipped");
+    render(<OrderStatusBadge status="refunded" />);
+    const badge = screen.getByText("refunded");
     expect(badge).toHaveClass("order-status", "order-status-neutral");
   });
 });
