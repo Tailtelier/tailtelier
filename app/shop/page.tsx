@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { products } from "@/lib/products";
 import { SectionHead, SectionSub } from "@/components/Section";
+import { Eyebrow } from "@/components/Eyebrow";
 import { ShopHero, ShopList } from "@/components/ShopSections";
 
 export const metadata: Metadata = {
@@ -21,7 +22,7 @@ export default function ShopPage() {
             <span>Shop</span>
           </nav>
           <SectionHead $align="left">
-            <p className="eyebrow">The collection</p>
+            <Eyebrow>The collection</Eyebrow>
             <h1>Keepsakes for every kind of love</h1>
             <SectionSub>
               Every piece is engraved from your photo and finished by hand. Pick

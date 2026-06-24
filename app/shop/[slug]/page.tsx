@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { products, getProduct } from "@/lib/products";
 import { ProductBuyForm } from "@/components/ProductBuyForm";
 import { Section, SectionHead } from "@/components/Section";
+import { Eyebrow } from "@/components/Eyebrow";
 import { RelatedSection } from "@/components/ProductSections";
 
 type Params = { slug: string };
@@ -56,7 +57,7 @@ export default async function ProductPage({
             </div>
 
             <div className="detail-info">
-              <p className="eyebrow">Tailtelier keepsake</p>
+              <Eyebrow>Tailtelier keepsake</Eyebrow>
               <h1>{product.name}</h1>
               <p className="detail-tagline">{product.tagline}</p>
               <p className="detail-price">
@@ -89,7 +90,7 @@ export default async function ProductPage({
       <RelatedSection>
         <div className="container">
           <SectionHead $align="left">
-            <p className="eyebrow">Keep exploring</p>
+            <Eyebrow>Keep exploring</Eyebrow>
             <h2>More keepsakes</h2>
           </SectionHead>
           <div className="product-grid">

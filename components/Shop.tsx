@@ -2,13 +2,14 @@ import Link from "next/link";
 import { ButtonLink } from "@/components/Button";
 import { products } from "@/lib/products";
 import { Section, SectionHead, SectionSub } from "@/components/Section";
+import { Eyebrow } from "@/components/Eyebrow";
 
 export function Shop() {
   return (
     <Section id="shop">
       <div className="container">
         <SectionHead>
-          <p className="eyebrow">The collection</p>
+          <Eyebrow>The collection</Eyebrow>
           <h2>Keepsakes for every kind of love</h2>
           <SectionSub>
             Choose a piece, upload a photo, and we&apos;ll handcraft the rest.
