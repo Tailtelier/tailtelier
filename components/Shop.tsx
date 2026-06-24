@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ButtonLink } from "@/components/Button";
 import { products } from "@/lib/products";
 
 export function Shop() {
@@ -31,9 +32,9 @@ export function Shop() {
           ))}
         </div>
         <div className="shop-all">
-          <Link href="/shop" className="btn btn-ghost">
+          <ButtonLink href="/shop" variant="ghost">
             View all keepsakes
-          </Link>
+          </ButtonLink>
         </div>
       </div>
     </section>

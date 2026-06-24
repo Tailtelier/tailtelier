@@ -1,5 +1,5 @@
-import Link from "next/link";
 import Stripe from "stripe";
+import { ButtonLink } from "@/components/Button";
 import { CartEmpty } from "@/components/Cart";
 import { ClearCart } from "@/components/ClearCart";
 import { getOrderBySessionId } from "@/lib/db/orders";
@@ -62,16 +62,16 @@ export default async function SuccessPage({
           )}
           <div className="success-actions">
             {orderId && (
-              <Link href={`/orders/${orderId}`} className="btn btn-primary">
+              <ButtonLink href={`/orders/${orderId}`} variant="primary">
                 View your order
-              </Link>
+              </ButtonLink>
             )}
-            <Link
+            <ButtonLink
               href="/shop"
-              className={orderId ? "btn btn-ghost" : "btn btn-primary"}
+              variant={orderId ? "ghost" : "primary"}
             >
               Back to the shop
-            </Link>
+            </ButtonLink>
           </div>
         </CartEmpty>
       </section>
