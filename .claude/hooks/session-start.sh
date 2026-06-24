@@ -30,6 +30,7 @@ fi
 # Everything after this line runs in the background while the session starts.
 echo '{"async": true, "asyncTimeout": 300000}'
 
-# Install npm dependencies so the dev server, build, and linters
-# are ready in Claude Code on the web sessions.
+# Install npm dependencies so the dev server, build, linters, and the Vitest
+# test suite (npm test) are ready in Claude Code on the web sessions. The test
+# devDependencies install here automatically as part of the normal install.
 npm install
