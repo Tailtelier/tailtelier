@@ -5,6 +5,7 @@ import { ClearCart } from "@/components/ClearCart";
 import { getOrderBySessionId } from "@/lib/db/orders";
 import { env } from "@/lib/env";
 import { Section } from "@/components/Section";
+import { Eyebrow } from "@/components/Eyebrow";
 
 export const dynamic = "force-dynamic";
 
@@ -49,7 +50,7 @@ export default async function SuccessPage({
       <ClearCart />
       <Section>
         <CartEmpty className="container">
-          <p className="eyebrow">Order confirmed</p>
+          <Eyebrow>Order confirmed</Eyebrow>
           <h1>Thank you ✦</h1>
           <p>
             Your keepsakes are on their way to our studio. We&apos;ll email you a

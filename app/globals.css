@@ -44,25 +44,12 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.1; 
 
 a { color: inherit; text-decoration: none; }
 
-.eyebrow {
-  font-family: var(--sans);
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--gold-deep);
-  margin-bottom: 14px;
-}
+/* The eyebrow kicker owns its styling via Emotion (components/Eyebrow.tsx). */
 
 /* Buttons own their styling via Emotion (components/Button.tsx — the Button
    and ButtonLink components, with `variant` and `size` props). */
 
-/* ===== Announcement ===== */
-.announce {
-  background: var(--ink); color: var(--bg);
-  text-align: center; font-size: 0.8rem; letter-spacing: 0.06em;
-  padding: 9px 16px;
-}
+/* The announcement bar owns its styling via Emotion (components/Announce.tsx). */
 
 /* The header owns its own styling via Emotion (components/Header.tsx). */
 

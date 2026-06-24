@@ -5,6 +5,7 @@ import {
   type ConversationMessage,
 } from "@/components/OrderConversation";
 import { OrderStatusBadge } from "@/components/OrderStatusBadge";
+import { Eyebrow } from "@/components/Eyebrow";
 import {
   OrderGrid,
   OrderHeader,
@@ -65,7 +66,7 @@ export default async function OrderDetailPage({
 
           <OrderHeader>
             <div>
-              <p className="eyebrow">Order #{order.id.slice(0, 8)}</p>
+              <Eyebrow>Order #{order.id.slice(0, 8)}</Eyebrow>
               <h1>Your order</h1>
               {placed && <OrderMeta>Placed {placed}</OrderMeta>}
             </div>

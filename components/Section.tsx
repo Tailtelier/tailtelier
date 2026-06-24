@@ -1,6 +1,7 @@
 "use client";
 
 import styled from "@emotion/styled";
+import { Eyebrow } from "@/components/Eyebrow";
 
 /**
  * Reusable section primitives, shared by every full-width content band on the
@@ -43,7 +44,7 @@ export const SectionHead = styled.div<{ $align?: "center" | "left" }>`
   text-align: ${(p) => (p.$align === "left" ? "left" : "center")};
   margin: ${(p) => (p.$align === "left" ? "0 0 36px" : "0 auto 52px")};
 
-  .eyebrow {
+  ${Eyebrow} {
     margin-bottom: 12px;
   }
 

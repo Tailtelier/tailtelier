@@ -7,6 +7,7 @@ import { CartEmpty } from "@/components/Cart";
 import { useCart } from "@/components/CartContext";
 import { useCheckout } from "@/lib/trpc/use-checkout";
 import { Section, SectionHead } from "@/components/Section";
+import { Eyebrow } from "@/components/Eyebrow";
 
 /**
  * Design tokens, inlined so these components are self-contained and do not
@@ -227,7 +228,7 @@ export default function CartPage() {
             <span>Cart</span>
           </nav>
           <SectionHead $align="left">
-            <p className="eyebrow">Your bag</p>
+            <Eyebrow>Your bag</Eyebrow>
             <h1>Shopping cart</h1>
           </SectionHead>
 

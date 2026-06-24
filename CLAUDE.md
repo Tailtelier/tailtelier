@@ -43,8 +43,9 @@ non-trivial `npm run build`.
   (the `:root` CSS variables), an element-level reset, or a base typography/link
   default. Anything scoped to a component — layout, colors, spacing, variants —
   belongs in a `styled` component, reusing the `--*` tokens. Reach for the
-  existing shared utility classes (`.container`, `.eyebrow`) and shared styled
-  components (`Button`/`ButtonLink` in `components/Button.tsx`) rather than
+  existing shared utility class (`.container`) and shared styled
+  components (`Button`/`ButtonLink` in `components/Button.tsx`, `Eyebrow` in
+  `components/Eyebrow.tsx`, `Announce` in `components/Announce.tsx`) rather than
   duplicating them. When in doubt, prefer a styled component over a new
   global rule.
 
