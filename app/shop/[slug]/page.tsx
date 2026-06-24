@@ -8,6 +8,15 @@ import { Eyebrow } from "@/components/Eyebrow";
 import { RelatedSection } from "@/components/ProductSections";
 import { Medallion } from "@/components/Medallion";
 import { ProductGrid, ProductCard } from "@/components/ProductCard";
+import { Breadcrumb } from "@/components/Breadcrumb";
+import {
+  DetailGrid,
+  DetailInfo,
+  DetailTagline,
+  DetailPrice,
+  DetailCopy,
+  DetailHighlights,
+} from "@/components/ProductDetail";
 
 type Params = { slug: string };
 
@@ -44,29 +53,27 @@ export default async function ProductPage({
     <main>
       <Section>
         <div className="container">
-          <nav className="crumbs" aria-label="Breadcrumb">
+          <Breadcrumb aria-label="Breadcrumb">
             <Link href="/">Home</Link>
             <span>/</span>
             <Link href="/shop">Shop</Link>
             <span>/</span>
             <span>{product.name}</span>
-          </nav>
+          </Breadcrumb>
 
-          <div className="detail-grid">
+          <DetailGrid>
             <Medallion icon={product.icon} tag="Engraved & hand-finished" />
 
-            <div className="detail-info">
+            <DetailInfo>
               <Eyebrow>Tailtelier keepsake</Eyebrow>
               <h1>{product.name}</h1>
-              <p className="detail-tagline">{product.tagline}</p>
-              <p className="detail-price">
+              <DetailTagline>{product.tagline}</DetailTagline>
+              <DetailPrice>
                 from <strong>${product.priceFrom}</strong>
-              </p>
+              </DetailPrice>
 
               {product.description.map((para, i) => (
-                <p className="detail-copy" key={i}>
-                  {para}
-                </p>
+                <DetailCopy key={i}>{para}</DetailCopy>
               ))}
 
               <ProductBuyForm
@@ -76,13 +83,13 @@ export default async function ProductPage({
                 metals={product.metals}
               />
 
-              <ul className="detail-highlights">
+              <DetailHighlights>
                 {product.highlights.map((h) => (
                   <li key={h}>{h}</li>
                 ))}
-              </ul>
-            </div>
-          </div>
+              </DetailHighlights>
+            </DetailInfo>
+          </DetailGrid>
         </div>
       </Section>
 

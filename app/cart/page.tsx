@@ -8,6 +8,7 @@ import { useCart } from "@/components/CartContext";
 import { useCheckout } from "@/lib/trpc/use-checkout";
 import { Section, SectionHead } from "@/components/Section";
 import { Eyebrow } from "@/components/Eyebrow";
+import { Breadcrumb } from "@/components/Breadcrumb";
 
 /**
  * Design tokens, inlined so these components are self-contained and do not
@@ -220,13 +221,13 @@ export default function CartPage() {
     <main>
       <Section>
         <div className="container">
-          <nav className="crumbs" aria-label="Breadcrumb">
+          <Breadcrumb aria-label="Breadcrumb">
             <Link href="/">Home</Link>
             <span>/</span>
             <Link href="/shop">Shop</Link>
             <span>/</span>
             <span>Cart</span>
-          </nav>
+          </Breadcrumb>
           <SectionHead $align="left">
             <Eyebrow>Your bag</Eyebrow>
             <h1>Shopping cart</h1>

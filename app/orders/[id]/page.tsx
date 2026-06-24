@@ -20,6 +20,7 @@ import {
 import { getOrderById } from "@/lib/db/orders";
 import { getMessagesForOrder } from "@/lib/db/messages";
 import { Section } from "@/components/Section";
+import { Breadcrumb } from "@/components/Breadcrumb";
 
 export const dynamic = "force-dynamic";
 
@@ -58,11 +59,11 @@ export default async function OrderDetailPage({
     <main>
       <Section>
         <OrderPage>
-          <nav className="crumbs" aria-label="Breadcrumb">
+          <Breadcrumb aria-label="Breadcrumb">
             <Link href="/shop">Shop</Link>
             <span>/</span>
             <span>Your order</span>
-          </nav>
+          </Breadcrumb>
 
           <OrderHeader>
             <div>

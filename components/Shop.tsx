@@ -3,6 +3,7 @@ import { products } from "@/lib/products";
 import { Section, SectionHead, SectionSub } from "@/components/Section";
 import { Eyebrow } from "@/components/Eyebrow";
 import { ProductGrid, ProductCard } from "@/components/ProductCard";
+import { ShopAll } from "@/components/ShopAll";
 
 export function Shop() {
   return (
@@ -20,11 +21,11 @@ export function Shop() {
             <ProductCard key={p.slug} product={p} />
           ))}
         </ProductGrid>
-        <div className="shop-all">
+        <ShopAll>
           <ButtonLink href="/shop" variant="ghost">
             View all keepsakes
           </ButtonLink>
-        </div>
+        </ShopAll>
       </div>
     </Section>
   );
