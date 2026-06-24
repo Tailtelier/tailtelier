@@ -356,6 +356,10 @@ a { color: inherit; text-decoration: none; }
   /* The header's responsive nav is handled in components/Header.tsx. */
   .section { padding: 64px 0; }
   .medallion { width: 280px; height: 280px; }
+  /* Keep the medallion and its frame from forcing the single-column grid
+     wider than the viewport (which pushed the copy off the right edge). */
+  .detail-art { padding: 40px 24px; }
+  .detail-medallion { width: min(300px, 70vw); height: min(300px, 70vw); }
   .product-grid { grid-template-columns: 1fr; }
   .about-stats { gap: 24px; flex-wrap: wrap; }
   .signup { flex-direction: column; }
