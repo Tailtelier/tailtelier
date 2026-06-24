@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { logoutAction } from "@/app/admin/actions";
 import { Bar, Brand, Button, token } from "./ui";
 
 // Top bar for authenticated admin pages: brand, a link back to the order list,
@@ -24,7 +25,7 @@ export function AdminTopBar() {
         >
           Orders
         </Link>
-        <form action="/api/admin/logout" method="post">
+        <form action={logoutAction}>
           <Button type="submit" variant="ghost">
             Log out
           </Button>

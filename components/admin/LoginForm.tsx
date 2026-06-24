@@ -1,6 +1,7 @@
 "use client";
 
 import styled from "@emotion/styled";
+import { loginAction } from "@/app/admin/actions";
 import { Brand, Button, Card, ErrorText, token } from "./ui";
 
 const Wrap = styled.div`
@@ -54,7 +55,7 @@ export function LoginForm({
         <Brand style={{ marginBottom: 6 }}>
           Tailtelier <small>Studio admin</small>
         </Brand>
-        <Form action="/api/admin/login" method="post">
+        <Form action={loginAction}>
           {from ? <input type="hidden" name="from" value={from} /> : null}
           <label htmlFor="admin-password">Password</label>
           <input
