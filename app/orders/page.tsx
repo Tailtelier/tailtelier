@@ -3,6 +3,29 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import styled from "@emotion/styled";
+
+/**
+ * Design tokens, inlined so this page is fully self-contained and does not
+ * depend on the `:root` custom properties declared in globals.css — matching
+ * the approach used by Header.tsx and Footer.tsx. The font stacks reference the
+ * next/font CSS variables set on the <html> element by app/layout.tsx.
+ */
+const token = {
+  bg: "#f7f3ec",
+  bgSoft: "#fffdf9",
+  ink: "#2b2620",
+  inkSoft: "#6b6256",
+  line: "#e6ddcf",
+  gold: "#b08d57",
+  goldDeep: "#8a6d3f",
+  card: "#ffffff",
+  shadowSm: "0 8px 24px -16px rgba(43, 38, 32, 0.4)",
+  radius: "18px",
+  maxw: "1140px",
+  serif: "var(--font-fraunces), Georgia, serif",
+  sans: "var(--font-inter), system-ui, sans-serif",
+};
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -37,29 +60,27 @@ export default function ManageOrderPage() {
   }
 
   return (
-    <main>
-      <section className="section">
-        <div className="container order-page">
-          <nav className="crumbs" aria-label="Breadcrumb">
+    <Main>
+      <Section>
+        <Container>
+          <Crumbs aria-label="Breadcrumb">
             <Link href="/shop">Shop</Link>
-            <span>/</span>
+            <span aria-hidden="true">/</span>
             <span>Manage order</span>
-          </nav>
+          </Crumbs>
 
-          <header className="order-header">
-            <div>
-              <p className="eyebrow">Manage order</p>
-              <h1>Find your order</h1>
-              <p className="order-meta">
-                Enter the order ID from your confirmation email to view its
-                status and chat with our studio.
-              </p>
-            </div>
-          </header>
+          <Header>
+            <Eyebrow>Manage order</Eyebrow>
+            <Title>Find your order</Title>
+            <Lead>
+              Enter the order ID from your confirmation email to view its status
+              and chat with our studio.
+            </Lead>
+          </Header>
 
-          <form className="order-lookup" onSubmit={handleSubmit} noValidate>
-            <label htmlFor="order-id">Order ID</label>
-            <input
+          <Form onSubmit={handleSubmit} noValidate>
+            <Label htmlFor="order-id">Order ID</Label>
+            <Input
               id="order-id"
               name="order-id"
               type="text"
@@ -74,21 +95,159 @@ export default function ManageOrderPage() {
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? "order-id-error" : "order-id-hint"}
             />
-            <p id="order-id-hint" className="order-lookup-hint">
+            <Hint id="order-id-hint">
               You&apos;ll find this in your confirmation email or the order page
               link.
-            </p>
+            </Hint>
             {error && (
-              <p id="order-id-error" className="chat-error" role="alert">
+              <ErrorText id="order-id-error" role="alert">
                 {error}
-              </p>
+              </ErrorText>
             )}
-            <button type="submit" className="btn btn-primary">
-              View my order
-            </button>
-          </form>
-        </div>
-      </section>
-    </main>
+            <Submit type="submit">View my order</Submit>
+          </Form>
+        </Container>
+      </Section>
+    </Main>
   );
 }
+
+const mobile = "@media (max-width: 640px)";
+
+const Main = styled.main`
+  color: ${token.ink};
+`;
+
+const Section = styled.section`
+  padding: 92px 0;
+
+  ${mobile} {
+    padding: 64px 0;
+  }
+`;
+
+const Container = styled.div`
+  width: 100%;
+  max-width: ${token.maxw};
+  margin: 0 auto;
+  padding: 0 24px;
+`;
+
+const Crumbs = styled.nav`
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 0.85rem;
+  color: ${token.inkSoft};
+  margin-bottom: 28px;
+
+  a {
+    color: ${token.inkSoft};
+    transition: color 0.15s;
+  }
+
+  a:hover {
+    color: ${token.goldDeep};
+  }
+
+  span[aria-hidden] {
+    color: ${token.line};
+  }
+`;
+
+const Header = styled.header`
+  margin: 12px 0 32px;
+`;
+
+const Eyebrow = styled.p`
+  font-family: ${token.sans};
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: ${token.goldDeep};
+  margin-bottom: 12px;
+`;
+
+const Title = styled.h1`
+  font-family: ${token.serif};
+  font-weight: 700;
+  font-size: clamp(2rem, 3.6vw, 2.6rem);
+  letter-spacing: -0.02em;
+`;
+
+const Lead = styled.p`
+  color: ${token.inkSoft};
+  font-size: 0.95rem;
+  margin-top: 10px;
+  max-width: 460px;
+`;
+
+const Form = styled.form`
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 480px;
+  background: ${token.card};
+  border: 1px solid ${token.line};
+  border-radius: ${token.radius};
+  padding: 24px;
+  box-shadow: ${token.shadowSm};
+`;
+
+const Label = styled.label`
+  font-family: ${token.sans};
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: ${token.inkSoft};
+`;
+
+const Input = styled.input`
+  padding: 12px 14px;
+  border: 1px solid ${token.line};
+  border-radius: 12px;
+  font-family: ${token.sans};
+  font-size: 0.95rem;
+  background: ${token.bgSoft};
+  color: ${token.ink};
+
+  &:focus {
+    outline: none;
+    border-color: ${token.gold};
+  }
+`;
+
+const Hint = styled.p`
+  color: ${token.inkSoft};
+  font-size: 0.82rem;
+`;
+
+const ErrorText = styled.p`
+  color: #b3392f;
+  font-size: 0.88rem;
+`;
+
+const Submit = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  margin-top: 6px;
+  font-family: ${token.sans};
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 13px 26px;
+  border-radius: 999px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: ${token.ink};
+  color: ${token.bgSoft};
+  white-space: nowrap;
+  transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    background: #1d1914;
+    box-shadow: ${token.shadowSm};
+  }
+`;
