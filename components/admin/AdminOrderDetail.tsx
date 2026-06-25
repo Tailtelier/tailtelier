@@ -92,16 +92,23 @@ const ItemMain = styled.div`
   min-width: 0;
 `;
 
-// Thumbnail of the customer's uploaded photo, linking to the full image so the
-// studio can open or download the engraving source.
+// Thumbnail of the customer's uploaded photo, sized so the studio can actually
+// see the pet, and linking to the full image to open or download the engraving
+// source.
 const ItemThumb = styled.a`
   display: block;
   flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
+  width: 72px;
+  height: 72px;
+  border-radius: 10px;
   overflow: hidden;
   border: 1px solid ${token.line};
+  transition: opacity 0.15s, border-color 0.15s;
+
+  &:hover {
+    opacity: 0.9;
+    border-color: ${token.ink};
+  }
 
   img {
     width: 100%;
@@ -447,6 +454,7 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
                         href={item.photoUrl}
                         target="_blank"
                         rel="noopener noreferrer"
+                        title="View full size"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img

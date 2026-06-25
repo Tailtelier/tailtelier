@@ -100,16 +100,23 @@ export const OrderItemMain = styled.div`
   min-width: 0;
 `;
 
-// Thumbnail of the customer's uploaded photo, linking to the full image so the
-// studio can open or download the engraving source.
+// Thumbnail of the customer's uploaded photo, sized large enough to actually
+// recognise the pet, and linking to the full image so it can be opened or
+// downloaded.
 export const OrderItemThumb = styled.a`
   display: block;
   flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  border-radius: 8px;
+  width: 72px;
+  height: 72px;
+  border-radius: 10px;
   overflow: hidden;
   border: 1px solid ${token.line};
+  transition: opacity 0.15s, border-color 0.15s;
+
+  &:hover {
+    opacity: 0.9;
+    border-color: ${token.ink};
+  }
 
   img {
     width: 100%;

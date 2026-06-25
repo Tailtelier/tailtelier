@@ -89,6 +89,7 @@ export default async function OrderDetailPage({
                           href={item.photoUrl}
                           target="_blank"
                           rel="noopener noreferrer"
+                          title="View full size"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
