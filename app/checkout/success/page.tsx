@@ -7,6 +7,7 @@ import { getOrderBySessionId } from "@/lib/db/orders";
 import { env } from "@/lib/env";
 import { Section } from "@/components/Section";
 import { Eyebrow } from "@/components/Eyebrow";
+import { SuccessDetail } from "@/components/SuccessDetail";
 
 export const dynamic = "force-dynamic";
 
@@ -58,10 +59,10 @@ export default async function SuccessPage({
             proof of each engraving before we begin handcrafting.
           </p>
           {total && (
-            <p className="success-detail">
+            <SuccessDetail>
               Total charged: <strong>{total}</strong>
               {email ? ` · Receipt sent to ${email}` : ""}
-            </p>
+            </SuccessDetail>
           )}
           <ActionRow>
             {orderId && (

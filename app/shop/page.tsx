@@ -5,6 +5,7 @@ import { SectionHead, SectionSub } from "@/components/Section";
 import { Eyebrow } from "@/components/Eyebrow";
 import { ShopHero, ShopList } from "@/components/ShopSections";
 import { ProductGrid, ProductCard } from "@/components/ProductCard";
+import { Breadcrumb } from "@/components/Breadcrumb";
 
 export const metadata: Metadata = {
   title: "Shop — Tailtelier Pet Keepsakes",
@@ -17,11 +18,11 @@ export default function ShopPage() {
     <main>
       <ShopHero>
         <div className="container">
-          <nav className="crumbs" aria-label="Breadcrumb">
+          <Breadcrumb aria-label="Breadcrumb">
             <Link href="/">Home</Link>
             <span>/</span>
             <span>Shop</span>
-          </nav>
+          </Breadcrumb>
           <SectionHead $align="left">
             <Eyebrow>The collection</Eyebrow>
             <h1>Keepsakes for every kind of love</h1>
