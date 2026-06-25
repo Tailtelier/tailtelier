@@ -22,6 +22,10 @@ export type CartContextValue = {
   items: CartItem[];
   count: number;
   subtotal: number;
+  /** True once the persisted cart has been loaded from localStorage. Consumers
+   *  that mutate the cart on mount (e.g. clearing it after checkout) must wait
+   *  for this, or hydration will clobber their change. */
+  hydrated: boolean;
   addItem: (item: Omit<CartItem, "id" | "qty">) => void;
   removeItem: (id: string) => void;
   setQty: (id: string, qty: number) => void;
@@ -71,6 +75,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       items,
       count: items.reduce((n, i) => n + i.qty, 0),
       subtotal: items.reduce((n, i) => n + i.qty * i.price, 0),
+      hydrated,
       addItem,
       removeItem: (id) => setItems((prev) => prev.filter((p) => p.id !== id)),
       setQty: (id, qty) =>
@@ -81,7 +86,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         ),
       clear: () => setItems([]),
     };
-  }, [items]);
+  }, [items, hydrated]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
