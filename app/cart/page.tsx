@@ -76,10 +76,30 @@ const CartItemMeta = styled.p`
   margin-top: 4px;
 `;
 
+// Row holding the uploaded photo's thumbnail and its file name.
+const CartItemPhotoRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+`;
+
+// Thumbnail of the customer's uploaded pet photo.
+const CartItemThumb = styled.img`
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid ${token.line};
+`;
+
 const CartItemPhoto = styled.p`
   font-size: 0.8rem;
   color: ${token.inkSoft};
-  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 `;
 
 const CartRemove = styled.button`
@@ -212,6 +232,7 @@ export default function CartPage() {
         metal: i.metal,
         qty: i.qty,
         photo: i.photo,
+        photoUrl: i.photoUrl,
       })),
     });
     if (url) window.location.href = url; // redirect to Stripe-hosted checkout
@@ -250,8 +271,26 @@ export default function CartPage() {
                         <Link href={`/shop/${item.slug}`}>{item.name}</Link>
                       </h3>
                       <CartItemMeta>{item.metal}</CartItemMeta>
-                      {item.photo && (
-                        <CartItemPhoto>Photo: {item.photo}</CartItemPhoto>
+                      {(item.photoPreview || item.photo) && (
+                        <CartItemPhotoRow>
+                          {item.photoPreview ? (
+                            <>
+                              <CartItemThumb
+                                src={item.photoPreview}
+                                alt={
+                                  item.photo
+                                    ? `Uploaded photo: ${item.photo}`
+                                    : "Uploaded pet photo"
+                                }
+                              />
+                              {item.photo && (
+                                <CartItemPhoto>{item.photo}</CartItemPhoto>
+                              )}
+                            </>
+                          ) : (
+                            <CartItemPhoto>Photo: {item.photo}</CartItemPhoto>
+                          )}
+                        </CartItemPhotoRow>
                       )}
                       <CartRemove onClick={() => removeItem(item.id)}>
                         Remove

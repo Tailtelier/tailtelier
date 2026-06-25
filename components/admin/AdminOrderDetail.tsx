@@ -83,6 +83,41 @@ const Items = styled.ul`
   }
 `;
 
+// Left side of an order line: the uploaded photo thumbnail (when present) next
+// to the item description.
+const ItemMain = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+`;
+
+// Thumbnail of the customer's uploaded photo, sized so the studio can actually
+// see the pet, and linking to the full image to open or download the engraving
+// source.
+const ItemThumb = styled.a`
+  display: block;
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid ${token.line};
+  transition: opacity 0.15s, border-color 0.15s;
+
+  &:hover {
+    opacity: 0.9;
+    border-color: ${token.ink};
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+`;
+
 const Total = styled.p`
   display: flex;
   justify-content: space-between;
@@ -413,10 +448,26 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
             <Items>
               {order.items.map((item, i) => (
                 <li key={i}>
-                  <span>
-                    {item.name}
-                    {item.metal ? ` · ${item.metal}` : ""} × {item.quantity}
-                  </span>
+                  <ItemMain>
+                    {item.photoUrl && (
+                      <ItemThumb
+                        href={item.photoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="View full size"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={item.photoUrl}
+                          alt={item.photo ?? "Customer's uploaded photo"}
+                        />
+                      </ItemThumb>
+                    )}
+                    <span>
+                      {item.name}
+                      {item.metal ? ` · ${item.metal}` : ""} × {item.quantity}
+                    </span>
+                  </ItemMain>
                   <span>{formatMoney(item.unitAmount, order.currency)}</span>
                 </li>
               ))}

@@ -90,6 +90,42 @@ export const OrderItems = styled.ul`
   }
 `;
 
+// The left side of an order line — the uploaded photo thumbnail (when present)
+// next to the item description — so the price stays right-aligned via the li's
+// space-between.
+export const OrderItemMain = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+`;
+
+// Thumbnail of the customer's uploaded photo, sized large enough to actually
+// recognise the pet, and linking to the full image so it can be opened or
+// downloaded.
+export const OrderItemThumb = styled.a`
+  display: block;
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid ${token.line};
+  transition: opacity 0.15s, border-color 0.15s;
+
+  &:hover {
+    opacity: 0.9;
+    border-color: ${token.ink};
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+`;
+
 export const OrderTotal = styled.p`
   display: flex;
   justify-content: space-between;

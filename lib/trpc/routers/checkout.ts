@@ -3,6 +3,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { getProduct } from "@/lib/products";
 import { env } from "@/lib/env";
+import { buildPhotoMetadata } from "@/lib/orders/photo-metadata";
 import { router, publicProcedure } from "../init";
 
 // The wire contract for a single cart line. Bounds that were previously
@@ -14,6 +15,8 @@ export const checkoutItemSchema = z.object({
   metal: z.string().min(1),
   qty: z.number().int().min(1).max(99),
   photo: z.string().optional(),
+  // Public URL of the uploaded photo in Blob storage, when storage is enabled.
+  photoUrl: z.string().url().optional(),
 });
 
 export const checkoutInputSchema = z.object({
@@ -73,10 +76,16 @@ export const checkoutRouter = router({
         env.NEXT_PUBLIC_SITE_URL ??
         "http://localhost:4321";
 
+      // Stash each line's uploaded photo (URL + file name) in the session
+      // metadata, keyed by line index, so the webhook can re-attach it to the
+      // persisted order — Stripe doesn't echo our product_data back structured.
+      const metadata = buildPhotoMetadata(input.items);
+
       try {
         const session = await stripe.checkout.sessions.create({
           mode: "payment",
           line_items,
+          metadata,
           success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
           cancel_url: `${origin}/cart`,
           shipping_address_collection: {
