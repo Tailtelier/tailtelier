@@ -12,6 +12,7 @@ import styled from "@emotion/styled";
 import { TRPCClientError } from "@trpc/client";
 import { trpc } from "@/lib/trpc/client";
 import { OrderStatusBadge } from "@/components/OrderStatusBadge";
+import { TrackShipmentButton } from "@/components/TrackShipmentButton";
 import { AdminTopBar } from "./AdminTopBar";
 import {
   Button,
@@ -497,9 +498,7 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
                   Tracking
                 </SectionTitle>
                 {order.trackingUrl ? (
-                  <a href={order.trackingUrl} target="_blank" rel="noopener noreferrer">
-                    {order.trackingUrl}
-                  </a>
+                  <TrackShipmentButton url={order.trackingUrl} variant="ghost" />
                 ) : (
                   <Subtle>No tracking link yet.</Subtle>
                 )}
