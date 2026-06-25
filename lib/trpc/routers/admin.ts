@@ -70,6 +70,7 @@ async function sendConfirmationEmail(order: Order): Promise<boolean> {
       amountTotal: order.amountTotal,
       currency: order.currency,
       shipping: order.shipping,
+      logoUrl: base ? `${base}/logo.png` : null,
     }),
   });
 }
@@ -93,6 +94,7 @@ async function sendShippedEmail(order: {
       customerName: order.shipping?.name ?? null,
       orderUrl: base ? `${base}/orders/${order.id}` : null,
       trackingUrl: order.trackingUrl,
+      logoUrl: base ? `${base}/logo.png` : null,
     }),
   });
 }

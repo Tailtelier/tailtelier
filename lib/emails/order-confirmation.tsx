@@ -7,6 +7,7 @@ import {
   Heading,
   Hr,
   Html,
+  Img,
   Preview,
   Row,
   Section,
@@ -29,6 +30,10 @@ export type OrderConfirmationProps = {
   // ISO 4217 currency code (lowercase, as Stripe reports it), e.g. "usd".
   currency: string | null;
   shipping?: ShippingDetails | null;
+  // Absolute URL to the brand logo (the wordmark image hosted at /logo.png).
+  // When set, the header renders the logo in place of the text title; when
+  // omitted (no public site URL) it falls back to the inline paw mark + wordmark.
+  logoUrl?: string | null;
 };
 
 // --- Theme: a dark, warm take on Tailtelier's identity (gold + serif). -------
@@ -83,8 +88,8 @@ export function firstName(name: string | null | undefined): string | null {
 }
 
 // Tailtelier paw mark (mirrors components/Logo.tsx), inlined with an explicit
-// gold fill for the email. Note: some clients (notably Gmail) strip inline SVG;
-// for maximum compatibility host a PNG and swap in <Img> here.
+// gold fill for the email. Used as the fallback brand mark when no hosted logo
+// URL is available. Note: some clients (notably Gmail) strip inline SVG.
 function BrandMark() {
   return (
     <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -99,6 +104,30 @@ function BrandMark() {
   );
 }
 
+// Brand header shared across the transactional emails. The logo image (hosted
+// at /logo.png) already includes the brand name and tagline, so it stands in
+// for the text title. Falls back to the inline paw mark + wordmark when no
+// absolute logoUrl is available — email clients need an absolute URL for <Img>.
+export function BrandHeader({ logoUrl }: { logoUrl?: string | null }) {
+  return (
+    <Section style={{ textAlign: "center", padding: "8px 0 4px" }}>
+      {logoUrl ? (
+        <Img
+          src={logoUrl}
+          alt="Tailtelier — Handcrafted Pet Keepsakes"
+          height="40"
+          style={{ height: "40px", width: "auto", margin: "0 auto" }}
+        />
+      ) : (
+        <>
+          <BrandMark />
+          <Text style={wordmark}>Tailtelier</Text>
+        </>
+      )}
+    </Section>
+  );
+}
+
 // Order confirmation / receipt email, sent after checkout.session.completed.
 export function OrderConfirmationEmail({
   orderRef,
@@ -110,6 +139,7 @@ export function OrderConfirmationEmail({
   amountTotal,
   currency,
   shipping,
+  logoUrl,
 }: OrderConfirmationProps) {
   const address = shipping?.address;
   const greetingName = firstName(customerName);
@@ -121,11 +151,7 @@ export function OrderConfirmationEmail({
       <Preview>Your Tailtelier order is confirmed ✦</Preview>
       <Body style={body}>
         <Container style={container}>
-          {/* Brand header */}
-          <Section style={{ textAlign: "center", padding: "8px 0 4px" }}>
-            <BrandMark />
-            <Text style={wordmark}>Tailtelier</Text>
-          </Section>
+          <BrandHeader logoUrl={logoUrl} />
 
           <Heading style={h1}>Order confirmed</Heading>
           <Text style={greeting}>
