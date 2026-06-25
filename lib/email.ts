@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { render } from "@react-email/render";
 import type { ReactElement } from "react";
 import { env } from "@/lib/env";
 
@@ -58,11 +59,26 @@ export async function sendEmail({
   }
 
   try {
+    // Render the React Email component to HTML/text ourselves rather than
+    // handing the element to Resend as `react`. Resend renders `react` lazily
+    // via `await import("@react-email/render")`, which resolves to that
+    // package's *browser* build — whose render() calls
+    // `react-dom/server.renderToReadableStream` unconditionally. That export
+    // does not exist in React 19's Node `react-dom/server`, so the call throws
+    // (surfacing as the minified "b is not a function"). Importing `render`
+    // directly here pulls in the *node* build, which falls back to
+    // `renderToPipeableStream` and renders correctly under the Node runtime.
+    const [html, text] = await Promise.all([
+      render(react),
+      render(react, { plainText: true }),
+    ]);
+
     const { data, error } = await resend.emails.send({
       from,
       to,
       subject,
-      react,
+      html,
+      text,
     });
     if (error) {
       console.error(`[email] Resend rejected "${subject}" to ${to}: ${error.message}`);
