@@ -11,6 +11,8 @@ import {
   OrderGrid,
   OrderHeader,
   OrderItems,
+  OrderItemMain,
+  OrderItemThumb,
   OrderMeta,
   OrderPage,
   OrderSectionTitle,
@@ -81,10 +83,25 @@ export default async function OrderDetailPage({
               <OrderItems>
                 {order.items.map((item, i) => (
                   <li key={i}>
-                    <span>
-                      {item.name}
-                      {item.metal ? ` · ${item.metal}` : ""} × {item.quantity}
-                    </span>
+                    <OrderItemMain>
+                      {item.photoUrl && (
+                        <OrderItemThumb
+                          href={item.photoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={item.photoUrl}
+                            alt={item.photo ?? "Your uploaded photo"}
+                          />
+                        </OrderItemThumb>
+                      )}
+                      <span>
+                        {item.name}
+                        {item.metal ? ` · ${item.metal}` : ""} × {item.quantity}
+                      </span>
+                    </OrderItemMain>
                     <span>{formatMoney(item.unitAmount, order.currency)}</span>
                   </li>
                 ))}

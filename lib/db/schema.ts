@@ -17,6 +17,11 @@ export type OrderItem = {
   quantity: number;
   // Unit amount in the order currency's smallest unit (e.g. cents).
   unitAmount: number;
+  // The customer's uploaded reference photo: original file name and its public
+  // URL in Blob storage. Present only when photo storage was configured at
+  // checkout. (Stored in the `items` JSONB column — no column migration.)
+  photo?: string;
+  photoUrl?: string;
 };
 
 // Shipping details as captured by Stripe Checkout.

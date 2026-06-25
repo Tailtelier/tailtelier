@@ -20,6 +20,9 @@ export type CartItem = {
   /** A small downscaled thumbnail data URL for showing a preview in the cart.
    *  Kept tiny so it fits in localStorage; not sent to checkout. */
   photoPreview?: string;
+  /** Public URL of the uploaded photo in Blob storage. Sent to checkout so the
+   *  studio can retrieve the real image; absent when storage isn't configured. */
+  photoUrl?: string;
 };
 
 export type CartContextValue = {
@@ -74,6 +77,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
                   qty: p.qty + 1,
                   photo: item.photo ?? p.photo,
                   photoPreview: item.photoPreview ?? p.photoPreview,
+                  photoUrl: item.photoUrl ?? p.photoUrl,
                 }
               : p
           );

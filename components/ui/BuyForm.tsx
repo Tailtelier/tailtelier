@@ -151,6 +151,21 @@ export const UploadFileSize = styled.span`
   color: var(--ink-soft);
 `;
 
+/**
+ * Upload status line under the file size: "Saving photo…", "Photo saved", or a
+ * gentle fallback note. The `data-state` attribute (set by the consumer) tints
+ * the success state; everything else stays muted so a failed save reads as
+ * reassurance, not an error.
+ */
+export const UploadStatus = styled.span`
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+
+  &[data-state="done"] {
+    color: var(--gold);
+  }
+`;
+
 // The row of change/remove actions under the file name.
 export const UploadActions = styled.div`
   display: flex;

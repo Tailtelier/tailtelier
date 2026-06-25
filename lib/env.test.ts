@@ -47,12 +47,21 @@ describe("parseEnv", () => {
     );
   });
 
+  it("accepts a well-formed BLOB_READ_WRITE_TOKEN and leaves it unset when absent", () => {
+    expect(
+      parseEnv({ BLOB_READ_WRITE_TOKEN: "vercel_blob_rw_abc123" })
+        .BLOB_READ_WRITE_TOKEN
+    ).toBe("vercel_blob_rw_abc123");
+    expect(parseEnv({}).BLOB_READ_WRITE_TOKEN).toBeUndefined();
+  });
+
   it.each([
     ["STRIPE_SECRET_KEY", "pk_live_oops", "STRIPE_SECRET_KEY must start with 'sk_'"],
     ["STRIPE_WEBHOOK_SECRET", "nope", "STRIPE_WEBHOOK_SECRET must start with 'whsec_'"],
     ["RESEND_API_KEY", "abc", "RESEND_API_KEY must start with 're_'"],
     ["DATABASE_URL", "mysql://host/db", "DATABASE_URL must be a Postgres connection string"],
     ["NEXT_PUBLIC_SITE_URL", "not a url", "NEXT_PUBLIC_SITE_URL must be a valid URL"],
+    ["BLOB_READ_WRITE_TOKEN", "nope", "BLOB_READ_WRITE_TOKEN must start with 'vercel_blob_rw_'"],
   ])("rejects a malformed %s with a descriptive message", (key, value, message) => {
     expect(() => parseEnv({ [key]: value })).toThrow(message);
   });

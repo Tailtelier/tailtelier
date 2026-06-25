@@ -78,6 +78,20 @@ const schema = z.object({
       .min(8, "ADMIN_PASSWORD must be at least 8 characters")
       .optional()
   ),
+  // Read/write token for Vercel Blob, used to store the customer's uploaded pet
+  // photo (see lib/storage.ts). Auto-injected by Vercel when a Blob store is
+  // connected. Optional like every other service: when unset, photo upload is
+  // disabled and the app falls back to recording only the file name.
+  BLOB_READ_WRITE_TOKEN: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .refine(
+        (v) => v.startsWith("vercel_blob_rw_"),
+        "BLOB_READ_WRITE_TOKEN must start with 'vercel_blob_rw_'"
+      )
+      .optional()
+  ),
 });
 
 // The validation schema, exported so it can be exercised directly in tests
@@ -99,6 +113,7 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
     RESEND_API_KEY: source.RESEND_API_KEY,
     EMAIL_FROM: source.EMAIL_FROM,
     ADMIN_PASSWORD: source.ADMIN_PASSWORD,
+    BLOB_READ_WRITE_TOKEN: source.BLOB_READ_WRITE_TOKEN,
   });
 
   if (!parsed.success) {
@@ -121,4 +136,5 @@ export const env = parseEnv({
   RESEND_API_KEY: process.env.RESEND_API_KEY,
   EMAIL_FROM: process.env.EMAIL_FROM,
   ADMIN_PASSWORD: process.env.ADMIN_PASSWORD,
+  BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,
 });

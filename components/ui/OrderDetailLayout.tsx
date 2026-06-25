@@ -90,6 +90,35 @@ export const OrderItems = styled.ul`
   }
 `;
 
+// The left side of an order line — the uploaded photo thumbnail (when present)
+// next to the item description — so the price stays right-aligned via the li's
+// space-between.
+export const OrderItemMain = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+`;
+
+// Thumbnail of the customer's uploaded photo, linking to the full image so the
+// studio can open or download the engraving source.
+export const OrderItemThumb = styled.a`
+  display: block;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid ${token.line};
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+`;
+
 export const OrderTotal = styled.p`
   display: flex;
   justify-content: space-between;

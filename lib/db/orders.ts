@@ -3,6 +3,7 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "./index";
 import { orders, type NewOrder, type Order, type OrderItem } from "./schema";
 import { ORDER_STATUSES, canTransition } from "@/lib/orders/status";
+import { readPhotoMetadata } from "@/lib/orders/photo-metadata";
 import { env } from "@/lib/env";
 import { sendEmail } from "@/lib/email";
 import { OrderConfirmationEmail } from "@/lib/emails/order-confirmation";
@@ -27,10 +28,12 @@ export async function recordOrderFromSession(
   });
 
   const items: OrderItem[] =
-    session.line_items?.data.map((line) => ({
+    session.line_items?.data.map((line, i) => ({
       name: line.description ?? "Item",
       quantity: line.quantity ?? 1,
       unitAmount: line.price?.unit_amount ?? 0,
+      // Re-attach the uploaded photo we stashed in session metadata at checkout.
+      ...readPhotoMetadata(session.metadata, i),
     })) ?? [];
 
   // `shipping_details` is present on Checkout Sessions but not yet in some

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { upload } from "@vercel/blob/client";
 import {
   BuyCta,
   BuyField,
@@ -18,9 +19,37 @@ import {
   UploadInput,
   UploadMeta,
   UploadPreview,
+  UploadStatus,
   UploadThumb,
 } from "@/components/ui/BuyForm";
 import { useCart } from "@/components/hooks/useCart";
+
+// Where uploads land within the Blob store (mirrors PHOTO_PATH_PREFIX in
+// lib/storage.ts; inlined so this client component doesn't pull the server env
+// module into the browser bundle).
+const PHOTO_PATH_PREFIX = "pet-photos";
+
+type UploadState = "idle" | "uploading" | "done" | "error";
+
+/**
+ * Upload the chosen photo straight to Vercel Blob via the client-direct flow
+ * (the browser talks to Blob; our /api/photo/upload route only mints a scoped
+ * token). Returns the public URL, or null if storage is disabled or the upload
+ * fails — the caller then proceeds with just the file name.
+ */
+async function uploadPhoto(file: File): Promise<string | null> {
+  try {
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_") || "photo";
+    const result = await upload(`${PHOTO_PATH_PREFIX}/${safeName}`, file, {
+      access: "public",
+      handleUploadUrl: "/api/photo/upload",
+      contentType: file.type || undefined,
+    });
+    return result.url;
+  } catch {
+    return null;
+  }
+}
 
 function formatFileSize(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -89,11 +118,19 @@ export function ProductBuyForm({
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [thumbnail, setThumbnail] = useState<string | null>(null);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [uploadState, setUploadState] = useState<UploadState>("idle");
   const [added, setAdded] = useState(false);
 
-  // Tracks the most recent file selection so an in-flight thumbnail job can
-  // tell whether its result is still current before committing it to state.
+  // Tracks the most recent file selection so in-flight background jobs (the
+  // thumbnail and the Blob upload) can tell whether their result is still
+  // current before committing it to state.
   const latestSelection = useRef<File | null>(null);
+  // The in-flight upload, so submit can await it if the user clicks Add to cart
+  // before it resolves.
+  const uploadRef = useRef<{ file: File; promise: Promise<string | null> } | null>(
+    null
+  );
 
   // A stable id so the dropzone/"Change" <label>s can target the hidden input,
   // unique per product in case multiple buy forms share a page.
@@ -114,13 +151,28 @@ export function ProductBuyForm({
       return selected ? URL.createObjectURL(selected) : null;
     });
     setFile(selected);
+    latestSelection.current = selected;
+
     // Build the small, persistable thumbnail for the cart in the background;
     // ignore a stale result if the selection changed before it finished.
     setThumbnail(null);
-    latestSelection.current = selected;
     if (selected) {
       makeThumbnail(selected).then((thumb) => {
         if (latestSelection.current === selected) setThumbnail(thumb);
+      });
+    }
+
+    // Upload the original to Blob storage so the studio gets the real photo.
+    setPhotoUrl(null);
+    setUploadState(selected ? "uploading" : "idle");
+    uploadRef.current = null;
+    if (selected) {
+      const promise = uploadPhoto(selected);
+      uploadRef.current = { file: selected, promise };
+      promise.then((url) => {
+        if (latestSelection.current !== selected) return;
+        setPhotoUrl(url);
+        setUploadState(url ? "done" : "error");
       });
     }
   }
@@ -132,11 +184,21 @@ export function ProductBuyForm({
     });
     setFile(null);
     setThumbnail(null);
+    setPhotoUrl(null);
+    setUploadState("idle");
     latestSelection.current = null;
+    uploadRef.current = null;
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    // If the upload for the current file is still in flight, wait for it so the
+    // cart line carries the stored URL; degrade to filename-only on failure.
+    let url = photoUrl;
+    const pending = uploadRef.current;
+    if (!url && pending && pending.file === file) {
+      url = await pending.promise;
+    }
     addItem({
       slug,
       name,
@@ -144,6 +206,7 @@ export function ProductBuyForm({
       price,
       photo: file?.name ?? undefined,
       photoPreview: thumbnail ?? undefined,
+      photoUrl: url ?? undefined,
     });
     setAdded(true);
     setTimeout(() => setAdded(false), 2500);
@@ -181,6 +244,17 @@ export function ProductBuyForm({
             <UploadMeta>
               <UploadFileName>{file.name}</UploadFileName>
               <UploadFileSize>{formatFileSize(file.size)}</UploadFileSize>
+              {uploadState === "uploading" && (
+                <UploadStatus>Saving photo…</UploadStatus>
+              )}
+              {uploadState === "done" && (
+                <UploadStatus data-state="done">✓ Photo saved</UploadStatus>
+              )}
+              {uploadState === "error" && (
+                <UploadStatus>
+                  We&apos;ll confirm your photo after checkout.
+                </UploadStatus>
+              )}
               <UploadActions>
                 <UploadChange htmlFor={inputId}>Change</UploadChange>
                 <UploadAction type="button" onClick={clearFile}>

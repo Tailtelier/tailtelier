@@ -232,6 +232,7 @@ export default function CartPage() {
         metal: i.metal,
         qty: i.qty,
         photo: i.photo,
+        photoUrl: i.photoUrl,
       })),
     });
     if (url) window.location.href = url; // redirect to Stripe-hosted checkout
