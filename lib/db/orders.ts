@@ -129,6 +129,7 @@ export async function recordOrderFromSession(
         amountTotal: order.amountTotal ?? null,
         currency: order.currency ?? null,
         shipping: order.shipping,
+        logoUrl: base ? `${base}/logo.png` : null,
       }),
     });
   }

@@ -9,7 +9,7 @@ import {
   Section,
   Text,
 } from "@react-email/components";
-import { firstName } from "@/lib/emails/order-confirmation";
+import { BrandHeader, firstName } from "@/lib/emails/order-confirmation";
 
 export type OrderShippedProps = {
   // Stripe session id, shown as a human-facing order reference.
@@ -21,6 +21,8 @@ export type OrderShippedProps = {
   // Carrier tracking link. When present a prominent "Track your shipment" CTA is
   // shown; otherwise the email simply tells the customer their order is on its way.
   trackingUrl?: string | null;
+  // Absolute URL to the brand logo (hosted at /logo.png); see BrandHeader.
+  logoUrl?: string | null;
 };
 
 // --- Theme: mirrors lib/emails/order-confirmation.tsx (gold + serif on warm dark).
@@ -39,22 +41,6 @@ const serif = "'Fraunces', Georgia, 'Times New Roman', serif";
 const sans =
   "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
-// Tailtelier paw mark (mirrors components/Logo.tsx), inlined with an explicit
-// gold fill for the email. Note: some clients (notably Gmail) strip inline SVG.
-function BrandMark() {
-  return (
-    <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-      <path
-        d="M16 28c6 0 10-4 10-9 0-4-3-7-6-7-2 0-3 1-4 1s-2-1-4-1c-3 0-6 3-6 7 0 5 4 9 10 9z"
-        fill={c.gold}
-      />
-      <circle cx="9" cy="9" r="2.4" fill={c.gold} />
-      <circle cx="16" cy="6.5" r="2.6" fill={c.gold} />
-      <circle cx="23" cy="9" r="2.4" fill={c.gold} />
-    </svg>
-  );
-}
-
 // "Your order has shipped" email, sent when the studio moves an order to the
 // shipped status.
 export function OrderShippedEmail({
@@ -62,6 +48,7 @@ export function OrderShippedEmail({
   customerName,
   orderUrl,
   trackingUrl,
+  logoUrl,
 }: OrderShippedProps) {
   const greetingName = firstName(customerName);
 
@@ -71,11 +58,7 @@ export function OrderShippedEmail({
       <Preview>Your Tailtelier order is on its way ✦</Preview>
       <Body style={body}>
         <Container style={container}>
-          {/* Brand header */}
-          <Section style={{ textAlign: "center", padding: "8px 0 4px" }}>
-            <BrandMark />
-            <Text style={wordmark}>Tailtelier</Text>
-          </Section>
+          <BrandHeader logoUrl={logoUrl} />
 
           <Heading style={h1}>Your order has shipped</Heading>
           <Text style={greeting}>
@@ -129,16 +112,6 @@ const container: React.CSSProperties = {
   margin: "0 auto",
   maxWidth: "560px",
   padding: "32px",
-};
-
-const wordmark: React.CSSProperties = {
-  color: c.gold,
-  fontFamily: serif,
-  fontSize: "24px",
-  fontWeight: 600,
-  letterSpacing: "0.14em",
-  margin: "4px 0 0",
-  textTransform: "uppercase",
 };
 
 const h1: React.CSSProperties = {
