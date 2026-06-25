@@ -1,7 +1,7 @@
 "use client";
 
 import styled from "@emotion/styled";
-import { Section } from "@/components/Section";
+import { Section } from "@/components/ui/Section";
 
 /**
  * Layout primitives for the long-form legal pages (privacy, terms). The hero
