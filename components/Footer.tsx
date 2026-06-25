@@ -176,8 +176,8 @@ export function Footer() {
       <Bottom>
         <span>© 2026 Tailtelier. Made by hand, with ❤️ in Los Angeles.</span>
         <Legal>
-          <a href="#">Privacy</a>
-          <a href="#">Terms</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
         </Legal>
       </Bottom>
     </FooterRoot>
