@@ -15,7 +15,11 @@ export type CartItem = {
   metal: string;
   price: number;
   qty: number;
+  /** The uploaded photo's file name (sent to checkout). */
   photo?: string;
+  /** A small downscaled thumbnail data URL for showing a preview in the cart.
+   *  Kept tiny so it fits in localStorage; not sent to checkout. */
+  photoPreview?: string;
 };
 
 export type CartContextValue = {
@@ -64,7 +68,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
         const existing = prev.find((p) => p.id === id);
         if (existing) {
           return prev.map((p) =>
-            p.id === id ? { ...p, qty: p.qty + 1, photo: item.photo ?? p.photo } : p
+            p.id === id
+              ? {
+                  ...p,
+                  qty: p.qty + 1,
+                  photo: item.photo ?? p.photo,
+                  photoPreview: item.photoPreview ?? p.photoPreview,
+                }
+              : p
           );
         }
         return [...prev, { ...item, id, qty: 1 }];
