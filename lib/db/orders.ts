@@ -23,7 +23,11 @@ export async function recordOrderFromSession(
   sessionId: string
 ): Promise<void> {
   const session = await stripe.checkout.sessions.retrieve(sessionId, {
-    expand: ["line_items", "customer_details", "shipping_details"],
+    // Only `line_items` needs expanding. `customer_details` is returned inline,
+    // and shipping now lives inline under `collected_information.shipping_details`
+    // (the old top-level `shipping_details` field was removed in recent API
+    // versions, so trying to expand it errors with "cannot be expanded").
+    expand: ["line_items"],
   });
 
   const items: OrderItem[] =
@@ -33,10 +37,17 @@ export async function recordOrderFromSession(
       unitAmount: line.price?.unit_amount ?? 0,
     })) ?? [];
 
-  // `shipping_details` is present on Checkout Sessions but not yet in some
-  // Stripe type versions; read it defensively.
-  const shipping = (session as { shipping_details?: Stripe.Checkout.Session["customer_details"] })
-    .shipping_details;
+  // Shipping address lives under `collected_information.shipping_details` in
+  // current Stripe API versions; older versions exposed a top-level
+  // `shipping_details`. Read both defensively so the order records a shipping
+  // address regardless of the API version the SDK negotiates.
+  const shipping =
+    session.collected_information?.shipping_details ??
+    (session as {
+      shipping_details?: NonNullable<
+        Stripe.Checkout.Session["collected_information"]
+      >["shipping_details"];
+    }).shipping_details;
 
   const order: NewOrder = {
     stripeSessionId: session.id,
