@@ -6,6 +6,7 @@ import {
 } from "@/components/OrderConversation";
 import { OrderStatusBadge } from "@/components/OrderStatusBadge";
 import { Eyebrow } from "@/components/ui/Eyebrow";
+import { ButtonLink } from "@/components/ui/Button";
 import {
   OrderGrid,
   OrderHeader,
@@ -96,6 +97,17 @@ export default async function OrderDetailPage({
               )}
               {order.shipping?.name && (
                 <OrderShip>Shipping to {order.shipping.name}</OrderShip>
+              )}
+              {order.trackingUrl && (
+                <ButtonLink
+                  href={order.trackingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="ghost"
+                  style={{ marginTop: 16 }}
+                >
+                  Track your shipment
+                </ButtonLink>
               )}
             </OrderSummary>
 

@@ -168,6 +168,42 @@ const InputRow = styled.form`
   }
 `;
 
+// Optional tracking-link input shown alongside the "Mark Shipped" action.
+const TrackingField = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 0 12px;
+
+  label {
+    font-size: 0.85rem;
+    color: ${token.inkSoft};
+  }
+  input {
+    font-family: ${token.sans};
+    font-size: 0.95rem;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid ${token.line};
+    background: ${token.bg};
+    color: ${token.ink};
+  }
+`;
+
+// Saved tracking link plus the edit form, shown once an order has shipped.
+const TrackingEdit = styled.div`
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  a {
+    font-size: 0.9rem;
+    color: ${token.ink};
+    word-break: break-all;
+  }
+`;
+
 function formatMoney(amount: number | null, currency: string | null) {
   if (amount == null) return null;
   const value = (amount / 100).toFixed(2);
@@ -190,6 +226,9 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [savingStatus, setSavingStatus] = useState(false);
+  const [trackingInput, setTrackingInput] = useState("");
+  const [trackingSeeded, setTrackingSeeded] = useState(false);
+  const [savingTracking, setSavingTracking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const logRef = useRef<HTMLDivElement>(null);
@@ -218,6 +257,15 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
       .catch(() => setError("Could not load this order."))
       .finally(() => setLoading(false));
   }, [refresh]);
+
+  // Seed the tracking input from the order's saved link once, without clobbering
+  // edits the admin makes while the page polls.
+  useEffect(() => {
+    if (order && !trackingSeeded) {
+      setTrackingInput(order.trackingUrl ?? "");
+      setTrackingSeeded(true);
+    }
+  }, [order, trackingSeeded]);
 
   // Live poll while the conversation is open, so studio sees customer replies
   // and any status change reflects without a manual reload.
@@ -264,8 +312,16 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
     if (savingStatus) return;
     setSavingStatus(true);
     setError(null);
+    // Attach the tracking link only on the shipped transition, and only when one
+    // was entered — the field is optional.
+    const trackingUrl =
+      next === "shipped" ? trackingInput.trim() || undefined : undefined;
     try {
-      await trpc.admin.updateStatus.mutate({ id: orderId, status: next });
+      await trpc.admin.updateStatus.mutate({
+        id: orderId,
+        status: next,
+        ...(trackingUrl ? { trackingUrl } : {}),
+      });
       await refresh();
     } catch (err) {
       setError(
@@ -275,6 +331,29 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
       );
     } finally {
       setSavingStatus(false);
+    }
+  }
+
+  async function saveTracking(e: FormEvent) {
+    e.preventDefault();
+    if (savingTracking) return;
+    setSavingTracking(true);
+    setError(null);
+    try {
+      await trpc.admin.setTracking.mutate({
+        id: orderId,
+        // An empty field clears the link; otherwise send the trimmed URL.
+        trackingUrl: trackingInput.trim() || null,
+      });
+      await refresh();
+    } catch (err) {
+      setError(
+        err instanceof TRPCClientError
+          ? err.message
+          : "Could not save tracking link."
+      );
+    } finally {
+      setSavingTracking(false);
     }
   }
 
@@ -376,6 +455,20 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
             )}
 
             <SectionTitle style={{ marginTop: 24 }}>Status</SectionTitle>
+            {nextStates.includes("shipped") && (
+              <TrackingField>
+                <label htmlFor="tracking">Tracking link (optional)</label>
+                <input
+                  id="tracking"
+                  type="url"
+                  inputMode="url"
+                  value={trackingInput}
+                  onChange={(e) => setTrackingInput(e.target.value)}
+                  placeholder="https://carrier.example/track/…"
+                  disabled={savingStatus}
+                />
+              </TrackingField>
+            )}
             {nextStates.length === 0 ? (
               <Subtle>
                 This order is {ORDER_STATUS_LABELS[status as OrderStatus] ?? status}
@@ -396,6 +489,35 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
                   </Button>
                 ))}
               </Actions>
+            )}
+
+            {(status === "shipped" || status === "delivered") && (
+              <TrackingEdit>
+                <SectionTitle style={{ marginTop: 8, marginBottom: 0 }}>
+                  Tracking
+                </SectionTitle>
+                {order.trackingUrl ? (
+                  <a href={order.trackingUrl} target="_blank" rel="noopener noreferrer">
+                    {order.trackingUrl}
+                  </a>
+                ) : (
+                  <Subtle>No tracking link yet.</Subtle>
+                )}
+                <InputRow onSubmit={saveTracking}>
+                  <input
+                    type="url"
+                    inputMode="url"
+                    value={trackingInput}
+                    onChange={(e) => setTrackingInput(e.target.value)}
+                    placeholder="Tracking link URL"
+                    aria-label="Tracking link"
+                    disabled={savingTracking}
+                  />
+                  <Button type="submit" disabled={savingTracking}>
+                    Save
+                  </Button>
+                </InputRow>
+              </TrackingEdit>
             )}
           </Card>
 
