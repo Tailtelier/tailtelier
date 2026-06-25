@@ -15,14 +15,17 @@ import {
 import type { OrderItem, ShippingDetails } from "@/lib/db/schema";
 
 export type OrderConfirmationProps = {
-  // Stripe session id, shown as a human-facing order reference.
+  // The order's identifier, shown as a human-friendly order number. A persisted
+  // order's UUID is rendered as #<first-segment> (matching the on-site order
+  // page); a Stripe session id (the database-less path) is shown verbatim.
   orderRef: string;
   customerName?: string | null;
   customerEmail?: string | null;
   // When the order was placed; accepts a Date or Unix seconds (Stripe's format).
   placedAt?: Date | number | null;
-  // Public URL to view the order (the /checkout/success page). When omitted
-  // (e.g. no public site URL configured) the CTA button is hidden.
+  // Public URL to view the order (the /orders/[id] page). When omitted (e.g. no
+  // public site URL configured, or no database to persist the order against) the
+  // CTA button is hidden.
   orderUrl?: string | null;
   items: OrderItem[];
   amountTotal: number | null;
@@ -82,6 +85,19 @@ export function firstName(name: string | null | undefined): string | null {
   return name.trim().split(/\s+/)[0] || null;
 }
 
+// A short, human-friendly order number for display. Persisted order ids are
+// UUIDs; we surface the first segment — exactly as the on-site order page does
+// (`Order #{id.slice(0, 8)}`) — so the customer sees the same short reference in
+// the email and on the site. A non-UUID ref (a Stripe session id, used on the
+// database-less path where there's no order page) is shown verbatim.
+export function formatOrderNumber(orderRef: string): string {
+  const isUuid =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      orderRef
+    );
+  return isUuid ? `#${orderRef.slice(0, 8)}` : orderRef;
+}
+
 // Tailtelier paw mark (mirrors components/Logo.tsx), inlined with an explicit
 // gold fill for the email. Note: some clients (notably Gmail) strip inline SVG;
 // for maximum compatibility host a PNG and swap in <Img> here.
@@ -133,7 +149,10 @@ export function OrderConfirmationEmail({
             we&apos;re starting on your order.
           </Text>
           <Text style={meta}>
-            Order <span style={{ color: c.text, fontWeight: 600 }}>{orderRef}</span>
+            Order{" "}
+            <span style={{ color: c.text, fontWeight: 600 }}>
+              {formatOrderNumber(orderRef)}
+            </span>
             {placed ? ` · Placed ${placed}` : ""}
           </Text>
 
@@ -149,7 +168,7 @@ export function OrderConfirmationEmail({
           <Section style={inset}>
             <Row style={detailRow}>
               <Column style={detailKey}>Order ID</Column>
-              <Column style={detailVal}>{orderRef}</Column>
+              <Column style={detailVal}>{formatOrderNumber(orderRef)}</Column>
             </Row>
             {customerEmail && (
               <Row>

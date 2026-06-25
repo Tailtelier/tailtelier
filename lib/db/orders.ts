@@ -86,6 +86,10 @@ export async function recordOrderFromSession(
   // to decide whether this is the first time we've seen the session. With no
   // database there's nothing to dedupe against, so we treat it as new.
   let isNewOrder = true;
+  // The persisted order's UUID, used to build the customer-facing order page
+  // link and a short, human-friendly order number for the email. Null on the
+  // database-less path, where there's no order page to link to.
+  let orderId: string | null = null;
   if (env.DATABASE_URL) {
     const inserted = await getDb()
       .insert(orders)
@@ -93,6 +97,7 @@ export async function recordOrderFromSession(
       .onConflictDoNothing({ target: orders.stripeSessionId })
       .returning({ id: orders.id });
     isNewOrder = inserted.length > 0;
+    orderId = inserted[0]?.id ?? null;
     console.info(
       isNewOrder
         ? `[orders] Recorded order for session ${session.id}`
@@ -106,15 +111,16 @@ export async function recordOrderFromSession(
   // and no-ops when email isn't configured, so this never breaks the webhook.
   if (isNewOrder && order.email) {
     const base = env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
-    const orderUrl = base
-      ? `${base}/checkout/success?session_id=${session.id}`
-      : null;
+    // Link to the customer-facing order page (with its confirmation
+    // conversation) when the order was persisted. Without a database there's no
+    // order page, so the CTA is simply omitted.
+    const orderUrl = base && orderId ? `${base}/orders/${orderId}` : null;
 
     await sendEmail({
       to: order.email,
       subject: "Your Tailtelier order is confirmed ✦",
       react: OrderConfirmationEmail({
-        orderRef: session.id,
+        orderRef: orderId ?? session.id,
         customerName: session.customer_details?.name ?? shipping?.name ?? null,
         customerEmail: order.email,
         placedAt: session.created,
