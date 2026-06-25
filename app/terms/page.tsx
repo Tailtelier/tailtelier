@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SectionHead } from "@/components/Section";
-import { Eyebrow } from "@/components/Eyebrow";
-import { Breadcrumb } from "@/components/Breadcrumb";
+import { SectionHead } from "@/components/ui/Section";
+import { Eyebrow } from "@/components/ui/Eyebrow";
+import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { LegalHero, LegalBody, Prose, Updated } from "@/components/LegalSections";
 
 export const metadata: Metadata = {
