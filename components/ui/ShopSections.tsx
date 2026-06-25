@@ -1,7 +1,7 @@
 "use client";
 
 import styled from "@emotion/styled";
-import { Section } from "@/components/Section";
+import { Section } from "@/components/ui/Section";
 
 /**
  * Shop-page section variants. The hero and the product list sit flush against

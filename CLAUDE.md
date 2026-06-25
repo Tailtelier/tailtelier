@@ -28,7 +28,8 @@ Unit tests run on Vitest (jsdom + React Testing Library), co-located as
 `*.test.ts`/`*.test.tsx` next to the code they cover (config in
 `vitest.config.ts`). The suite covers pure logic (formatting, env/checkout
 validation, product lookup, webhook URL/secret rules), the cart hook
-(`components/CartContext.tsx`), and presentational components. CI
+(`components/hooks/useCart.ts` + `components/context/CartContext.tsx`), and
+presentational components. CI
 (`.github/workflows/ci.yml`) runs `typecheck` + `test` on push/PR. After
 changes, verify with `npm test` and `npm run typecheck`, and for anything
 non-trivial `npm run build`.
@@ -44,9 +45,9 @@ non-trivial `npm run build`.
   default. Anything scoped to a component — layout, colors, spacing, variants —
   belongs in a `styled` component, reusing the `--*` tokens. Reach for the
   existing shared utility class (`.container`) and shared styled
-  components (`Button`/`ButtonLink` in `components/Button.tsx`, `Eyebrow` in
-  `components/Eyebrow.tsx`, `Announce` in `components/Announce.tsx`) rather than
-  duplicating them. When in doubt, prefer a styled component over a new
+  components (`Button`/`ButtonLink` in `components/ui/Button.tsx`, `Eyebrow` in
+  `components/ui/Eyebrow.tsx`, `Announce` in `components/ui/Announce.tsx`) rather
+  than duplicating them. When in doubt, prefer a styled component over a new
   global rule.
 
 - **Everything degrades gracefully.** Stripe, the database, and email are all
@@ -85,6 +86,23 @@ non-trivial `npm run build`.
   `app/api/`). `components/` holds the UI; products are defined statically in
   `lib/products.tsx`. Orders have a customer-facing confirmation conversation
   (`app/orders/[id]`, `components/OrderConversation.tsx`).
+
+- **Component folder structure.** `components/` is split by kind:
+  - `components/ui/` — **styled-only primitives**: files that export only
+    Emotion `styled` components and no composing React component (e.g.
+    `Button`/`ButtonLink`, `Eyebrow`, `Section`, `Announce`, `Chat`, `BuyForm`,
+    `ProductDetail`, `OrderDetailLayout`). These are the reusable building
+    blocks consumed by composite components and pages.
+  - `components/` (root) — **composite components**: files that export a React
+    function component composing children and other components (e.g. `Hero`,
+    `Header`, `Footer`, `Faq`, `ProductCard`, `OrderConversation`).
+  - `components/context/` — React context providers (`CartContext` exposing
+    `CartProvider`, `EmotionRegistry`).
+  - `components/hooks/` — reusable hooks (`useCart`).
+  - `components/admin/` — admin-only UI, self-contained.
+
+  When adding a component, place it by kind: a pure styled primitive goes in
+  `ui/`; anything that renders JSX/composes other components stays at the root.
 
 ## Claude Code on the web
 

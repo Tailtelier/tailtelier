@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { CartProvider, useCart } from "@/components/CartContext";
+import { CartProvider } from "@/components/context/CartContext";
+import { useCart } from "@/components/hooks/useCart";
 
 const wrapper = ({ children }: { children: ReactNode }) => (
   <CartProvider>{children}</CartProvider>

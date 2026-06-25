@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import styled from "@emotion/styled";
-import { Button, ButtonLink } from "@/components/Button";
-import { CartEmpty } from "@/components/Cart";
-import { useCart } from "@/components/CartContext";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { CartEmpty } from "@/components/ui/Cart";
+import { useCart } from "@/components/hooks/useCart";
 import { useCheckout } from "@/lib/trpc/use-checkout";
-import { Section, SectionHead } from "@/components/Section";
-import { Eyebrow } from "@/components/Eyebrow";
-import { Breadcrumb } from "@/components/Breadcrumb";
+import { Section, SectionHead } from "@/components/ui/Section";
+import { Eyebrow } from "@/components/ui/Eyebrow";
+import { Breadcrumb } from "@/components/ui/Breadcrumb";
 
 /**
  * Design tokens, inlined so these components are self-contained and do not

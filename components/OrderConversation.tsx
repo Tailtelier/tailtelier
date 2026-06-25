@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/Button";
+import { Button } from "@/components/ui/Button";
 import {
   Chat,
   ChatAuthor,
@@ -12,7 +12,7 @@ import {
   ChatError,
   ChatInput,
   ChatLog,
-} from "@/components/Chat";
+} from "@/components/ui/Chat";
 import {
   useOrderConversation,
   type ConversationMessage,

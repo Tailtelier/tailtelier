@@ -10,8 +10,8 @@ import {
   MetalOptions,
   UploadDropzone,
   UploadHint,
-} from "@/components/BuyForm";
-import { useCart } from "./CartContext";
+} from "@/components/ui/BuyForm";
+import { useCart } from "@/components/hooks/useCart";
 
 export function ProductBuyForm({
   slug,

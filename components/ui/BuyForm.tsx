@@ -1,7 +1,7 @@
 "use client";
 
 import styled from "@emotion/styled";
-import { Button } from "@/components/Button";
+import { Button } from "@/components/ui/Button";
 
 /**
  * Styling primitives for the product buy form (components/ProductBuyForm.tsx).

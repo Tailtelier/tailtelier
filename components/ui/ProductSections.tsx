@@ -1,7 +1,7 @@
 "use client";
 
 import styled from "@emotion/styled";
-import { Section } from "@/components/Section";
+import { Section } from "@/components/ui/Section";
 
 /**
  * Design tokens are inlined so this component is self-contained and does not

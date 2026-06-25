@@ -1,7 +1,7 @@
 "use client";
 
 import styled from "@emotion/styled";
-import { Eyebrow } from "@/components/Eyebrow";
+import { Eyebrow } from "@/components/ui/Eyebrow";
 
 /**
  * Reusable section primitives, shared by every full-width content band on the

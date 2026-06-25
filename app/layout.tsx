@@ -4,9 +4,9 @@ import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Reveal } from "@/components/Reveal";
-import { CartProvider } from "@/components/CartContext";
-import { EmotionRegistry } from "@/components/EmotionRegistry";
-import { Announce } from "@/components/Announce";
+import { CartProvider } from "@/components/context/CartContext";
+import { EmotionRegistry } from "@/components/context/EmotionRegistry";
+import { Announce } from "@/components/ui/Announce";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
