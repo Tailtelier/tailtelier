@@ -6,6 +6,7 @@ import {
   setOrderTracking,
   updateOrderStatus,
 } from "@/lib/db/orders";
+import type { Order } from "@/lib/db/schema";
 import { createMessage, getMessagesForOrder } from "@/lib/db/messages";
 import {
   ORDER_STATUSES,
@@ -13,7 +14,8 @@ import {
   canTransition,
 } from "@/lib/orders/status";
 import { env } from "@/lib/env";
-import { sendEmail } from "@/lib/email";
+import { sendEmail, isEmailConfigured } from "@/lib/email";
+import { OrderConfirmationEmail } from "@/lib/emails/order-confirmation";
 import { OrderShippedEmail } from "@/lib/emails/order-shipped";
 import { router, adminProcedure } from "../init";
 
@@ -44,6 +46,32 @@ function toAdminOrderDto(o: Awaited<ReturnType<typeof getOrderById>>) {
     trackingUrl: o.trackingUrl,
     createdAt: o.createdAt.toISOString(),
   };
+}
+
+// Re-send the order confirmation/receipt to the customer, rebuilt from the
+// persisted order. Mirrors the email sent on checkout.session.completed (see
+// lib/db/orders.ts) so a resend from the dashboard matches what the customer
+// originally received. Returns sendEmail's result (true when handed to Resend).
+async function sendConfirmationEmail(order: Order): Promise<boolean> {
+  if (!order.email) return false;
+  const base = env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+  return sendEmail({
+    to: order.email,
+    subject: "Your Tailtelier order is confirmed ✦",
+    react: OrderConfirmationEmail({
+      orderRef: order.stripeSessionId,
+      customerName: order.shipping?.name ?? null,
+      customerEmail: order.email,
+      placedAt: order.createdAt,
+      orderUrl: base
+        ? `${base}/checkout/success?session_id=${order.stripeSessionId}`
+        : null,
+      items: order.items,
+      amountTotal: order.amountTotal,
+      currency: order.currency,
+      shipping: order.shipping,
+    }),
+  });
 }
 
 // Notify the customer that their order has shipped. Best-effort: sendEmail is
@@ -152,6 +180,41 @@ export const adminRouter = router({
         });
       }
       return { trackingUrl: updated.trackingUrl };
+    }),
+
+  // Re-send the confirmation/receipt email for an order. Useful when the
+  // original send failed or the customer lost the email. Unlike the automatic
+  // send on checkout, this surfaces failures to the studio rather than
+  // swallowing them, so the button can report whether it actually went out.
+  resendConfirmation: adminProcedure
+    .input(orderIdInput)
+    .mutation(async ({ input }) => {
+      const order = await getOrderById(input.id);
+      if (!order) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Order not found." });
+      }
+      if (!order.email) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "This order has no email address on file.",
+        });
+      }
+      if (!isEmailConfigured()) {
+        throw new TRPCError({
+          code: "PRECONDITION_FAILED",
+          message:
+            "Email isn't configured on the server (set RESEND_API_KEY and EMAIL_FROM).",
+        });
+      }
+      const sent = await sendConfirmationEmail(order);
+      if (!sent) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message:
+            "The confirmation email could not be sent. Check the server logs.",
+        });
+      }
+      return { sent: true, to: order.email };
     }),
 
   // Reply to the customer as the studio. Allowed while the conversation is open

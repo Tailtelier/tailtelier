@@ -265,6 +265,8 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
   const [trackingInput, setTrackingInput] = useState("");
   const [trackingSeeded, setTrackingSeeded] = useState(false);
   const [savingTracking, setSavingTracking] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resendNotice, setResendNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const logRef = useRef<HTMLDivElement>(null);
@@ -367,6 +369,25 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
       );
     } finally {
       setSavingStatus(false);
+    }
+  }
+
+  async function resendConfirmation() {
+    if (resending) return;
+    setResending(true);
+    setError(null);
+    setResendNotice(null);
+    try {
+      const res = await trpc.admin.resendConfirmation.mutate({ id: orderId });
+      setResendNotice(`Confirmation email sent to ${res.to}.`);
+    } catch (err) {
+      setError(
+        err instanceof TRPCClientError
+          ? err.message
+          : "Could not send the confirmation email."
+      );
+    } finally {
+      setResending(false);
     }
   }
 
@@ -568,6 +589,33 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
                   </Button>
                 </InputRow>
               </TrackingEdit>
+            )}
+
+            <SectionTitle style={{ marginTop: 24 }}>
+              Confirmation email
+            </SectionTitle>
+            {order.email ? (
+              <>
+                <Subtle>
+                  Resend the order confirmation and receipt to {order.email}.
+                </Subtle>
+                <Actions>
+                  <Button
+                    variant="ghost"
+                    disabled={resending}
+                    onClick={resendConfirmation}
+                  >
+                    {resending ? "Sending…" : "Resend confirmation email"}
+                  </Button>
+                </Actions>
+                {resendNotice && (
+                  <Subtle role="status" style={{ color: token.ink }}>
+                    {resendNotice}
+                  </Subtle>
+                )}
+              </>
+            ) : (
+              <Subtle>No email address on file for this order.</Subtle>
             )}
           </Card>
 
