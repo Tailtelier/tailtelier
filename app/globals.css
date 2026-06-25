@@ -1,11 +1,10 @@
-/* ===== Tokens ===== */
 :root {
-  --bg: #f7f3ec;          /* warm cream */
+  --bg: #f7f3ec;
   --bg-soft: #fffdf9;
-  --ink: #2b2620;         /* near-black warm */
+  --ink: #2b2620;
   --ink-soft: #6b6256;
   --line: #e6ddcf;
-  --gold: #b08d57;        /* metal accent */
+  --gold: #b08d57;
   --gold-deep: #8a6d3f;
   --steel: #9aa2a6;
   --card: #ffffff;
@@ -28,9 +27,6 @@ body {
   background: var(--bg);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  /* Sticky footer: fill the viewport and let the page content (main) grow so
-     the footer sits at the bottom even on short pages, instead of floating up
-     and leaving the body background showing beneath it. */
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
@@ -43,85 +39,3 @@ main { flex: 1 0 auto; }
 h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; }
 
 a { color: inherit; text-decoration: none; }
-
-/* The eyebrow kicker owns its styling via Emotion (components/Eyebrow.tsx). */
-
-/* Buttons own their styling via Emotion (components/Button.tsx — the Button
-   and ButtonLink components, with `variant` and `size` props). */
-
-/* The announcement bar owns its styling via Emotion (components/Announce.tsx). */
-
-/* The header owns its own styling via Emotion (components/Header.tsx). */
-
-/* The hero owns its own styling via Emotion (components/Hero.tsx); the
-   product-detail medallion is a self-contained styled component
-   (components/Medallion.tsx). */
-
-/* ===== Shop ===== */
-/* The product card grid is a shared styled component, reused by the home-page
-   collection, the shop index, and the product-detail "More keepsakes" band —
-   see components/ProductCard.tsx (ProductGrid + ProductCard). */
-
-/* The Feature section owns its own styling via Emotion (components/Feature.tsx). */
-
-/* The Process section owns its own styling via Emotion (components/Process.tsx). */
-
-/* Reviews styles itself via Emotion (components/Reviews.tsx). */
-
-/* The About section owns its own styling via Emotion (components/About.tsx). */
-
-/* The FAQ section owns its own styling via Emotion (components/Faq.tsx). */
-
-/* CTA band and newsletter signup are self-contained styled components
-   (components/CtaBand.tsx, components/Newsletter.tsx). */
-
-/* The footer owns its own styling via Emotion (components/Footer.tsx). */
-
-/* The header cart icon owns its styling via Emotion (components/Header.tsx). */
-
-/* The cart page and empty/confirmation states own their styling via Emotion
-   (components/Cart.tsx). The checkout success detail line owns its styling via
-   Emotion (components/SuccessDetail.tsx). */
-
-/* ===== Shop page ===== */
-/* The home-page "View all keepsakes" wrapper is a self-contained styled
-   component (components/ShopAll.tsx). The breadcrumb trail, shared by the shop,
-   product, cart, and order pages, is a styled component too
-   (components/Breadcrumb.tsx). */
-
-/* ===== Product detail ===== */
-/* The product-detail layout (`.detail-*`) lives in self-contained styled
-   components — see components/ProductDetail.tsx. The medallion that fills the
-   left column is its own component — see components/Medallion.tsx. */
-
-/* The buy form (`.buy-*`, `.metal-*`, `.upload-*`) lives in self-contained
-   styled components — see components/BuyForm.tsx. */
-
-/* The order detail page layout (`.order-*`) lives in self-contained styled
-   components — see components/OrderDetailLayout.tsx. The order status pill is
-   likewise a styled component — see components/OrderStatusBadge.tsx. */
-
-/* The conversation/chat UI owns its styling via Emotion (components/Chat.tsx),
-   consumed by components/OrderConversation.tsx. */
-
-/* The checkout success page's centered button group is a self-contained styled
-   component — see components/ActionRow.tsx. */
-
-/* The reveal-on-scroll animation owns its styling via Emotion: the shared
-   `revealStyles` fragment in components/Reveal.tsx, interpolated into each
-   styled section that carries the `data-reveal` attribute. The <Reveal>
-   IntersectionObserver toggles the `is-visible` class as elements scroll in. */
-
-/* ===== Responsive ===== */
-@media (max-width: 900px) {
-  /* .order-grid is responsive within components/OrderDetailLayout.tsx, and
-     .detail-grid within components/ProductDetail.tsx. The Hero, Feature, and
-     ValueStrip own their responsive styling via Emotion (components/Hero.tsx,
-     components/Feature.tsx, components/ValueStrip.tsx). The product grid and
-     medallion carry their own responsive rules (components/ProductCard.tsx,
-     components/Medallion.tsx). */
-}
-
-/* The header's responsive nav is handled in components/Header.tsx; the
-   newsletter signup form's responsive stacking lives in
-   components/Newsletter.tsx. */
