@@ -5,7 +5,7 @@ import Link from "next/link";
 import styled from "@emotion/styled";
 
 import { Logo } from "./Logo";
-import { useCart } from "./CartContext";
+import { useCart } from "@/components/hooks/useCart";
 
 /**
  * Design tokens, inlined so this component is fully self-contained and does

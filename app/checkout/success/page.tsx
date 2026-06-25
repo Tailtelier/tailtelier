@@ -1,13 +1,13 @@
 import Stripe from "stripe";
-import { ActionRow } from "@/components/ActionRow";
-import { ButtonLink } from "@/components/Button";
-import { CartEmpty } from "@/components/Cart";
+import { ActionRow } from "@/components/ui/ActionRow";
+import { ButtonLink } from "@/components/ui/Button";
+import { CartEmpty } from "@/components/ui/Cart";
 import { ClearCart } from "@/components/ClearCart";
 import { getOrderBySessionId } from "@/lib/db/orders";
 import { env } from "@/lib/env";
-import { Section } from "@/components/Section";
-import { Eyebrow } from "@/components/Eyebrow";
-import { SuccessDetail } from "@/components/SuccessDetail";
+import { Section } from "@/components/ui/Section";
+import { Eyebrow } from "@/components/ui/Eyebrow";
+import { SuccessDetail } from "@/components/ui/SuccessDetail";
 
 export const dynamic = "force-dynamic";
 

@@ -3,12 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { products, getProduct } from "@/lib/products";
 import { ProductBuyForm } from "@/components/ProductBuyForm";
-import { Section, SectionHead } from "@/components/Section";
-import { Eyebrow } from "@/components/Eyebrow";
-import { RelatedSection } from "@/components/ProductSections";
+import { Section, SectionHead } from "@/components/ui/Section";
+import { Eyebrow } from "@/components/ui/Eyebrow";
+import { RelatedSection } from "@/components/ui/ProductSections";
 import { Medallion } from "@/components/Medallion";
 import { ProductGrid, ProductCard } from "@/components/ProductCard";
-import { Breadcrumb } from "@/components/Breadcrumb";
+import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import {
   DetailGrid,
   DetailInfo,
@@ -16,7 +16,7 @@ import {
   DetailPrice,
   DetailCopy,
   DetailHighlights,
-} from "@/components/ProductDetail";
+} from "@/components/ui/ProductDetail";
 
 type Params = { slug: string };
 

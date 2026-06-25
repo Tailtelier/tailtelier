@@ -1,9 +1,9 @@
-import { ButtonLink } from "@/components/Button";
+import { ButtonLink } from "@/components/ui/Button";
 import { products } from "@/lib/products";
-import { Section, SectionHead, SectionSub } from "@/components/Section";
-import { Eyebrow } from "@/components/Eyebrow";
+import { Section, SectionHead, SectionSub } from "@/components/ui/Section";
+import { Eyebrow } from "@/components/ui/Eyebrow";
 import { ProductGrid, ProductCard } from "@/components/ProductCard";
-import { ShopAll } from "@/components/ShopAll";
+import { ShopAll } from "@/components/ui/ShopAll";
 
 export function Shop() {
   return (

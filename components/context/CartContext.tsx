@@ -2,7 +2,6 @@
 
 import {
   createContext,
-  useContext,
   useEffect,
   useMemo,
   useState,
@@ -19,7 +18,7 @@ export type CartItem = {
   photo?: string;
 };
 
-type CartContextValue = {
+export type CartContextValue = {
   items: CartItem[];
   count: number;
   subtotal: number;
@@ -29,7 +28,7 @@ type CartContextValue = {
   clear: () => void;
 };
 
-const CartContext = createContext<CartContextValue | null>(null);
+export const CartContext = createContext<CartContextValue | null>(null);
 
 const STORAGE_KEY = "tailtelier-cart";
 
@@ -85,10 +84,4 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [items]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
-}
-
-export function useCart() {
-  const ctx = useContext(CartContext);
-  if (!ctx) throw new Error("useCart must be used within a CartProvider");
-  return ctx;
 }

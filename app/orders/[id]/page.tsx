@@ -5,7 +5,7 @@ import {
   type ConversationMessage,
 } from "@/components/OrderConversation";
 import { OrderStatusBadge } from "@/components/OrderStatusBadge";
-import { Eyebrow } from "@/components/Eyebrow";
+import { Eyebrow } from "@/components/ui/Eyebrow";
 import {
   OrderGrid,
   OrderHeader,
@@ -16,11 +16,11 @@ import {
   OrderShip,
   OrderSummary,
   OrderTotal,
-} from "@/components/OrderDetailLayout";
+} from "@/components/ui/OrderDetailLayout";
 import { getOrderById } from "@/lib/db/orders";
 import { getMessagesForOrder } from "@/lib/db/messages";
-import { Section } from "@/components/Section";
-import { Breadcrumb } from "@/components/Breadcrumb";
+import { Section } from "@/components/ui/Section";
+import { Breadcrumb } from "@/components/ui/Breadcrumb";
 
 export const dynamic = "force-dynamic";
 

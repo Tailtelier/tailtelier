@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { products } from "@/lib/products";
-import { SectionHead, SectionSub } from "@/components/Section";
-import { Eyebrow } from "@/components/Eyebrow";
-import { ShopHero, ShopList } from "@/components/ShopSections";
+import { SectionHead, SectionSub } from "@/components/ui/Section";
+import { Eyebrow } from "@/components/ui/Eyebrow";
+import { ShopHero, ShopList } from "@/components/ui/ShopSections";
 import { ProductGrid, ProductCard } from "@/components/ProductCard";
-import { Breadcrumb } from "@/components/Breadcrumb";
+import { Breadcrumb } from "@/components/ui/Breadcrumb";
 
 export const metadata: Metadata = {
   title: "Shop — Tailtelier Pet Keepsakes",
