@@ -25,8 +25,6 @@ const token = {
   sans: "var(--font-inter), system-ui, sans-serif",
 };
 
-const small = "@media (max-width: 640px)";
-
 /** Hero band — no bottom padding, since the prose body follows immediately. */
 export const LegalHero = styled(Section)`
   padding-bottom: 0;
