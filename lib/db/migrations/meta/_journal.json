@@ -15,6 +15,13 @@
       "when": 1782259726251,
       "tag": "0001_minor_sinister_six",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1782369742432,
+      "tag": "0002_material_boom_boom",
+      "breakpoints": true
     }
   ]
 }

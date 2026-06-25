@@ -169,7 +169,8 @@ export async function listOrders(status?: string): Promise<Order[]> {
 // order is missing or no longer in a state that permits the transition.
 export async function updateOrderStatus(
   id: string,
-  next: string
+  next: string,
+  opts?: { trackingUrl?: string | null }
 ): Promise<Order | null> {
   // The current statuses from which `next` is a legal step — the inverse of the
   // lifecycle's forward transitions.
@@ -177,8 +178,32 @@ export async function updateOrderStatus(
   if (from.length === 0) return null;
   const rows = await getDb()
     .update(orders)
-    .set({ status: next })
+    // When a tracking link is supplied (e.g. on the shipped transition) it lands
+    // in the same guarded write, so status and tracking change atomically.
+    .set(
+      opts && "trackingUrl" in opts
+        ? { status: next, trackingUrl: opts.trackingUrl }
+        : { status: next }
+    )
     .where(and(eq(orders.id, id), inArray(orders.status, from as string[])))
+    .returning();
+  return rows[0] ?? null;
+}
+
+// Set or clear an order's tracking link without changing its status. Guarded to
+// orders that have shipped (or been delivered), so a link can't be attached to
+// an order that hasn't gone out yet. Returns the updated order, or null if the
+// order is missing or not in a shipped/delivered state.
+export async function setOrderTracking(
+  id: string,
+  trackingUrl: string | null
+): Promise<Order | null> {
+  const rows = await getDb()
+    .update(orders)
+    .set({ trackingUrl })
+    .where(
+      and(eq(orders.id, id), inArray(orders.status, ["shipped", "delivered"]))
+    )
     .returning();
   return rows[0] ?? null;
 }

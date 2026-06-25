@@ -44,6 +44,9 @@ export const orders = pgTable("orders", {
   currency: text("currency"),
   items: jsonb("items").$type<OrderItem[]>().notNull().default([]),
   shipping: jsonb("shipping").$type<ShippingDetails>(),
+  // Carrier tracking link, set by the studio when the order ships. Optional — an
+  // order can ship without one, and it can be added or edited afterward.
+  trackingUrl: text("tracking_url"),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

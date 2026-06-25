@@ -39,15 +39,20 @@ vars unset, the app behaves exactly as before — email is silently skipped.
   to dedupe against, so a retry could resend — acceptable for the DB-less
   path.)
 
+### #2 — Shipping / fulfillment notification ✅
+
+- Template: `lib/emails/order-shipped.tsx`
+- Sent from the admin `updateStatus` tRPC procedure (`lib/trpc/routers/admin.ts`)
+  when an order moves to the `shipped` status.
+- Includes a "Track your shipment" CTA when a tracking link was attached (the
+  optional `trackingUrl` column on `orders`); otherwise it simply tells the
+  customer their order is on its way. Best-effort via `sendEmail()`, so a failed
+  send never breaks the status update.
+
 ## TODO — remaining emails
 
 Build order roughly by value. Each new email is a `lib/emails/*.tsx` template
 plus a trigger; reuse `sendEmail()`.
-
-- [ ] **#2 Shipping / fulfillment notification** — "Your order is on its way"
-      with a tracking number. Needs a fulfillment flow: extend the order
-      `status` beyond `paid` (e.g. `shipped`) and a trigger (admin action or a
-      Stripe order-update webhook).
 - [ ] **#3 Payment failed / action required** — prefer enabling **Stripe's
       built-in customer emails** (Smart Retries) over building this, unless full
       branding control is needed. If self-built, trigger on
