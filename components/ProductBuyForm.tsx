@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   BuyCta,
   BuyField,
@@ -8,10 +8,25 @@ import {
   BuyLabel,
   MetalChip,
   MetalOptions,
+  UploadAction,
+  UploadActions,
+  UploadChange,
   UploadDropzone,
+  UploadFileName,
+  UploadFileSize,
   UploadHint,
+  UploadInput,
+  UploadMeta,
+  UploadPreview,
+  UploadThumb,
 } from "@/components/ui/BuyForm";
 import { useCart } from "@/components/hooks/useCart";
+
+function formatFileSize(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 
 export function ProductBuyForm({
   slug,
@@ -26,12 +41,42 @@ export function ProductBuyForm({
 }) {
   const { addItem } = useCart();
   const [metal, setMetal] = useState(metals[0]);
-  const [fileName, setFileName] = useState<string | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
+
+  // A stable id so the dropzone/"Change" <label>s can target the hidden input,
+  // unique per product in case multiple buy forms share a page.
+  const inputId = `pet-photo-${slug}`;
+
+  // Object URLs hold a reference to the file blob; revoke the last one when it
+  // changes or the form unmounts so we don't leak memory.
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const selected = e.target.files?.[0] ?? null;
+    setPreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return selected ? URL.createObjectURL(selected) : null;
+    });
+    setFile(selected);
+  }
+
+  function clearFile() {
+    setPreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
+    setFile(null);
+  }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    addItem({ slug, name, metal, price, photo: fileName ?? undefined });
+    addItem({ slug, name, metal, price, photo: file?.name ?? undefined });
     setAdded(true);
     setTimeout(() => setAdded(false), 2500);
   }
@@ -56,14 +101,31 @@ export function ProductBuyForm({
 
       <BuyField>
         <BuyLabel>Upload your pet&apos;s photo</BuyLabel>
-        <UploadDropzone>
-          <input
-            type="file"
-            accept="image/*"
-            onChange={(e) => setFileName(e.target.files?.[0]?.name ?? null)}
-          />
-          <span>{fileName ? `✓ ${fileName}` : "Choose a photo…"}</span>
-        </UploadDropzone>
+        <UploadInput
+          id={inputId}
+          type="file"
+          accept="image/*"
+          onChange={handleFileChange}
+        />
+        {file && previewUrl ? (
+          <UploadPreview>
+            <UploadThumb src={previewUrl} alt={`Preview of ${file.name}`} />
+            <UploadMeta>
+              <UploadFileName>{file.name}</UploadFileName>
+              <UploadFileSize>{formatFileSize(file.size)}</UploadFileSize>
+              <UploadActions>
+                <UploadChange htmlFor={inputId}>Change</UploadChange>
+                <UploadAction type="button" onClick={clearFile}>
+                  Remove
+                </UploadAction>
+              </UploadActions>
+            </UploadMeta>
+          </UploadPreview>
+        ) : (
+          <UploadDropzone htmlFor={inputId}>
+            <span>Choose a photo…</span>
+          </UploadDropzone>
+        )}
         <UploadHint>
           Any clear photo works — our team reviews every order.
         </UploadHint>

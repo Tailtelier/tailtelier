@@ -73,9 +73,9 @@ export const MetalChip = styled.button`
 `;
 
 /**
- * The dashed file-upload dropzone. Rendered as a <label> wrapping a hidden
- * <input type="file">, which is visually removed so the whole zone is the
- * click target.
+ * The dashed file-upload dropzone, shown before a photo is chosen. Rendered as
+ * a <label htmlFor> tied to a visually hidden <UploadInput>, so the whole zone
+ * is the click target that opens the file picker.
  */
 export const UploadDropzone = styled.label`
   display: flex;
@@ -94,10 +94,98 @@ export const UploadDropzone = styled.label`
     border-color: var(--gold);
     color: var(--ink);
   }
+`;
 
-  input {
-    display: none;
+// The file <input>, kept in the DOM but visually hidden; triggered via the
+// dropzone/"Change" labels' htmlFor.
+export const UploadInput = styled.input`
+  display: none;
+`;
+
+/**
+ * The preview card shown once a photo is chosen: a thumbnail of the selected
+ * image alongside its name, size, and change/remove actions. Replaces the
+ * dropzone so the customer sees their pet, not a file name.
+ */
+export const UploadPreview = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  background: var(--bg-soft);
+`;
+
+// The square thumbnail of the chosen photo.
+export const UploadThumb = styled.img`
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+`;
+
+// The text column beside the thumbnail (name, size, actions).
+export const UploadMeta = styled.div`
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+`;
+
+// The chosen file's name, truncated rather than wrapped.
+export const UploadFileName = styled.span`
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
+
+// The chosen file's human-readable size.
+export const UploadFileSize = styled.span`
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+`;
+
+// The row of change/remove actions under the file name.
+export const UploadActions = styled.div`
+  display: flex;
+  gap: 14px;
+  margin-top: 2px;
+`;
+
+// Shared look for the small link-style upload actions (Change / Remove).
+const uploadActionStyles = `
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.15s;
+
+  &:hover {
+    color: var(--ink);
   }
+`;
+
+// The "Remove" action — clears the chosen photo.
+export const UploadAction = styled.button`
+  ${uploadActionStyles}
+`;
+
+// The "Change" action — a <label> tied to the hidden file input via htmlFor,
+// so clicking it re-opens the picker. Styled to match UploadAction.
+export const UploadChange = styled.label`
+  ${uploadActionStyles}
 `;
 
 // Helper text shown beneath the upload dropzone.
