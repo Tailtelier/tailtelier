@@ -27,6 +27,14 @@ The `EMAIL_FROM` domain must be **verified in Resend**
 (https://resend.com/domains) or delivery will fail in production. With the
 vars unset, the app behaves exactly as before — email is silently skipped.
 
+`EMAIL_FROM` is validated at startup (`lib/env.ts`): when set it must be a
+valid address (optionally with a display name, `Name <user@domain>`), and it
+may **not** use a consumer mailbox domain such as `gmail.com`, `outlook.com`,
+or `icloud.com` — Resend can never verify a domain you don't own, so a send
+from one always fails (`the gmail.com domain is not verified`). Rejecting it at
+boot surfaces the misconfiguration immediately instead of as a silent delivery
+failure on every order.
+
 ## Implemented
 
 ### #1 — Order confirmation / receipt ✅

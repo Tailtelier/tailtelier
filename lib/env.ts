@@ -15,6 +15,40 @@ import { z } from "zod";
 const emptyToUndefined = (v: unknown) =>
   typeof v === "string" && v.trim() === "" ? undefined : v;
 
+// Consumer mailbox providers. Resend can only send from a domain you own and
+// have verified (https://resend.com/domains), so a "from" address on one of
+// these is rejected at send time ("the gmail.com domain is not verified") and
+// every transactional email silently fails in production. We reject them at
+// startup instead, where the misconfiguration is obvious and fixable.
+const UNVERIFIABLE_EMAIL_DOMAINS = new Set([
+  "gmail.com",
+  "googlemail.com",
+  "yahoo.com",
+  "yahoo.co.uk",
+  "ymail.com",
+  "hotmail.com",
+  "hotmail.co.uk",
+  "outlook.com",
+  "live.com",
+  "msn.com",
+  "icloud.com",
+  "me.com",
+  "mac.com",
+  "aol.com",
+  "gmx.com",
+  "proton.me",
+  "protonmail.com",
+]);
+
+// Extract the bare address from an EMAIL_FROM value, which may be a plain
+// "user@domain" or the display-name form "Name <user@domain>". Returns the
+// lowercased address when it is well-formed, or null otherwise.
+const extractEmailAddress = (value: string): string | null => {
+  const angle = value.match(/<([^>]+)>/);
+  const address = (angle ? angle[1] : value).trim().toLowerCase();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address) ? address : null;
+};
+
 const schema = z.object({
   STRIPE_SECRET_KEY: z.preprocess(
     emptyToUndefined,
@@ -64,8 +98,34 @@ const schema = z.object({
   ),
   // The verified "from" address transactional email is sent as, e.g.
   // "Tailtelier <orders@tailtelier.com>". Required for sending; when unset,
-  // email is skipped just like a missing API key.
-  EMAIL_FROM: z.preprocess(emptyToUndefined, z.string().optional()),
+  // email is skipped just like a missing API key. When set, it must be a valid
+  // address (optionally with a display name) on a domain that can be verified
+  // in Resend — a consumer mailbox like gmail.com can never be, so we reject it
+  // rather than let every send fail at delivery time.
+  EMAIL_FROM: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .superRefine((value, ctx) => {
+        const address = extractEmailAddress(value);
+        if (!address) {
+          ctx.addIssue({
+            code: "custom",
+            message:
+              'EMAIL_FROM must be an email address, optionally with a display name (e.g. "Tailtelier <orders@tailtelier.com>")',
+          });
+          return;
+        }
+        const domain = address.slice(address.lastIndexOf("@") + 1);
+        if (UNVERIFIABLE_EMAIL_DOMAINS.has(domain)) {
+          ctx.addIssue({
+            code: "custom",
+            message: `EMAIL_FROM domain "${domain}" can't be verified in Resend — send from a domain you own and have verified at https://resend.com/domains`,
+          });
+        }
+      })
+      .optional()
+  ),
   // Password that gates the studio admin portal (/admin). Also used as the key
   // that signs the admin session cookie (see lib/admin/auth.ts). Optional like
   // every other service: when unset, the admin portal is disabled entirely

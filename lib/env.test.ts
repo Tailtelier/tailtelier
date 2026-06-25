@@ -47,6 +47,39 @@ describe("parseEnv", () => {
     );
   });
 
+  it("accepts EMAIL_FROM as a plain address or with a display name", () => {
+    expect(parseEnv({ EMAIL_FROM: "orders@tailtelier.com" }).EMAIL_FROM).toBe(
+      "orders@tailtelier.com"
+    );
+    expect(
+      parseEnv({ EMAIL_FROM: "Tailtelier <orders@tailtelier.com>" }).EMAIL_FROM
+    ).toBe("Tailtelier <orders@tailtelier.com>");
+  });
+
+  it("leaves EMAIL_FROM unset when absent (email disabled)", () => {
+    expect(parseEnv({}).EMAIL_FROM).toBeUndefined();
+  });
+
+  it("rejects an EMAIL_FROM that isn't a valid address", () => {
+    expect(() => parseEnv({ EMAIL_FROM: "Tailtelier" })).toThrow(
+      "EMAIL_FROM must be an email address"
+    );
+  });
+
+  it.each([
+    ["gmail.com", "Tailtelier <orders@gmail.com>"],
+    ["gmail.com", "orders@GMAIL.com"],
+    ["outlook.com", "me@outlook.com"],
+    ["icloud.com", "Shop <shop@icloud.com>"],
+  ])(
+    "rejects EMAIL_FROM on the unverifiable %s domain",
+    (domain, value) => {
+      expect(() => parseEnv({ EMAIL_FROM: value })).toThrow(
+        `EMAIL_FROM domain "${domain}" can't be verified in Resend`
+      );
+    }
+  );
+
   it("accepts a well-formed BLOB_READ_WRITE_TOKEN and leaves it unset when absent", () => {
     expect(
       parseEnv({ BLOB_READ_WRITE_TOKEN: "vercel_blob_rw_abc123" })
