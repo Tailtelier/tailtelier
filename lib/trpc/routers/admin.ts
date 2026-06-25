@@ -59,13 +59,11 @@ async function sendConfirmationEmail(order: Order): Promise<boolean> {
     to: order.email,
     subject: "Your Tailtelier order is confirmed ✦",
     react: OrderConfirmationEmail({
-      orderRef: order.stripeSessionId,
+      orderRef: order.id,
       customerName: order.shipping?.name ?? null,
       customerEmail: order.email,
       placedAt: order.createdAt,
-      orderUrl: base
-        ? `${base}/checkout/success?session_id=${order.stripeSessionId}`
-        : null,
+      orderUrl: base ? `${base}/orders/${order.id}` : null,
       items: order.items,
       amountTotal: order.amountTotal,
       currency: order.currency,

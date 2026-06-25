@@ -1,6 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { render } from "@react-email/render";
-import { OrderConfirmationEmail } from "@/lib/emails/order-confirmation";
+import {
+  OrderConfirmationEmail,
+  formatOrderNumber,
+} from "@/lib/emails/order-confirmation";
 import { OrderShippedEmail } from "@/lib/emails/order-shipped";
 import type { OrderItem } from "@/lib/db/schema";
 
@@ -56,5 +59,38 @@ describe("rendering transactional emails (sendEmail's path)", () => {
     expect(html).toContain("Your order has shipped");
     expect(html).toContain("Track your shipment");
     expect(text).toContain("on its way");
+  });
+
+  it("shows a UUID order ref as a short #<segment> number and the view-order CTA", async () => {
+    const el = OrderConfirmationEmail({
+      orderRef: "a1b2c3d4-1111-2222-3333-444455556666",
+      customerEmail: "tonylin0826@gmail.com",
+      orderUrl: "https://tailtelier.com/orders/a1b2c3d4-1111-2222-3333-444455556666",
+      items,
+      amountTotal: 10000,
+      currency: "usd",
+      shipping: null,
+    });
+    const html = await render(el);
+
+    // Friendly, short order number for display.
+    expect(html).toContain("#a1b2c3d4");
+    // The "View your order" CTA links to the order page.
+    expect(html).toContain("View your order");
+    expect(html).toContain(
+      "https://tailtelier.com/orders/a1b2c3d4-1111-2222-3333-444455556666"
+    );
+  });
+});
+
+describe("formatOrderNumber", () => {
+  it("renders a UUID as a short #<first-segment> reference", () => {
+    expect(formatOrderNumber("a1b2c3d4-1111-2222-3333-444455556666")).toBe(
+      "#a1b2c3d4"
+    );
+  });
+
+  it("shows a non-UUID ref (e.g. a Stripe session id) verbatim", () => {
+    expect(formatOrderNumber("cs_test_123")).toBe("cs_test_123");
   });
 });
