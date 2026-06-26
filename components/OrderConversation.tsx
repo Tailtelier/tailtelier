@@ -25,6 +25,7 @@ import {
   type ConversationMessage,
 } from "@/lib/trpc/use-order-conversation";
 import { uploadPhoto } from "@/lib/storage-client";
+import { PaperclipIcon } from "@/components/PaperclipIcon";
 
 export type { ConversationMessage };
 
@@ -232,7 +233,7 @@ export function OrderConversation({
                 title="Attach a photo"
                 aria-label="Attach a photo"
               >
-                📎
+                <PaperclipIcon />
               </ChatAttach>
               <input
                 type="text"

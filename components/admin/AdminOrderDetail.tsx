@@ -12,6 +12,7 @@ import styled from "@emotion/styled";
 import { TRPCClientError } from "@trpc/client";
 import { trpc } from "@/lib/trpc/client";
 import { uploadPhoto } from "@/lib/storage-client";
+import { PaperclipIcon } from "@/components/PaperclipIcon";
 import { OrderStatusBadge } from "@/components/OrderStatusBadge";
 import { TrackShipmentButton } from "@/components/TrackShipmentButton";
 import { AdminTopBar } from "./AdminTopBar";
@@ -881,7 +882,7 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
                     title="Attach a photo"
                     aria-label="Attach a photo"
                   >
-                    📎
+                    <PaperclipIcon />
                   </Attach>
                   <input
                     type="text"
