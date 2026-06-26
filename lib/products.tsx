@@ -169,6 +169,48 @@ export const products: Product[] = [
       "Optional engraved message on the reverse",
     ],
     metals: ["Stainless steel", "18k gold-plated", "Sterling silver"],
+    images: [
+      {
+        src: "/necklaces/silhouette-dog-silver-studio.jpg",
+        alt: "A sterling silver contour-cut pendant engraved with a dog portrait, on a box chain.",
+      },
+      {
+        src: "/necklaces/circle-muffin-materials.jpg",
+        alt: 'A round cut-out husky pendant engraved "Muffin — I love you", shown in stainless steel and brass.',
+      },
+      {
+        src: "/necklaces/heart-jax-materials.jpg",
+        alt: 'A heart pendant engraved with a pit bull portrait and the name "Jax", shown in sterling silver and gold-plated.',
+      },
+      {
+        src: "/necklaces/heart-outline-dog-materials.jpg",
+        alt: "A heart-outline cut-out pendant with a dog portrait, shown in sterling silver and gold-plated.",
+      },
+      {
+        src: "/necklaces/back-ozzy-macro.jpg",
+        alt: 'Macro close-up of a pendant\'s reverse engraved with a heart and the name "Ozzy", resting on linen.',
+      },
+      {
+        src: "/necklaces/circle-muffin-silver.png",
+        alt: 'A silver round cut-out husky pendant engraved "Muffin — I love you", on a chain.',
+      },
+      {
+        src: "/necklaces/heart-bonnie-silver.png",
+        alt: 'A silver heart pendant engraved with a dog portrait and the name "Bonnie".',
+      },
+      {
+        src: "/necklaces/heart-outline-cat-silver.png",
+        alt: "A silver heart-outline cut-out pendant with a cat portrait inside.",
+      },
+      {
+        src: "/necklaces/winged-heart-klara-gold.png",
+        alt: 'A gold winged-heart name pendant engraved "Klara".',
+      },
+      {
+        src: "/necklaces/heart-name-elia-gold.png",
+        alt: 'A gold heart-outline name pendant engraved "Elia".',
+      },
+    ],
     icon: (
       <svg viewBox="0 0 80 80" aria-hidden="true">
         <path d="M16 18c0 18 11 30 24 30s24-12 24-30" fill="none" stroke="currentColor" strokeWidth="2" />
