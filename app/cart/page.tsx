@@ -28,6 +28,7 @@ const token = {
 };
 
 const tablet = "@media (max-width: 900px)";
+const phone = "@media (max-width: 560px)";
 
 const CartGrid = styled.div`
   display: grid;
@@ -58,6 +59,18 @@ const CartItem = styled.li`
   &:first-of-type {
     border-top: 1px solid ${token.line};
   }
+
+  /*
+   * On phones the fixed-width quantity stepper and price plus the item
+   * details exceed the viewport, which forced the page to scroll sideways and
+   * made the (full-width) order summary look off-centre. Wrap the row so the
+   * details span the top and the stepper/price sit on their own line.
+   */
+  ${phone} {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
 `;
 
 const CartItemMain = styled.div`
@@ -67,6 +80,10 @@ const CartItemMain = styled.div`
 
   h3 a:hover {
     color: ${token.goldDeep};
+  }
+
+  ${phone} {
+    flex: 1 1 100%;
   }
 `;
 
@@ -150,6 +167,10 @@ const CartItemPrice = styled.div`
   font-size: 1.1rem;
   min-width: 64px;
   text-align: right;
+
+  ${phone} {
+    margin-left: auto;
+  }
 `;
 
 const CartSummary = styled.aside`
