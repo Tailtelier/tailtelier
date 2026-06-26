@@ -92,7 +92,7 @@ export function Newsletter() {
         required
       />
       <SubmitButton type="submit" disabled={sent}>
-        {sent ? "Check your inbox ✓" : "Claim my Polaroid"}
+        {sent ? "You're on the list ✓" : "Join our list"}
       </SubmitButton>
     </Form>
   );

@@ -47,9 +47,9 @@ const COLUMNS = [
     title: "Support",
     links: [
       { label: "hello@tailtelier.com", href: "mailto:hello@tailtelier.com" },
-      { label: "Shipping & Returns", href: "#" },
-      { label: "Track Order", href: "#" },
-      { label: "Contact", href: "#" },
+      { label: "Shipping & Returns", href: "/terms#shipping" },
+      { label: "Track Order", href: "/orders" },
+      { label: "Contact", href: "mailto:hello@tailtelier.com" },
     ],
   },
 ];

@@ -116,9 +116,9 @@ export default function TermsPage() {
               </li>
             </ul>
 
-            <h2>Shipping and delivery</h2>
+            <h2 id="shipping">Shipping and delivery</h2>
             <p>
-              Production typically takes 2&ndash;4 business days, after which
+              Production typically takes 5&ndash;7 business days, after which
               your keepsake ships. Delivery times vary by destination and the
               shipping method chosen at checkout. Title and risk of loss pass to
               you once the order is handed to the carrier.
