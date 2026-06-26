@@ -104,6 +104,46 @@ export const products: Product[] = [
         src: "/keychains/size-comparison.jpg",
         alt: "Three keychain sizes side by side — Standard, Large, and Life-Like — each engraved with the same dog portrait.",
       },
+      {
+        src: "/keychains/heart-buddy-studio.jpg",
+        alt: 'A heart-shaped keychain engraved with a dog portrait and the name "Buddy".',
+      },
+      {
+        src: "/keychains/heart-tyrese-cat-lifestyle.jpg",
+        alt: 'A heart-shaped keychain engraved with a cat portrait and the name "Tyrese", clipped to a set of keys and held in hand.',
+      },
+      {
+        src: "/keychains/heart-tyrese-materials.jpg",
+        alt: "A heart-shaped cat-portrait keychain shown in stainless steel and brass, side by side.",
+      },
+      {
+        src: "/keychains/circle-queenbee-memorial.jpg",
+        alt: 'A round cut-out keychain with a standing cat and the engraving "Queen Bee — You will always be missed".',
+      },
+      {
+        src: "/keychains/circle-biscuit-brass-linen.jpg",
+        alt: 'A brass round cut-out keychain engraved "Best Friends Forever" with a corgi and the name "Biscuit", resting on linen.',
+      },
+      {
+        src: "/keychains/dogtag-jaxson-studio.jpg",
+        alt: 'A dog-tag keychain engraved with a pit bull portrait and the name "Jaxson".',
+      },
+      {
+        src: "/keychains/dogtag-jaxson-materials.jpg",
+        alt: "The dog-tag pet-portrait keychain shown in stainless steel and brass, side by side.",
+      },
+      {
+        src: "/keychains/heart-outline-materials.jpg",
+        alt: "A heart-outline cut-out keychain with a dog portrait, shown in stainless steel and brass.",
+      },
+      {
+        src: "/keychains/circle-charlie-studio.jpg",
+        alt: 'A round cut-out keychain with a German shepherd portrait and the name "Charlie".',
+      },
+      {
+        src: "/keychains/circle-luna-materials.jpg",
+        alt: 'A round cut-out keychain with a French bulldog portrait and the name "Luna", shown in stainless steel and brass.',
+      },
     ],
     icon: (
       <svg viewBox="0 0 80 80" aria-hidden="true">
