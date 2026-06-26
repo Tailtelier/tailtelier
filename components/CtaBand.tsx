@@ -68,10 +68,10 @@ export function CtaBand() {
     <Section>
       <Container>
         <Inner>
-          <Title>Get a free Polaroid of your pet</Title>
+          <Title>Keep your pet close</Title>
           <Lead>
-            Join our list and we&apos;ll send you a free printed Polaroid of your
-            pet — plus 10% off your first keepsake.
+            Join our list for early access to new keepsakes and the occasional
+            note from the studio.
           </Lead>
           <Newsletter />
           <Fineprint>No spam, just pet things. Unsubscribe anytime.</Fineprint>
