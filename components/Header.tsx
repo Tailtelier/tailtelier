@@ -19,9 +19,6 @@ const token = {
   ink: "#2b2620",
   inkSoft: "#6b6256",
   line: "#e6ddcf",
-  gold: "#b08d57",
-  goldDeep: "#8a6d3f",
-  card: "#ffffff",
   shadowSm: "0 8px 24px -16px rgba(43, 38, 32, 0.4)",
   maxw: "1140px",
   serif: "var(--font-fraunces), Georgia, serif",
@@ -162,38 +159,41 @@ const Cta = styled(Link)`
   }
 `;
 
+// Borderless icon button matching silvercut.com: a muted-color glyph that
+// darkens to the full ink color on hover (text-muted-foreground →
+// hover:text-foreground). The 40px box is a comfortable tap target around the
+// 20px icon.
 const CartLink = styled(Link)`
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  color: ${token.ink};
-  border: 1px solid ${token.line};
-  background: ${token.card};
-  transition: border-color 0.15s, color 0.15s;
+  width: 40px;
+  height: 40px;
+  color: ${token.inkSoft};
+  transition: color 0.15s;
 
   &:hover {
-    border-color: ${token.ink};
-    color: ${token.goldDeep};
+    color: ${token.ink};
   }
 `;
 
+// Count badge: a small near-black circle with white text pinned to the
+// top-right of the icon (bg-primary / text-primary-foreground, 10px).
 const CartBadge = styled.span`
   position: absolute;
-  top: -5px;
-  right: -5px;
-  min-width: 19px;
-  height: 19px;
-  padding: 0 5px;
+  top: -4px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
   border-radius: 999px;
-  background: ${token.gold};
-  color: #1d1914;
-  font-size: 0.7rem;
-  font-weight: 700;
+  background: ${token.ink};
+  color: #ffffff;
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -260,7 +260,7 @@ export function Header() {
           onClick={handleCartClick}
           aria-label={`Cart, ${count} items`}
         >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
               d="M6 8h12l-1 11.2a1 1 0 0 1-1 .8H8a1 1 0 0 1-1-.8L6 8Z"
               stroke="currentColor"
@@ -274,7 +274,7 @@ export function Header() {
               strokeLinecap="round"
             />
           </svg>
-          {count > 0 && <CartBadge>{count}</CartBadge>}
+          {count > 0 && <CartBadge>{count > 9 ? "9+" : count}</CartBadge>}
         </CartLink>
         <NavToggle
           aria-label="Toggle menu"
