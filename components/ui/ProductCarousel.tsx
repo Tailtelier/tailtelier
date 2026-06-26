@@ -3,7 +3,8 @@
 import styled from "@emotion/styled";
 
 /**
- * Product layout for the home-page collection (`components/Shop.tsx`).
+ * Product layout for the home-page collection (`components/Shop.tsx`) and the
+ * shop index (`app/shop/page.tsx`).
  *
  * Behaves like `ProductGrid` on larger screens — four columns on desktop,
  * two on tablet — but on mobile it becomes a swipeable, scroll-snapping
@@ -47,9 +48,9 @@ export const ProductCarousel = styled.div`
       display: none;
     }
 
-    /* Each card takes ~78% of the viewport so the next one peeks in. */
+    /* Each card takes ~85% of the viewport so the next one peeks in. */
     > * {
-      flex: 0 0 78%;
+      flex: 0 0 85%;
       scroll-snap-align: start;
     }
   }
