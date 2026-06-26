@@ -192,6 +192,11 @@ export function ProductBuyForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    // A photo is required: the studio can't make the piece without one, so the
+    // form can't be added to the cart until one is chosen. The CTA is disabled
+    // in this state, but guard here too in case the form is submitted another
+    // way (e.g. Enter in a future field).
+    if (!file) return;
     // If the upload for the current file is still in flight, wait for it so the
     // cart line carries the stored URL; degrade to filename-only on failure.
     let url = photoUrl;
@@ -273,8 +278,23 @@ export function ProductBuyForm({
         </UploadHint>
       </BuyField>
 
-      <BuyCta type="submit" variant="primary" size="lg">
-        {added ? "Added to cart ✓" : `Add to cart — $${price}`}
+      <BuyCta
+        type="submit"
+        variant="primary"
+        size="lg"
+        // Require a photo, and wait for the upload to settle before letting the
+        // customer add to cart. Storage is optional, so an "error" (which also
+        // covers storage being disabled) still allows checkout — the photo then
+        // degrades to the file name and the studio confirms after purchase.
+        disabled={!file || uploadState === "uploading"}
+      >
+        {added
+          ? "Added to cart ✓"
+          : !file
+            ? "Add a photo to continue"
+            : uploadState === "uploading"
+              ? "Saving photo…"
+              : `Add to cart — $${price}`}
       </BuyCta>
     </BuyFields>
   );
