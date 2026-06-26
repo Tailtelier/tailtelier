@@ -20,5 +20,5 @@ export const ShopHero = styled(Section)`
 
 /** Product list — tightened top padding to sit close under the hero. */
 export const ShopList = styled(Section)`
-  padding-top: 48px;
+  padding-top: 12px;
 `;

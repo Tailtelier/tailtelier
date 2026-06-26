@@ -8,7 +8,8 @@ import { Eyebrow } from "@/components/ui/Eyebrow";
 import { RelatedSection } from "@/components/ui/ProductSections";
 import { Medallion } from "@/components/Medallion";
 import { ProductGallery } from "@/components/ProductGallery";
-import { ProductGrid, ProductCard } from "@/components/ProductCard";
+import { ProductCard } from "@/components/ProductCard";
+import { ProductCarousel } from "@/components/ui/ProductCarousel";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { JsonLd } from "@/components/JsonLd";
 import { absoluteUrl, OG_IMAGE } from "@/lib/seo";
@@ -129,11 +130,11 @@ export default async function ProductPage({
             <Eyebrow>Keep exploring</Eyebrow>
             <h2>More keepsakes</h2>
           </SectionHead>
-          <ProductGrid>
+          <ProductCarousel>
             {related.map((p) => (
               <ProductCard key={p.slug} product={p} />
             ))}
-          </ProductGrid>
+          </ProductCarousel>
         </div>
       </RelatedSection>
     </main>

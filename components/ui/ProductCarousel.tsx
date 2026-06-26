@@ -3,13 +3,14 @@
 import styled from "@emotion/styled";
 
 /**
- * Product layout for the home-page collection (`components/Shop.tsx`) and the
- * shop index (`app/shop/page.tsx`).
+ * Layout for every keepsake listing: the home-page collection
+ * (`components/Shop.tsx`), the shop index (`app/shop/page.tsx`), and the "More
+ * keepsakes" band on the product detail page (`app/shop/[slug]/page.tsx`).
  *
- * Behaves like `ProductGrid` on larger screens — four columns on desktop,
- * two on tablet — but on mobile it becomes a swipeable, scroll-snapping
- * carousel instead of a single tall column, so the collection reads as a
- * compact row the visitor flicks through rather than a long vertical list.
+ * Four columns on desktop, two on tablet — but on mobile it becomes a
+ * swipeable, scroll-snapping carousel instead of a single tall column, so the
+ * collection reads as a compact row the visitor flicks through rather than a
+ * long vertical list.
  *
  * Pure CSS: native overflow scrolling plus CSS scroll-snap, so it needs no
  * JavaScript and degrades to an ordinary horizontal scroll where snap is
