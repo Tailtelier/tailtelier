@@ -2,7 +2,8 @@ import { ButtonLink } from "@/components/ui/Button";
 import { products } from "@/lib/products";
 import { Section, SectionHead, SectionSub } from "@/components/ui/Section";
 import { Eyebrow } from "@/components/ui/Eyebrow";
-import { ProductGrid, ProductCard } from "@/components/ProductCard";
+import { ProductCard } from "@/components/ProductCard";
+import { ProductCarousel } from "@/components/ui/ProductCarousel";
 import { ShopAll } from "@/components/ui/ShopAll";
 
 export function Shop() {
@@ -16,11 +17,11 @@ export function Shop() {
             Choose a piece, upload a photo, and we&apos;ll handcraft the rest.
           </SectionSub>
         </SectionHead>
-        <ProductGrid>
+        <ProductCarousel>
           {products.map((p) => (
             <ProductCard key={p.slug} product={p} />
           ))}
-        </ProductGrid>
+        </ProductCarousel>
         <ShopAll>
           <ButtonLink href="/shop" variant="ghost">
             View all keepsakes

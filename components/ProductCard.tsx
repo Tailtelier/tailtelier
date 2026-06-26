@@ -8,13 +8,14 @@ import { revealStyles } from "@/components/Reveal";
 import type { Product } from "@/lib/products";
 
 /**
- * The product card grid, shared by every place that lists keepsakes: the
- * home-page collection (`components/Shop.tsx`), the shop index
- * (`app/shop/page.tsx`), and the "More keepsakes" band on the product detail
- * page (`app/shop/[slug]/page.tsx`). These replace the old `.product-grid` /
- * `.product-card` / `.product-img` / `.product-meta` / `.price` / `.link-arrow`
- * global classes so the markup lives in one component instead of being
- * duplicated across three consumers.
+ * The product card, shared by every place that lists keepsakes: the home-page
+ * collection (`components/Shop.tsx`), the shop index (`app/shop/page.tsx`), and
+ * the "More keepsakes" band on the product detail page
+ * (`app/shop/[slug]/page.tsx`). All three lay the cards out with
+ * `ProductCarousel` (`components/ui/ProductCarousel.tsx`). The card replaces the
+ * old `.product-card` / `.product-img` / `.product-meta` / `.price` /
+ * `.link-arrow` global classes so the markup lives in one component instead of
+ * being duplicated across consumers.
  *
  * Design tokens are inlined so the component is self-contained and does not
  * depend on the `:root` custom properties declared in globals.css. The font
@@ -31,23 +32,7 @@ const token = {
   serif: "var(--font-fraunces), Georgia, serif",
 };
 
-const tablet = "@media (max-width: 900px)";
 const mobile = "@media (max-width: 640px)";
-
-/** Four-up grid that collapses to two columns on tablet and one on mobile. */
-export const ProductGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
-
-  ${tablet} {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  ${mobile} {
-    grid-template-columns: 1fr;
-  }
-`;
 
 const Card = styled(Link)`
   ${revealStyles}

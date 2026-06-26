@@ -4,7 +4,8 @@ import { products } from "@/lib/products";
 import { SectionHead, SectionSub } from "@/components/ui/Section";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { ShopHero, ShopList } from "@/components/ui/ShopSections";
-import { ProductGrid, ProductCard } from "@/components/ProductCard";
+import { ProductCard } from "@/components/ProductCard";
+import { ProductCarousel } from "@/components/ui/ProductCarousel";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { JsonLd } from "@/components/JsonLd";
 import { absoluteUrl } from "@/lib/seo";
@@ -57,11 +58,11 @@ export default function ShopPage() {
 
       <ShopList>
         <div className="container">
-          <ProductGrid>
+          <ProductCarousel>
             {products.map((p) => (
               <ProductCard key={p.slug} product={p} />
             ))}
-          </ProductGrid>
+          </ProductCarousel>
         </div>
       </ShopList>
     </main>
