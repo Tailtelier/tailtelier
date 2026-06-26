@@ -41,6 +41,10 @@ const Frame = styled.div`
   display: flex;
   flex-direction: column;
   gap: 16px;
+  /* Keep the photo column at its grid-allotted width: a 1fr track's implicit
+     min-width is min-content, so without this the thumbnail track's intrinsic
+     width would blow the column out (and the carousel would never overflow). */
+  min-width: 0;
   background: ${token.bgSoft};
   border: 1px solid ${token.line};
   border-radius: ${token.radiusLg};
@@ -83,11 +87,13 @@ const Disc = styled.div`
 /** The thumbnail carousel — a horizontally scrollable track with arrows. */
 const Carousel = styled.div`
   position: relative;
+  min-width: 0;
 `;
 
 const Track = styled.div`
   display: flex;
   gap: 12px;
+  min-width: 0;
   overflow-x: auto;
   scroll-behavior: smooth;
   scroll-snap-type: x proximity;
