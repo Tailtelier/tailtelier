@@ -83,6 +83,28 @@ export const products: Product[] = [
       "Gift-boxed and ready to give",
     ],
     metals: ["Stainless steel", "18k gold-plated"],
+    images: [
+      {
+        src: "/keychains/shepherd-steel-gold-lifestyle.jpg",
+        alt: "Stainless steel and gold-plated photo keychains of a German shepherd puppy, held beside the real puppy.",
+      },
+      {
+        src: "/keychains/beagle-luna-front-back.jpg",
+        alt: 'A contour-cut beagle keychain shown front and back — the engraved portrait and the reverse with a heart and the name "Luna".',
+      },
+      {
+        src: "/keychains/cat-any-pet-lifestyle.jpg",
+        alt: "A contour-cut keychain engraved with a tabby cat's portrait, held beside the cat on a bed.",
+      },
+      {
+        src: "/keychains/engraving-detail-macro.jpg",
+        alt: "Macro close-up of the keychain's textured photo engraving.",
+      },
+      {
+        src: "/keychains/size-comparison.jpg",
+        alt: "Three keychain sizes side by side — Standard, Large, and Life-Like — each engraved with the same dog portrait.",
+      },
+    ],
     icon: (
       <svg viewBox="0 0 80 80" aria-hidden="true">
         <circle cx="40" cy="34" r="22" fill="none" stroke="currentColor" strokeWidth="2" />
