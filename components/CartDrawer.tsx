@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import styled from "@emotion/styled";
 
@@ -287,6 +288,10 @@ export function CartDrawer({
 }) {
   const { items, subtotal, count, setQty, removeItem } = useCart();
   const { checkout, loading, error } = useCheckout();
+  const [mounted, setMounted] = useState(false);
+
+  // Portal target is only available in the browser; flip on after mount.
+  useEffect(() => setMounted(true), []);
 
   // Close on Escape and lock background scroll while the drawer is open.
   useEffect(() => {
@@ -316,7 +321,12 @@ export function CartDrawer({
     if (url) window.location.href = url; // redirect to Stripe-hosted checkout
   }
 
-  return (
+  // Render into <body> so the fixed overlay/panel are positioned against the
+  // viewport, not the header — whose `backdrop-filter` would otherwise make it
+  // the containing block and clip the drawer to the header's height.
+  if (!mounted) return null;
+
+  return createPortal(
     <>
       <Overlay data-open={open} onClick={onClose} aria-hidden="true" />
       <Panel
@@ -434,6 +444,7 @@ export function CartDrawer({
           </>
         )}
       </Panel>
-    </>
+    </>,
+    document.body
   );
 }
