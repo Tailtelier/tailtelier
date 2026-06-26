@@ -235,6 +235,32 @@ export const products: Product[] = [
       "Optional name or date engraving",
     ],
     metals: ["Stainless steel", "18k gold-plated"],
+    images: [
+      {
+        src: "/bracelets/corgi-charm-wrist-silver.jpg",
+        alt: "A sterling silver bracelet with a contour-cut corgi-portrait charm, worn on a wrist beside the original photo.",
+      },
+      {
+        src: "/bracelets/retriever-charm-wrist-gold.jpg",
+        alt: "A gold-plated bracelet with a contour-cut golden retriever-portrait charm, worn on a wrist beside the original photo.",
+      },
+      {
+        src: "/bracelets/circle-lucas-silver-studio.jpg",
+        alt: 'A silver round cut-out charm bracelet engraved "Lucas — My best boy" with a dog portrait.',
+      },
+      {
+        src: "/bracelets/circle-biscuit-gold.jpg",
+        alt: 'A gold round cut-out charm bracelet engraved "Best Friends Forever" with a corgi and the name "Biscuit".',
+      },
+      {
+        src: "/bracelets/infinity-name-gold-studio.png",
+        alt: "A gold infinity bracelet with two engraved names and hearts.",
+      },
+      {
+        src: "/bracelets/infinity-name-gold-wrist.png",
+        alt: "A gold infinity name bracelet worn on a wrist.",
+      },
+    ],
     icon: (
       <svg viewBox="0 0 80 80" aria-hidden="true">
         <ellipse cx="40" cy="40" rx="30" ry="20" fill="none" stroke="currentColor" strokeWidth="2" />
