@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import Link from "next/link";
 import styled from "@emotion/styled";
 
 import { Logo } from "./Logo";
+import { CartDrawer } from "./CartDrawer";
 import { useCart } from "@/components/hooks/useCart";
 
 /**
@@ -18,9 +19,6 @@ const token = {
   ink: "#2b2620",
   inkSoft: "#6b6256",
   line: "#e6ddcf",
-  gold: "#b08d57",
-  goldDeep: "#8a6d3f",
-  card: "#ffffff",
   shadowSm: "0 8px 24px -16px rgba(43, 38, 32, 0.4)",
   maxw: "1140px",
   serif: "var(--font-fraunces), Georgia, serif",
@@ -64,6 +62,18 @@ const Nav = styled.nav`
   align-items: center;
   gap: 28px;
   height: 72px;
+
+  /*
+   * Mobile layout: hamburger (left) — logo (centered) — cart (right). The two
+   * flow items (toggle + cart) sit at the edges via space-between, while the
+   * logo is absolutely centered, so it stays put regardless of their widths.
+   */
+  ${mobile} {
+    position: relative;
+    justify-content: space-between;
+    gap: 0;
+    padding: 0 16px;
+  }
 `;
 
 const Brand = styled(Link)`
@@ -71,6 +81,19 @@ const Brand = styled(Link)`
   align-items: center;
   gap: 9px;
   color: ${token.ink};
+
+  ${mobile} {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+
+    /* Trim the wide wordmark a touch so it clears the hamburger/cart on
+       narrow phones. Overrides the inline height set by <Logo>. */
+    img {
+      height: 38px !important;
+    }
+  }
 `;
 
 const NavLinks = styled.ul`
@@ -136,38 +159,41 @@ const Cta = styled(Link)`
   }
 `;
 
+// Borderless icon button matching silvercut.com: a muted-color glyph that
+// darkens to the full ink color on hover (text-muted-foreground →
+// hover:text-foreground). The 40px box is a comfortable tap target around the
+// 20px icon.
 const CartLink = styled(Link)`
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  color: ${token.ink};
-  border: 1px solid ${token.line};
-  background: ${token.card};
-  transition: border-color 0.15s, color 0.15s;
+  width: 40px;
+  height: 40px;
+  color: ${token.inkSoft};
+  transition: color 0.15s;
 
   &:hover {
-    border-color: ${token.ink};
-    color: ${token.goldDeep};
+    color: ${token.ink};
   }
 `;
 
+// Count badge: a small near-black circle with white text pinned to the
+// top-right of the icon (bg-primary / text-primary-foreground, 10px).
 const CartBadge = styled.span`
   position: absolute;
-  top: -5px;
-  right: -5px;
-  min-width: 19px;
-  height: 19px;
-  padding: 0 5px;
+  top: -4px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
   border-radius: 999px;
-  background: ${token.gold};
-  color: #1d1914;
-  font-size: 0.7rem;
-  font-weight: 700;
+  background: ${token.ink};
+  color: #ffffff;
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -193,12 +219,25 @@ const NavToggle = styled.button`
 
   ${mobile} {
     display: flex;
+    order: -1;
+    margin-left: 0;
   }
 `;
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
   const { count } = useCart();
+
+  // On desktop the cart button opens the quick-look drawer; on mobile we let
+  // the link fall through and navigate straight to the full /cart page. The
+  // 961px floor mirrors the `mobile` breakpoint (max-width: 960px) above.
+  function handleCartClick(e: MouseEvent<HTMLAnchorElement>) {
+    if (window.matchMedia("(min-width: 961px)").matches) {
+      e.preventDefault();
+      setCartOpen(true);
+    }
+  }
 
   return (
     <HeaderRoot id="top">
@@ -216,19 +255,26 @@ export function Header() {
           ))}
         </NavLinks>
         <Cta href="/shop">Create Yours</Cta>
-        <CartLink href="/cart" aria-label={`Cart, ${count} items`}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <CartLink
+          href="/cart"
+          onClick={handleCartClick}
+          aria-label={`Cart, ${count} items`}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
-              d="M3 4h2l2.4 12.2a1 1 0 0 0 1 .8h8.7a1 1 0 0 0 1-.8L21 8H6"
+              d="M6 8h12l-1 11.2a1 1 0 0 1-1 .8H8a1 1 0 0 1-1-.8L6 8Z"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M9 9V6.5a3 3 0 0 1 6 0V9"
               stroke="currentColor"
               strokeWidth="1.7"
               strokeLinecap="round"
-              strokeLinejoin="round"
             />
-            <circle cx="9.5" cy="20" r="1.4" fill="currentColor" />
-            <circle cx="17.5" cy="20" r="1.4" fill="currentColor" />
           </svg>
-          {count > 0 && <CartBadge>{count}</CartBadge>}
+          {count > 0 && <CartBadge>{count > 9 ? "9+" : count}</CartBadge>}
         </CartLink>
         <NavToggle
           aria-label="Toggle menu"
@@ -240,6 +286,7 @@ export function Header() {
           <span />
         </NavToggle>
       </Nav>
+      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
     </HeaderRoot>
   );
 }
