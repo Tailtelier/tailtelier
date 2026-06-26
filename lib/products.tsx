@@ -39,24 +39,24 @@ export const products: Product[] = [
     metals: ["Stainless steel", "18k gold-plated", "Sterling silver"],
     images: [
       {
-        src: "/collar-tags/terry-ring-shiba-collar.jpg",
-        alt: 'Round cut-out collar tag engraved "Terry" with a Shiba portrait and phone number, worn on a brown leather collar.',
+        src: "/collar-tags/peanut-disc-brown-collar.jpg",
+        alt: 'A round engraved collar tag with a spaniel portrait and the name "Peanut", clipped securely to a dog\'s brown leather collar.',
       },
       {
-        src: "/collar-tags/terry-ring-materials.jpg",
-        alt: "The round cut-out collar tag shown in stainless steel and brass side by side.",
+        src: "/collar-tags/peanut-disc-materials-studio.jpg",
+        alt: 'The round "Peanut" portrait collar tag shown in stainless steel and brass, side by side.',
       },
       {
-        src: "/collar-tags/terry-ring-black-collar.jpg",
-        alt: "The engraved round cut-out collar tag hanging from a black leather collar.",
+        src: "/collar-tags/peanut-disc-pair-collar.jpg",
+        alt: 'Two round "Peanut" portrait collar tags — stainless steel and brass — resting on a leather collar.',
       },
       {
-        src: "/collar-tags/peanut-disc-collar.jpg",
-        alt: 'A solid round collar tag engraved "Peanut" with a dog portrait, clipped securely to a collar ring.',
+        src: "/collar-tags/frenchie-find-me-collar.jpg",
+        alt: 'A pet collar tag engraved with a French bulldog portrait and "If you find me call", clipped to a brown leather collar.',
       },
       {
-        src: "/collar-tags/peanut-disc-materials.jpg",
-        alt: "The solid round collar tag shown in stainless steel and brass side by side.",
+        src: "/collar-tags/zeke-contour-black-collar.jpg",
+        alt: 'A contour-cut collar tag with a terrier portrait and the engraving "My name is Zeke", on a black leather collar.',
       },
     ],
     icon: (

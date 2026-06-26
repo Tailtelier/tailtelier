@@ -4,18 +4,14 @@ These are the photographed product shots referenced by the `collar-tags`
 product in `lib/products.tsx` and rendered by `components/ProductGallery.tsx`
 (detail page) and `components/ProductCard.tsx` (grid thumbnail).
 
-Drop the following JPEGs into this folder. Filenames must match exactly — the
-gallery references them by path. Until a file is present the gallery simply
-skips it (and falls back to the keepsake icon if none load), so the site never
-shows a broken image.
+Filenames must match the `src` paths in `lib/products.tsx` exactly. The gallery
+skips any missing file (and falls back to the keepsake icon if none load), so
+the site never shows a broken image.
 
-| File                          | Photo                                                                  |
-| ----------------------------- | ---------------------------------------------------------------------- |
-| `terry-ring-shiba-collar.jpg` | Shiba wearing the round cut-out "Terry" tag on a brown leather collar. |
-| `terry-ring-materials.jpg`    | The cut-out ring tag in stainless steel and brass, side by side.       |
-| `terry-ring-black-collar.jpg` | The cut-out ring tag hanging from a black leather collar (studio).     |
-| `peanut-disc-collar.jpg`      | Dog wearing the solid round "Peanut" disc tag, clipped to the collar.  |
-| `peanut-disc-materials.jpg`   | The solid disc tag in stainless steel and brass, side by side.         |
-
-Recommended: square-ish crops, ~1200×1200px or larger, optimized JPEG.
-`next/image` handles responsive resizing from the source.
+| File                              | Photo                                                                       |
+| --------------------------------- | --------------------------------------------------------------------------- |
+| `peanut-disc-brown-collar.jpg`    | Spaniel wearing the solid round "Peanut" disc tag on a brown leather collar. |
+| `peanut-disc-materials-studio.jpg`| The "Peanut" disc tag in stainless steel and brass, side by side (studio).   |
+| `peanut-disc-pair-collar.jpg`     | Two "Peanut" disc tags (steel + brass) resting on a leather collar.          |
+| `frenchie-find-me-collar.jpg`     | French bulldog tag engraved "If you find me call …" on a brown collar.       |
+| `zeke-contour-black-collar.jpg`   | Contour-cut terrier "My name is Zeke" tag on a black leather collar.         |
