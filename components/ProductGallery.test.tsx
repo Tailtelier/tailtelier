@@ -23,6 +23,15 @@ describe("ProductGallery", () => {
     expect(screen.queryByTestId("fallback-icon")).not.toBeInTheDocument();
   });
 
+  it("renders carousel prev/next arrows alongside the thumbnail track", () => {
+    render(<ProductGallery images={images} icon={icon} />);
+
+    // The thumbnails live in a scrollable tablist with paging arrows.
+    expect(screen.getByRole("tablist", { name: "Product photos" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Previous photos" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Next photos" })).toBeInTheDocument();
+  });
+
   it("switches the main image when a thumbnail is selected", () => {
     render(<ProductGallery images={images} icon={icon} />);
 

@@ -1,15 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import styled from "@emotion/styled";
 import type { ProductImage } from "@/lib/products";
 
 /**
- * The product-detail photo gallery — a framed main image with a row of
- * thumbnails, used in place of the decorative {@link Medallion} whenever a
- * product has real photos (`product.images`).
+ * The product-detail photo gallery — a framed main image with a horizontally
+ * scrollable thumbnail carousel (prev/next arrows), used in place of the
+ * decorative {@link Medallion} whenever a product has real photos
+ * (`product.images`).
  *
  * Graceful degradation: any photo that fails to load is dropped from the set
  * (`onError`), and if every photo is missing the component falls back to the
@@ -79,10 +80,25 @@ const Disc = styled.div`
   }
 `;
 
-const Thumbs = styled.div`
+/** The thumbnail carousel — a horizontally scrollable track with arrows. */
+const Carousel = styled.div`
+  position: relative;
+`;
+
+const Track = styled.div`
   display: flex;
   gap: 12px;
-  flex-wrap: wrap;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+  padding: 2px; /* room for the focus ring / active border */
+
+  /* Hide the native scrollbar; the arrows drive the scroll. */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 
   ${mobile} {
     gap: 8px;
@@ -94,6 +110,7 @@ const Thumb = styled.button<{ $active: boolean }>`
   width: 72px;
   height: 72px;
   flex: 0 0 auto;
+  scroll-snap-align: start;
   padding: 0;
   border-radius: 12px;
   overflow: hidden;
@@ -113,6 +130,41 @@ const Thumb = styled.button<{ $active: boolean }>`
   ${mobile} {
     width: 60px;
     height: 60px;
+  }
+`;
+
+const Arrow = styled.button<{ $side: "left" | "right" }>`
+  position: absolute;
+  top: 50%;
+  ${(p) => (p.$side === "left" ? "left: -8px;" : "right: -8px;")}
+  transform: translateY(-50%);
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid ${token.line};
+  background: #ffffff;
+  color: ${token.goldDeep};
+  box-shadow: ${token.shadow};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: opacity 0.2s ease, color 0.2s ease;
+
+  &:hover {
+    color: #2b2620;
+  }
+
+  /* Hidden (but kept in layout) when there's nothing to scroll to. */
+  &:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
   }
 `;
 
@@ -150,6 +202,32 @@ export function ProductGallery({
   const markFailed = (src: string) =>
     setFailed((prev) => (prev.includes(src) ? prev : [...prev, src]));
 
+  // Thumbnail carousel: track which scroll arrows are usable as the strip
+  // scrolls (or the viewport resizes), and scroll by roughly a page on click.
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const updateArrows = useCallback(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 1);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+  }, []);
+
+  useEffect(() => {
+    updateArrows();
+    window.addEventListener("resize", updateArrows);
+    return () => window.removeEventListener("resize", updateArrows);
+    // Re-measure when the visible-thumbnail count changes.
+  }, [updateArrows, visible.length]);
+
+  const scrollByPage = (direction: 1 | -1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    el.scrollBy?.({ left: direction * el.clientWidth * 0.8, behavior: "smooth" });
+  };
+
   return (
     <Frame>
       <Main>
@@ -169,27 +247,70 @@ export function ProductGallery({
       </Main>
 
       {visible.length > 1 ? (
-        <Thumbs role="tablist" aria-label="Product photos">
-          {visible.map((img) => (
-            <Thumb
-              key={img.src}
-              type="button"
-              role="tab"
-              aria-selected={active?.src === img.src}
-              aria-label={img.alt}
-              $active={active?.src === img.src}
-              onClick={() => setActiveSrc(img.src)}
-            >
-              <Image
-                src={img.src}
-                alt=""
-                fill
-                sizes="72px"
-                onError={() => markFailed(img.src)}
+        <Carousel>
+          <Arrow
+            $side="left"
+            type="button"
+            aria-label="Previous photos"
+            disabled={!canScrollLeft}
+            onClick={() => scrollByPage(-1)}
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M15 6l-6 6 6 6"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               />
-            </Thumb>
-          ))}
-        </Thumbs>
+            </svg>
+          </Arrow>
+
+          <Track
+            ref={trackRef}
+            role="tablist"
+            aria-label="Product photos"
+            onScroll={updateArrows}
+          >
+            {visible.map((img) => (
+              <Thumb
+                key={img.src}
+                type="button"
+                role="tab"
+                aria-selected={active?.src === img.src}
+                aria-label={img.alt}
+                $active={active?.src === img.src}
+                onClick={() => setActiveSrc(img.src)}
+              >
+                <Image
+                  src={img.src}
+                  alt=""
+                  fill
+                  sizes="72px"
+                  onError={() => markFailed(img.src)}
+                />
+              </Thumb>
+            ))}
+          </Track>
+
+          <Arrow
+            $side="right"
+            type="button"
+            aria-label="Next photos"
+            disabled={!canScrollRight}
+            onClick={() => scrollByPage(1)}
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M9 6l6 6-6 6"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </Arrow>
+        </Carousel>
       ) : null}
 
       {tag ? <Tag>{tag}</Tag> : null}
