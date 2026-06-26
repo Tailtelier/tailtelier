@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 
+/** A photographed product shot, served from `public/`. */
+export type ProductImage = { src: string; alt: string };
+
 export type Product = {
   slug: string;
   name: string;
@@ -8,6 +11,12 @@ export type Product = {
   description: string[];
   highlights: string[];
   metals: string[];
+  /**
+   * Photographed product shots, shown as a gallery on the detail page and as
+   * the card thumbnail. Optional: products without photos fall back to the
+   * decorative `icon` everywhere, so the gallery never shows a broken image.
+   */
+  images?: ProductImage[];
   icon: ReactNode;
 };
 
@@ -28,6 +37,28 @@ export const products: Product[] = [
       "Ø 30mm — sized for cats to large dogs",
     ],
     metals: ["Stainless steel", "18k gold-plated", "Sterling silver"],
+    images: [
+      {
+        src: "/collar-tags/terry-ring-shiba-collar.jpg",
+        alt: 'Round cut-out collar tag engraved "Terry" with a Shiba portrait and phone number, worn on a brown leather collar.',
+      },
+      {
+        src: "/collar-tags/terry-ring-materials.jpg",
+        alt: "The round cut-out collar tag shown in stainless steel and brass side by side.",
+      },
+      {
+        src: "/collar-tags/terry-ring-black-collar.jpg",
+        alt: "The engraved round cut-out collar tag hanging from a black leather collar.",
+      },
+      {
+        src: "/collar-tags/peanut-disc-collar.jpg",
+        alt: 'A solid round collar tag engraved "Peanut" with a dog portrait, clipped securely to a collar ring.',
+      },
+      {
+        src: "/collar-tags/peanut-disc-materials.jpg",
+        alt: "The solid round collar tag shown in stainless steel and brass side by side.",
+      },
+    ],
     icon: (
       <svg viewBox="0 0 80 80" aria-hidden="true">
         <circle cx="40" cy="44" r="26" fill="none" stroke="currentColor" strokeWidth="2" />
