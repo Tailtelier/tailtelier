@@ -27,7 +27,11 @@ const token = {
   sans: "var(--font-inter), system-ui, sans-serif",
 };
 
-const mobile = "@media (max-width: 640px)";
+// Collapse to the hamburger menu before the full nav (logo + 6 links + CTA +
+// cart) runs out of horizontal room and overflows the header. ~960px is where
+// the desktop layout stops fitting, so anything narrower — phones through
+// tablets/md — gets the compact menu instead.
+const mobile = "@media (max-width: 960px)";
 
 const NAV_LINKS = [
   { href: "/shop", label: "Shop" },
@@ -137,6 +141,7 @@ const CartLink = styled(Link)`
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   width: 42px;
   height: 42px;
   border-radius: 50%;
