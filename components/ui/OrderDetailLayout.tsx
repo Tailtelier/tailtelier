@@ -60,6 +60,13 @@ export const OrderGrid = styled.div`
     grid-template-columns: 1fr;
     gap: 40px;
   }
+
+  /* Grid items default to min-width: auto and won't shrink below their
+     content's intrinsic width — the conversation column's composer row would
+     otherwise force the whole page wider than a phone viewport. */
+  & > * {
+    min-width: 0;
+  }
 `;
 
 export const OrderSummary = styled.div`
