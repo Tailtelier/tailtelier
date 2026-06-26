@@ -6,16 +6,37 @@ import { Eyebrow } from "@/components/ui/Eyebrow";
 import { ShopHero, ShopList } from "@/components/ui/ShopSections";
 import { ProductGrid, ProductCard } from "@/components/ProductCard";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
+import { JsonLd } from "@/components/JsonLd";
+import { absoluteUrl } from "@/lib/seo";
+import { breadcrumbSchema, productSchema } from "@/lib/structured-data";
+
+const SHOP_DESCRIPTION =
+  "Browse handcrafted pet keepsakes: collar tags, keychains, necklaces, and bracelets, each engraved in solid metal from your pet's photo.";
 
 export const metadata: Metadata = {
-  title: "Shop — Tailtelier Pet Keepsakes",
-  description:
-    "Browse handcrafted pet keepsakes: collar tags, keychains, necklaces, and bracelets, each engraved in solid metal from your pet's photo.",
+  title: "Shop Pet Keepsakes",
+  description: SHOP_DESCRIPTION,
+  alternates: { canonical: "/shop" },
+  openGraph: {
+    title: "Shop Pet Keepsakes — Tailtelier",
+    description: SHOP_DESCRIPTION,
+    url: absoluteUrl("/shop"),
+    type: "website",
+  },
 };
 
 export default function ShopPage() {
   return (
     <main>
+      <JsonLd
+        data={breadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Shop", path: "/shop" },
+        ])}
+      />
+      {products.map((product) => (
+        <JsonLd key={product.slug} data={productSchema(product)} />
+      ))}
       <ShopHero>
         <div className="container">
           <Breadcrumb aria-label="Breadcrumb">

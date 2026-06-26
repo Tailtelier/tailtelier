@@ -6,9 +6,10 @@ import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { LegalHero, LegalBody, Prose, Updated } from "@/components/LegalSections";
 
 export const metadata: Metadata = {
-  title: "Terms of Service — Tailtelier",
+  title: "Terms of Service",
   description:
     "The terms that apply to orders placed through Tailtelier, including ordering, custom-made products, cancellations, returns, and shipping.",
+  alternates: { canonical: "/terms" },
 };
 
 export default function TermsPage() {

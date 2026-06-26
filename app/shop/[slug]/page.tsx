@@ -9,6 +9,9 @@ import { RelatedSection } from "@/components/ui/ProductSections";
 import { Medallion } from "@/components/Medallion";
 import { ProductGrid, ProductCard } from "@/components/ProductCard";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
+import { JsonLd } from "@/components/JsonLd";
+import { absoluteUrl, OG_IMAGE } from "@/lib/seo";
+import { breadcrumbSchema, productSchema } from "@/lib/structured-data";
 import {
   DetailGrid,
   DetailInfo,
@@ -31,10 +34,20 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const product = getProduct(slug);
-  if (!product) return { title: "Not found — Tailtelier" };
+  if (!product) return { title: "Not found" };
+  const canonical = `/shop/${product.slug}`;
+  const description = `${product.tagline} Handcrafted from your pet's photo, engraved in solid metal — from $${product.priceFrom}.`;
   return {
-    title: `${product.name} — Tailtelier`,
-    description: product.tagline,
+    title: product.name,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      title: `${product.name} — Tailtelier`,
+      description,
+      url: absoluteUrl(canonical),
+      type: "website",
+      images: [{ url: OG_IMAGE, alt: product.name }],
+    },
   };
 }
 
@@ -51,6 +64,14 @@ export default async function ProductPage({
 
   return (
     <main>
+      <JsonLd data={productSchema(product)} />
+      <JsonLd
+        data={breadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Shop", path: "/shop" },
+          { name: product.name, path: `/shop/${product.slug}` },
+        ])}
+      />
       <Section>
         <div className="container">
           <Breadcrumb aria-label="Breadcrumb">
