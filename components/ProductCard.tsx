@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import styled from "@emotion/styled";
 import { revealStyles } from "@/components/Reveal";
 import type { Product } from "@/lib/products";
@@ -81,8 +83,10 @@ const Card = styled(Link)`
 `;
 
 const Img = styled.div`
+  position: relative;
   aspect-ratio: 1;
   border-radius: 14px;
+  overflow: hidden;
   margin-bottom: 18px;
   background: radial-gradient(circle at 35% 30%, #fffaf2, #ece2d2);
   display: flex;
@@ -93,6 +97,10 @@ const Img = styled.div`
   svg {
     width: 56%;
     height: 56%;
+  }
+
+  img {
+    object-fit: cover;
   }
 `;
 
@@ -120,9 +128,26 @@ const LinkArrow = styled.span`
 
 /** A single keepsake card linking to its product detail page. */
 export function ProductCard({ product }: { product: Product }) {
+  // Prefer the first product photo as the thumbnail, falling back to the
+  // decorative icon if there are none or the image fails to load.
+  const [imgFailed, setImgFailed] = useState(false);
+  const cover = product.images?.[0];
+
   return (
     <Card href={`/shop/${product.slug}`} data-reveal>
-      <Img>{product.icon}</Img>
+      <Img>
+        {cover && !imgFailed ? (
+          <Image
+            src={cover.src}
+            alt={cover.alt}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 25vw"
+            onError={() => setImgFailed(true)}
+          />
+        ) : (
+          product.icon
+        )}
+      </Img>
       <h3>{product.name}</h3>
       <p>{product.tagline}</p>
       <Meta>

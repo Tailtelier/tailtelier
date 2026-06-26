@@ -7,6 +7,7 @@ import { Section, SectionHead } from "@/components/ui/Section";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { RelatedSection } from "@/components/ui/ProductSections";
 import { Medallion } from "@/components/Medallion";
+import { ProductGallery } from "@/components/ProductGallery";
 import { ProductGrid, ProductCard } from "@/components/ProductCard";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { JsonLd } from "@/components/JsonLd";
@@ -83,7 +84,15 @@ export default async function ProductPage({
           </Breadcrumb>
 
           <DetailGrid>
-            <Medallion icon={product.icon} tag="Engraved & hand-finished" />
+            {product.images && product.images.length > 0 ? (
+              <ProductGallery
+                images={product.images}
+                icon={product.icon}
+                tag="Engraved & hand-finished"
+              />
+            ) : (
+              <Medallion icon={product.icon} tag="Engraved & hand-finished" />
+            )}
 
             <DetailInfo>
               <Eyebrow>Tailtelier keepsake</Eyebrow>

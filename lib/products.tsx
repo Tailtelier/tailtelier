@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 
+/** A photographed product shot, served from `public/`. */
+export type ProductImage = { src: string; alt: string };
+
 export type Product = {
   slug: string;
   name: string;
@@ -8,6 +11,12 @@ export type Product = {
   description: string[];
   highlights: string[];
   metals: string[];
+  /**
+   * Photographed product shots, shown as a gallery on the detail page and as
+   * the card thumbnail. Optional: products without photos fall back to the
+   * decorative `icon` everywhere, so the gallery never shows a broken image.
+   */
+  images?: ProductImage[];
   icon: ReactNode;
 };
 
@@ -28,6 +37,28 @@ export const products: Product[] = [
       "Ø 30mm — sized for cats to large dogs",
     ],
     metals: ["Stainless steel", "18k gold-plated", "Sterling silver"],
+    images: [
+      {
+        src: "/collar-tags/peanut-disc-brown-collar.jpg",
+        alt: 'A round engraved collar tag with a spaniel portrait and the name "Peanut", clipped securely to a dog\'s brown leather collar.',
+      },
+      {
+        src: "/collar-tags/peanut-disc-materials-studio.jpg",
+        alt: 'The round "Peanut" portrait collar tag shown in stainless steel and brass, side by side.',
+      },
+      {
+        src: "/collar-tags/peanut-disc-pair-collar.jpg",
+        alt: 'Two round "Peanut" portrait collar tags — stainless steel and brass — resting on a leather collar.',
+      },
+      {
+        src: "/collar-tags/frenchie-find-me-collar.jpg",
+        alt: 'A pet collar tag engraved with a French bulldog portrait and "If you find me call", clipped to a brown leather collar.',
+      },
+      {
+        src: "/collar-tags/zeke-contour-black-collar.jpg",
+        alt: 'A contour-cut collar tag with a terrier portrait and the engraving "My name is Zeke", on a black leather collar.',
+      },
+    ],
     icon: (
       <svg viewBox="0 0 80 80" aria-hidden="true">
         <circle cx="40" cy="44" r="26" fill="none" stroke="currentColor" strokeWidth="2" />
@@ -52,6 +83,68 @@ export const products: Product[] = [
       "Gift-boxed and ready to give",
     ],
     metals: ["Stainless steel", "18k gold-plated"],
+    images: [
+      {
+        src: "/keychains/beagle-luna-front-back.jpg",
+        alt: 'A contour-cut beagle keychain shown front and back — the engraved portrait and the reverse with a heart and the name "Luna".',
+      },
+      {
+        src: "/keychains/shepherd-steel-gold-lifestyle.jpg",
+        alt: "Stainless steel and gold-plated photo keychains of a German shepherd puppy, held beside the real puppy.",
+      },
+      {
+        src: "/keychains/cat-any-pet-lifestyle.jpg",
+        alt: "A contour-cut keychain engraved with a tabby cat's portrait, held beside the cat on a bed.",
+      },
+      {
+        src: "/keychains/engraving-detail-macro.jpg",
+        alt: "Macro close-up of the keychain's textured photo engraving.",
+      },
+      {
+        src: "/keychains/size-comparison.jpg",
+        alt: "Three keychain sizes side by side — Standard, Large, and Life-Like — each engraved with the same dog portrait.",
+      },
+      {
+        src: "/keychains/heart-buddy-studio.jpg",
+        alt: 'A heart-shaped keychain engraved with a dog portrait and the name "Buddy".',
+      },
+      {
+        src: "/keychains/heart-tyrese-cat-lifestyle.jpg",
+        alt: 'A heart-shaped keychain engraved with a cat portrait and the name "Tyrese", clipped to a set of keys and held in hand.',
+      },
+      {
+        src: "/keychains/heart-tyrese-materials.jpg",
+        alt: "A heart-shaped cat-portrait keychain shown in stainless steel and brass, side by side.",
+      },
+      {
+        src: "/keychains/circle-queenbee-memorial.jpg",
+        alt: 'A round cut-out keychain with a standing cat and the engraving "Queen Bee — You will always be missed".',
+      },
+      {
+        src: "/keychains/circle-biscuit-brass-linen.jpg",
+        alt: 'A brass round cut-out keychain engraved "Best Friends Forever" with a corgi and the name "Biscuit", resting on linen.',
+      },
+      {
+        src: "/keychains/dogtag-jaxson-studio.jpg",
+        alt: 'A dog-tag keychain engraved with a pit bull portrait and the name "Jaxson".',
+      },
+      {
+        src: "/keychains/dogtag-jaxson-materials.jpg",
+        alt: "The dog-tag pet-portrait keychain shown in stainless steel and brass, side by side.",
+      },
+      {
+        src: "/keychains/heart-outline-materials.jpg",
+        alt: "A heart-outline cut-out keychain with a dog portrait, shown in stainless steel and brass.",
+      },
+      {
+        src: "/keychains/circle-charlie-studio.jpg",
+        alt: 'A round cut-out keychain with a German shepherd portrait and the name "Charlie".',
+      },
+      {
+        src: "/keychains/circle-luna-materials.jpg",
+        alt: 'A round cut-out keychain with a French bulldog portrait and the name "Luna", shown in stainless steel and brass.',
+      },
+    ],
     icon: (
       <svg viewBox="0 0 80 80" aria-hidden="true">
         <circle cx="40" cy="34" r="22" fill="none" stroke="currentColor" strokeWidth="2" />
@@ -76,6 +169,48 @@ export const products: Product[] = [
       "Optional engraved message on the reverse",
     ],
     metals: ["Stainless steel", "18k gold-plated", "Sterling silver"],
+    images: [
+      {
+        src: "/necklaces/silhouette-dog-silver-studio.jpg",
+        alt: "A sterling silver contour-cut pendant engraved with a dog portrait, on a box chain.",
+      },
+      {
+        src: "/necklaces/circle-muffin-materials.jpg",
+        alt: 'A round cut-out husky pendant engraved "Muffin — I love you", shown in stainless steel and brass.',
+      },
+      {
+        src: "/necklaces/heart-jax-materials.jpg",
+        alt: 'A heart pendant engraved with a pit bull portrait and the name "Jax", shown in sterling silver and gold-plated.',
+      },
+      {
+        src: "/necklaces/heart-outline-dog-materials.jpg",
+        alt: "A heart-outline cut-out pendant with a dog portrait, shown in sterling silver and gold-plated.",
+      },
+      {
+        src: "/necklaces/back-ozzy-macro.jpg",
+        alt: 'Macro close-up of a pendant\'s reverse engraved with a heart and the name "Ozzy", resting on linen.',
+      },
+      {
+        src: "/necklaces/circle-muffin-silver.png",
+        alt: 'A silver round cut-out husky pendant engraved "Muffin — I love you", on a chain.',
+      },
+      {
+        src: "/necklaces/heart-bonnie-silver.png",
+        alt: 'A silver heart pendant engraved with a dog portrait and the name "Bonnie".',
+      },
+      {
+        src: "/necklaces/heart-outline-cat-silver.png",
+        alt: "A silver heart-outline cut-out pendant with a cat portrait inside.",
+      },
+      {
+        src: "/necklaces/winged-heart-klara-gold.png",
+        alt: 'A gold winged-heart name pendant engraved "Klara".',
+      },
+      {
+        src: "/necklaces/heart-name-elia-gold.png",
+        alt: 'A gold heart-outline name pendant engraved "Elia".',
+      },
+    ],
     icon: (
       <svg viewBox="0 0 80 80" aria-hidden="true">
         <path d="M16 18c0 18 11 30 24 30s24-12 24-30" fill="none" stroke="currentColor" strokeWidth="2" />
@@ -100,6 +235,32 @@ export const products: Product[] = [
       "Optional name or date engraving",
     ],
     metals: ["Stainless steel", "18k gold-plated"],
+    images: [
+      {
+        src: "/bracelets/circle-lucas-silver-studio.jpg",
+        alt: 'A silver round cut-out charm bracelet engraved "Lucas — My best boy" with a dog portrait.',
+      },
+      {
+        src: "/bracelets/retriever-charm-wrist-gold.jpg",
+        alt: "A gold-plated bracelet with a contour-cut golden retriever-portrait charm, worn on a wrist beside the original photo.",
+      },
+      {
+        src: "/bracelets/corgi-charm-wrist-silver.jpg",
+        alt: "A sterling silver bracelet with a contour-cut corgi-portrait charm, worn on a wrist beside the original photo.",
+      },
+      {
+        src: "/bracelets/circle-biscuit-gold.jpg",
+        alt: 'A gold round cut-out charm bracelet engraved "Best Friends Forever" with a corgi and the name "Biscuit".',
+      },
+      {
+        src: "/bracelets/infinity-name-gold-studio.png",
+        alt: "A gold infinity bracelet with two engraved names and hearts.",
+      },
+      {
+        src: "/bracelets/infinity-name-gold-wrist.png",
+        alt: "A gold infinity name bracelet worn on a wrist.",
+      },
+    ],
     icon: (
       <svg viewBox="0 0 80 80" aria-hidden="true">
         <ellipse cx="40" cy="40" rx="30" ry="20" fill="none" stroke="currentColor" strokeWidth="2" />

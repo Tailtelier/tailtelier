@@ -35,6 +35,8 @@ export const DetailGrid = styled.div`
 
 /** The right-hand info column, including the product title. */
 export const DetailInfo = styled.div`
+  min-width: 0;
+
   h1 {
     font-size: clamp(2rem, 4vw, 3rem);
     margin: 6px 0 10px;
