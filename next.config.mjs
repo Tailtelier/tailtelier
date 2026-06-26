@@ -23,6 +23,11 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Enable the SWC Emotion transform so Emotion features that need a
+  // compiler-level rewrite work — notably component selectors (referencing one
+  // `styled` component inside another's styles, e.g. `${Eyebrow} { ... }` in
+  // components/ui/Section.tsx). Without it, those selectors throw at render.
+  compiler: { emotion: true },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
