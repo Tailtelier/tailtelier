@@ -11,6 +11,8 @@ import Link from "next/link";
 import styled from "@emotion/styled";
 import { TRPCClientError } from "@trpc/client";
 import { trpc } from "@/lib/trpc/client";
+import { uploadPhoto } from "@/lib/storage-client";
+import { PaperclipIcon } from "@/components/PaperclipIcon";
 import { OrderStatusBadge } from "@/components/OrderStatusBadge";
 import { TrackShipmentButton } from "@/components/TrackShipmentButton";
 import { AdminTopBar } from "./AdminTopBar";
@@ -40,6 +42,12 @@ type Message = Awaited<
 >["messages"][number];
 
 const POLL_INTERVAL_MS = 3000;
+
+// Where studio-attached conversation photos land within the Blob store (mirrors
+// the prefix in OrderConversation so both sides share one folder).
+const PHOTO_PATH_PREFIX = "conversation-photos";
+
+type UploadState = "idle" | "uploading" | "done" | "error";
 
 const Grid = styled.div`
   display: grid;
@@ -189,6 +197,35 @@ const Bubble = styled.div<{ studio: boolean }>`
   }
 `;
 
+// A photo attached to a message: thumbnail linking to the full-size image.
+const BubbleImage = styled.a`
+  display: block;
+  margin-top: 6px;
+  border-radius: 10px;
+  overflow: hidden;
+  line-height: 0;
+
+  &:first-child {
+    margin-top: 0;
+  }
+
+  img {
+    display: block;
+    max-width: min(220px, 100%);
+    max-height: 220px;
+    width: auto;
+    height: auto;
+    border-radius: 10px;
+  }
+`;
+
+// Vertical wrapper for the optional pending-photo preview above the composer.
+const Composer = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+`;
+
 const InputRow = styled.form`
   display: flex;
   gap: 10px;
@@ -202,6 +239,98 @@ const InputRow = styled.form`
     border: 1px solid ${token.line};
     background: ${token.bg};
     color: ${token.ink};
+  }
+`;
+
+const AttachInput = styled.input`
+  display: none;
+`;
+
+// "Attach a photo" button — a <label htmlFor> over the hidden file input.
+const Attach = styled.label`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  border: 1px solid ${token.line};
+  border-radius: 12px;
+  background: ${token.bgSoft};
+  color: ${token.inkSoft};
+  cursor: pointer;
+  font-size: 1.15rem;
+  line-height: 1;
+  transition: border-color 0.15s, color 0.15s;
+
+  &:hover {
+    border-color: ${token.gold};
+    color: ${token.ink};
+  }
+
+  &[aria-disabled="true"] {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+`;
+
+// Preview chip for a chosen-but-unsent photo.
+const Pending = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid ${token.line};
+  border-radius: 12px;
+  background: ${token.bgSoft};
+
+  img {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid ${token.line};
+  }
+
+  .meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+    font-size: 0.78rem;
+    color: ${token.inkSoft};
+  }
+
+  .meta strong {
+    font-weight: 500;
+    color: ${token.ink};
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .meta span[data-state="done"] {
+    color: ${token.gold};
+  }
+
+  .meta span[data-state="error"] {
+    color: ${token.danger};
+  }
+
+  button {
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: ${token.sans};
+    font-size: 0.78rem;
+    color: ${token.inkSoft};
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  button:hover {
+    color: ${token.danger};
   }
 `;
 
@@ -262,6 +391,10 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
   const [notFound, setNotFound] = useState(false);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [uploadState, setUploadState] = useState<UploadState>("idle");
   const [savingStatus, setSavingStatus] = useState(false);
   const [trackingInput, setTrackingInput] = useState("");
   const [trackingSeeded, setTrackingSeeded] = useState(false);
@@ -272,6 +405,12 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
 
   const logRef = useRef<HTMLDivElement>(null);
   const prevCountRef = useRef(0);
+  // Latest selection + its in-flight upload, mirroring the customer composer.
+  const latestSelection = useRef<File | null>(null);
+  const uploadRef = useRef<{
+    file: File;
+    promise: Promise<string | null>;
+  } | null>(null);
 
   const status = order?.status ?? "";
   const open = statusCanMessage(status);
@@ -328,15 +467,75 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
     if (nearBottom) log.scrollTop = log.scrollHeight;
   }, [messages]);
 
+  // Revoke the previous preview object URL when it changes or on unmount.
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const selected = e.target.files?.[0] ?? null;
+    e.target.value = ""; // allow re-picking the same file later
+    if (!selected) return;
+
+    setPreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return URL.createObjectURL(selected);
+    });
+    setFile(selected);
+    setPhotoUrl(null);
+    setUploadState("uploading");
+    latestSelection.current = selected;
+
+    const promise = uploadPhoto(selected, PHOTO_PATH_PREFIX);
+    uploadRef.current = { file: selected, promise };
+    promise.then((url) => {
+      if (latestSelection.current !== selected) return;
+      setPhotoUrl(url);
+      setUploadState(url ? "done" : "error");
+    });
+  }
+
+  function clearPhoto() {
+    setPreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
+    setFile(null);
+    setPhotoUrl(null);
+    setUploadState("idle");
+    latestSelection.current = null;
+    uploadRef.current = null;
+  }
+
   async function handleSend(e: FormEvent) {
     e.preventDefault();
+    if (sending) return;
     const body = input.trim();
-    if (!body || sending) return;
+
+    // Resolve the attachment, awaiting an in-flight upload if needed.
+    let url = photoUrl;
+    if (file && !url) {
+      const pending = uploadRef.current;
+      if (pending && pending.file === file) url = await pending.promise;
+    }
+    if (file && !url) {
+      setUploadState("error");
+      return;
+    }
+    if (!body && !url) return;
+
     setSending(true);
     setError(null);
     try {
-      await trpc.admin.sendMessage.mutate({ id: orderId, body });
+      await trpc.admin.sendMessage.mutate({
+        id: orderId,
+        body,
+        ...(url ? { photoUrl: url, photo: file?.name } : {}),
+      });
       setInput("");
+      clearPhoto();
       await refresh();
     } catch (err) {
       setError(
@@ -632,25 +831,79 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
                 messages.map((m) => (
                   <Bubble key={m.id} studio={m.sender === "studio"}>
                     <span>{m.sender === "studio" ? "You (studio)" : "Customer"}</span>
-                    <p>{m.body}</p>
+                    {m.body && <p>{m.body}</p>}
+                    {m.photoUrl && (
+                      <BubbleImage
+                        href={m.photoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="View full size"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={m.photoUrl} alt={m.photo ?? "Shared photo"} />
+                      </BubbleImage>
+                    )}
                   </Bubble>
                 ))
               )}
             </Log>
             {open ? (
-              <InputRow onSubmit={handleSend}>
-                <input
-                  type="text"
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder="Reply to the customer…"
-                  aria-label="Reply"
-                  disabled={sending}
-                />
-                <Button type="submit" disabled={sending || !input.trim()}>
-                  Send
-                </Button>
-              </InputRow>
+              <Composer>
+                {file && previewUrl && (
+                  <Pending>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={previewUrl} alt={`Preview of ${file.name}`} />
+                    <div className="meta">
+                      <strong>{file.name}</strong>
+                      {uploadState === "uploading" && <span>Uploading…</span>}
+                      {uploadState === "done" && (
+                        <span data-state="done">✓ Ready to send</span>
+                      )}
+                      {uploadState === "error" && (
+                        <span data-state="error">Upload failed — try again</span>
+                      )}
+                    </div>
+                    <button type="button" onClick={clearPhoto}>
+                      Remove
+                    </button>
+                  </Pending>
+                )}
+                <InputRow onSubmit={handleSend}>
+                  <AttachInput
+                    id="admin-conversation-photo"
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileChange}
+                    disabled={sending}
+                  />
+                  <Attach
+                    htmlFor="admin-conversation-photo"
+                    aria-disabled={sending}
+                    title="Attach a photo"
+                    aria-label="Attach a photo"
+                  >
+                    <PaperclipIcon />
+                  </Attach>
+                  <input
+                    type="text"
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder="Reply to the customer…"
+                    aria-label="Reply"
+                    disabled={sending}
+                  />
+                  <Button
+                    type="submit"
+                    disabled={
+                      sending ||
+                      uploadState === "uploading" ||
+                      (!input.trim() && !file)
+                    }
+                  >
+                    Send
+                  </Button>
+                </InputRow>
+              </Composer>
             ) : (
               <Subtle>
                 Conversation closed — this order is {orderStatusWord(status)}.

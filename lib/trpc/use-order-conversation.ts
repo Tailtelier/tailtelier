@@ -9,7 +9,14 @@ export type ConversationMessage = {
   id: string;
   sender: "customer" | "studio";
   body: string;
+  /** Public Blob URL of an attached photo, when the message carries one. */
+  photoUrl?: string;
+  /** Original file name of the attached photo, for alt text / download. */
+  photo?: string;
 };
+
+/** An optional photo attachment for an outgoing message. */
+export type OutgoingPhoto = { url: string; name?: string };
 
 const POLL_INTERVAL_MS = 3000;
 
@@ -25,9 +32,10 @@ type UseOrderConversation = {
   confirming: boolean;
   /** User-facing error from the last send/confirm attempt, or null. */
   error: string | null;
-  /** Send a customer message. Returns true if it was sent (so the caller can
-   *  clear its input); false for empty/whitespace input or on error. */
-  sendMessage: (body: string) => Promise<boolean>;
+  /** Send a customer message with optional photo attachment. Returns true if it
+   *  was sent (so the caller can clear its input); false when there's nothing to
+   *  send (empty text and no photo) or on error. */
+  sendMessage: (body: string, photo?: OutgoingPhoto) => Promise<boolean>;
   /** Confirm the order, closing the conversation. */
   confirm: () => Promise<void>;
 };
@@ -82,13 +90,18 @@ export function useOrderConversation({
   }, [canMessage, refresh]);
 
   const sendMessage = useCallback(
-    async (body: string) => {
+    async (body: string, photo?: OutgoingPhoto) => {
       const trimmed = body.trim();
-      if (!trimmed || sending) return false;
+      // Nothing to send if there's neither text nor a photo.
+      if ((!trimmed && !photo) || sending) return false;
       setSending(true);
       setError(null);
       try {
-        await trpc.orders.sendMessage.mutate({ id: orderId, body: trimmed });
+        await trpc.orders.sendMessage.mutate({
+          id: orderId,
+          body: trimmed,
+          ...(photo ? { photoUrl: photo.url, photo: photo.name } : {}),
+        });
         await refresh();
         return true;
       } catch (err) {

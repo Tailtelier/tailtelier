@@ -97,6 +97,136 @@ export const ChatAuthor = styled.span`
   margin-bottom: 3px;
 `;
 
+// A photo attached to a message: a thumbnail that links to the full-size image
+// (opened in a new tab). Sits below the message text within a bubble, or alone
+// when the message is photo-only.
+export const ChatImageLink = styled.a`
+  display: block;
+  margin-top: 6px;
+  border-radius: 10px;
+  overflow: hidden;
+  line-height: 0;
+
+  &:first-child {
+    margin-top: 0;
+  }
+
+  img {
+    display: block;
+    max-width: min(220px, 100%);
+    max-height: 220px;
+    width: auto;
+    height: auto;
+    border-radius: 10px;
+  }
+`;
+
+// Vertical wrapper holding the optional pending-attachment preview above the
+// composer row.
+export const ChatComposer = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+`;
+
+// The hidden file <input>; opened via the ChatAttach label's htmlFor.
+export const ChatAttachInput = styled.input`
+  display: none;
+`;
+
+// The "attach a photo" button: a <label htmlFor> tied to the hidden input, so
+// the whole control opens the file picker. The `aria-disabled` attribute (set
+// by the consumer while a send is in flight) greys it out.
+export const ChatAttach = styled.label`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  border: 1px solid ${token.line};
+  border-radius: 12px;
+  background: ${token.bgSoft};
+  color: ${token.inkSoft};
+  cursor: pointer;
+  font-size: 1.15rem;
+  line-height: 1;
+  transition: border-color 0.15s, color 0.15s;
+
+  &:hover {
+    border-color: ${token.gold};
+    color: ${token.ink};
+  }
+
+  &[aria-disabled="true"] {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+`;
+
+// Preview chip for a photo the user has chosen but not yet sent: a thumbnail
+// alongside its name, upload status, and a remove action.
+export const ChatPending = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid ${token.line};
+  border-radius: 12px;
+  background: ${token.bg};
+
+  img {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid ${token.line};
+  }
+`;
+
+// Name + status column inside the pending chip.
+export const ChatPendingMeta = styled.div`
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  font-size: 0.78rem;
+  color: ${token.inkSoft};
+
+  strong {
+    font-weight: 500;
+    color: ${token.ink};
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  span[data-state="done"] {
+    color: ${token.gold};
+  }
+
+  span[data-state="error"] {
+    color: ${token.danger};
+  }
+`;
+
+// The "remove" link that clears the pending photo.
+export const ChatPendingRemove = styled.button`
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: ${token.sans};
+  font-size: 0.78rem;
+  color: ${token.inkSoft};
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:hover {
+    color: ${token.danger};
+  }
+`;
+
 // Message composer row (text field + send button).
 export const ChatInput = styled.form`
   display: flex;

@@ -7,12 +7,17 @@ import {
   updateOrderStatus,
 } from "@/lib/db/orders";
 import type { Order } from "@/lib/db/schema";
-import { createMessage, getMessagesForOrder } from "@/lib/db/messages";
+import {
+  createMessage,
+  getMessagesForOrder,
+  toMessageDto,
+} from "@/lib/db/messages";
 import {
   ORDER_STATUSES,
   canMessage,
   canTransition,
 } from "@/lib/orders/status";
+import { sendMessageInput } from "@/lib/orders/message-input";
 import { env } from "@/lib/env";
 import { sendEmail, isEmailConfigured } from "@/lib/email";
 import { OrderConfirmationEmail } from "@/lib/emails/order-confirmation";
@@ -119,11 +124,7 @@ export const adminRouter = router({
     const messages = await getMessagesForOrder(input.id);
     return {
       order: toAdminOrderDto(order),
-      messages: messages.map((m) => ({
-        id: m.id,
-        sender: m.sender,
-        body: m.body,
-      })),
+      messages: messages.map(toMessageDto),
     };
   }),
 
@@ -217,17 +218,11 @@ export const adminRouter = router({
       return { sent: true, to: order.email };
     }),
 
-  // Reply to the customer as the studio. Allowed while the conversation is open
-  // (i.e. the order isn't delivered or cancelled).
+  // Reply to the customer as the studio — text, an attached photo, or both.
+  // Allowed while the conversation is open (i.e. the order isn't delivered or
+  // cancelled).
   sendMessage: adminProcedure
-    .input(
-      orderIdInput.extend({
-        body: z
-          .string()
-          .transform((s) => s.trim())
-          .pipe(z.string().min(1, "Message cannot be empty.")),
-      })
-    )
+    .input(sendMessageInput)
     .mutation(async ({ input }) => {
       const order = await getOrderById(input.id);
       if (!order) {
@@ -243,9 +238,9 @@ export const adminRouter = router({
         orderId: input.id,
         sender: "studio",
         body: input.body,
+        photoUrl: input.photoUrl,
+        photo: input.photo,
       });
-      return {
-        message: { id: message.id, sender: message.sender, body: message.body },
-      };
+      return { message: toMessageDto(message) };
     }),
 });

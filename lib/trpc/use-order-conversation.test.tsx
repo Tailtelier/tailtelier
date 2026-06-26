@@ -112,6 +112,49 @@ describe("useOrderConversation — sendMessage", () => {
     expect(result.current.error).toBeNull();
   });
 
+  it("sends a photo-only message (empty text, attachment present)", async () => {
+    mockTrpc.orders.sendMessage.mutate.mockResolvedValue({
+      message: {
+        id: "m1",
+        sender: "customer",
+        body: "",
+        photoUrl: "https://blob.example/pet.jpg",
+      },
+    });
+
+    const { result } = renderHook(() =>
+      useOrderConversation({ ...base, initialStatus: "pending" })
+    );
+
+    let returned: boolean | undefined;
+    await act(async () => {
+      returned = await result.current.sendMessage("", {
+        url: "https://blob.example/pet.jpg",
+        name: "pet.jpg",
+      });
+    });
+
+    expect(returned).toBe(true);
+    expect(mockTrpc.orders.sendMessage.mutate).toHaveBeenCalledWith({
+      id: "order-1",
+      body: "",
+      photoUrl: "https://blob.example/pet.jpg",
+      photo: "pet.jpg",
+    });
+  });
+
+  it("does nothing with neither text nor a photo", async () => {
+    const { result } = renderHook(() =>
+      useOrderConversation({ ...base, initialStatus: "pending" })
+    );
+    let returned: boolean | undefined;
+    await act(async () => {
+      returned = await result.current.sendMessage("   ");
+    });
+    expect(returned).toBe(false);
+    expect(mockTrpc.orders.sendMessage.mutate).not.toHaveBeenCalled();
+  });
+
   it("surfaces a server error message and reports failure", async () => {
     mockTrpc.orders.sendMessage.mutate.mockRejectedValue(
       new TRPCClientError("This conversation is closed.")

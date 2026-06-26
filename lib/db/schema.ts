@@ -74,7 +74,16 @@ export const orderMessages = pgTable(
       .notNull()
       .references(() => orders.id, { onDelete: "cascade" }),
     sender: text("sender").$type<MessageSender>().notNull(),
+    // The message text. May be empty when the message is a photo-only
+    // attachment — at least one of `body`/`photoUrl` is always present, enforced
+    // in the tRPC layer (the conversation is best-effort about which it is).
     body: text("body").notNull(),
+    // An optional photo shared in the conversation: its public Blob URL and the
+    // original file name. Present only when a photo was attached and Blob storage
+    // was configured; otherwise null. Mirrors the per-line-item photo fields on
+    // orders so the studio and customer can swap reference images mid-thread.
+    photoUrl: text("photo_url"),
+    photo: text("photo"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

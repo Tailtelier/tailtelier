@@ -1,20 +1,16 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { confirmOrder, getOrderById } from "@/lib/db/orders";
-import { createMessage, getMessagesForOrder } from "@/lib/db/messages";
-import type { MessageSender } from "@/lib/db/schema";
+import {
+  createMessage,
+  getMessagesForOrder,
+  toMessageDto,
+} from "@/lib/db/messages";
 import { canMessage } from "@/lib/orders/status";
+import { sendMessageInput } from "@/lib/orders/message-input";
 import { router, publicProcedure } from "../init";
 
 const orderIdInput = z.object({ id: z.string().min(1) });
-
-// Map a stored message row to the conversation DTO the client renders. Shaping
-// it here (rather than returning the raw row) keeps the wire payload to exactly
-// what the UI needs and avoids leaking Date-typed columns across a link with no
-// serializer.
-function toMessageDto(m: { id: string; sender: MessageSender; body: string }) {
-  return { id: m.id, sender: m.sender, body: m.body };
-}
 
 export const ordersRouter = router({
   // The order's status alongside its messages. This is what the order page
@@ -28,18 +24,11 @@ export const ordersRouter = router({
     return { status: order.status, messages: messages.map(toMessageDto) };
   }),
 
-  // Post a new customer message. The thread stays open through the order's
-  // lifecycle and only closes once the order is delivered or cancelled.
+  // Post a new customer message — text, an attached photo, or both. The thread
+  // stays open through the order's lifecycle and only closes once the order is
+  // delivered or cancelled.
   sendMessage: publicProcedure
-    .input(
-      orderIdInput.extend({
-        // Trim first, then require non-empty so whitespace-only is rejected.
-        body: z
-          .string()
-          .transform((s) => s.trim())
-          .pipe(z.string().min(1, "Message cannot be empty.")),
-      })
-    )
+    .input(sendMessageInput)
     .mutation(async ({ input }) => {
       const order = await getOrderById(input.id);
       if (!order) {
@@ -55,6 +44,8 @@ export const ordersRouter = router({
         orderId: input.id,
         sender: "customer",
         body: input.body,
+        photoUrl: input.photoUrl,
+        photo: input.photo,
       });
       return { message: toMessageDto(message) };
     }),

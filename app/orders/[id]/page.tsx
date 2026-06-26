@@ -21,7 +21,7 @@ import {
   OrderTotal,
 } from "@/components/ui/OrderDetailLayout";
 import { getOrderById } from "@/lib/db/orders";
-import { getMessagesForOrder } from "@/lib/db/messages";
+import { getMessagesForOrder, toMessageDto } from "@/lib/db/messages";
 import { safeHttpUrl } from "@/lib/safe-url";
 import { Section } from "@/components/ui/Section";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
@@ -44,11 +44,7 @@ export default async function OrderDetailPage({
   if (!order) notFound();
 
   const messages = await getMessagesForOrder(id);
-  const initialMessages: ConversationMessage[] = messages.map((m) => ({
-    id: m.id,
-    sender: m.sender,
-    body: m.body,
-  }));
+  const initialMessages: ConversationMessage[] = messages.map(toMessageDto);
 
   const total = formatMoney(order.amountTotal, order.currency);
   const placed = order.createdAt
