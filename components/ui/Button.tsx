@@ -41,6 +41,13 @@ const buttonStyles = ({ variant = "primary", size = "md" }: ButtonStyleProps) =>
     transform: translateY(-2px);
   }
 
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+    transform: none;
+    box-shadow: none;
+  }
+
   ${variant === "ghost"
     ? css`
         background: transparent;
