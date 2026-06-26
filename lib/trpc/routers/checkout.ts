@@ -16,7 +16,11 @@ export const checkoutItemSchema = z.object({
   qty: z.number().int().min(1).max(99),
   photo: z.string().optional(),
   // Public URL of the uploaded photo in Blob storage, when storage is enabled.
-  photoUrl: z.string().url().optional(),
+  // Restricted to http(s): this value is client-supplied and later rendered as
+  // an <a href>/<img src> on both the customer's and the studio admin's order
+  // pages, so a bare `z.url()` (which accepts `javascript:`/`data:` schemes)
+  // would be a stored-XSS sink. Mirrors `trackingUrlSchema` in routers/orders.ts.
+  photoUrl: z.url({ protocol: /^https?$/ }).optional(),
 });
 
 export const checkoutInputSchema = z.object({

@@ -19,6 +19,27 @@ describe("checkoutItemSchema", () => {
     expect(withPhoto.success).toBe(true);
   });
 
+  it("accepts an http(s) photoUrl", () => {
+    expect(
+      checkoutItemSchema.safeParse({
+        ...validItem,
+        photoUrl: "https://store.public.blob.vercel-storage.com/pet.jpg",
+      }).success
+    ).toBe(true);
+  });
+
+  it("rejects a photoUrl with a non-http(s) scheme (XSS guard)", () => {
+    for (const photoUrl of [
+      "javascript:alert(document.cookie)",
+      "data:text/html,<script>alert(1)</script>",
+      "vbscript:msgbox(1)",
+    ]) {
+      expect(
+        checkoutItemSchema.safeParse({ ...validItem, photoUrl }).success
+      ).toBe(false);
+    }
+  });
+
   it("rejects an empty slug or metal", () => {
     expect(checkoutItemSchema.safeParse({ ...validItem, slug: "" }).success).toBe(false);
     expect(checkoutItemSchema.safeParse({ ...validItem, metal: "" }).success).toBe(false);

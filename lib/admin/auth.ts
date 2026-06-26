@@ -38,8 +38,9 @@ async function hmac(message: string, key: string): Promise<string> {
 }
 
 // Length-stable string comparison. Both arguments are signatures of identical
-// length, so this avoids the early-exit timing leak of `===`.
-function timingSafeEqual(a: string, b: string): boolean {
+// length, so this avoids the early-exit timing leak of `===`. Exported so the
+// login action can compare the submitted password the same way.
+export function timingSafeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
   let mismatch = 0;
   for (let i = 0; i < a.length; i++) mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);

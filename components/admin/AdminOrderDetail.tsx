@@ -30,6 +30,7 @@ import {
   canMessage as statusCanMessage,
   type OrderStatus,
 } from "@/lib/orders/status";
+import { safeHttpUrl } from "@/lib/safe-url";
 
 type OrderData = NonNullable<
   Awaited<ReturnType<typeof trpc.admin.getOrder.query>>["order"]
@@ -467,19 +468,21 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
           <Card>
             <SectionTitle>Summary</SectionTitle>
             <Items>
-              {order.items.map((item, i) => (
+              {order.items.map((item, i) => {
+                const photoUrl = safeHttpUrl(item.photoUrl);
+                return (
                 <li key={i}>
                   <ItemMain>
-                    {item.photoUrl && (
+                    {photoUrl && (
                       <ItemThumb
-                        href={item.photoUrl}
+                        href={photoUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         title="View full size"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={item.photoUrl}
+                          src={photoUrl}
                           alt={item.photo ?? "Customer's uploaded photo"}
                         />
                       </ItemThumb>
@@ -491,7 +494,8 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
                   </ItemMain>
                   <span>{formatMoney(item.unitAmount, order.currency)}</span>
                 </li>
-              ))}
+                );
+              })}
             </Items>
             {total && (
               <Total>

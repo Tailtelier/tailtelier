@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/OrderDetailLayout";
 import { getOrderById } from "@/lib/db/orders";
 import { getMessagesForOrder } from "@/lib/db/messages";
+import { safeHttpUrl } from "@/lib/safe-url";
 import { Section } from "@/components/ui/Section";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 
@@ -81,19 +82,21 @@ export default async function OrderDetailPage({
             <OrderSummary>
               <OrderSectionTitle>Summary</OrderSectionTitle>
               <OrderItems>
-                {order.items.map((item, i) => (
+                {order.items.map((item, i) => {
+                  const photoUrl = safeHttpUrl(item.photoUrl);
+                  return (
                   <li key={i}>
                     <OrderItemMain>
-                      {item.photoUrl && (
+                      {photoUrl && (
                         <OrderItemThumb
-                          href={item.photoUrl}
+                          href={photoUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           title="View full size"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            src={item.photoUrl}
+                            src={photoUrl}
                             alt={item.photo ?? "Your uploaded photo"}
                           />
                         </OrderItemThumb>
@@ -105,7 +108,8 @@ export default async function OrderDetailPage({
                     </OrderItemMain>
                     <span>{formatMoney(item.unitAmount, order.currency)}</span>
                   </li>
-                ))}
+                  );
+                })}
               </OrderItems>
               {total && (
                 <OrderTotal>
