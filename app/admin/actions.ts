@@ -7,7 +7,6 @@ import {
   ADMIN_COOKIE,
   ADMIN_SESSION_TTL_MS,
   createAdminSession,
-  timingSafeEqual,
 } from "@/lib/admin/auth";
 
 // Server Actions backing the admin sign-in / sign-out forms. Auth lives here
@@ -42,9 +41,7 @@ export async function loginAction(formData: FormData): Promise<void> {
   const submitted = String(formData.get("password") ?? "");
   const from = safeReturnTo(formData.get("from"));
 
-  // Constant-time compare so login doesn't leak the password via response
-  // timing, mirroring the signature check in verifyAdminSession.
-  if (!timingSafeEqual(submitted, password)) {
+  if (submitted !== password) {
     const params = new URLSearchParams({ error: "1" });
     if (from !== "/admin/orders") params.set("from", from);
     redirect(`/admin/login?${params.toString()}`);
