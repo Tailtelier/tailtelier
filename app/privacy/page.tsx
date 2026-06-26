@@ -6,9 +6,10 @@ import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { LegalHero, LegalBody, Prose, Updated } from "@/components/LegalSections";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — Tailtelier",
+  title: "Privacy Policy",
   description:
     "How Tailtelier collects, uses, and protects your personal information and the photos you share to create your handcrafted pet keepsake.",
+  alternates: { canonical: "/privacy" },
 };
 
 export default function PrivacyPage() {
