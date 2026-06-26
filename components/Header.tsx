@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import Link from "next/link";
 import styled from "@emotion/styled";
 
 import { Logo } from "./Logo";
+import { CartDrawer } from "./CartDrawer";
 import { useCart } from "@/components/hooks/useCart";
 
 /**
@@ -64,6 +65,18 @@ const Nav = styled.nav`
   align-items: center;
   gap: 28px;
   height: 72px;
+
+  /*
+   * Mobile layout: hamburger (left) — logo (centered) — cart (right). The two
+   * flow items (toggle + cart) sit at the edges via space-between, while the
+   * logo is absolutely centered, so it stays put regardless of their widths.
+   */
+  ${mobile} {
+    position: relative;
+    justify-content: space-between;
+    gap: 0;
+    padding: 0 16px;
+  }
 `;
 
 const Brand = styled(Link)`
@@ -71,6 +84,19 @@ const Brand = styled(Link)`
   align-items: center;
   gap: 9px;
   color: ${token.ink};
+
+  ${mobile} {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+
+    /* Trim the wide wordmark a touch so it clears the hamburger/cart on
+       narrow phones. Overrides the inline height set by <Logo>. */
+    img {
+      height: 38px !important;
+    }
+  }
 `;
 
 const NavLinks = styled.ul`
@@ -193,12 +219,25 @@ const NavToggle = styled.button`
 
   ${mobile} {
     display: flex;
+    order: -1;
+    margin-left: 0;
   }
 `;
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
   const { count } = useCart();
+
+  // On desktop the cart button opens the quick-look drawer; on mobile we let
+  // the link fall through and navigate straight to the full /cart page. The
+  // 961px floor mirrors the `mobile` breakpoint (max-width: 960px) above.
+  function handleCartClick(e: MouseEvent<HTMLAnchorElement>) {
+    if (window.matchMedia("(min-width: 961px)").matches) {
+      e.preventDefault();
+      setCartOpen(true);
+    }
+  }
 
   return (
     <HeaderRoot id="top">
@@ -216,17 +255,24 @@ export function Header() {
           ))}
         </NavLinks>
         <Cta href="/shop">Create Yours</Cta>
-        <CartLink href="/cart" aria-label={`Cart, ${count} items`}>
+        <CartLink
+          href="/cart"
+          onClick={handleCartClick}
+          aria-label={`Cart, ${count} items`}
+        >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
-              d="M3 4h2l2.4 12.2a1 1 0 0 0 1 .8h8.7a1 1 0 0 0 1-.8L21 8H6"
+              d="M6 8h12l-1 11.2a1 1 0 0 1-1 .8H8a1 1 0 0 1-1-.8L6 8Z"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M9 9V6.5a3 3 0 0 1 6 0V9"
               stroke="currentColor"
               strokeWidth="1.7"
               strokeLinecap="round"
-              strokeLinejoin="round"
             />
-            <circle cx="9.5" cy="20" r="1.4" fill="currentColor" />
-            <circle cx="17.5" cy="20" r="1.4" fill="currentColor" />
           </svg>
           {count > 0 && <CartBadge>{count}</CartBadge>}
         </CartLink>
@@ -240,6 +286,7 @@ export function Header() {
           <span />
         </NavToggle>
       </Nav>
+      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
     </HeaderRoot>
   );
 }
