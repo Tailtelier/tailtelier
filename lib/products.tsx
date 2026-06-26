@@ -85,12 +85,12 @@ export const products: Product[] = [
     metals: ["Stainless steel", "18k gold-plated"],
     images: [
       {
-        src: "/keychains/shepherd-steel-gold-lifestyle.jpg",
-        alt: "Stainless steel and gold-plated photo keychains of a German shepherd puppy, held beside the real puppy.",
-      },
-      {
         src: "/keychains/beagle-luna-front-back.jpg",
         alt: 'A contour-cut beagle keychain shown front and back — the engraved portrait and the reverse with a heart and the name "Luna".',
+      },
+      {
+        src: "/keychains/shepherd-steel-gold-lifestyle.jpg",
+        alt: "Stainless steel and gold-plated photo keychains of a German shepherd puppy, held beside the real puppy.",
       },
       {
         src: "/keychains/cat-any-pet-lifestyle.jpg",
@@ -237,16 +237,16 @@ export const products: Product[] = [
     metals: ["Stainless steel", "18k gold-plated"],
     images: [
       {
-        src: "/bracelets/corgi-charm-wrist-silver.jpg",
-        alt: "A sterling silver bracelet with a contour-cut corgi-portrait charm, worn on a wrist beside the original photo.",
+        src: "/bracelets/circle-lucas-silver-studio.jpg",
+        alt: 'A silver round cut-out charm bracelet engraved "Lucas — My best boy" with a dog portrait.',
       },
       {
         src: "/bracelets/retriever-charm-wrist-gold.jpg",
         alt: "A gold-plated bracelet with a contour-cut golden retriever-portrait charm, worn on a wrist beside the original photo.",
       },
       {
-        src: "/bracelets/circle-lucas-silver-studio.jpg",
-        alt: 'A silver round cut-out charm bracelet engraved "Lucas — My best boy" with a dog portrait.',
+        src: "/bracelets/corgi-charm-wrist-silver.jpg",
+        alt: "A sterling silver bracelet with a contour-cut corgi-portrait charm, worn on a wrist beside the original photo.",
       },
       {
         src: "/bracelets/circle-biscuit-gold.jpg",
