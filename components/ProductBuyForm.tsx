@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { upload } from "@vercel/blob/client";
+import { uploadPhoto } from "@/lib/storage-client";
 import {
   BuyCta,
   BuyField,
@@ -30,26 +30,6 @@ import { useCart } from "@/components/hooks/useCart";
 const PHOTO_PATH_PREFIX = "pet-photos";
 
 type UploadState = "idle" | "uploading" | "done" | "error";
-
-/**
- * Upload the chosen photo straight to Vercel Blob via the client-direct flow
- * (the browser talks to Blob; our /api/photo/upload route only mints a scoped
- * token). Returns the public URL, or null if storage is disabled or the upload
- * fails — the caller then proceeds with just the file name.
- */
-async function uploadPhoto(file: File): Promise<string | null> {
-  try {
-    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_") || "photo";
-    const result = await upload(`${PHOTO_PATH_PREFIX}/${safeName}`, file, {
-      access: "public",
-      handleUploadUrl: "/api/photo/upload",
-      contentType: file.type || undefined,
-    });
-    return result.url;
-  } catch {
-    return null;
-  }
-}
 
 function formatFileSize(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -167,7 +147,7 @@ export function ProductBuyForm({
     setUploadState(selected ? "uploading" : "idle");
     uploadRef.current = null;
     if (selected) {
-      const promise = uploadPhoto(selected);
+      const promise = uploadPhoto(selected, PHOTO_PATH_PREFIX);
       uploadRef.current = { file: selected, promise };
       promise.then((url) => {
         if (latestSelection.current !== selected) return;
