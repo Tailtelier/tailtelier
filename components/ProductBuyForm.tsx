@@ -193,6 +193,11 @@ export function ProductBuyForm({
       photoPreview: thumbnail ?? undefined,
       photoUrl: url ?? undefined,
     });
+    // Reset the form's transient selections so the next configuration starts
+    // fresh: clear the chosen photo/upload state and return the metal to its
+    // default. The cart line keeps its own snapshot of what was just added.
+    clearFile();
+    setMetal(metals[0]);
     setAdded(true);
     setTimeout(() => setAdded(false), 2500);
   }
