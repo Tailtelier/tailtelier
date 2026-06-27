@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type MouseEvent } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import styled from "@emotion/styled";
 
@@ -162,8 +162,9 @@ const Cta = styled(Link)`
 // Borderless icon button matching silvercut.com: a muted-color glyph that
 // darkens to the full ink color on hover (text-muted-foreground →
 // hover:text-foreground). The 40px box is a comfortable tap target around the
-// 20px icon.
-const CartLink = styled(Link)`
+// 20px icon. It opens the cart drawer (the only cart surface — there is no
+// full /cart page), so it's a real <button>, not a link.
+const CartButton = styled.button`
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -171,6 +172,10 @@ const CartLink = styled(Link)`
   flex-shrink: 0;
   width: 40px;
   height: 40px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
   color: ${token.inkSoft};
   transition: color 0.15s;
 
@@ -229,16 +234,6 @@ export function Header() {
   const [cartOpen, setCartOpen] = useState(false);
   const { count } = useCart();
 
-  // On desktop the cart button opens the quick-look drawer; on mobile we let
-  // the link fall through and navigate straight to the full /cart page. The
-  // 961px floor mirrors the `mobile` breakpoint (max-width: 960px) above.
-  function handleCartClick(e: MouseEvent<HTMLAnchorElement>) {
-    if (window.matchMedia("(min-width: 961px)").matches) {
-      e.preventDefault();
-      setCartOpen(true);
-    }
-  }
-
   return (
     <HeaderRoot id="top">
       <Nav>
@@ -255,10 +250,12 @@ export function Header() {
           ))}
         </NavLinks>
         <Cta href="/shop">Create Yours</Cta>
-        <CartLink
-          href="/cart"
-          onClick={handleCartClick}
+        <CartButton
+          type="button"
+          onClick={() => setCartOpen(true)}
           aria-label={`Cart, ${count} items`}
+          aria-haspopup="dialog"
+          aria-expanded={cartOpen}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
@@ -275,7 +272,7 @@ export function Header() {
             />
           </svg>
           {count > 0 && <CartBadge>{count > 9 ? "9+" : count}</CartBadge>}
-        </CartLink>
+        </CartButton>
         <NavToggle
           aria-label="Toggle menu"
           aria-expanded={open}

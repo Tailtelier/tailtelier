@@ -3,9 +3,9 @@
 import styled from "@emotion/styled";
 
 /**
- * Reusable cart UI shared across more than one surface. Only components used in
- * multiple places live here; cart-page-only styles are colocated in
- * app/cart/page.tsx.
+ * Reusable cart UI shared across more than one surface. Drawer-specific styles
+ * live in components/CartDrawer.tsx; this holds only the pieces reused
+ * elsewhere (e.g. the empty state on the checkout-success page).
  *
  * Design tokens are inlined so this component is self-contained and does not
  * depend on the `:root` custom properties declared in globals.css. The font
@@ -16,9 +16,9 @@ const token = {
 };
 
 /**
- * Centered single-column layout used for the empty-cart state (cart page) and
- * the order confirmation page (checkout success). Compose with `.container`
- * when page-width padding is wanted: `<CartEmpty className="container">`.
+ * Centered single-column layout used for the order confirmation page (checkout
+ * success). Compose with `.container` when page-width padding is wanted:
+ * `<CartEmpty className="container">`.
  */
 export const CartEmpty = styled.div`
   text-align: center;

@@ -63,8 +63,7 @@ plus a trigger; reuse `sendEmail()`.
 - [ ] **#5 Refund / cancellation confirmation** — trigger on `charge.refunded`.
       Small, builds trust; cheap once the helper exists.
 - [ ] **#6 Abandoned cart** — needs an email captured pre-checkout (the cart in
-      `components/CartContext.tsx` / `app/cart` has none yet) plus a scheduled
-      job.
+      `components/context/CartContext.tsx` has none yet) plus a scheduled job.
 - [ ] **#7 Review request** — N days after delivery; tie to the `Reviews`
       component. Needs delivery tracking (#2) + scheduling.
 - [ ] **#8 Back-in-stock / restock** — only once inventory tracking exists.
