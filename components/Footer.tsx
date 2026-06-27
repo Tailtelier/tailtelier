@@ -40,7 +40,6 @@ const COLUMNS = [
       { label: "About", href: "#about" },
       { label: "Reviews", href: "#reviews" },
       { label: "FAQ", href: "#faq" },
-      { label: "Manage Order", href: "/orders" },
     ],
   },
   {
@@ -48,7 +47,7 @@ const COLUMNS = [
     links: [
       { label: "hello@tailtelier.com", href: "mailto:hello@tailtelier.com" },
       { label: "Shipping & Returns", href: "/terms#shipping" },
-      { label: "Track Order", href: "/orders" },
+      { label: "Manage Order", href: "/orders" },
       { label: "Contact", href: "mailto:hello@tailtelier.com" },
     ],
   },
