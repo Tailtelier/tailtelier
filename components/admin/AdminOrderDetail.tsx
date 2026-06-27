@@ -464,7 +464,28 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
     prevCountRef.current = messages.length;
     if (!log || !isNew) return;
     const nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
-    if (nearBottom) log.scrollTop = log.scrollHeight;
+    if (!nearBottom) return;
+    const scrollToBottom = () => {
+      log.scrollTop = log.scrollHeight;
+    };
+    scrollToBottom();
+    // A message with a photo grows the log only once its image loads, which
+    // happens after this effect runs — so the first scroll lands above the new
+    // image. Re-pin to the bottom as each not-yet-loaded image settles.
+    const pending = Array.from(log.querySelectorAll("img")).filter(
+      (img) => !img.complete,
+    );
+    if (pending.length === 0) return;
+    pending.forEach((img) => {
+      img.addEventListener("load", scrollToBottom);
+      img.addEventListener("error", scrollToBottom);
+    });
+    return () => {
+      pending.forEach((img) => {
+        img.removeEventListener("load", scrollToBottom);
+        img.removeEventListener("error", scrollToBottom);
+      });
+    };
   }, [messages]);
 
   // Revoke the previous preview object URL when it changes or on unmount.
