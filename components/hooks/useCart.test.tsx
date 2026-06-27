@@ -96,6 +96,20 @@ describe("useCart", () => {
     expect(result.current.items).toHaveLength(0);
   });
 
+  it("opens the drawer when an item is added, and closeDrawer shuts it", () => {
+    const { result } = setup();
+    expect(result.current.drawerOpen).toBe(false);
+
+    act(() => result.current.addItem(collarTag));
+    expect(result.current.drawerOpen).toBe(true);
+
+    act(() => result.current.closeDrawer());
+    expect(result.current.drawerOpen).toBe(false);
+
+    act(() => result.current.openDrawer());
+    expect(result.current.drawerOpen).toBe(true);
+  });
+
   it("persists the cart to localStorage", () => {
     const { result } = setup();
     act(() => result.current.addItem(collarTag));

@@ -33,6 +33,11 @@ export type CartContextValue = {
    *  that mutate the cart on mount (e.g. clearing it after checkout) must wait
    *  for this, or hydration will clobber their change. */
   hydrated: boolean;
+  /** Whether the cart drawer (the only cart surface) is open. `addItem` opens
+   *  it automatically so customers see what they just added. */
+  drawerOpen: boolean;
+  openDrawer: () => void;
+  closeDrawer: () => void;
   addItem: (item: Omit<CartItem, "id" | "qty">) => void;
   removeItem: (id: string) => void;
   setQty: (id: string, qty: number) => void;
@@ -46,6 +51,7 @@ const STORAGE_KEY = "tailtelier-cart";
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   // Load persisted cart once on mount.
   useEffect(() => {
@@ -84,6 +90,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
         }
         return [...prev, { ...item, id, qty: 1 }];
       });
+      // Surface the cart drawer so the customer sees what they just added.
+      setDrawerOpen(true);
     };
 
     return {
@@ -91,6 +99,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       count: items.reduce((n, i) => n + i.qty, 0),
       subtotal: items.reduce((n, i) => n + i.qty * i.price, 0),
       hydrated,
+      drawerOpen,
+      openDrawer: () => setDrawerOpen(true),
+      closeDrawer: () => setDrawerOpen(false),
       addItem,
       removeItem: (id) => setItems((prev) => prev.filter((p) => p.id !== id)),
       setQty: (id, qty) =>
@@ -101,7 +112,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         ),
       clear: () => setItems([]),
     };
-  }, [items, hydrated]);
+  }, [items, hydrated, drawerOpen]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

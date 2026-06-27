@@ -231,8 +231,7 @@ const NavToggle = styled.button`
 
 export function Header() {
   const [open, setOpen] = useState(false);
-  const [cartOpen, setCartOpen] = useState(false);
-  const { count } = useCart();
+  const { count, drawerOpen, openDrawer, closeDrawer } = useCart();
 
   return (
     <HeaderRoot id="top">
@@ -252,10 +251,10 @@ export function Header() {
         <Cta href="/shop">Create Yours</Cta>
         <CartButton
           type="button"
-          onClick={() => setCartOpen(true)}
+          onClick={openDrawer}
           aria-label={`Cart, ${count} items`}
           aria-haspopup="dialog"
-          aria-expanded={cartOpen}
+          aria-expanded={drawerOpen}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
@@ -283,7 +282,7 @@ export function Header() {
           <span />
         </NavToggle>
       </Nav>
-      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+      <CartDrawer open={drawerOpen} onClose={closeDrawer} />
     </HeaderRoot>
   );
 }
