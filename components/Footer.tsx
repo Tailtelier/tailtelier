@@ -28,10 +28,10 @@ const COLUMNS = [
   {
     title: "Shop",
     links: [
-      { label: "Collar Tags", href: "#shop" },
-      { label: "Keychains", href: "#shop" },
-      { label: "Necklaces", href: "#shop" },
-      { label: "Bracelets", href: "#shop" },
+      { label: "Collar Tags", href: "/shop/collar-tags" },
+      { label: "Keychains", href: "/shop/keychains" },
+      { label: "Necklaces", href: "/shop/necklaces" },
+      { label: "Bracelets", href: "/shop/bracelets" },
     ],
   },
   {
