@@ -68,6 +68,9 @@ export const ChatBubble = styled("div", {
   padding: 10px 14px;
   border-radius: 16px;
   font-size: 0.95rem;
+  /* Break long unbroken strings (e.g. a pasted URL) so a message can't push
+     its bubble past the chat panel on narrow screens. */
+  overflow-wrap: anywhere;
 
   p {
     margin: 0;
@@ -234,6 +237,9 @@ export const ChatInput = styled.form`
 
   input {
     flex: 1;
+    /* A flex item's default min-width: auto keeps the text field from
+       shrinking below its intrinsic width, overflowing narrow viewports. */
+    min-width: 0;
     padding: 12px 14px;
     border: 1px solid ${token.line};
     border-radius: 12px;
