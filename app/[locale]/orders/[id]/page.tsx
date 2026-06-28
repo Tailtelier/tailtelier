@@ -42,8 +42,7 @@ export default async function OrderDetailPage({
 }) {
   const { locale, id } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("Orders");
-  const tCommon = await getTranslations("Common");
+  const t = await getTranslations();
   const order = await getOrderById(id);
   if (!order) notFound();
 
@@ -63,24 +62,24 @@ export default async function OrderDetailPage({
     <main>
       <Section>
         <OrderPage>
-          <Breadcrumb aria-label={t("breadcrumbAriaLabel")}>
-            <Link href="/shop">{tCommon("shop")}</Link>
+          <Breadcrumb aria-label={t("Orders.breadcrumbAriaLabel")}>
+            <Link href="/shop">{t("Common.shop")}</Link>
             <span>/</span>
-            <span>{t("breadcrumbYourOrder")}</span>
+            <span>{t("Orders.breadcrumbYourOrder")}</span>
           </Breadcrumb>
 
           <OrderHeader>
             <div>
-              <Eyebrow>{t("orderNumber", { id: order.id.slice(0, 8) })}</Eyebrow>
-              <h1>{t("yourOrder")}</h1>
-              {placed && <OrderMeta>{t("placed", { date: placed })}</OrderMeta>}
+              <Eyebrow>{t("Orders.orderNumber", { id: order.id.slice(0, 8) })}</Eyebrow>
+              <h1>{t("Orders.yourOrder")}</h1>
+              {placed && <OrderMeta>{t("Orders.placed", { date: placed })}</OrderMeta>}
             </div>
             <OrderStatusBadge status={order.status} />
           </OrderHeader>
 
           <OrderGrid>
             <OrderSummary>
-              <OrderSectionTitle>{t("summary")}</OrderSectionTitle>
+              <OrderSectionTitle>{t("Orders.summary")}</OrderSectionTitle>
               <OrderItems>
                 {order.items.map((item, i) => {
                   const photoUrl = safeHttpUrl(item.photoUrl);
@@ -92,12 +91,12 @@ export default async function OrderDetailPage({
                           href={photoUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          title={t("viewFullSize")}
+                          title={t("Orders.viewFullSize")}
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={photoUrl}
-                            alt={item.photo ?? t("uploadedPhotoAltFallback")}
+                            alt={item.photo ?? t("Orders.uploadedPhotoAltFallback")}
                           />
                         </OrderItemThumb>
                       )}
@@ -113,13 +112,13 @@ export default async function OrderDetailPage({
               </OrderItems>
               {total && (
                 <OrderTotal>
-                  <span>{t("total")}</span>
+                  <span>{t("Orders.total")}</span>
                   <strong>{total}</strong>
                 </OrderTotal>
               )}
               {order.shipping?.name && (
                 <OrderShip>
-                  {t("shippingTo", { name: order.shipping.name })}
+                  {t("Orders.shippingTo", { name: order.shipping.name })}
                 </OrderShip>
               )}
               {order.trackingUrl && (
@@ -133,13 +132,13 @@ export default async function OrderDetailPage({
             <div>
               <OrderSectionTitle>
                 {order.status === "pending"
-                  ? t("confirmYourOrder")
-                  : t("conversation")}
+                  ? t("Orders.confirmYourOrder")
+                  : t("Orders.conversation")}
               </OrderSectionTitle>
               <OrderMeta>
                 {order.status === "pending"
-                  ? t("confirmPrompt")
-                  : t("conversationPrompt")}
+                  ? t("Orders.confirmPrompt")
+                  : t("Orders.conversationPrompt")}
               </OrderMeta>
               <OrderConversation
                 orderId={order.id}

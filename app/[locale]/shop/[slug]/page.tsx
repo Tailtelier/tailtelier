@@ -70,8 +70,7 @@ export default async function ProductPage({
   if (!getProduct(slug)) notFound();
 
   const product = (await getLocalizedProduct(slug, locale))!;
-  const t = await getTranslations("ProductDetail");
-  const tCommon = await getTranslations("Common");
+  const t = await getTranslations();
   const allProducts = await getLocalizedProducts(locale);
   const related = allProducts.filter((p) => p.slug !== product.slug).slice(0, 3);
 
@@ -80,17 +79,17 @@ export default async function ProductPage({
       <JsonLd data={productSchema(product)} />
       <JsonLd
         data={breadcrumbSchema([
-          { name: tCommon("home"), path: "/" },
-          { name: tCommon("shop"), path: "/shop" },
+          { name: t("Common.home"), path: "/" },
+          { name: t("Common.shop"), path: "/shop" },
           { name: product.name, path: `/shop/${product.slug}` },
         ])}
       />
       <Section>
         <div className="container">
-          <Breadcrumb aria-label={t("breadcrumbAriaLabel")}>
-            <Link href="/">{tCommon("home")}</Link>
+          <Breadcrumb aria-label={t("ProductDetail.breadcrumbAriaLabel")}>
+            <Link href="/">{t("Common.home")}</Link>
             <span>/</span>
-            <Link href="/shop">{tCommon("shop")}</Link>
+            <Link href="/shop">{t("Common.shop")}</Link>
             <span>/</span>
             <span>{product.name}</span>
           </Breadcrumb>
@@ -100,18 +99,18 @@ export default async function ProductPage({
               <ProductGallery
                 images={product.images}
                 icon={product.icon}
-                tag={t("medallionTag")}
+                tag={t("ProductDetail.medallionTag")}
               />
             ) : (
-              <Medallion icon={product.icon} tag={t("medallionTag")} />
+              <Medallion icon={product.icon} tag={t("ProductDetail.medallionTag")} />
             )}
 
             <DetailInfo>
-              <Eyebrow>{t("eyebrow")}</Eyebrow>
+              <Eyebrow>{t("ProductDetail.eyebrow")}</Eyebrow>
               <h1>{product.name}</h1>
               <DetailTagline>{product.tagline}</DetailTagline>
               <DetailPrice>
-                {t("priceFrom")} <strong>${product.priceFrom}</strong>
+                {t("ProductDetail.priceFrom")} <strong>${product.priceFrom}</strong>
               </DetailPrice>
 
               {product.description.map((para, i) => (
@@ -138,8 +137,8 @@ export default async function ProductPage({
       <RelatedSection>
         <div className="container">
           <SectionHead $align="left">
-            <Eyebrow>{t("relatedEyebrow")}</Eyebrow>
-            <h2>{t("relatedTitle")}</h2>
+            <Eyebrow>{t("ProductDetail.relatedEyebrow")}</Eyebrow>
+            <h2>{t("ProductDetail.relatedTitle")}</h2>
           </SectionHead>
           <ProductCarousel>
             {related.map((p) => (

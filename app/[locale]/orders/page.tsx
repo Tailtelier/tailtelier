@@ -42,8 +42,7 @@ function extractOrderId(input: string): string | null {
 }
 
 export default function ManageOrderPage() {
-  const t = useTranslations("Orders");
-  const tCommon = useTranslations("Common");
+  const t = useTranslations();
   const router = useRouter();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -52,7 +51,7 @@ export default function ManageOrderPage() {
     e.preventDefault();
     const id = extractOrderId(value);
     if (!id) {
-      setError(t("invalidOrderId"));
+      setError(t("Orders.invalidOrderId"));
       return;
     }
     setError(null);
@@ -63,27 +62,27 @@ export default function ManageOrderPage() {
     <Main>
       <Section>
         <Container>
-          <Crumbs aria-label={t("breadcrumbAriaLabel")}>
-            <Link href="/shop">{tCommon("shop")}</Link>
+          <Crumbs aria-label={t("Orders.breadcrumbAriaLabel")}>
+            <Link href="/shop">{t("Common.shop")}</Link>
             <span aria-hidden="true">/</span>
-            <span>{t("breadcrumbManage")}</span>
+            <span>{t("Orders.breadcrumbManage")}</span>
           </Crumbs>
 
           <Header>
-            <Eyebrow>{t("manageEyebrow")}</Eyebrow>
-            <Title>{t("manageTitle")}</Title>
-            <Lead>{t("manageLead")}</Lead>
+            <Eyebrow>{t("Orders.manageEyebrow")}</Eyebrow>
+            <Title>{t("Orders.manageTitle")}</Title>
+            <Lead>{t("Orders.manageLead")}</Lead>
           </Header>
 
           <Form onSubmit={handleSubmit} noValidate>
-            <Label htmlFor="order-id">{t("orderIdLabel")}</Label>
+            <Label htmlFor="order-id">{t("Orders.orderIdLabel")}</Label>
             <Input
               id="order-id"
               name="order-id"
               type="text"
               autoComplete="off"
               spellCheck={false}
-              placeholder={t("orderIdPlaceholder")}
+              placeholder={t("Orders.orderIdPlaceholder")}
               value={value}
               onChange={(e) => {
                 setValue(e.target.value);
@@ -92,13 +91,13 @@ export default function ManageOrderPage() {
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? "order-id-error" : "order-id-hint"}
             />
-            <Hint id="order-id-hint">{t("orderIdHint")}</Hint>
+            <Hint id="order-id-hint">{t("Orders.orderIdHint")}</Hint>
             {error && (
               <ErrorText id="order-id-error" role="alert">
                 {error}
               </ErrorText>
             )}
-            <Submit type="submit">{t("viewMyOrder")}</Submit>
+            <Submit type="submit">{t("Orders.viewMyOrder")}</Submit>
           </Form>
         </Container>
       </Section>

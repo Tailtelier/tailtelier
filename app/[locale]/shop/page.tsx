@@ -40,16 +40,15 @@ export default async function ShopPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("Shop");
-  const tCommon = await getTranslations("Common");
+  const t = await getTranslations();
   const products = await getLocalizedProducts(locale);
 
   return (
     <main>
       <JsonLd
         data={breadcrumbSchema([
-          { name: tCommon("home"), path: "/" },
-          { name: tCommon("shop"), path: "/shop" },
+          { name: t("Common.home"), path: "/" },
+          { name: t("Common.shop"), path: "/shop" },
         ])}
       />
       {products.map((product) => (
@@ -57,15 +56,15 @@ export default async function ShopPage({
       ))}
       <ShopHero>
         <div className="container">
-          <Breadcrumb aria-label={t("breadcrumbAriaLabel")}>
-            <Link href="/">{tCommon("home")}</Link>
+          <Breadcrumb aria-label={t("Shop.breadcrumbAriaLabel")}>
+            <Link href="/">{t("Common.home")}</Link>
             <span>/</span>
-            <span>{tCommon("shop")}</span>
+            <span>{t("Common.shop")}</span>
           </Breadcrumb>
           <SectionHead $align="left">
-            <Eyebrow>{t("eyebrow")}</Eyebrow>
-            <h1>{t("title")}</h1>
-            <SectionSub>{t("subtitle")}</SectionSub>
+            <Eyebrow>{t("Shop.eyebrow")}</Eyebrow>
+            <h1>{t("Shop.title")}</h1>
+            <SectionSub>{t("Shop.subtitle")}</SectionSub>
           </SectionHead>
         </div>
       </ShopHero>

@@ -28,8 +28,7 @@ export default async function TermsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("Legal.terms");
-  const tCommon = await getTranslations("Common");
+  const t = await getTranslations();
 
   const richTags = {
     strong: (chunks: React.ReactNode) => <strong>{chunks}</strong>,
@@ -44,14 +43,14 @@ export default async function TermsPage({
       <LegalHero>
         <div className="container">
           <Breadcrumb aria-label="Breadcrumb">
-            <Link href="/">{tCommon("home")}</Link>
+            <Link href="/">{t("Common.home")}</Link>
             <span>/</span>
-            <span>{t("breadcrumbCurrent")}</span>
+            <span>{t("Legal.terms.breadcrumbCurrent")}</span>
           </Breadcrumb>
           <SectionHead $align="left">
-            <Eyebrow>{t("eyebrow")}</Eyebrow>
-            <h1>{t("title")}</h1>
-            <Updated>{t("lastUpdated")}</Updated>
+            <Eyebrow>{t("Legal.terms.eyebrow")}</Eyebrow>
+            <h1>{t("Legal.terms.title")}</h1>
+            <Updated>{t("Legal.terms.lastUpdated")}</Updated>
           </SectionHead>
         </div>
       </LegalHero>
@@ -59,54 +58,58 @@ export default async function TermsPage({
       <LegalBody>
         <div className="container">
           <Prose>
-            <p>{t("intro")}</p>
+            <p>{t("Legal.terms.intro")}</p>
 
-            <h2>{t("sections.about.heading")}</h2>
-            <p>{t("sections.about.body")}</p>
+            <h2>{t("Legal.terms.sections.about.heading")}</h2>
+            <p>{t("Legal.terms.sections.about.body")}</p>
 
-            <h2>{t("sections.placing.heading")}</h2>
-            <p>{t("sections.placing.body")}</p>
+            <h2>{t("Legal.terms.sections.placing.heading")}</h2>
+            <p>{t("Legal.terms.sections.placing.body")}</p>
 
-            <h2>{t("sections.prices.heading")}</h2>
+            <h2>{t("Legal.terms.sections.prices.heading")}</h2>
             <ul>
-              {(t.raw("sections.prices.items") as string[]).map((item, i) => (
-                <li key={i}>{item}</li>
-              ))}
+              {(t.raw("Legal.terms.sections.prices.items") as string[]).map(
+                (item, i) => (
+                  <li key={i}>{item}</li>
+                )
+              )}
             </ul>
 
-            <h2>{t("sections.custom.heading")}</h2>
-            <p>{t("sections.custom.body")}</p>
+            <h2>{t("Legal.terms.sections.custom.heading")}</h2>
+            <p>{t("Legal.terms.sections.custom.body")}</p>
 
-            <h2>{t("sections.cancellations.heading")}</h2>
-            <p>{t.rich("sections.cancellations.body", richTags)}</p>
+            <h2>{t("Legal.terms.sections.cancellations.heading")}</h2>
+            <p>{t.rich("Legal.terms.sections.cancellations.body", richTags)}</p>
 
-            <h2>{t("sections.returns.heading")}</h2>
-            <p>{t("sections.returns.intro")}</p>
+            <h2>{t("Legal.terms.sections.returns.heading")}</h2>
+            <p>{t("Legal.terms.sections.returns.intro")}</p>
             <ul>
-              {(t.raw("sections.returns.items") as string[]).map((_, i) => (
-                <li key={i}>
-                  {t.rich(`sections.returns.items.${i}`, richTags)}
-                </li>
-              ))}
+              {(t.raw("Legal.terms.sections.returns.items") as string[]).map(
+                (_, i) => (
+                  <li key={i}>
+                    {t.rich(`Legal.terms.sections.returns.items.${i}`, richTags)}
+                  </li>
+                )
+              )}
             </ul>
 
-            <h2 id="shipping">{t("sections.shipping.heading")}</h2>
-            <p>{t("sections.shipping.body")}</p>
+            <h2 id="shipping">{t("Legal.terms.sections.shipping.heading")}</h2>
+            <p>{t("Legal.terms.sections.shipping.body")}</p>
 
-            <h2>{t("sections.photos.heading")}</h2>
-            <p>{t.rich("sections.photos.body", richTags)}</p>
+            <h2>{t("Legal.terms.sections.photos.heading")}</h2>
+            <p>{t.rich("Legal.terms.sections.photos.body", richTags)}</p>
 
-            <h2>{t("sections.ip.heading")}</h2>
-            <p>{t("sections.ip.body")}</p>
+            <h2>{t("Legal.terms.sections.ip.heading")}</h2>
+            <p>{t("Legal.terms.sections.ip.body")}</p>
 
-            <h2>{t("sections.liability.heading")}</h2>
-            <p>{t("sections.liability.body")}</p>
+            <h2>{t("Legal.terms.sections.liability.heading")}</h2>
+            <p>{t("Legal.terms.sections.liability.body")}</p>
 
-            <h2>{t("sections.law.heading")}</h2>
-            <p>{t("sections.law.body")}</p>
+            <h2>{t("Legal.terms.sections.law.heading")}</h2>
+            <p>{t("Legal.terms.sections.law.body")}</p>
 
-            <h2>{t("sections.contact.heading")}</h2>
-            <p>{t.rich("sections.contact.body", richTags)}</p>
+            <h2>{t("Legal.terms.sections.contact.heading")}</h2>
+            <p>{t.rich("Legal.terms.sections.contact.body", richTags)}</p>
           </Prose>
         </div>
       </LegalBody>
