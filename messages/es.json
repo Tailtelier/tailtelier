@@ -1,219 +1,610 @@
 {
   "Metadata": {
     "home": {
-      "title": "Tailtelier — Turn Your Pet's Photo Into a Keepsake",
-      "description": "Turn your pet's photo into something forever — engraved in solid metal, made by hand. Custom pet portrait jewelry: collar tags, keychains, necklaces, and bracelets.",
-      "ogTitle": "Tailtelier — Handcrafted Pet Keepsakes",
-      "ogDescription": "Turn your pet's photo into something forever — engraved in solid metal, made by hand."
+      "title": "Tailtelier — Convierte la foto de tu mascota en un recuerdo para siempre",
+      "description": "Convierte la foto de tu mascota en algo eterno: grabado en metal sólido, hecho a mano. Joyería personalizada con el retrato de tu mascota: placas para collar, llaveros, collares y pulseras.",
+      "ogTitle": "Tailtelier — Recuerdos de mascotas hechos a mano",
+      "ogDescription": "Convierte la foto de tu mascota en algo eterno: grabado en metal sólido, hecho a mano."
     },
     "shop": {
-      "title": "Shop Pet Keepsakes",
-      "description": "Browse handcrafted pet keepsakes: collar tags, keychains, necklaces, and bracelets, each engraved in solid metal from your pet's photo.",
-      "ogTitle": "Shop Pet Keepsakes — Tailtelier"
+      "title": "Tienda de recuerdos para mascotas",
+      "description": "Explora recuerdos para mascotas hechos a mano: placas para collar, llaveros, collares y pulseras, cada uno grabado en metal sólido a partir de la foto de tu mascota.",
+      "ogTitle": "Tienda de recuerdos para mascotas — Tailtelier"
+    },
+    "cart": {
+      "title": "Tu carrito"
+    },
+    "checkout": {
+      "title": "Pago"
+    },
+    "orders": {
+      "title": "Tu pedido"
+    },
+    "privacy": {
+      "title": "Política de privacidad",
+      "description": "Cómo Tailtelier recopila, usa y protege tu información personal y las fotos que compartes para crear tu recuerdo de mascota hecho a mano."
+    },
+    "terms": {
+      "title": "Términos del servicio",
+      "description": "Los términos que aplican a los pedidos realizados a través de Tailtelier, incluidos pedidos, productos hechos a medida, cancelaciones, devoluciones y envíos."
     }
   },
   "Common": {
-    "createYours": "Create Yours",
-    "home": "Home",
-    "shop": "Shop"
+    "createYours": "Crea el tuyo",
+    "home": "Inicio",
+    "shop": "Tienda"
   },
   "Announce": {
-    "banner": "✦ Free engraving & worldwide shipping on every keepsake ✦"
+    "banner": "✦ Grabado gratis y envío a todo el mundo en cada recuerdo ✦"
   },
   "Header": {
-    "homeAriaLabel": "Tailtelier home",
-    "cartAriaLabel": "{count, plural, one {Cart, # item} other {Cart, # items}}",
-    "toggleMenu": "Toggle menu",
-    "cta": "Create Yours",
+    "homeAriaLabel": "Inicio de Tailtelier",
+    "cartAriaLabel": "{count, plural, one {Carrito, # artículo} other {Carrito, # artículos}}",
+    "toggleMenu": "Abrir o cerrar el menú",
+    "cta": "Crea el tuyo",
     "nav": {
-      "shop": "Shop",
-      "howItWorks": "How It Works",
-      "reviews": "Reviews",
-      "about": "About",
-      "faq": "FAQ",
-      "manageOrder": "Manage order"
+      "shop": "Tienda",
+      "howItWorks": "Cómo funciona",
+      "reviews": "Opiniones",
+      "about": "Nosotros",
+      "faq": "Preguntas frecuentes",
+      "manageOrder": "Gestionar pedido"
     }
   },
   "LocaleSwitcher": {
-    "label": "Language",
+    "label": "Idioma",
     "en": "English",
     "es": "Español",
     "zh-TW": "繁體中文"
   },
   "Footer": {
-    "brandDescription": "Handcrafted pet keepsakes, engraved in solid metal and made to be carried forever.",
-    "copyright": "© 2026 Tailtelier. Made by hand, with ❤️ in Los Angeles.",
+    "brandDescription": "Recuerdos de mascotas hechos a mano, grabados en metal sólido y diseñados para llevarlos contigo para siempre.",
+    "copyright": "© 2026 Tailtelier. Hecho a mano, con ❤️ en Los Ángeles.",
     "columns": {
-      "shop": "Shop",
-      "company": "Company",
-      "support": "Support"
+      "shop": "Tienda",
+      "company": "Empresa",
+      "support": "Soporte"
     },
     "links": {
-      "collarTags": "Collar Tags",
-      "keychains": "Keychains",
-      "necklaces": "Necklaces",
-      "bracelets": "Bracelets",
-      "about": "About",
-      "reviews": "Reviews",
-      "faq": "FAQ",
+      "collarTags": "Placas para collar",
+      "keychains": "Llaveros",
+      "necklaces": "Collares",
+      "bracelets": "Pulseras",
+      "about": "Nosotros",
+      "reviews": "Opiniones",
+      "faq": "Preguntas frecuentes",
       "email": "hello@tailtelier.com",
-      "shippingReturns": "Shipping & Returns",
-      "manageOrder": "Manage Order",
-      "contact": "Contact"
+      "shippingReturns": "Envíos y devoluciones",
+      "manageOrder": "Gestionar pedido",
+      "contact": "Contacto"
     },
     "legal": {
-      "privacy": "Privacy",
-      "terms": "Terms"
+      "privacy": "Privacidad",
+      "terms": "Términos"
     }
   },
   "Hero": {
-    "eyebrow": "Handcrafted pet keepsakes",
-    "titleLine1": "Turn your pet's photo",
-    "titleLine2": "into something forever.",
-    "lead": "We engrave your pet's portrait into solid metal — keepsakes you can hold, wear, and carry with you every single day.",
-    "ctaPrimary": "Create Yours",
-    "ctaSecondary": "See how it works",
-    "starsAriaLabel": "4.9 out of 5 stars",
+    "eyebrow": "Recuerdos de mascotas hechos a mano",
+    "titleLine1": "Convierte la foto de tu mascota",
+    "titleLine2": "en algo para siempre.",
+    "lead": "Grabamos el retrato de tu mascota en metal sólido: recuerdos que puedes sostener, lucir y llevar contigo cada día.",
+    "ctaPrimary": "Crea el tuyo",
+    "ctaSecondary": "Mira cómo funciona",
+    "starsAriaLabel": "4.9 de 5 estrellas",
     "ratingPrefix": "4.9/5",
-    "ratingSuffix": "from 2,400+ pet parents",
-    "badgeHandmade": "Made by hand",
-    "badgeLoved": "Loved by 50,000+ pets"
+    "ratingSuffix": "de más de 2,400 dueños de mascotas",
+    "badgeHandmade": "Hecho a mano",
+    "badgeLoved": "Amado por más de 50,000 mascotas"
   },
   "ValueStrip": {
-    "solidMetal": "Solid metal",
-    "solidMetalSub": "Built to last a lifetime",
-    "handFinished": "Hand-finished",
-    "handFinishedSub": "By real artisans",
-    "photoAccurate": "Photo-accurate",
-    "photoAccurateSub": "Engraved from your image",
-    "promise": "30-day promise",
-    "promiseSub": "Love it or it's free"
+    "solidMetal": "Metal sólido",
+    "solidMetalSub": "Hecho para durar toda la vida",
+    "handFinished": "Acabado a mano",
+    "handFinishedSub": "Por artesanos de verdad",
+    "photoAccurate": "Fiel a la foto",
+    "photoAccurateSub": "Grabado a partir de tu imagen",
+    "promise": "Garantía de 30 días",
+    "promiseSub": "Te encanta o es gratis"
   },
   "Feature": {
-    "eyebrow": "Artisan craftsmanship",
-    "title": "We turn metal into memory.",
-    "paragraph1": "Every keepsake begins with your photo and ends in a real artisan's hands. We trace the contours of your pet's face, engrave them into solid, hypoallergenic metal, and hand-finish each piece until the detail catches the light just right.",
-    "paragraph2": "No mass production. No plastic. Just one piece, made for one pet, meant to outlast us all.",
-    "cta": "Start your keepsake"
+    "eyebrow": "Artesanía hecha a mano",
+    "title": "Convertimos el metal en memoria.",
+    "paragraph1": "Cada recuerdo comienza con tu foto y termina en las manos de un verdadero artesano. Trazamos los contornos del rostro de tu mascota, los grabamos en metal sólido e hipoalergénico y damos a cada pieza un acabado a mano hasta que el detalle capta la luz a la perfección.",
+    "paragraph2": "Sin producción en masa. Sin plástico. Solo una pieza, hecha para una mascota, pensada para perdurar más que todos nosotros.",
+    "cta": "Comienza tu recuerdo"
   },
   "Process": {
-    "eyebrow": "How it works",
-    "title": "From photo to forever in five steps",
+    "eyebrow": "Cómo funciona",
+    "title": "De la foto a la eternidad en cinco pasos",
     "steps": {
       "upload": {
-        "title": "Upload a photo",
-        "text": "Any clear photo of your pet works. Snap one or pick a favorite."
+        "title": "Sube una foto",
+        "text": "Cualquier foto nítida de tu mascota sirve. Toma una o elige tu favorita."
       },
       "choose": {
-        "title": "Choose your piece",
-        "text": "Pick a tag, keychain, necklace, or bracelet, plus your metal."
+        "title": "Elige tu pieza",
+        "text": "Escoge una placa, un llavero, un collar o una pulsera, además de tu metal."
       },
       "approve": {
-        "title": "Chat & approve",
-        "text": "Your order opens a private conversation page where we share a preview of the finished keepsake and refine it together until you approve."
+        "title": "Conversa y aprueba",
+        "text": "Tu pedido abre una página de conversación privada donde compartimos una vista previa del recuerdo terminado y lo perfeccionamos juntos hasta que lo apruebes."
       },
       "craft": {
-        "title": "We handcraft it",
-        "text": "Once you give the go-ahead, our artisans engrave and hand-finish your piece."
+        "title": "Lo hacemos a mano",
+        "text": "Una vez que nos das luz verde, nuestros artesanos graban y dan el acabado a mano a tu pieza."
       },
       "cherish": {
-        "title": "Cherish forever",
-        "text": "It arrives gift-ready, built to be carried for a lifetime."
+        "title": "Atesóralo para siempre",
+        "text": "Llega listo para regalar, hecho para llevarlo durante toda la vida."
       }
     }
   },
   "Reviews": {
-    "eyebrow": "Loved by pet parents",
-    "title": "50,000+ keepsakes carried with love",
-    "starsAriaLabel": "4.9 out of 5 stars",
-    "reviewStarsAriaLabel": "5 out of 5 stars",
+    "eyebrow": "Amado por dueños de mascotas",
+    "title": "Más de 50,000 recuerdos llevados con amor",
+    "starsAriaLabel": "4.9 de 5 estrellas",
+    "reviewStarsAriaLabel": "5 de 5 estrellas",
     "ratingPrefix": "4.9/5",
-    "ratingSuffix": "average rating",
+    "ratingSuffix": "calificación promedio",
     "items": {
       "luna": {
-        "quote": "I lost my Luna last spring. Wearing her portrait around my neck makes it feel like she's still on every walk with me. The detail is unreal.",
+        "quote": "Perdí a mi Luna la primavera pasada. Llevar su retrato al cuello hace que sienta que sigue conmigo en cada paseo. El detalle es increíble.",
         "name": "Maya R.",
-        "role": "Luna's mom"
+        "role": "mamá de Luna"
       },
       "cooper": {
-        "quote": "The collar tag looks exactly like my dog's face. People stop me to ask where I got it. Worth every penny.",
+        "quote": "La placa para collar es idéntica a la cara de mi perro. La gente me detiene para preguntarme dónde la conseguí. Vale cada centavo.",
         "name": "Daniel K.",
-        "role": "Cooper's dad"
+        "role": "papá de Cooper"
       },
       "mochi": {
-        "quote": "Bought a keychain as a surprise for my partner. She cried. The craftsmanship is genuinely beautiful and feels so solid.",
+        "quote": "Compré un llavero como sorpresa para mi pareja. Lloró. La artesanía es realmente hermosa y se siente muy sólida.",
         "name": "Priya S.",
-        "role": "Mochi's human"
+        "role": "humana de Mochi"
       }
     }
   },
   "About": {
-    "eyebrow": "Our story",
-    "title": "Made for the ones who never leave us.",
-    "paragraph1": "Tailtelier started with a single engraving — a little dog named Biscuit, captured in steel so his family could keep him close. We realized a photo on a phone fades into the camera roll, but a keepsake in your hand stays with you.",
-    "paragraph2": "Today our small studio of artisans turns thousands of pet portraits into heirlooms every month. Each one is a promise: that love this big deserves to be held onto.",
-    "quote": "A photo fades in your pocket. A keepsake stays in your hand.",
-    "quoteAttribution": "— The Tailtelier studio",
+    "eyebrow": "Nuestra historia",
+    "title": "Hecho para quienes nunca nos dejan.",
+    "paragraph1": "Tailtelier comenzó con un solo grabado: un perrito llamado Biscuit, capturado en acero para que su familia pudiera tenerlo cerca. Nos dimos cuenta de que una foto en el teléfono se pierde en el carrete de la cámara, pero un recuerdo en tu mano se queda contigo.",
+    "paragraph2": "Hoy, nuestro pequeño estudio de artesanos convierte miles de retratos de mascotas en reliquias cada mes. Cada uno es una promesa: que un amor tan grande merece conservarse.",
+    "quote": "Una foto se desvanece en tu bolsillo. Un recuerdo permanece en tu mano.",
+    "quoteAttribution": "— El estudio de Tailtelier",
     "stats": {
-      "keepsakes": "keepsakes made",
-      "artisans": "artisans",
-      "countries": "countries shipped"
+      "keepsakes": "recuerdos creados",
+      "artisans": "artesanos",
+      "countries": "países a los que enviamos"
     }
   },
   "Faq": {
-    "eyebrow": "Good to know",
-    "title": "Frequently asked questions",
+    "eyebrow": "Bueno saberlo",
+    "title": "Preguntas frecuentes",
     "items": {
       "photo": {
-        "q": "What kind of photo do I need?",
-        "a": "Any clear, well-lit photo where your pet's face is visible works great. After you order, our team reviews it and reaches out if we need a better one — at no extra cost."
+        "q": "¿Qué tipo de foto necesito?",
+        "a": "Cualquier foto nítida y bien iluminada en la que se vea el rostro de tu mascota funciona perfecto. Después de tu pedido, nuestro equipo la revisa y se pone en contacto si necesitamos una mejor, sin costo adicional."
       },
       "metals": {
-        "q": "What metals do you offer?",
-        "a": "Our keepsakes come in solid stainless steel, 18k gold-plated steel, and sterling silver. All are hypoallergenic and made to last."
+        "q": "¿Qué metales ofrecen?",
+        "a": "Nuestros recuerdos están disponibles en acero inoxidable sólido, acero chapado en oro de 18k y plata de ley. Todos son hipoalergénicos y hechos para durar."
       },
       "leadtime": {
-        "q": "How long does it take?",
-        "a": "Because each piece is handcrafted, production takes 5–7 business days, plus shipping. Worldwide shipping is free on every order."
+        "q": "¿Cuánto tarda?",
+        "a": "Como cada pieza se hace a mano, la producción tarda de 5 a 7 días hábiles, más el envío. El envío a todo el mundo es gratis en cada pedido."
       },
       "memorial": {
-        "q": "Can I order for a pet who has passed?",
-        "a": "Absolutely — memorial keepsakes are at the heart of what we do. Many families order to keep a beloved companion close. We handle every order with care."
+        "q": "¿Puedo hacer un pedido para una mascota que ya falleció?",
+        "a": "Por supuesto: los recuerdos conmemorativos son el corazón de lo que hacemos. Muchas familias hacen pedidos para mantener cerca a un compañero querido. Tratamos cada pedido con cariño."
       },
       "guarantee": {
-        "q": "What if I'm not happy with it?",
-        "a": "We stand behind every keepsake with a 30-day promise. If you don't love yours, we'll remake it or refund you — no questions asked."
+        "q": "¿Y si no quedo satisfecho?",
+        "a": "Respaldamos cada recuerdo con una garantía de 30 días. Si el tuyo no te encanta, lo volvemos a hacer o te devolvemos tu dinero, sin preguntas."
       }
     }
   },
   "CtaBand": {
-    "title": "Keep your pet close",
-    "lead": "Join our list for early access to new keepsakes and the occasional note from the studio.",
-    "finePrint": "No spam, just pet things. Unsubscribe anytime."
+    "title": "Mantén a tu mascota cerca",
+    "lead": "Únete a nuestra lista para tener acceso anticipado a nuevos recuerdos y alguna que otra nota del estudio.",
+    "finePrint": "Nada de spam, solo cosas de mascotas. Cancela tu suscripción cuando quieras."
   },
   "Newsletter": {
-    "placeholder": "you@email.com",
-    "emailAriaLabel": "Email address",
-    "submit": "Join our list",
-    "submitted": "You're on the list ✓"
+    "placeholder": "tu@correo.com",
+    "emailAriaLabel": "Correo electrónico",
+    "submit": "Únete a nuestra lista",
+    "submitted": "Ya estás en la lista ✓"
   },
   "Shop": {
-    "breadcrumbAriaLabel": "Breadcrumb",
-    "eyebrow": "The collection",
-    "title": "Keepsakes for every kind of love",
-    "subtitle": "Every piece is engraved from your photo and finished by hand. Pick a favorite to start."
+    "breadcrumbAriaLabel": "Ruta de navegación",
+    "eyebrow": "La colección",
+    "title": "Recuerdos para cada tipo de amor",
+    "subtitle": "Cada pieza se graba a partir de tu foto y se termina a mano. Elige tu favorita para empezar."
   },
   "ProductCard": {
-    "priceFrom": "from ${price}",
-    "customize": "Customize →"
+    "priceFrom": "desde ${price}",
+    "customize": "Personalizar →"
+  },
+  "HomeShop": {
+    "eyebrow": "La colección",
+    "title": "Recuerdos para cada tipo de amor",
+    "subtitle": "Elige una pieza, sube una foto y nosotros nos encargamos del resto a mano.",
+    "viewAll": "Ver todos los recuerdos"
+  },
+  "ProductDetail": {
+    "breadcrumbAriaLabel": "Ruta de navegación",
+    "medallionTag": "Grabado y acabado a mano",
+    "eyebrow": "Recuerdo Tailtelier",
+    "priceFrom": "desde",
+    "relatedEyebrow": "Sigue explorando",
+    "relatedTitle": "Más recuerdos",
+    "notFound": "No encontrado",
+    "metaDescription": "{tagline} Hecho a mano a partir de la foto de tu mascota, grabado en metal sólido — desde ${price}.",
+    "ogTitleSuffix": "{name} — Tailtelier"
+  },
+  "ProductBuyForm": {
+    "chooseMetal": "Elige tu metal",
+    "uploadPhoto": "Sube la foto de tu mascota",
+    "previewAlt": "Vista previa de {name}",
+    "savingPhoto": "Guardando foto…",
+    "photoSaved": "✓ Foto guardada",
+    "photoError": "Confirmaremos tu foto después del pago.",
+    "change": "Cambiar",
+    "remove": "Quitar",
+    "choosePhoto": "Elige una foto…",
+    "hint": "Cualquier foto nítida sirve: nuestro equipo revisa cada pedido.",
+    "addedToCart": "Añadido al carrito ✓",
+    "addPhotoToContinue": "Añade una foto para continuar",
+    "addToCart": "Añadir al carrito — ${price}"
   },
   "OrderStatus": {
-    "pending": "Pending confirmation",
-    "confirmed": "Confirmed",
-    "in_production": "In production",
-    "shipped": "Shipped",
-    "delivered": "Delivered",
-    "cancelled": "Cancelled"
+    "pending": "Pendiente de confirmación",
+    "confirmed": "Confirmado",
+    "in_production": "En producción",
+    "shipped": "Enviado",
+    "delivered": "Entregado",
+    "cancelled": "Cancelado"
   },
-  "Product": {}
+  "Cart": {
+    "breadcrumbAriaLabel": "Ruta de navegación",
+    "breadcrumbCurrent": "Carrito",
+    "eyebrow": "Tu bolsa",
+    "title": "Carrito de compras",
+    "empty": "Tu carrito está vacío: creemos algo para recordar.",
+    "browse": "Explorar recuerdos",
+    "uploadedPhotoAlt": "Foto subida: {name}",
+    "uploadedPhotoAltFallback": "Foto de mascota subida",
+    "photoLabel": "Foto: {name}",
+    "remove": "Quitar",
+    "decreaseQuantity": "Disminuir cantidad",
+    "increaseQuantity": "Aumentar cantidad",
+    "summaryTitle": "Resumen del pedido",
+    "subtotal": "{count, plural, one {Subtotal (# artículo)} other {Subtotal (# artículos)}}",
+    "shipping": "Envío",
+    "free": "Gratis",
+    "total": "Total",
+    "checkout": "Pagar",
+    "redirecting": "Redirigiendo…",
+    "clear": "Vaciar carrito"
+  },
+  "CartDrawer": {
+    "title": "Tu bolsa",
+    "titleWithCount": "Tu bolsa ({count})",
+    "openFullCart": "Abrir la página completa del carrito",
+    "closeCart": "Cerrar carrito",
+    "ariaLabel": "Carrito de compras",
+    "empty": "Tu carrito está vacío: creemos algo para recordar.",
+    "browse": "Explorar recuerdos",
+    "uploadedPhotoAlt": "Foto subida: {name}",
+    "uploadedPhotoAltFallback": "Foto de mascota subida",
+    "decreaseQuantity": "Disminuir cantidad",
+    "increaseQuantity": "Aumentar cantidad",
+    "remove": "Quitar",
+    "subtotal": "Subtotal",
+    "checkout": "Pagar",
+    "redirecting": "Redirigiendo…",
+    "viewFullCart": "Ver carrito completo"
+  },
+  "Checkout": {
+    "eyebrow": "Pedido confirmado",
+    "title": "Gracias ✦",
+    "body": "Tus recuerdos van en camino a nuestro estudio. Te enviaremos por correo una prueba de cada grabado antes de empezar a hacerlo a mano.",
+    "totalCharged": "Total cobrado:",
+    "receiptSuffix": " · Recibo enviado a {email}",
+    "viewOrder": "Ver tu pedido",
+    "backToShop": "Volver a la tienda"
+  },
+  "Orders": {
+    "breadcrumbAriaLabel": "Ruta de navegación",
+    "breadcrumbManage": "Gestionar pedido",
+    "breadcrumbYourOrder": "Tu pedido",
+    "manageEyebrow": "Gestionar pedido",
+    "manageTitle": "Encuentra tu pedido",
+    "manageLead": "Ingresa el ID del pedido de tu correo de confirmación para ver su estado y conversar con nuestro estudio.",
+    "orderIdLabel": "ID del pedido",
+    "orderIdPlaceholder": "p. ej. 1a2b3c4d-5e6f-7890-abcd-ef1234567890",
+    "orderIdHint": "Lo encontrarás en tu correo de confirmación o en el enlace de la página del pedido.",
+    "invalidOrderId": "Eso no parece un ID de pedido válido. Pega el ID completo de tu correo de confirmación.",
+    "viewMyOrder": "Ver mi pedido",
+    "orderNumber": "Pedido n.º {id}",
+    "yourOrder": "Tu pedido",
+    "placed": "Realizado {date}",
+    "summary": "Resumen",
+    "uploadedPhotoAltFallback": "Tu foto subida",
+    "viewFullSize": "Ver en tamaño completo",
+    "total": "Total",
+    "shippingTo": "Envío a {name}",
+    "confirmYourOrder": "Confirma tu pedido",
+    "conversation": "Conversación",
+    "confirmPrompt": "Conversa con nuestro estudio sobre los detalles del grabado y confirma cuando estés listo.",
+    "conversationPrompt": "Conversa con nuestro estudio sobre tu pedido: te responderemos aquí a medida que avance."
+  },
+  "OrderConversation": {
+    "empty": "Aún no hay mensajes. Comparte abajo cualquier nota sobre el grabado, pregunta o foto: nuestro estudio responderá aquí.",
+    "studioAuthor": "Estudio Tailtelier",
+    "customerAuthor": "Tú",
+    "sharedPhotoAlt": "Foto compartida",
+    "viewFullSize": "Ver en tamaño completo",
+    "previewAlt": "Vista previa de {name}",
+    "uploading": "Subiendo…",
+    "readyToSend": "✓ Listo para enviar",
+    "uploadFailed": "Error al subir: inténtalo de nuevo",
+    "remove": "Quitar",
+    "attachPhoto": "Adjuntar una foto",
+    "messagePlaceholder": "Escribe un mensaje…",
+    "messageLabel": "Mensaje",
+    "send": "Enviar",
+    "confirmPrompt": "¿Conforme con los detalles? Confirma para empezar a crearlo.",
+    "confirmOrder": "Confirmar pedido",
+    "confirming": "Confirmando…",
+    "closed": "Conversación cerrada: este pedido está completo. Gracias por elegir nuestro estudio."
+  },
+  "Legal": {
+    "privacy": {
+      "breadcrumbCurrent": "Privacidad",
+      "eyebrow": "Tu confianza importa",
+      "title": "Política de privacidad",
+      "lastUpdated": "Última actualización: 25 de junio de 2026",
+      "intro": "Tailtelier (“nosotros”, “nos” o “nuestro”) crea a mano recuerdos personalizados de mascotas a partir de las fotos que compartes con nosotros. Sabemos que esas fotos son personales, y tratamos tu información con el mismo cuidado que ponemos en cada pieza. Esta política explica qué recopilamos, por qué lo hacemos y las opciones que tienes.",
+      "sections": {
+        "collect": {
+          "heading": "Información que recopilamos",
+          "intro": "Solo recopilamos lo que necesitamos para hacer tu recuerdo y hacértelo llegar:",
+          "items": [
+            "<strong>Datos del pedido</strong>: tu nombre, correo electrónico, dirección de envío, los productos que eliges y las opciones de grabado o personalización que seleccionas.",
+            "<strong>Fotos de mascotas</strong>: las imágenes que subes para que nuestros artesanos graben tu recuerdo. Las usamos únicamente para crear y completar tu pedido.",
+            "<strong>Información de pago</strong>: los datos de tu tarjeta se ingresan directamente con nuestro procesador de pagos, Stripe. Nunca vemos ni almacenamos el número completo de tu tarjeta.",
+            "<strong>Comunicaciones</strong>: los mensajes que nos envías sobre un pedido, además de la conversación del pedido vinculada a tu compra.",
+            "<strong>Datos de uso</strong>: información técnica básica que envía tu navegador, como el tipo de dispositivo y las páginas visitadas, usada para mantener el sitio funcionando y mejorarlo."
+          ]
+        },
+        "use": {
+          "heading": "Cómo usamos tu información",
+          "intro": "Usamos la información anterior para:",
+          "items": [
+            "Crear, grabar y enviar tu recuerdo personalizado.",
+            "Procesar pagos y prevenir transacciones fraudulentas o no autorizadas.",
+            "Enviar confirmaciones de pedido, actualizaciones de envío y respuestas a tus preguntas.",
+            "Brindar atención al cliente y gestionar tu pedido.",
+            "Mantener, proteger y mejorar nuestro sitio web."
+          ],
+          "outro": "<strong>No</strong> vendemos tu información personal, ni usamos las fotos de tu mascota para publicidad ni las compartimos públicamente sin tu permiso."
+        },
+        "share": {
+          "heading": "Proveedores de servicios con los que compartimos",
+          "intro": "Compartimos información únicamente con los socios de confianza que nos ayudan a operar Tailtelier, y solo lo que cada uno necesita:",
+          "items": [
+            "<strong>Stripe</strong>: procesa tu pago de forma segura.",
+            "<strong>Empresas de transporte</strong>: entregan tu recuerdo en la dirección que indiques.",
+            "<strong>Proveedor de correo electrónico</strong>: envía tus confirmaciones de pedido y actualizaciones en nuestro nombre.",
+            "<strong>Proveedores de alojamiento y base de datos</strong>: almacenan tu pedido de forma segura para que podamos completarlo y darle soporte."
+          ],
+          "outro": "También podemos divulgar información cuando lo exija la ley, o para proteger los derechos, la propiedad o la seguridad de Tailtelier y de nuestros clientes."
+        },
+        "photos": {
+          "heading": "Tus fotos",
+          "body": "Las fotos que subes se usan únicamente para diseñar y producir tu recuerdo. Las conservamos mientras tu pedido esté activo y durante un período razonable después, por si vuelves a pedir o necesitas un reemplazo. Puedes pedirnos que eliminemos tus fotos en cualquier momento contactándonos; consulta más abajo."
+        },
+        "retention": {
+          "heading": "Conservación de datos",
+          "body": "Conservamos la información del pedido durante el tiempo necesario para completar tu compra, brindar soporte y cumplir nuestras obligaciones legales y contables. Cuando la información ya no es necesaria, la eliminamos o la anonimizamos."
+        },
+        "security": {
+          "heading": "Seguridad",
+          "body": "Usamos salvaguardas estándar del sector para proteger tu información, incluido el cifrado en tránsito y un almacenamiento seguro con acceso controlado. Ningún método de transmisión o almacenamiento es completamente seguro, pero trabajamos arduamente para mantener tus datos a salvo."
+        },
+        "rights": {
+          "heading": "Tus derechos",
+          "body": "Según el lugar donde vivas, puedes tener derecho a acceder, corregir, eliminar o exportar tu información personal, o a oponerte a ciertos usos. Para ejercer cualquiera de estos derechos, solo escríbenos y te ayudaremos."
+        },
+        "cookies": {
+          "heading": "Cookies",
+          "body": "Usamos una pequeña cantidad de cookies y tecnologías similares para mantener tu carrito funcionando, recordar tus preferencias y entender cómo se usa el sitio. Puedes controlar las cookies a través de la configuración de tu navegador, aunque algunas funciones podrían no funcionar sin ellas."
+        },
+        "children": {
+          "heading": "Privacidad de los menores",
+          "body": "Tailtelier está dirigido a adultos. No recopilamos a sabiendas información personal de menores de 13 años. Si crees que un menor nos ha proporcionado información, contáctanos y la eliminaremos."
+        },
+        "changes": {
+          "heading": "Cambios en esta política",
+          "body": "Podemos actualizar esta política de vez en cuando. Cuando lo hagamos, revisaremos la fecha de “última actualización” de arriba, y los cambios importantes se destacarán en esta página."
+        },
+        "contact": {
+          "heading": "Contáctanos",
+          "body": "¿Preguntas sobre tu privacidad o esta política? Escríbenos a <email></email> y te responderemos."
+        }
+      }
+    },
+    "terms": {
+      "breadcrumbCurrent": "Términos",
+      "eyebrow": "La letra pequeña",
+      "title": "Términos del servicio",
+      "lastUpdated": "Última actualización: 25 de junio de 2026",
+      "intro": "Estos términos aplican a cada compra realizada a través de tailtelier.com (el “sitio”). Al realizar un pedido, aceptas los términos a continuación. Léelos con atención: como nuestros recuerdos se hacen por encargo a partir de tus fotos, las reglas sobre cancelaciones y devoluciones son un poco distintas a las de los productos estándar.",
+      "sections": {
+        "about": {
+          "heading": "Sobre nosotros",
+          "body": "Tailtelier crea a mano joyería y recuerdos personalizados con el retrato de tu mascota, grabados en metal sólido a partir de la foto que proporcionas. Tenemos nuestra sede en Los Ángeles y enviamos a todo el mundo."
+        },
+        "placing": {
+          "heading": "Realizar un pedido",
+          "body": "Las publicaciones de productos en el sitio son una invitación a pedir, no una oferta vinculante. Cuando completas el pago, envías un pedido vinculante por los artículos de tu carrito. Tu contrato con nosotros se formaliza una vez que enviamos una confirmación de pedido por correo electrónico. Nos reservamos el derecho de rechazar o cancelar un pedido (por ejemplo, si un artículo no está disponible o una foto no se puede usar; ver más abajo), en cuyo caso cualquier pago se reembolsa en su totalidad."
+        },
+        "prices": {
+          "heading": "Precios y pago",
+          "items": [
+            "Los precios se muestran en dólares estadounidenses. Los impuestos y el envío que correspondan se muestran al pagar, antes de que pagues.",
+            "Los pagos los procesa de forma segura Stripe. Aceptamos las principales tarjetas y billeteras que Stripe admite, incluidas Visa, Mastercard, American Express, Apple Pay y Google Pay.",
+            "Nunca vemos ni almacenamos los datos completos de tu tarjeta: van directamente a nuestro procesador de pagos."
+          ]
+        },
+        "custom": {
+          "heading": "Productos hechos a medida",
+          "body": "Cada recuerdo de Tailtelier es personalizado y se hace por encargo a partir de la foto y los detalles de grabado que proporcionas. Como cada pieza se produce de forma única para ti, no se puede revender, y las reglas de cancelación y devolución a continuación reflejan eso."
+        },
+        "cancellations": {
+          "heading": "Cancelaciones",
+          "body": "Puedes cancelar tu pedido dentro de las <strong>24 horas</strong> posteriores a realizarlo escribiendo a <email></email> con tu número de pedido. Después de 24 horas, comienza la producción de tu pieza personalizada y el pedido ya no se puede cancelar."
+        },
+        "returns": {
+          "heading": "Devoluciones y reembolsos",
+          "intro": "Como nuestros recuerdos se hacen a medida, están exentos de las devoluciones estándar por cambio de opinión. Dicho esto, respaldamos nuestro trabajo:",
+          "items": [
+            "Si tu recuerdo llega <strong>dañado o defectuoso</strong>, contáctanos dentro de los 14 días posteriores a la entrega con fotos y lo reemplazaremos o te reembolsaremos.",
+            "Si cometimos un error (el artículo, el metal o el grabado equivocado respecto a lo que pediste), lo corregiremos sin costo para ti.",
+            "No podemos aceptar devoluciones por cambio de opinión, ni por problemas causados por una foto poco clara o de baja calidad que se aprobó al pagar."
+          ]
+        },
+        "shipping": {
+          "heading": "Envío y entrega",
+          "body": "La producción suele tardar de 5 a 7 días hábiles, tras los cuales se envía tu recuerdo. Los tiempos de entrega varían según el destino y el método de envío elegido al pagar. La titularidad y el riesgo de pérdida pasan a ti una vez que el pedido se entrega al transportista."
+        },
+        "photos": {
+          "heading": "Tus fotos",
+          "body": "Al subir una foto, confirmas que es tuya o que tienes derecho a usarla, y que no contiene nada ilegal, ofensivo o inadecuado para grabar. Podemos negarnos a producir un pedido si una foto no es adecuada, y usamos tus fotos únicamente para crear tu recuerdo (consulta nuestra <privacy>Política de privacidad</privacy>)."
+        },
+        "ip": {
+          "heading": "Propiedad intelectual",
+          "body": "Todo el contenido de este sitio (incluidos textos, imágenes, logotipos y diseños) pertenece a Tailtelier y no puede reproducirse sin nuestro permiso por escrito. Conservas todos los derechos sobre las fotos que subes."
+        },
+        "liability": {
+          "heading": "Limitación de responsabilidad",
+          "body": "En la máxima medida permitida por la ley, nuestra responsabilidad total por cualquier pedido se limita al importe que pagaste por él. No somos responsables de pérdidas indirectas o consecuentes derivadas de tu uso del sitio o de nuestros productos."
+        },
+        "law": {
+          "heading": "Ley aplicable",
+          "body": "Estos términos se rigen por las leyes del Estado de California, EE. UU., y cualquier disputa estará sujeta a los tribunales ubicados allí."
+        },
+        "contact": {
+          "heading": "Contáctanos",
+          "body": "¿Preguntas sobre estos términos o tu pedido? Escríbenos a <email></email>."
+        }
+      }
+    }
+  },
+  "Product": {
+    "collar-tags": {
+      "name": "Placas para collar",
+      "tagline": "Un retrato que te acompaña en cada paseo.",
+      "description": [
+        "El rostro de tu mascota, grabado en una placa de metal sólido que se engancha a cualquier collar. Lo bastante resistente para las aventuras diarias y lo bastante detallada para detener a los desconocidos.",
+        "Cada placa se traza con láser a partir de tu foto y luego se termina a mano para que los contornos de su rostro capten la luz. Añade su nombre y tu número en el reverso para un recuerdo tan práctico como personal."
+      ],
+      "highlights": [
+        "Grabado a doble cara (retrato + texto personalizado)",
+        "Acabado resistente a rayones y al clima",
+        "Anilla incluida, se adapta a cualquier collar",
+        "Ø 30mm — del tamaño ideal para gatos y perros grandes"
+      ],
+      "metals": ["Acero inoxidable", "Chapado en oro de 18k", "Plata de ley"],
+      "alts": [
+        "Una placa redonda grabada para collar con el retrato de un spaniel y el nombre \"Peanut\", enganchada de forma segura al collar de cuero marrón de un perro.",
+        "La placa redonda con el retrato de \"Peanut\" mostrada en acero inoxidable y latón, una junto a la otra.",
+        "Dos placas redondas con el retrato de \"Peanut\" — acero inoxidable y latón — sobre un collar de cuero.",
+        "Una placa para collar grabada con el retrato de un bulldog francés y \"If you find me call\", enganchada a un collar de cuero marrón.",
+        "Una placa para collar con corte de contorno, el retrato de un terrier y el grabado \"My name is Zeke\", sobre un collar de cuero negro."
+      ]
+    },
+    "keychains": {
+      "name": "Llaveros",
+      "tagline": "Tenlos cerca, del bolsillo a la puerta.",
+      "description": [
+        "Un retrato de bolsillo que tomarás una docena de veces al día. Sólido, con peso y hecho para sobrevivir años de llaves, bolsos y caídas en la acera.",
+        "Grabamos la imagen de tu mascota en una placa de metal pulido y la combinamos con una anilla y un mosquetón resistentes. Un pequeño y silencioso recordatorio de ellos, a dondequiera que vayas."
+      ],
+      "highlights": [
+        "Placa de metal sólido y con peso",
+        "Anilla reforzada + mosquetón",
+        "Grabado de nombre opcional",
+        "En caja de regalo y listo para obsequiar"
+      ],
+      "metals": ["Acero inoxidable", "Chapado en oro de 18k"],
+      "alts": [
+        "Un llavero de beagle con corte de contorno mostrado por delante y por detrás: el retrato grabado y el reverso con un corazón y el nombre \"Luna\".",
+        "Llaveros con foto en acero inoxidable y chapado en oro de un cachorro de pastor alemán, sostenidos junto al cachorro real.",
+        "Un llavero con corte de contorno grabado con el retrato de un gato atigrado, sostenido junto al gato sobre una cama.",
+        "Primer plano macro del grabado fotográfico texturizado del llavero.",
+        "Tres tamaños de llavero, uno junto a otro — Estándar, Grande y Realista — cada uno grabado con el mismo retrato de perro.",
+        "Un llavero con forma de corazón grabado con el retrato de un perro y el nombre \"Buddy\".",
+        "Un llavero con forma de corazón grabado con el retrato de un gato y el nombre \"Tyrese\", enganchado a un juego de llaves y sostenido en la mano.",
+        "Un llavero con forma de corazón y retrato de gato mostrado en acero inoxidable y latón, uno junto al otro.",
+        "Un llavero redondo calado con un gato de pie y el grabado \"Queen Bee — You will always be missed\".",
+        "Un llavero redondo calado de latón grabado \"Best Friends Forever\" con un corgi y el nombre \"Biscuit\", sobre lino.",
+        "Un llavero tipo placa militar grabado con el retrato de un pit bull y el nombre \"Jaxson\".",
+        "El llavero tipo placa militar con retrato de mascota mostrado en acero inoxidable y latón, uno junto al otro.",
+        "Un llavero calado con silueta de corazón y retrato de perro, mostrado en acero inoxidable y latón.",
+        "Un llavero redondo calado con el retrato de un pastor alemán y el nombre \"Charlie\".",
+        "Un llavero redondo calado con el retrato de un bulldog francés y el nombre \"Luna\", mostrado en acero inoxidable y latón."
+      ]
+    },
+    "necklaces": {
+      "name": "Collares",
+      "tagline": "Lleva su retrato sobre tu corazón.",
+      "description": [
+        "Un colgante delicado que mantiene a tu compañero cerca, todo el día. El grabado es tan fino que capta la suavidad de una oreja o el brillo de un ojo.",
+        "Elige el largo de tu cadena y tu metal, y crearemos a mano un colgante a partir de tu foto favorita: una reliquia pensada para llevarla toda la vida y heredarla."
+      ],
+      "highlights": [
+        "Colgante Ø 20mm con grabado de detalle fino",
+        "Cadena ajustable de 16–20\" incluida",
+        "Hipoalergénico, resistente al deslustre",
+        "Mensaje grabado opcional en el reverso"
+      ],
+      "metals": ["Acero inoxidable", "Chapado en oro de 18k", "Plata de ley"],
+      "alts": [
+        "Un colgante de plata de ley con corte de contorno grabado con el retrato de un perro, en una cadena tipo caja.",
+        "Un colgante redondo calado de husky grabado \"Muffin — I love you\", mostrado en acero inoxidable y latón.",
+        "Un colgante de corazón grabado con el retrato de un pit bull y el nombre \"Jax\", mostrado en plata de ley y chapado en oro.",
+        "Un colgante calado con silueta de corazón y retrato de perro, mostrado en plata de ley y chapado en oro.",
+        "Primer plano macro del reverso de un colgante grabado con un corazón y el nombre \"Ozzy\", sobre lino.",
+        "Un colgante redondo calado de husky en plata grabado \"Muffin — I love you\", en una cadena.",
+        "Un colgante de corazón en plata grabado con el retrato de un perro y el nombre \"Bonnie\".",
+        "Un colgante de plata calado con silueta de corazón y un retrato de gato dentro.",
+        "Un colgante de oro con nombre y corazón alado grabado \"Klara\".",
+        "Un colgante de oro con nombre y silueta de corazón grabado \"Elia\"."
+      ]
+    },
+    "bracelets": {
+      "name": "Pulseras",
+      "tagline": "Un recordatorio silencioso en tu muñeca.",
+      "description": [
+        "Un dije grabado engastado en una pulsera refinada: discreto, pero inconfundiblemente ellos. Esa clase de pieza que la gente se acerca a mirar.",
+        "Damos el acabado a cada dije a mano y lo ajustamos a una banda regulable para que quede cómodo, ya sea en tu escritorio o en un paseo."
+      ],
+      "highlights": [
+        "Dije grabado en una banda ajustable",
+        "Talla única para la mayoría de las muñecas",
+        "Acabado cómodo para uso diario",
+        "Grabado de nombre o fecha opcional"
+      ],
+      "metals": ["Acero inoxidable", "Chapado en oro de 18k"],
+      "alts": [
+        "Una pulsera de plata con dije redondo calado grabado \"Lucas — My best boy\" con el retrato de un perro.",
+        "Una pulsera chapada en oro con un dije de retrato de golden retriever con corte de contorno, en una muñeca junto a la foto original.",
+        "Una pulsera de plata de ley con un dije de retrato de corgi con corte de contorno, en una muñeca junto a la foto original.",
+        "Una pulsera de oro con dije redondo calado grabado \"Best Friends Forever\" con un corgi y el nombre \"Biscuit\".",
+        "Una pulsera de oro de infinito con dos nombres grabados y corazones.",
+        "Una pulsera de oro de infinito con nombre en una muñeca."
+      ]
+    }
+  }
 }
