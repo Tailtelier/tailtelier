@@ -89,11 +89,14 @@ describe("rendering transactional emails (sendEmail's path)", () => {
     expect(html).toContain("https://example.com/logo.png");
   });
 
-  it("renders the cancelled email to HTML and plain text", async () => {
+  it("renders the cancellation email with the refund line when refunded", async () => {
     const el = OrderCancelledEmail({
-      orderRef: "a1b2c3d4-1111-2222-3333-444455556666",
+      orderRef: "cs_test_123",
       customerName: "Tony Lin",
       orderUrl: "https://example.com/orders/1",
+      refunded: true,
+      amountTotal: 10000,
+      currency: "usd",
       logoUrl: "https://example.com/logo.png",
     });
 
@@ -102,10 +105,30 @@ describe("rendering transactional emails (sendEmail's path)", () => {
       render(el, { plainText: true }),
     ]);
 
-    expect(html).toContain("has been cancelled");
-    expect(html).toContain("#a1b2c3d4");
-    expect(text).toContain("refund");
+    expect(html).toContain("Your order has been cancelled");
+    // The refund line spells out the returned amount.
+    expect(html).toContain("$100.00");
+    expect(html).toContain("refunded");
+    expect(text).toContain("cancelled");
     expect(html).toContain("https://example.com/logo.png");
+  });
+
+  it("omits the refund line when no refund was issued", async () => {
+    const el = OrderCancelledEmail({
+      orderRef: "cs_test_123",
+      customerName: "Tony Lin",
+      orderUrl: "https://example.com/orders/1",
+      refunded: false,
+      amountTotal: 10000,
+      currency: "usd",
+    });
+
+    const html = await render(el);
+
+    expect(html).toContain("Your order has been cancelled");
+    // No refund => no refunded-amount line.
+    expect(html).not.toContain("$100.00");
+    expect(html).not.toContain("refunded");
   });
 
   it("shows a UUID order ref as a short #<segment> number and the view-order CTA", async () => {

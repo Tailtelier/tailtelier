@@ -1,17 +1,16 @@
 import {
   Body,
-  Button,
   Container,
   Head,
   Heading,
   Html,
   Preview,
-  Section,
   Text,
 } from "@react-email/components";
 import {
   BrandHeader,
   firstName,
+  formatMoney,
   formatOrderNumber,
 } from "@/lib/emails/order-confirmation";
 
@@ -21,8 +20,15 @@ export type OrderCancelledProps = {
   orderRef: string;
   customerName?: string | null;
   // Public URL to view the order (the /orders/[id] page). When omitted the
-  // "View your order" CTA is hidden.
+  // "view your order" link is hidden.
   orderUrl?: string | null;
+  // Whether a refund was issued as part of the cancellation. When true, the
+  // email tells the customer the amount has been returned to their card.
+  refunded?: boolean;
+  // Order total in the smallest currency unit (e.g. cents) and ISO 4217 currency
+  // code, used to spell out the refunded amount. Only shown when `refunded`.
+  amountTotal?: number | null;
+  currency?: string | null;
   // Absolute URL to the brand logo (hosted at /logo.png); see BrandHeader.
   logoUrl?: string | null;
 };
@@ -36,22 +42,27 @@ const c = {
   text: "#f4ede1",
   muted: "#a89d8b",
   faint: "#7c7263",
-  buttonBg: "#f4ede1",
-  buttonText: "#14110e",
 };
 const serif = "'Fraunces', Georgia, 'Times New Roman', serif";
 const sans =
   "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
-// "Your order has been cancelled" email, sent when the studio moves an order to
-// the cancelled status. Reassures the customer that any payment is refunded.
+// "Your order has been cancelled" email, sent when the studio cancels an order.
+// When the studio also issued a refund, the email confirms the returned amount.
 export function OrderCancelledEmail({
   orderRef,
   customerName,
   orderUrl,
+  refunded,
+  amountTotal,
+  currency,
   logoUrl,
 }: OrderCancelledProps) {
   const greetingName = firstName(customerName);
+  const refundAmount =
+    refunded && amountTotal != null
+      ? formatMoney(amountTotal, currency ?? null)
+      : null;
 
   return (
     <Html>
@@ -64,9 +75,7 @@ export function OrderCancelledEmail({
           <Heading style={h1}>Your order has been cancelled</Heading>
           <Text style={greeting}>
             {greetingName ? `Hi ${greetingName}, ` : "Hi there, "}
-            your order has been cancelled. If you&apos;ve already paid, a full
-            refund is on its way and will appear on your original payment method
-            within a few business days.
+            your order has been cancelled.
           </Text>
           <Text style={meta}>
             Order{" "}
@@ -75,17 +84,28 @@ export function OrderCancelledEmail({
             </span>
           </Text>
 
+          {refunded ? (
+            <Text style={refund}>
+              {refundAmount
+                ? `We've refunded ${refundAmount} to your original payment method`
+                : "We've refunded your payment to your original payment method"}
+              {" "}— it may take a few business days to appear on your statement.
+            </Text>
+          ) : null}
+
           {orderUrl && (
-            <Section style={{ textAlign: "center", padding: "16px 0 8px" }}>
-              <Button href={orderUrl} style={button}>
-                View your order
-              </Button>
-            </Section>
+            <Text style={link}>
+              You can{" "}
+              <a href={orderUrl} style={inlineLink}>
+                view your order
+              </a>{" "}
+              any time.
+            </Text>
           )}
 
           <Text style={footer}>
-            If this wasn&apos;t expected, or there&apos;s anything we can do, just
-            reply to this email — we&apos;re happy to help.
+            Questions, or want to place a new order? Just reply to this email —
+            we&apos;re happy to help.
           </Text>
         </Container>
       </Body>
@@ -135,15 +155,25 @@ const meta: React.CSSProperties = {
   textAlign: "center",
 };
 
-const button: React.CSSProperties = {
-  backgroundColor: c.buttonBg,
-  borderRadius: "999px",
-  color: c.buttonText,
-  display: "inline-block",
+const refund: React.CSSProperties = {
+  color: c.text,
   fontSize: "15px",
-  fontWeight: 600,
-  padding: "13px 30px",
-  textDecoration: "none",
+  lineHeight: "22px",
+  margin: "16px 0 0",
+  textAlign: "center",
+};
+
+const link: React.CSSProperties = {
+  color: c.muted,
+  fontSize: "14px",
+  lineHeight: "21px",
+  margin: "8px 0 0",
+  textAlign: "center",
+};
+
+const inlineLink: React.CSSProperties = {
+  color: c.gold,
+  textDecoration: "underline",
 };
 
 const footer: React.CSSProperties = {

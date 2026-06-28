@@ -56,33 +56,34 @@ vars unset, the app behaves exactly as before — email is silently skipped.
   when an order moves to the `in_production` status. Tells the customer the
   studio has started handcrafting their keepsake. Best-effort via `sendEmail()`.
 
-### #4 — Cancellation ✅
+### #4 — Cancellation / refund confirmation ✅
 
 - Template: `lib/emails/order-cancelled.tsx`
-- Sent from the admin `updateStatus` tRPC procedure (`lib/trpc/routers/admin.ts`)
-  when an order moves to the `cancelled` status. Reassures the customer that any
-  payment is refunded. Best-effort via `sendEmail()`. (Note: this fires on the
-  studio-driven status change, not on Stripe's `charge.refunded` — the actual
-  refund is issued separately in Stripe.)
+- Sent from the admin `cancelOrder` tRPC procedure (`lib/trpc/routers/admin.ts`)
+  when the studio cancels an order. Triggered from the cancellation flow rather
+  than Stripe's `charge.refunded` webhook, because cancellation is an
+  admin-driven action and the refund (when the studio opts in) is issued inline
+  in the same mutation.
+- When a full Stripe refund was issued, the email confirms the returned amount;
+  otherwise it simply confirms the cancellation. Best-effort via `sendEmail()`,
+  so a failed send never breaks the cancellation.
 
 ## TODO — remaining emails
 
 Build order roughly by value. Each new email is a `lib/emails/*.tsx` template
 plus a trigger; reuse `sendEmail()`.
-- [ ] **#3 Payment failed / action required** — prefer enabling **Stripe's
+- [ ] **#5 Payment failed / action required** — prefer enabling **Stripe's
       built-in customer emails** (Smart Retries) over building this, unless full
       branding control is needed. If self-built, trigger on
       `payment_intent.payment_failed`.
-- [ ] **#4 Newsletter welcome / double opt-in** — make `components/Newsletter.tsx`
+- [ ] **#6 Newsletter welcome / double opt-in** — make `components/Newsletter.tsx`
       real (it currently fakes success). Add a `/api/newsletter` route that adds
       the address to a Resend Audience and sends a welcome email.
-- [ ] **#5 Refund / cancellation confirmation** — trigger on `charge.refunded`.
-      Small, builds trust; cheap once the helper exists.
-- [ ] **#6 Abandoned cart** — needs an email captured pre-checkout (the cart in
+- [ ] **#7 Abandoned cart** — needs an email captured pre-checkout (the cart in
       `components/context/CartContext.tsx` has none yet) plus a scheduled job.
-- [ ] **#7 Review request** — N days after delivery; tie to the `Reviews`
+- [ ] **#8 Review request** — N days after delivery; tie to the `Reviews`
       component. Needs delivery tracking (#2) + scheduling.
-- [ ] **#8 Back-in-stock / restock** — only once inventory tracking exists.
+- [ ] **#9 Back-in-stock / restock** — only once inventory tracking exists.
 
 ## Testing locally
 

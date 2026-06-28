@@ -370,6 +370,38 @@ const TrackingEdit = styled.div`
   }
 `;
 
+// Inline confirmation shown when the studio clicks "Cancel order" — a deliberate
+// step (cancellation is irreversible and may issue a refund) rather than a
+// one-click action.
+const CancelPanel = styled.div`
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid #eccaca;
+  background: #fbf0f0;
+
+  p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: ${token.inkSoft};
+  }
+
+  label {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: ${token.ink};
+  }
+
+  input[type="checkbox"] {
+    margin-top: 2px;
+  }
+`;
+
 function formatMoney(amount: number | null, currency: string | null) {
   if (amount == null) return null;
   const value = (amount / 100).toFixed(2);
@@ -396,6 +428,10 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [uploadState, setUploadState] = useState<UploadState>("idle");
   const [savingStatus, setSavingStatus] = useState(false);
+  const [confirmingCancel, setConfirmingCancel] = useState(false);
+  const [refundChecked, setRefundChecked] = useState(true);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelNotice, setCancelNotice] = useState<string | null>(null);
   const [trackingInput, setTrackingInput] = useState("");
   const [trackingSeeded, setTrackingSeeded] = useState(false);
   const [savingTracking, setSavingTracking] = useState(false);
@@ -593,6 +629,40 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
     }
   }
 
+  async function cancelOrder() {
+    if (cancelling) return;
+    setCancelling(true);
+    setError(null);
+    setCancelNotice(null);
+    // Only attempt a refund when the order can actually be refunded.
+    const refund = refundChecked && !!order?.refundable;
+    try {
+      const res = await trpc.admin.cancelOrder.mutate({
+        id: orderId,
+        refund,
+      });
+      setConfirmingCancel(false);
+      // The cancellation succeeded even when the refund didn't — surface the
+      // refund outcome distinctly so the studio knows whether to act in Stripe.
+      if (res.refundError) {
+        setError(res.refundError);
+      } else if (res.refunded) {
+        setCancelNotice("Order cancelled and the full amount was refunded.");
+      } else {
+        setCancelNotice("Order cancelled.");
+      }
+      await refresh();
+    } catch (err) {
+      setError(
+        err instanceof TRPCClientError
+          ? err.message
+          : "Could not cancel the order."
+      );
+    } finally {
+      setCancelling(false);
+    }
+  }
+
   async function resendConfirmation() {
     if (resending) return;
     setResending(true);
@@ -662,6 +732,10 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
 
   const total = formatMoney(order.amountTotal, order.currency);
   const nextStates = allowedTransitions(status);
+  // Cancellation is a deliberate, separate flow (it can issue a refund), so it's
+  // pulled out of the plain forward-transition buttons.
+  const forwardStates = nextStates.filter((s) => s !== "cancelled");
+  const canCancel = nextStates.includes("cancelled");
   const ship = order.shipping?.address;
 
   return (
@@ -769,23 +843,95 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
             {nextStates.length === 0 ? (
               <Subtle>
                 This order is {ORDER_STATUS_LABELS[status as OrderStatus] ?? status}
-                {" "}— no further changes.
+                {status === "cancelled"
+                  ? order.refundedAt
+                    ? " — refunded."
+                    : " — no refund issued."
+                  : " — no further changes."}
               </Subtle>
             ) : (
-              <Actions>
-                {nextStates.map((s) => (
-                  <Button
-                    key={s}
-                    variant={s === "cancelled" ? "danger" : "primary"}
-                    disabled={savingStatus}
-                    onClick={() => changeStatus(s)}
-                  >
-                    {s === "cancelled"
-                      ? "Cancel order"
-                      : `Mark ${ORDER_STATUS_LABELS[s]}`}
-                  </Button>
-                ))}
-              </Actions>
+              <>
+                {forwardStates.length > 0 && (
+                  <Actions>
+                    {forwardStates.map((s) => (
+                      <Button
+                        key={s}
+                        variant="primary"
+                        disabled={savingStatus || cancelling}
+                        onClick={() => changeStatus(s)}
+                      >
+                        Mark {ORDER_STATUS_LABELS[s]}
+                      </Button>
+                    ))}
+                  </Actions>
+                )}
+
+                {canCancel &&
+                  (confirmingCancel ? (
+                    <CancelPanel>
+                      <p>
+                        Cancel this order? This closes the order and the
+                        conversation and can&apos;t be undone.
+                      </p>
+                      {order.refundable ? (
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={refundChecked}
+                            disabled={cancelling}
+                            onChange={(e) =>
+                              setRefundChecked(e.target.checked)
+                            }
+                          />
+                          <span>
+                            Refund the full amount{total ? ` (${total})` : ""} to
+                            the customer.
+                          </span>
+                        </label>
+                      ) : (
+                        <p>
+                          No payment is on file for this order, so no refund can
+                          be issued.
+                        </p>
+                      )}
+                      <Actions>
+                        <Button
+                          variant="danger"
+                          disabled={cancelling}
+                          onClick={cancelOrder}
+                        >
+                          {cancelling ? "Cancelling…" : "Cancel order"}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          disabled={cancelling}
+                          onClick={() => setConfirmingCancel(false)}
+                        >
+                          Keep order
+                        </Button>
+                      </Actions>
+                    </CancelPanel>
+                  ) : (
+                    <Actions>
+                      <Button
+                        variant="danger"
+                        disabled={savingStatus || cancelling}
+                        onClick={() => {
+                          setRefundChecked(!!order.refundable);
+                          setConfirmingCancel(true);
+                        }}
+                      >
+                        Cancel order
+                      </Button>
+                    </Actions>
+                  ))}
+              </>
+            )}
+
+            {cancelNotice && (
+              <Subtle role="status" style={{ color: token.ink }}>
+                {cancelNotice}
+              </Subtle>
             )}
 
             {(status === "shipped" || status === "delivered") && (
