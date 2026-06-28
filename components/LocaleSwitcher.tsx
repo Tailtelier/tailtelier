@@ -14,7 +14,8 @@ const token = {
 const Group = styled.div`
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
+  flex-shrink: 0;
 `;
 
 // Each locale is a small country-flag button. The active flag is fully opaque
@@ -25,10 +26,10 @@ const FlagButton = styled.button`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 21px;
+  width: 26px;
+  height: 18px;
   padding: 0;
-  border-radius: 5px;
+  border-radius: 4px;
   overflow: hidden;
   cursor: pointer;
   background: none;

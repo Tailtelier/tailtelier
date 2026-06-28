@@ -27,11 +27,12 @@ const token = {
   sans: "var(--font-inter), system-ui, sans-serif",
 };
 
-// Collapse to the hamburger menu before the full nav (logo + 6 links + CTA +
-// cart) runs out of horizontal room and overflows the header. ~960px is where
-// the desktop layout stops fitting, so anything narrower — phones through
-// tablets/md — gets the compact menu instead.
-const mobile = "@media (max-width: 960px)";
+// Collapse to the hamburger menu before the full nav (logo + 6 links +
+// language switcher + CTA + cart) runs out of horizontal room and overflows
+// the header. The flag switcher widened the bar, so the desktop layout now
+// stops fitting a touch higher; anything narrower — phones through tablets/md —
+// gets the compact menu (which holds the switcher inside it) instead.
+const mobile = "@media (max-width: 1024px)";
 
 // Nav targets paired with their translation key under `Header.nav`. Labels are
 // resolved at render time so they follow the active locale.
@@ -64,7 +65,7 @@ const Nav = styled.nav`
   padding: 0 24px;
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 18px;
   height: 72px;
 
   /*
@@ -103,13 +104,14 @@ const Brand = styled(Link)`
 const NavLinks = styled.ul`
   list-style: none;
   display: flex;
-  gap: 28px;
+  gap: 22px;
   margin-left: auto;
 
   a {
     font-size: 0.92rem;
     font-weight: 500;
     color: ${token.inkSoft};
+    white-space: nowrap;
     transition: color 0.15s;
   }
 
