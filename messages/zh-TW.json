@@ -1,219 +1,610 @@
 {
   "Metadata": {
     "home": {
-      "title": "Tailtelier — Turn Your Pet's Photo Into a Keepsake",
-      "description": "Turn your pet's photo into something forever — engraved in solid metal, made by hand. Custom pet portrait jewelry: collar tags, keychains, necklaces, and bracelets.",
-      "ogTitle": "Tailtelier — Handcrafted Pet Keepsakes",
-      "ogDescription": "Turn your pet's photo into something forever — engraved in solid metal, made by hand."
+      "title": "Tailtelier — 把毛孩的照片化作永恆的紀念",
+      "description": "把毛孩的照片化作永恆的紀念——以實心金屬手工雕刻而成。客製寵物肖像飾品：項圈吊牌、鑰匙圈、項鍊與手鍊。",
+      "ogTitle": "Tailtelier — 手工打造的寵物紀念品",
+      "ogDescription": "把毛孩的照片化作永恆的紀念——以實心金屬手工雕刻而成。"
     },
     "shop": {
-      "title": "Shop Pet Keepsakes",
-      "description": "Browse handcrafted pet keepsakes: collar tags, keychains, necklaces, and bracelets, each engraved in solid metal from your pet's photo.",
-      "ogTitle": "Shop Pet Keepsakes — Tailtelier"
+      "title": "選購寵物紀念品",
+      "description": "瀏覽手工打造的寵物紀念品：項圈吊牌、鑰匙圈、項鍊與手鍊，每一件都依您毛孩的照片以實心金屬雕刻而成。",
+      "ogTitle": "選購寵物紀念品 — Tailtelier"
+    },
+    "cart": {
+      "title": "您的購物車"
+    },
+    "checkout": {
+      "title": "結帳"
+    },
+    "orders": {
+      "title": "您的訂單"
+    },
+    "privacy": {
+      "title": "隱私權政策",
+      "description": "Tailtelier 如何蒐集、使用並保護您的個人資訊，以及您為製作手工寵物紀念品所分享的照片。"
+    },
+    "terms": {
+      "title": "服務條款",
+      "description": "透過 Tailtelier 下訂時適用的條款，包含訂購、客製商品、取消、退貨與運送。"
     }
   },
   "Common": {
-    "createYours": "Create Yours",
-    "home": "Home",
-    "shop": "Shop"
+    "createYours": "打造專屬於您的",
+    "home": "首頁",
+    "shop": "選購"
   },
   "Announce": {
-    "banner": "✦ Free engraving & worldwide shipping on every keepsake ✦"
+    "banner": "✦ 每一件紀念品都享免費雕刻與全球免運 ✦"
   },
   "Header": {
-    "homeAriaLabel": "Tailtelier home",
-    "cartAriaLabel": "{count, plural, one {Cart, # item} other {Cart, # items}}",
-    "toggleMenu": "Toggle menu",
-    "cta": "Create Yours",
+    "homeAriaLabel": "Tailtelier 首頁",
+    "cartAriaLabel": "{count, plural, other {購物車，# 件商品}}",
+    "toggleMenu": "切換選單",
+    "cta": "打造專屬於您的",
     "nav": {
-      "shop": "Shop",
-      "howItWorks": "How It Works",
-      "reviews": "Reviews",
-      "about": "About",
-      "faq": "FAQ",
-      "manageOrder": "Manage order"
+      "shop": "選購",
+      "howItWorks": "製作流程",
+      "reviews": "顧客評價",
+      "about": "關於我們",
+      "faq": "常見問題",
+      "manageOrder": "管理訂單"
     }
   },
   "LocaleSwitcher": {
-    "label": "Language",
+    "label": "語言",
     "en": "English",
     "es": "Español",
     "zh-TW": "繁體中文"
   },
   "Footer": {
-    "brandDescription": "Handcrafted pet keepsakes, engraved in solid metal and made to be carried forever.",
-    "copyright": "© 2026 Tailtelier. Made by hand, with ❤️ in Los Angeles.",
+    "brandDescription": "手工打造的寵物紀念品，以實心金屬雕刻而成，值得一生珍藏隨身相伴。",
+    "copyright": "© 2026 Tailtelier。於洛杉磯以雙手與 ❤️ 親手打造。",
     "columns": {
-      "shop": "Shop",
-      "company": "Company",
-      "support": "Support"
+      "shop": "選購",
+      "company": "品牌",
+      "support": "客服支援"
     },
     "links": {
-      "collarTags": "Collar Tags",
-      "keychains": "Keychains",
-      "necklaces": "Necklaces",
-      "bracelets": "Bracelets",
-      "about": "About",
-      "reviews": "Reviews",
-      "faq": "FAQ",
+      "collarTags": "項圈吊牌",
+      "keychains": "鑰匙圈",
+      "necklaces": "項鍊",
+      "bracelets": "手鍊",
+      "about": "關於我們",
+      "reviews": "顧客評價",
+      "faq": "常見問題",
       "email": "hello@tailtelier.com",
-      "shippingReturns": "Shipping & Returns",
-      "manageOrder": "Manage Order",
-      "contact": "Contact"
+      "shippingReturns": "運送與退貨",
+      "manageOrder": "管理訂單",
+      "contact": "聯絡我們"
     },
     "legal": {
-      "privacy": "Privacy",
-      "terms": "Terms"
+      "privacy": "隱私權",
+      "terms": "條款"
     }
   },
   "Hero": {
-    "eyebrow": "Handcrafted pet keepsakes",
-    "titleLine1": "Turn your pet's photo",
-    "titleLine2": "into something forever.",
-    "lead": "We engrave your pet's portrait into solid metal — keepsakes you can hold, wear, and carry with you every single day.",
-    "ctaPrimary": "Create Yours",
-    "ctaSecondary": "See how it works",
-    "starsAriaLabel": "4.9 out of 5 stars",
+    "eyebrow": "手工打造的寵物紀念品",
+    "titleLine1": "把毛孩的照片",
+    "titleLine2": "化作永恆的紀念。",
+    "lead": "我們將毛孩的肖像雕刻於實心金屬——一件能握在手心、戴在身上、每天隨身相伴的紀念品。",
+    "ctaPrimary": "打造專屬於您的",
+    "ctaSecondary": "看看製作流程",
+    "starsAriaLabel": "5 顆星中的 4.9 顆",
     "ratingPrefix": "4.9/5",
-    "ratingSuffix": "from 2,400+ pet parents",
-    "badgeHandmade": "Made by hand",
-    "badgeLoved": "Loved by 50,000+ pets"
+    "ratingSuffix": "來自 2,400+ 位毛孩家長",
+    "badgeHandmade": "純手工打造",
+    "badgeLoved": "超過 50,000 隻毛孩的最愛"
   },
   "ValueStrip": {
-    "solidMetal": "Solid metal",
-    "solidMetalSub": "Built to last a lifetime",
-    "handFinished": "Hand-finished",
-    "handFinishedSub": "By real artisans",
-    "photoAccurate": "Photo-accurate",
-    "photoAccurateSub": "Engraved from your image",
-    "promise": "30-day promise",
-    "promiseSub": "Love it or it's free"
+    "solidMetal": "實心金屬",
+    "solidMetalSub": "堅固耐用，陪伴一生",
+    "handFinished": "手工修飾",
+    "handFinishedSub": "出自真正的工匠之手",
+    "photoAccurate": "高度還原照片",
+    "photoAccurateSub": "依您的照片雕刻",
+    "promise": "30 天承諾",
+    "promiseSub": "不滿意即免費"
   },
   "Feature": {
-    "eyebrow": "Artisan craftsmanship",
-    "title": "We turn metal into memory.",
-    "paragraph1": "Every keepsake begins with your photo and ends in a real artisan's hands. We trace the contours of your pet's face, engrave them into solid, hypoallergenic metal, and hand-finish each piece until the detail catches the light just right.",
-    "paragraph2": "No mass production. No plastic. Just one piece, made for one pet, meant to outlast us all.",
-    "cta": "Start your keepsake"
+    "eyebrow": "職人工藝",
+    "title": "我們將金屬化作回憶。",
+    "paragraph1": "每一件紀念品都始於您的照片，成於真正工匠的雙手。我們描繪毛孩臉龐的輪廓，將其雕刻於實心、低致敏的金屬上，再逐件手工修飾，直到每一處細節都恰好映著光輝。",
+    "paragraph2": "沒有量產，沒有塑料。只為一隻毛孩，打造唯一一件，註定長存於世。",
+    "cta": "開始打造您的紀念品"
   },
   "Process": {
-    "eyebrow": "How it works",
-    "title": "From photo to forever in five steps",
+    "eyebrow": "製作流程",
+    "title": "從照片到永恆，只需五個步驟",
     "steps": {
       "upload": {
-        "title": "Upload a photo",
-        "text": "Any clear photo of your pet works. Snap one or pick a favorite."
+        "title": "上傳照片",
+        "text": "任何一張清晰的毛孩照片都可以。隨手拍一張，或挑一張最喜歡的。"
       },
       "choose": {
-        "title": "Choose your piece",
-        "text": "Pick a tag, keychain, necklace, or bracelet, plus your metal."
+        "title": "選擇款式",
+        "text": "選擇吊牌、鑰匙圈、項鍊或手鍊，並挑選您喜歡的金屬。"
       },
       "approve": {
-        "title": "Chat & approve",
-        "text": "Your order opens a private conversation page where we share a preview of the finished keepsake and refine it together until you approve."
+        "title": "對話與確認",
+        "text": "下單後會為您開啟一個專屬對話頁面，我們會分享成品的預覽圖，並與您一同細修，直到您滿意確認。"
       },
       "craft": {
-        "title": "We handcraft it",
-        "text": "Once you give the go-ahead, our artisans engrave and hand-finish your piece."
+        "title": "我們親手製作",
+        "text": "經您同意後，工匠便開始雕刻並手工修飾您的作品。"
       },
       "cherish": {
-        "title": "Cherish forever",
-        "text": "It arrives gift-ready, built to be carried for a lifetime."
+        "title": "永遠珍藏",
+        "text": "送達時即為精美禮盒包裝，足以隨身珍藏一生。"
       }
     }
   },
   "Reviews": {
-    "eyebrow": "Loved by pet parents",
-    "title": "50,000+ keepsakes carried with love",
-    "starsAriaLabel": "4.9 out of 5 stars",
-    "reviewStarsAriaLabel": "5 out of 5 stars",
+    "eyebrow": "深受毛孩家長喜愛",
+    "title": "超過 50,000 件用愛珍藏的紀念品",
+    "starsAriaLabel": "5 顆星中的 4.9 顆",
+    "reviewStarsAriaLabel": "5 顆星中的 5 顆",
     "ratingPrefix": "4.9/5",
-    "ratingSuffix": "average rating",
+    "ratingSuffix": "平均評分",
     "items": {
       "luna": {
-        "quote": "I lost my Luna last spring. Wearing her portrait around my neck makes it feel like she's still on every walk with me. The detail is unreal.",
+        "quote": "去年春天我失去了我的 Luna。把她的肖像戴在頸間，彷彿她依然陪我走著每一段路。細節真實得令人難以置信。",
         "name": "Maya R.",
-        "role": "Luna's mom"
+        "role": "Luna 的媽媽"
       },
       "cooper": {
-        "quote": "The collar tag looks exactly like my dog's face. People stop me to ask where I got it. Worth every penny.",
+        "quote": "這個項圈吊牌和我家狗狗的臉一模一樣。常有人攔下我問是在哪裡買的。每一分錢都值得。",
         "name": "Daniel K.",
-        "role": "Cooper's dad"
+        "role": "Cooper 的爸爸"
       },
       "mochi": {
-        "quote": "Bought a keychain as a surprise for my partner. She cried. The craftsmanship is genuinely beautiful and feels so solid.",
+        "quote": "買了一個鑰匙圈給另一半當驚喜，她哭了。工藝真的非常美，握在手裡也很有份量。",
         "name": "Priya S.",
-        "role": "Mochi's human"
+        "role": "Mochi 的家人"
       }
     }
   },
   "About": {
-    "eyebrow": "Our story",
-    "title": "Made for the ones who never leave us.",
-    "paragraph1": "Tailtelier started with a single engraving — a little dog named Biscuit, captured in steel so his family could keep him close. We realized a photo on a phone fades into the camera roll, but a keepsake in your hand stays with you.",
-    "paragraph2": "Today our small studio of artisans turns thousands of pet portraits into heirlooms every month. Each one is a promise: that love this big deserves to be held onto.",
-    "quote": "A photo fades in your pocket. A keepsake stays in your hand.",
-    "quoteAttribution": "— The Tailtelier studio",
+    "eyebrow": "我們的故事",
+    "title": "獻給那些永遠不曾離開我們的牠們。",
+    "paragraph1": "Tailtelier 始於一件雕刻作品——一隻名叫 Biscuit 的小狗，被刻入鋼材之中，讓他的家人得以將他留在身邊。我們明白，手機裡的照片終會淹沒在相簿之中，而握在手心的紀念品卻會一直伴隨著您。",
+    "paragraph2": "如今，我們小小的工匠工作室每個月將數千張寵物肖像化作傳家之寶。每一件都是一個承諾：如此深厚的愛，值得被緊緊握住。",
+    "quote": "照片在口袋裡褪色，紀念品在手心裡長存。",
+    "quoteAttribution": "— Tailtelier 工作室",
     "stats": {
-      "keepsakes": "keepsakes made",
-      "artisans": "artisans",
-      "countries": "countries shipped"
+      "keepsakes": "件紀念品",
+      "artisans": "位工匠",
+      "countries": "個運送國家"
     }
   },
   "Faq": {
-    "eyebrow": "Good to know",
-    "title": "Frequently asked questions",
+    "eyebrow": "貼心小提醒",
+    "title": "常見問題",
     "items": {
       "photo": {
-        "q": "What kind of photo do I need?",
-        "a": "Any clear, well-lit photo where your pet's face is visible works great. After you order, our team reviews it and reaches out if we need a better one — at no extra cost."
+        "q": "我需要什麼樣的照片？",
+        "a": "任何清晰、光線充足且能看清毛孩臉部的照片都很適合。下單後，我們的團隊會檢視照片，如需更好的一張，會主動與您聯繫——完全免費。"
       },
       "metals": {
-        "q": "What metals do you offer?",
-        "a": "Our keepsakes come in solid stainless steel, 18k gold-plated steel, and sterling silver. All are hypoallergenic and made to last."
+        "q": "你們提供哪些金屬？",
+        "a": "我們的紀念品提供實心不鏽鋼、18k 鍍金鋼與純銀三種材質。全部皆為低致敏材質，堅固耐用。"
       },
       "leadtime": {
-        "q": "How long does it take?",
-        "a": "Because each piece is handcrafted, production takes 5–7 business days, plus shipping. Worldwide shipping is free on every order."
+        "q": "製作需要多久時間？",
+        "a": "由於每一件都是手工製作，生產約需 5–7 個工作天，另加運送時間。所有訂單皆享全球免運。"
       },
       "memorial": {
-        "q": "Can I order for a pet who has passed?",
-        "a": "Absolutely — memorial keepsakes are at the heart of what we do. Many families order to keep a beloved companion close. We handle every order with care."
+        "q": "可以為已離世的毛孩訂購嗎？",
+        "a": "當然可以——紀念性的作品正是我們的初心所在。許多家庭以此將摯愛的夥伴留在身邊。每一筆訂單我們都用心對待。"
       },
       "guarantee": {
-        "q": "What if I'm not happy with it?",
-        "a": "We stand behind every keepsake with a 30-day promise. If you don't love yours, we'll remake it or refund you — no questions asked."
+        "q": "如果我不滿意怎麼辦？",
+        "a": "我們以 30 天承諾為每一件紀念品負責。若您不喜歡，我們會為您重做或退款——無需任何理由。"
       }
     }
   },
   "CtaBand": {
-    "title": "Keep your pet close",
-    "lead": "Join our list for early access to new keepsakes and the occasional note from the studio.",
-    "finePrint": "No spam, just pet things. Unsubscribe anytime."
+    "title": "把毛孩留在身邊",
+    "lead": "訂閱我們，搶先體驗全新紀念品，並不時收到工作室的暖心訊息。",
+    "finePrint": "沒有垃圾訊息，只有關於毛孩的點滴。隨時可取消訂閱。"
   },
   "Newsletter": {
     "placeholder": "you@email.com",
-    "emailAriaLabel": "Email address",
-    "submit": "Join our list",
-    "submitted": "You're on the list ✓"
+    "emailAriaLabel": "電子郵件地址",
+    "submit": "訂閱我們",
+    "submitted": "您已成功訂閱 ✓"
   },
   "Shop": {
-    "breadcrumbAriaLabel": "Breadcrumb",
-    "eyebrow": "The collection",
-    "title": "Keepsakes for every kind of love",
-    "subtitle": "Every piece is engraved from your photo and finished by hand. Pick a favorite to start."
+    "breadcrumbAriaLabel": "麵包屑導覽",
+    "eyebrow": "系列商品",
+    "title": "獻給每一種愛的紀念品",
+    "subtitle": "每一件都依您的照片雕刻並手工修飾完成。挑一件喜歡的，開始打造吧。"
   },
   "ProductCard": {
-    "priceFrom": "from ${price}",
-    "customize": "Customize →"
+    "priceFrom": "${price} 起",
+    "customize": "客製化 →"
+  },
+  "HomeShop": {
+    "eyebrow": "系列商品",
+    "title": "獻給每一種愛的紀念品",
+    "subtitle": "選擇一款、上傳一張照片，其餘的就交給我們親手打造。",
+    "viewAll": "查看所有紀念品"
+  },
+  "ProductDetail": {
+    "breadcrumbAriaLabel": "麵包屑導覽",
+    "medallionTag": "雕刻並手工修飾",
+    "eyebrow": "Tailtelier 紀念品",
+    "priceFrom": "起價",
+    "relatedEyebrow": "繼續探索",
+    "relatedTitle": "更多紀念品",
+    "notFound": "找不到頁面",
+    "metaDescription": "{tagline} 依您毛孩的照片手工打造，以實心金屬雕刻——${price} 起。",
+    "ogTitleSuffix": "{name} — Tailtelier"
+  },
+  "ProductBuyForm": {
+    "chooseMetal": "選擇您的金屬",
+    "uploadPhoto": "上傳您毛孩的照片",
+    "previewAlt": "{name} 的預覽",
+    "savingPhoto": "正在儲存照片…",
+    "photoSaved": "✓ 照片已儲存",
+    "photoError": "我們會在結帳後與您確認照片。",
+    "change": "更換",
+    "remove": "移除",
+    "choosePhoto": "選擇一張照片…",
+    "hint": "任何清晰的照片都可以——我們的團隊會檢視每一筆訂單。",
+    "addedToCart": "已加入購物車 ✓",
+    "addPhotoToContinue": "新增照片以繼續",
+    "addToCart": "加入購物車 — ${price}"
   },
   "OrderStatus": {
-    "pending": "Pending confirmation",
-    "confirmed": "Confirmed",
-    "in_production": "In production",
-    "shipped": "Shipped",
-    "delivered": "Delivered",
-    "cancelled": "Cancelled"
+    "pending": "待確認",
+    "confirmed": "已確認",
+    "in_production": "製作中",
+    "shipped": "已出貨",
+    "delivered": "已送達",
+    "cancelled": "已取消"
   },
-  "Product": {}
+  "Cart": {
+    "breadcrumbAriaLabel": "麵包屑導覽",
+    "breadcrumbCurrent": "購物車",
+    "eyebrow": "您的提袋",
+    "title": "購物車",
+    "empty": "您的購物車是空的——一起打造一件值得珍藏的紀念品吧。",
+    "browse": "瀏覽紀念品",
+    "uploadedPhotoAlt": "已上傳的照片：{name}",
+    "uploadedPhotoAltFallback": "已上傳的寵物照片",
+    "photoLabel": "照片：{name}",
+    "remove": "移除",
+    "decreaseQuantity": "減少數量",
+    "increaseQuantity": "增加數量",
+    "summaryTitle": "訂單摘要",
+    "subtotal": "{count, plural, other {小計（# 件商品）}}",
+    "shipping": "運費",
+    "free": "免費",
+    "total": "總計",
+    "checkout": "結帳",
+    "redirecting": "正在前往…",
+    "clear": "清空購物車"
+  },
+  "CartDrawer": {
+    "title": "您的提袋",
+    "titleWithCount": "您的提袋（{count}）",
+    "openFullCart": "開啟完整購物車頁面",
+    "closeCart": "關閉購物車",
+    "ariaLabel": "購物車",
+    "empty": "您的購物車是空的——一起打造一件值得珍藏的紀念品吧。",
+    "browse": "瀏覽紀念品",
+    "uploadedPhotoAlt": "已上傳的照片：{name}",
+    "uploadedPhotoAltFallback": "已上傳的寵物照片",
+    "decreaseQuantity": "減少數量",
+    "increaseQuantity": "增加數量",
+    "remove": "移除",
+    "subtotal": "小計",
+    "checkout": "結帳",
+    "redirecting": "正在前往…",
+    "viewFullCart": "查看完整購物車"
+  },
+  "Checkout": {
+    "eyebrow": "訂單已確認",
+    "title": "謝謝您 ✦",
+    "body": "您的紀念品正在前往我們工作室的路上。在開始手工製作前，我們會將每一件雕刻的打樣以電子郵件寄給您。",
+    "totalCharged": "已收款總額：",
+    "receiptSuffix": " · 收據已寄至 {email}",
+    "viewOrder": "查看您的訂單",
+    "backToShop": "返回商店"
+  },
+  "Orders": {
+    "breadcrumbAriaLabel": "麵包屑導覽",
+    "breadcrumbManage": "管理訂單",
+    "breadcrumbYourOrder": "您的訂單",
+    "manageEyebrow": "管理訂單",
+    "manageTitle": "查詢您的訂單",
+    "manageLead": "輸入確認信中的訂單編號，即可查看訂單狀態並與我們的工作室對話。",
+    "orderIdLabel": "訂單編號",
+    "orderIdPlaceholder": "例如 1a2b3c4d-5e6f-7890-abcd-ef1234567890",
+    "orderIdHint": "您可以在確認信或訂單頁面連結中找到此編號。",
+    "invalidOrderId": "這似乎不是有效的訂單編號。請貼上確認信中完整的編號。",
+    "viewMyOrder": "查看我的訂單",
+    "orderNumber": "訂單 #{id}",
+    "yourOrder": "您的訂單",
+    "placed": "下單於 {date}",
+    "summary": "摘要",
+    "uploadedPhotoAltFallback": "您已上傳的照片",
+    "viewFullSize": "查看原圖",
+    "total": "總計",
+    "shippingTo": "運送至 {name}",
+    "confirmYourOrder": "確認您的訂單",
+    "conversation": "對話",
+    "confirmPrompt": "與我們的工作室討論雕刻細節，準備好後即可確認。",
+    "conversationPrompt": "與我們的工作室討論您的訂單——隨著進度，我們會在此回覆您。"
+  },
+  "OrderConversation": {
+    "empty": "目前還沒有訊息。在下方分享任何雕刻備註、問題或照片——我們的工作室會在此回覆。",
+    "studioAuthor": "Tailtelier 工作室",
+    "customerAuthor": "您",
+    "sharedPhotoAlt": "分享的照片",
+    "viewFullSize": "查看原圖",
+    "previewAlt": "{name} 的預覽",
+    "uploading": "上傳中…",
+    "readyToSend": "✓ 可以傳送",
+    "uploadFailed": "上傳失敗——請再試一次",
+    "remove": "移除",
+    "attachPhoto": "附加照片",
+    "messagePlaceholder": "寫下訊息…",
+    "messageLabel": "訊息",
+    "send": "傳送",
+    "confirmPrompt": "對細節滿意了嗎？確認後即可開始製作。",
+    "confirmOrder": "確認訂單",
+    "confirming": "確認中…",
+    "closed": "對話已結束——此訂單已完成。感謝您選擇我們的工作室。"
+  },
+  "Legal": {
+    "privacy": {
+      "breadcrumbCurrent": "隱私權",
+      "eyebrow": "您的信任至關重要",
+      "title": "隱私權政策",
+      "lastUpdated": "最後更新：2026 年 6 月 25 日",
+      "intro": "Tailtelier（以下稱「我們」）依您與我們分享的照片，手工打造客製寵物紀念品。我們明白這些照片十分私密，並以製作每一件作品的同等用心對待您的資訊。本政策說明我們蒐集什麼、為何蒐集，以及您所擁有的選擇。",
+      "sections": {
+        "collect": {
+          "heading": "我們蒐集的資訊",
+          "intro": "我們只蒐集製作您的紀念品並送達所需的資訊：",
+          "items": [
+            "<strong>訂單資料</strong>——您的姓名、電子郵件地址、運送地址、您所選擇的商品，以及您挑選的雕刻或個人化選項。",
+            "<strong>寵物照片</strong>——您上傳的影像，供我們的工匠雕刻紀念品。我們僅用於製作並完成您的訂單。",
+            "<strong>付款資訊</strong>——您的卡片資料是直接輸入至我們的金流服務商 Stripe。我們絕不會看到或儲存您完整的卡號。",
+            "<strong>聯絡內容</strong>——您針對訂單傳送給我們的訊息，以及與您購買相關的訂單對話。",
+            "<strong>使用資料</strong>——您的瀏覽器所傳送的基本技術資訊，例如裝置類型與瀏覽過的頁面，用於維持網站運作並加以改善。"
+          ]
+        },
+        "use": {
+          "heading": "我們如何使用您的資訊",
+          "intro": "我們將上述資訊用於：",
+          "items": [
+            "製作、雕刻並寄送您的客製紀念品。",
+            "處理付款，並防範詐欺或未經授權的交易。",
+            "寄送訂單確認、出貨更新，以及回覆您的問題。",
+            "提供客戶支援並管理您的訂單。",
+            "維護、保護並改善我們的網站。"
+          ],
+          "outro": "我們<strong>不會</strong>販售您的個人資訊，也不會將您的寵物照片用於廣告，或未經您的同意公開分享。"
+        },
+        "share": {
+          "heading": "我們共享資訊的服務供應商",
+          "intro": "我們僅與協助營運 Tailtelier 的可信夥伴共享資訊，且僅提供各方所需的最低限度：",
+          "items": [
+            "<strong>Stripe</strong>——安全地處理您的付款。",
+            "<strong>運送業者</strong>——將您的紀念品送達您提供的地址。",
+            "<strong>電子郵件服務商</strong>——代表我們寄送訂單確認與更新通知。",
+            "<strong>主機與資料庫供應商</strong>——安全地儲存您的訂單，讓我們得以完成並支援它。"
+          ],
+          "outro": "在法律要求時，或為保護 Tailtelier 及我們顧客的權利、財產或安全時，我們亦可能揭露資訊。"
+        },
+        "photos": {
+          "heading": "您的照片",
+          "body": "您上傳的照片僅用於設計與製作您的紀念品。在您的訂單進行期間，以及之後一段合理期間內（以備您再次訂購或需要替換）我們會予以保留。您隨時可聯絡我們，要求刪除您的照片——詳見下方。"
+        },
+        "retention": {
+          "heading": "資料保存",
+          "body": "我們會在完成您的購買、提供支援，以及履行法律與會計義務所需的期間內保存訂單資訊。當資訊不再需要時，我們會予以刪除或匿名化。"
+        },
+        "security": {
+          "heading": "安全",
+          "body": "我們採用業界標準的防護措施保護您的資訊，包含傳輸過程加密，以及具存取控管的安全儲存。沒有任何傳輸或儲存方式能做到絕對安全，但我們會盡力守護您的資料安全。"
+        },
+        "rights": {
+          "heading": "您的權利",
+          "body": "視您所在地區而定，您可能有權存取、更正、刪除或匯出您的個人資訊，或反對特定用途。若要行使上述任一權利，只需寄電子郵件給我們，我們會協助您。"
+        },
+        "cookies": {
+          "heading": "Cookie",
+          "body": "我們使用少量 Cookie 及類似技術，以維持您的購物車運作、記住您的偏好設定，並了解網站的使用情形。您可透過瀏覽器設定控管 Cookie，但部分功能在停用後可能無法運作。"
+        },
+        "children": {
+          "heading": "兒童隱私",
+          "body": "Tailtelier 是為成年人設計的。我們不會在知情的情況下蒐集 13 歲以下兒童的個人資訊。若您認為有兒童向我們提供了資訊，請聯絡我們，我們會予以刪除。"
+        },
+        "changes": {
+          "heading": "本政策的變更",
+          "body": "我們可能不時更新本政策。屆時，我們會更新上方的「最後更新」日期，重大變更亦會在本頁面標示出來。"
+        },
+        "contact": {
+          "heading": "聯絡我們",
+          "body": "對您的隱私或本政策有任何疑問嗎？請寄電子郵件至 <email></email>，我們會盡快回覆您。"
+        }
+      }
+    },
+    "terms": {
+      "breadcrumbCurrent": "條款",
+      "eyebrow": "細則",
+      "title": "服務條款",
+      "lastUpdated": "最後更新：2026 年 6 月 25 日",
+      "intro": "本條款適用於透過 tailtelier.com（以下稱「本網站」）所進行的每一筆購買。下訂即表示您同意以下條款。請仔細閱讀——由於我們的紀念品是依您的照片接單製作，因此關於取消與退貨的規範，與現成商品略有不同。",
+      "sections": {
+        "about": {
+          "heading": "關於我們",
+          "body": "Tailtelier 手工打造客製寵物肖像飾品與紀念品，依您提供的照片以實心金屬雕刻而成。我們位於洛杉磯，提供全球運送。"
+        },
+        "placing": {
+          "heading": "下訂",
+          "body": "本網站上的商品陳列為訂購之邀請，而非具約束力的要約。當您完成結帳時，即為您購物車中的商品提交具約束力的訂單。您與我們之間的契約，於我們以電子郵件寄出訂單確認時成立。我們保留拒絕或取消訂單的權利——例如商品缺貨，或照片無法使用（見下方）——於此情形下，任何已付款項將全額退還。"
+        },
+        "prices": {
+          "heading": "價格與付款",
+          "items": [
+            "價格以美元顯示。任何適用的稅金與運費，會在您付款前於結帳頁面顯示。",
+            "付款由 Stripe 安全處理。我們接受 Stripe 支援的主要卡片與電子錢包，包含 Visa、Mastercard、American Express、Apple Pay 與 Google Pay。",
+            "我們絕不會看到或儲存您完整的卡片資料——這些資料會直接交給我們的金流服務商。"
+          ]
+        },
+        "custom": {
+          "heading": "客製商品",
+          "body": "每一件 Tailtelier 紀念品都是依您提供的照片與雕刻細節個人化、接單製作。由於每一件都是專為您獨家生產，無法轉售，下方的取消與退貨規範亦反映此一特性。"
+        },
+        "cancellations": {
+          "heading": "取消",
+          "body": "您可於下訂後<strong>24 小時</strong>內，寄電子郵件至 <email></email> 並附上訂單編號以取消訂單。24 小時後，您客製作品的生產即會開始，訂單便無法再取消。"
+        },
+        "returns": {
+          "heading": "退貨與退款",
+          "intro": "由於我們的紀念品為客製商品，不適用一般因改變心意而退貨的規範。話雖如此，我們對自己的工藝充滿信心：",
+          "items": [
+            "若您的紀念品送達時<strong>受損或有瑕疵</strong>，請於送達後 14 天內附上照片聯絡我們，我們會為您更換或退款。",
+            "若是我們出錯——商品、金屬或雕刻與您所訂購的不符——我們會免費為您更正。",
+            "我們無法受理因改變心意而退貨，亦無法受理因結帳時已確認的模糊或低品質照片所造成的問題。"
+          ]
+        },
+        "shipping": {
+          "heading": "運送與配送",
+          "body": "生產通常需要 5–7 個工作天，之後您的紀念品即會出貨。配送時間依目的地與結帳時所選的運送方式而異。一旦訂單交付運送業者，所有權與遺失風險即移轉予您。"
+        },
+        "photos": {
+          "heading": "您的照片",
+          "body": "上傳照片即表示您確認您擁有該照片或有權使用，且其中不含任何非法、令人不快或不適合雕刻的內容。若照片不適用，我們可能拒絕製作訂單，且我們僅將您的照片用於製作您的紀念品（請參閱我們的<privacy>隱私權政策</privacy>）。"
+        },
+        "ip": {
+          "heading": "智慧財產權",
+          "body": "本網站上的所有內容——包含文字、影像、標誌與設計——皆屬於 Tailtelier 所有，未經我們書面許可不得重製。您保有您所上傳照片的一切權利。"
+        },
+        "liability": {
+          "heading": "責任限制",
+          "body": "在法律允許的最大範圍內，我們就任何訂單所負的總責任，以您為該訂單所支付的金額為限。對於您使用本網站或我們商品所衍生的間接或衍生性損失，我們概不負責。"
+        },
+        "law": {
+          "heading": "準據法",
+          "body": "本條款受美國加利福尼亞州法律管轄，任何爭議皆以該州所在地之法院為管轄法院。"
+        },
+        "contact": {
+          "heading": "聯絡我們",
+          "body": "對本條款或您的訂單有任何疑問嗎？請寄電子郵件至 <email></email>。"
+        }
+      }
+    }
+  },
+  "Product": {
+    "collar-tags": {
+      "name": "寵物項圈吊牌",
+      "tagline": "一幅隨您散步同行的肖像。",
+      "description": [
+        "將毛孩的臉龐雕刻於實心金屬吊牌上，可扣在任何項圈上。堅固到足以應付每日的冒險，細緻到能讓陌生人駐足凝望。",
+        "每一片吊牌都依您的照片以雷射描繪，再手工修飾，讓臉龐的輪廓映著光輝。在背面加上毛孩的名字與您的電話，打造一件既實用又充滿個人意義的紀念品。"
+      ],
+      "highlights": [
+        "雙面雕刻（肖像 + 客製文字）",
+        "抗刮、耐候表面處理",
+        "附開口環，適用任何項圈",
+        "Ø 30mm——適合貓咪至大型犬"
+      ],
+      "metals": ["不鏽鋼", "18k 鍍金", "純銀"],
+      "alts": [
+        "一枚刻有西班牙獵犬肖像與名字「Peanut」的圓形雕刻項圈吊牌，牢牢扣在狗狗的棕色皮革項圈上。",
+        "圓形「Peanut」肖像項圈吊牌的不鏽鋼與黃銅版本並排展示。",
+        "兩枚圓形「Peanut」肖像項圈吊牌——不鏽鋼與黃銅——擱在一條皮革項圈上。",
+        "一枚刻有法國鬥牛犬肖像與「If you find me call」的寵物項圈吊牌，扣在棕色皮革項圈上。",
+        "一枚輪廓裁切的項圈吊牌，刻有㹴犬肖像與雕刻文字「My name is Zeke」，置於黑色皮革項圈上。"
+      ]
+    },
+    "keychains": {
+      "name": "鑰匙圈",
+      "tagline": "從口袋到家門，把牠隨身帶著。",
+      "description": [
+        "一幅口袋大小的肖像，每天都會讓您拿起無數次。實心、有份量，能撐過多年鑰匙、提袋的磨損，以及掉落在人行道上的考驗。",
+        "我們將毛孩的神韻雕刻於拋光金屬牌上，搭配堅固的圓環與扣環。無論您走到哪裡，都是一份關於牠的安靜小提醒。"
+      ],
+      "highlights": [
+        "厚重的實心金屬牌",
+        "加固圓環 + 龍蝦扣",
+        "可加刻名字",
+        "禮盒包裝，隨時可送禮"
+      ],
+      "metals": ["不鏽鋼", "18k 鍍金"],
+      "alts": [
+        "一枚輪廓裁切的米格魯鑰匙圈，正反面展示——雕刻的肖像，以及背面的愛心與名字「Luna」。",
+        "不鏽鋼與鍍金的德國牧羊犬幼犬照片鑰匙圈，與真正的小狗一同握著。",
+        "一枚輪廓裁切的鑰匙圈，刻有虎斑貓的肖像，與貓咪一同在床上握著。",
+        "鑰匙圈紋理照片雕刻的微距特寫。",
+        "三種尺寸的鑰匙圈並排——標準、加大與擬真——每一枚都刻有相同的狗狗肖像。",
+        "一枚心形鑰匙圈，刻有狗狗肖像與名字「Buddy」。",
+        "一枚心形鑰匙圈，刻有貓咪肖像與名字「Tyrese」，扣在一串鑰匙上並握在手中。",
+        "一枚心形貓咪肖像鑰匙圈的不鏽鋼與黃銅版本並排展示。",
+        "一枚圓形鏤空鑰匙圈，刻有一隻站立的貓咪與雕刻文字「Queen Bee — You will always be missed」。",
+        "一枚黃銅圓形鏤空鑰匙圈，刻有「Best Friends Forever」、一隻柯基與名字「Biscuit」，擱在亞麻布上。",
+        "一枚狗牌造型鑰匙圈，刻有比特犬肖像與名字「Jaxson」。",
+        "狗牌造型寵物肖像鑰匙圈的不鏽鋼與黃銅版本並排展示。",
+        "一枚心形輪廓鏤空鑰匙圈，刻有狗狗肖像，以不鏽鋼與黃銅展示。",
+        "一枚圓形鏤空鑰匙圈，刻有德國牧羊犬肖像與名字「Charlie」。",
+        "一枚圓形鏤空鑰匙圈，刻有法國鬥牛犬肖像與名字「Luna」，以不鏽鋼與黃銅展示。"
+      ]
+    },
+    "necklaces": {
+      "name": "項鍊",
+      "tagline": "將牠的肖像戴在心口。",
+      "description": [
+        "一枚精緻的墜飾，讓您的夥伴整日緊靠身旁。雕刻細膩到足以捕捉耳朵的柔軟，或眼眸的光芒。",
+        "挑選您的鍊長與金屬，我們將依您最喜愛的照片手工打造一枚墜飾——一件值得佩戴一生、代代相傳的傳家之寶。"
+      ],
+      "highlights": [
+        "Ø 20mm 墜飾，細節精緻雕刻",
+        "附 16–20\" 可調式鍊條",
+        "低致敏、抗氧化變色",
+        "可在背面加刻訊息"
+      ],
+      "metals": ["不鏽鋼", "18k 鍍金", "純銀"],
+      "alts": [
+        "一枚純銀輪廓裁切墜飾，刻有狗狗肖像，搭配方形鍊條。",
+        "一枚圓形鏤空哈士奇墜飾，刻有「Muffin — I love you」，以不鏽鋼與黃銅展示。",
+        "一枚心形墜飾，刻有比特犬肖像與名字「Jax」，以純銀與鍍金展示。",
+        "一枚心形輪廓鏤空墜飾，刻有狗狗肖像，以純銀與鍍金展示。",
+        "一枚墜飾背面的微距特寫，刻有愛心與名字「Ozzy」，擱在亞麻布上。",
+        "一枚銀色圓形鏤空哈士奇墜飾，刻有「Muffin — I love you」，搭配鍊條。",
+        "一枚銀色心形墜飾，刻有狗狗肖像與名字「Bonnie」。",
+        "一枚銀色心形輪廓鏤空墜飾，內含貓咪肖像。",
+        "一枚金色翼心名字墜飾，刻有「Klara」。",
+        "一枚金色心形輪廓名字墜飾，刻有「Elia」。"
+      ]
+    },
+    "bracelets": {
+      "name": "手鍊",
+      "tagline": "腕間一份安靜的牽掛。",
+      "description": [
+        "一枚雕刻吊飾，鑲嵌於精緻的手鍊上——低調，卻一眼就認得出是牠。是那種會讓人湊近細看的作品。",
+        "我們手工修飾每一枚吊飾，搭配可調式手環，無論您伏案工作或外出散步，都能舒適地戴在腕間。"
+      ],
+      "highlights": [
+        "可調式手環搭配雕刻吊飾",
+        "單一尺寸適合多數手腕",
+        "舒適、適合日常配戴的質感",
+        "可加刻名字或日期"
+      ],
+      "metals": ["不鏽鋼", "18k 鍍金"],
+      "alts": [
+        "一條銀色圓形鏤空吊飾手鍊，刻有「Lucas — My best boy」與狗狗肖像。",
+        "一條鍍金手鍊，搭配輪廓裁切的黃金獵犬肖像吊飾，戴在手腕上並與原始照片並列。",
+        "一條純銀手鍊，搭配輪廓裁切的柯基肖像吊飾，戴在手腕上並與原始照片並列。",
+        "一條金色圓形鏤空吊飾手鍊，刻有「Best Friends Forever」、一隻柯基與名字「Biscuit」。",
+        "一條金色無限符號手鍊，刻有兩個名字與愛心。",
+        "一條金色無限符號名字手鍊，戴在手腕上。"
+      ]
+    }
+  }
 }
