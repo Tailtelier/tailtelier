@@ -1,8 +1,10 @@
+import Stripe from "stripe";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import {
   getOrderById,
   listOrders,
+  recordRefund,
   setOrderTracking,
   updateOrderStatus,
 } from "@/lib/db/orders";
@@ -22,6 +24,7 @@ import { env } from "@/lib/env";
 import { sendEmail, isEmailConfigured } from "@/lib/email";
 import { OrderConfirmationEmail } from "@/lib/emails/order-confirmation";
 import { OrderShippedEmail } from "@/lib/emails/order-shipped";
+import { OrderCancelledEmail } from "@/lib/emails/order-cancelled";
 import { router, adminProcedure } from "../init";
 
 const orderIdInput = z.object({ id: z.string().min(1) });
@@ -49,6 +52,13 @@ function toAdminOrderDto(o: Awaited<ReturnType<typeof getOrderById>>) {
     items: o.items,
     shipping: o.shipping,
     trackingUrl: o.trackingUrl,
+    // Whether a refund can be issued on cancellation: there's a Stripe payment
+    // intent to refund against. Exposed so the admin UI can show/enable the
+    // refund option without leaking the payment intent id itself.
+    refundable: !!o.stripePaymentIntentId,
+    // When a refund was issued (ISO), or null. Lets the detail page show whether
+    // a cancelled order was refunded.
+    refundedAt: o.refundedAt?.toISOString() ?? null,
     createdAt: o.createdAt.toISOString(),
   };
 }
@@ -97,6 +107,30 @@ async function sendShippedEmail(order: {
       customerName: order.shipping?.name ?? null,
       orderUrl: base ? `${base}/orders/${order.id}` : null,
       trackingUrl: order.trackingUrl,
+      logoUrl: base ? `${base}/logo.png` : null,
+    }),
+  });
+}
+
+// Notify the customer that their order has been cancelled, optionally confirming
+// the refund. Best-effort like the other sends: non-throwing and a no-op when
+// email isn't configured, so it never breaks the cancellation that triggered it.
+async function sendCancelledEmail(
+  order: Order,
+  opts: { refunded: boolean }
+) {
+  if (!order.email) return;
+  const base = env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+  await sendEmail({
+    to: order.email,
+    subject: "Your Tailtelier order has been cancelled",
+    react: OrderCancelledEmail({
+      orderRef: order.id,
+      customerName: order.shipping?.name ?? null,
+      orderUrl: base ? `${base}/orders/${order.id}` : null,
+      refunded: opts.refunded,
+      amountTotal: order.amountTotal,
+      currency: order.currency,
       logoUrl: base ? `${base}/logo.png` : null,
     }),
   });
@@ -166,6 +200,74 @@ export const adminRouter = router({
       }
       if (shipping) await sendShippedEmail(updated);
       return { status: updated.status, trackingUrl: updated.trackingUrl };
+    }),
+
+  // Cancel an order, optionally issuing a full Stripe refund. A dedicated,
+  // deliberate flow separate from updateStatus: the cancellation is claimed with
+  // the same guarded write, then the refund and the cancellation email are both
+  // best-effort. A refund failure does NOT roll back the cancellation (the order
+  // is already cancelled) — it's reported back so the studio can issue it
+  // manually in Stripe.
+  cancelOrder: adminProcedure
+    .input(orderIdInput.extend({ refund: z.boolean().optional() }))
+    .mutation(async ({ input }) => {
+      const order = await getOrderById(input.id);
+      if (!order) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Order not found." });
+      }
+      if (!canTransition(order.status, "cancelled")) {
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: `Cannot cancel an order that is "${order.status}".`,
+        });
+      }
+      // Claim the cancellation atomically. The guarded write returns null if the
+      // order moved on between our read and this write.
+      const updated = await updateOrderStatus(input.id, "cancelled");
+      if (!updated) {
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: "Order status changed — refresh and try again.",
+        });
+      }
+
+      // Best-effort refund. Never throws past here: the order is already
+      // cancelled, so we record the outcome and let the UI surface it.
+      let refunded = false;
+      let refundError: string | undefined;
+      if (input.refund) {
+        if (!env.STRIPE_SECRET_KEY) {
+          refundError =
+            "Stripe isn't configured — refund was not issued. Issue it manually.";
+        } else if (!order.stripePaymentIntentId) {
+          refundError =
+            "This order has no payment on file — no refund was issued.";
+        } else if (order.refundedAt) {
+          // Already refunded by an earlier cancellation attempt.
+          refunded = true;
+        } else {
+          try {
+            const stripe = new Stripe(env.STRIPE_SECRET_KEY);
+            const refund = await stripe.refunds.create(
+              { payment_intent: order.stripePaymentIntentId },
+              // Idempotent against double-clicks / webhook-style retries so a
+              // single cancellation can't refund the customer twice.
+              { idempotencyKey: `cancel-refund-${order.id}` }
+            );
+            await recordRefund(order.id, refund.id);
+            refunded = true;
+          } catch (err) {
+            refundError =
+              err instanceof Stripe.errors.StripeError
+                ? `Refund failed: ${err.message} — issue it manually in Stripe.`
+                : "Refund failed — issue it manually in Stripe.";
+          }
+        }
+      }
+
+      await sendCancelledEmail(updated, { refunded });
+
+      return { status: updated.status, refunded, refundError };
     }),
 
   // Set or clear an order's tracking link without changing its status. Used to

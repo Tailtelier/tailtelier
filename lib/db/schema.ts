@@ -52,6 +52,13 @@ export const orders = pgTable("orders", {
   // Carrier tracking link, set by the studio when the order ships. Optional — an
   // order can ship without one, and it can be added or edited afterward.
   trackingUrl: text("tracking_url"),
+  // Refund bookkeeping, set when the studio cancels an order and issues a full
+  // Stripe refund. `stripeRefundId` is the Stripe refund object's id and
+  // `refundedAt` records when we recorded it — both null until a refund is
+  // issued. Kept on the order so a refund is auditable and a double-refund can
+  // be skipped (see lib/trpc/routers/admin.ts cancelOrder).
+  stripeRefundId: text("stripe_refund_id"),
+  refundedAt: timestamp("refunded_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

@@ -49,6 +49,17 @@ vars unset, the app behaves exactly as before — email is silently skipped.
   customer their order is on its way. Best-effort via `sendEmail()`, so a failed
   send never breaks the status update.
 
+### #5 — Refund / cancellation confirmation ✅
+
+- Template: `lib/emails/order-cancelled.tsx`
+- Sent from the admin `cancelOrder` tRPC procedure (`lib/trpc/routers/admin.ts`)
+  when the studio cancels an order. Triggered from the cancellation flow rather
+  than the `charge.refunded` webhook, because cancellation is an admin-driven
+  action and the refund (when issued) happens inline in the same mutation.
+- When the studio also issued a full Stripe refund, the email confirms the
+  returned amount; otherwise it simply confirms the cancellation. Best-effort via
+  `sendEmail()`, so a failed send never breaks the cancellation.
+
 ## TODO — remaining emails
 
 Build order roughly by value. Each new email is a `lib/emails/*.tsx` template
@@ -60,8 +71,6 @@ plus a trigger; reuse `sendEmail()`.
 - [ ] **#4 Newsletter welcome / double opt-in** — make `components/Newsletter.tsx`
       real (it currently fakes success). Add a `/api/newsletter` route that adds
       the address to a Resend Audience and sends a welcome email.
-- [ ] **#5 Refund / cancellation confirmation** — trigger on `charge.refunded`.
-      Small, builds trust; cheap once the helper exists.
 - [ ] **#6 Abandoned cart** — needs an email captured pre-checkout (the cart in
       `components/context/CartContext.tsx` has none yet) plus a scheduled job.
 - [ ] **#7 Review request** — N days after delivery; tie to the `Reviews`

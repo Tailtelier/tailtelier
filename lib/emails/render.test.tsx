@@ -5,6 +5,7 @@ import {
   formatOrderNumber,
 } from "@/lib/emails/order-confirmation";
 import { OrderShippedEmail } from "@/lib/emails/order-shipped";
+import { OrderCancelledEmail } from "@/lib/emails/order-cancelled";
 import type { OrderItem } from "@/lib/db/schema";
 
 // Regression guard for the "b is not a function" failure: handing Resend a
@@ -65,6 +66,48 @@ describe("rendering transactional emails (sendEmail's path)", () => {
     expect(text).toContain("on its way");
     // The brand title renders as the hosted logo image, not the text wordmark.
     expect(html).toContain("https://example.com/logo.png");
+  });
+
+  it("renders the cancellation email with the refund line when refunded", async () => {
+    const el = OrderCancelledEmail({
+      orderRef: "cs_test_123",
+      customerName: "Tony Lin",
+      orderUrl: "https://example.com/orders/1",
+      refunded: true,
+      amountTotal: 10000,
+      currency: "usd",
+      logoUrl: "https://example.com/logo.png",
+    });
+
+    const [html, text] = await Promise.all([
+      render(el),
+      render(el, { plainText: true }),
+    ]);
+
+    expect(html).toContain("Your order has been cancelled");
+    // The refund line spells out the returned amount.
+    expect(html).toContain("$100.00");
+    expect(html).toContain("refunded");
+    expect(text).toContain("cancelled");
+    expect(html).toContain("https://example.com/logo.png");
+  });
+
+  it("omits the refund line when no refund was issued", async () => {
+    const el = OrderCancelledEmail({
+      orderRef: "cs_test_123",
+      customerName: "Tony Lin",
+      orderUrl: "https://example.com/orders/1",
+      refunded: false,
+      amountTotal: 10000,
+      currency: "usd",
+    });
+
+    const html = await render(el);
+
+    expect(html).toContain("Your order has been cancelled");
+    // No refund => no refunded-amount line.
+    expect(html).not.toContain("$100.00");
+    expect(html).not.toContain("refunded");
   });
 
   it("shows a UUID order ref as a short #<segment> number and the view-order CTA", async () => {

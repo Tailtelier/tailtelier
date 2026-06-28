@@ -1,5 +1,5 @@
 import type Stripe from "stripe";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { getDb } from "./index";
 import { orders, type NewOrder, type Order, type OrderItem } from "./schema";
 import { ORDER_STATUSES, canTransition } from "@/lib/orders/status";
@@ -225,6 +225,23 @@ export async function setOrderTracking(
     .where(
       and(eq(orders.id, id), inArray(orders.status, ["shipped", "delivered"]))
     )
+    .returning();
+  return rows[0] ?? null;
+}
+
+// Record a Stripe refund against an order. Stamps the refund id and the time we
+// recorded it; guarded to orders not already refunded so a retry can't overwrite
+// an earlier refund's bookkeeping. Status is left untouched — the caller marks
+// the order cancelled separately (see cancelOrder in the admin router). Returns
+// the updated order, or null if the order is missing or already has a refund.
+export async function recordRefund(
+  id: string,
+  refundId: string
+): Promise<Order | null> {
+  const rows = await getDb()
+    .update(orders)
+    .set({ stripeRefundId: refundId, refundedAt: new Date() })
+    .where(and(eq(orders.id, id), isNull(orders.refundedAt)))
     .returning();
   return rows[0] ?? null;
 }
