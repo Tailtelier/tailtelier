@@ -1,7 +1,8 @@
 "use client";
 
 import styled from "@emotion/styled";
-import { isOrderStatus, orderStatusLabel } from "@/lib/orders/status";
+import { useTranslations } from "next-intl";
+import { isOrderStatus } from "@/lib/orders/status";
 
 // Per-variant pill colors. Known lifecycle states get a dedicated palette;
 // anything unrecognised falls back to "neutral". Values reuse the global design
@@ -38,10 +39,15 @@ const Pill = styled.span<{ variant: Variant }>`
 // in sync. `data-status` exposes the resolved variant for tests and styling
 // hooks without leaking layout concerns into this component.
 export function OrderStatusBadge({ status }: { status: string }) {
-  const variant: Variant = isOrderStatus(status) ? status : "neutral";
+  const t = useTranslations("OrderStatus");
+  const known = isOrderStatus(status);
+  const variant: Variant = known ? status : "neutral";
+  // Known lifecycle states resolve to a translated label; an unrecognised
+  // status has no catalog entry, so we render the raw value as-is.
+  const label = known ? t(status) : status;
   return (
     <Pill variant={variant} data-status={variant}>
-      {orderStatusLabel(status)}
+      {label}
     </Pill>
   );
 }

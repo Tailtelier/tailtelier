@@ -63,30 +63,27 @@ export default function ManageOrderPage() {
     <Main>
       <Section>
         <Container>
-          <Crumbs aria-label="Breadcrumb">
-            <Link href="/shop">Shop</Link>
+          <Crumbs aria-label={t("breadcrumbAriaLabel")}>
+            <Link href="/shop">{tCommon("shop")}</Link>
             <span aria-hidden="true">/</span>
-            <span>Manage order</span>
+            <span>{t("breadcrumbManage")}</span>
           </Crumbs>
 
           <Header>
-            <Eyebrow>Manage order</Eyebrow>
-            <Title>Find your order</Title>
-            <Lead>
-              Enter the order ID from your confirmation email to view its status
-              and chat with our studio.
-            </Lead>
+            <Eyebrow>{t("manageEyebrow")}</Eyebrow>
+            <Title>{t("manageTitle")}</Title>
+            <Lead>{t("manageLead")}</Lead>
           </Header>
 
           <Form onSubmit={handleSubmit} noValidate>
-            <Label htmlFor="order-id">Order ID</Label>
+            <Label htmlFor="order-id">{t("orderIdLabel")}</Label>
             <Input
               id="order-id"
               name="order-id"
               type="text"
               autoComplete="off"
               spellCheck={false}
-              placeholder="e.g. 1a2b3c4d-5e6f-7890-abcd-ef1234567890"
+              placeholder={t("orderIdPlaceholder")}
               value={value}
               onChange={(e) => {
                 setValue(e.target.value);
@@ -95,16 +92,13 @@ export default function ManageOrderPage() {
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? "order-id-error" : "order-id-hint"}
             />
-            <Hint id="order-id-hint">
-              You&apos;ll find this in your confirmation email or the order page
-              link.
-            </Hint>
+            <Hint id="order-id-hint">{t("orderIdHint")}</Hint>
             {error && (
               <ErrorText id="order-id-error" role="alert">
                 {error}
               </ErrorText>
             )}
-            <Submit type="submit">View my order</Submit>
+            <Submit type="submit">{t("viewMyOrder")}</Submit>
           </Form>
         </Container>
       </Section>
