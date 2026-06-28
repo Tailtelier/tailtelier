@@ -1,6 +1,7 @@
 "use client";
 
 import styled from "@emotion/styled";
+import { useTranslations } from "next-intl";
 import { revealStyles } from "@/components/Reveal";
 
 /**
@@ -131,6 +132,7 @@ const PrimaryButton = styled.a`
 `;
 
 export function Feature() {
+  const t = useTranslations("Feature");
   return (
     <Section>
       <Container>
@@ -149,20 +151,11 @@ export function Feature() {
             </Circle>
           </Art>
           <Copy data-reveal>
-            <Eyebrow>Artisan craftsmanship</Eyebrow>
-            <Title>We turn metal into memory.</Title>
-            <Paragraph>
-              Every keepsake begins with your photo and ends in a real
-              artisan&apos;s hands. We trace the contours of your pet&apos;s
-              face, engrave them into solid, hypoallergenic metal, and
-              hand-finish each piece until the detail catches the light just
-              right.
-            </Paragraph>
-            <Paragraph>
-              No mass production. No plastic. Just one piece, made for one pet,
-              meant to outlast us all.
-            </Paragraph>
-            <PrimaryButton href="#shop">Start your keepsake</PrimaryButton>
+            <Eyebrow>{t("eyebrow")}</Eyebrow>
+            <Title>{t("title")}</Title>
+            <Paragraph>{t("paragraph1")}</Paragraph>
+            <Paragraph>{t("paragraph2")}</Paragraph>
+            <PrimaryButton href="#shop">{t("cta")}</PrimaryButton>
           </Copy>
         </Grid>
       </Container>

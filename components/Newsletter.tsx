@@ -2,6 +2,7 @@
 
 import styled from "@emotion/styled";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
 /**
  * Design tokens, inlined so this component (rendered inside the self-contained
@@ -70,6 +71,7 @@ const SubmitButton = styled.button`
 `;
 
 export function Newsletter() {
+  const t = useTranslations("Newsletter");
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
 
@@ -85,14 +87,14 @@ export function Newsletter() {
     <Form onSubmit={handleSubmit}>
       <Input
         type="email"
-        placeholder="you@email.com"
-        aria-label="Email address"
+        placeholder={t("placeholder")}
+        aria-label={t("emailAriaLabel")}
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         required
       />
       <SubmitButton type="submit" disabled={sent}>
-        {sent ? "You're on the list ✓" : "Join our list"}
+        {sent ? t("submitted") : t("submit")}
       </SubmitButton>
     </Form>
   );

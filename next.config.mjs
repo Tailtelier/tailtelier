@@ -1,3 +1,7 @@
+import createNextIntlPlugin from "next-intl/plugin";
+
+const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
+
 // Baseline security response headers applied to every route. These are the
 // safe, framework-agnostic hardening headers that don't require per-request
 // nonces. A full Content-Security-Policy is intentionally left out for now:
@@ -33,4 +37,4 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { Link, useRouter } from "@/i18n/navigation";
 import styled from "@emotion/styled";
 
 /**
@@ -42,6 +42,7 @@ function extractOrderId(input: string): string | null {
 }
 
 export default function ManageOrderPage() {
+  const t = useTranslations();
   const router = useRouter();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -50,9 +51,7 @@ export default function ManageOrderPage() {
     e.preventDefault();
     const id = extractOrderId(value);
     if (!id) {
-      setError(
-        "That doesn't look like a valid order ID. Paste the full ID from your confirmation email."
-      );
+      setError(t("Orders.invalidOrderId"));
       return;
     }
     setError(null);
@@ -63,30 +62,27 @@ export default function ManageOrderPage() {
     <Main>
       <Section>
         <Container>
-          <Crumbs aria-label="Breadcrumb">
-            <Link href="/shop">Shop</Link>
+          <Crumbs aria-label={t("Orders.breadcrumbAriaLabel")}>
+            <Link href="/shop">{t("Common.shop")}</Link>
             <span aria-hidden="true">/</span>
-            <span>Manage order</span>
+            <span>{t("Orders.breadcrumbManage")}</span>
           </Crumbs>
 
           <Header>
-            <Eyebrow>Manage order</Eyebrow>
-            <Title>Find your order</Title>
-            <Lead>
-              Enter the order ID from your confirmation email to view its status
-              and chat with our studio.
-            </Lead>
+            <Eyebrow>{t("Orders.manageEyebrow")}</Eyebrow>
+            <Title>{t("Orders.manageTitle")}</Title>
+            <Lead>{t("Orders.manageLead")}</Lead>
           </Header>
 
           <Form onSubmit={handleSubmit} noValidate>
-            <Label htmlFor="order-id">Order ID</Label>
+            <Label htmlFor="order-id">{t("Orders.orderIdLabel")}</Label>
             <Input
               id="order-id"
               name="order-id"
               type="text"
               autoComplete="off"
               spellCheck={false}
-              placeholder="e.g. 1a2b3c4d-5e6f-7890-abcd-ef1234567890"
+              placeholder={t("Orders.orderIdPlaceholder")}
               value={value}
               onChange={(e) => {
                 setValue(e.target.value);
@@ -95,16 +91,13 @@ export default function ManageOrderPage() {
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? "order-id-error" : "order-id-hint"}
             />
-            <Hint id="order-id-hint">
-              You&apos;ll find this in your confirmation email or the order page
-              link.
-            </Hint>
+            <Hint id="order-id-hint">{t("Orders.orderIdHint")}</Hint>
             {error && (
               <ErrorText id="order-id-error" role="alert">
                 {error}
               </ErrorText>
             )}
-            <Submit type="submit">View my order</Submit>
+            <Submit type="submit">{t("Orders.viewMyOrder")}</Submit>
           </Form>
         </Container>
       </Section>

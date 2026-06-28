@@ -1,6 +1,7 @@
 "use client";
 
 import styled from "@emotion/styled";
+import { useTranslations } from "next-intl";
 import { revealStyles } from "@/components/Reveal";
 
 /**
@@ -26,10 +27,10 @@ const tablet = "@media (max-width: 900px)";
 const mobile = "@media (max-width: 640px)";
 
 const STATS = [
-  { value: "50k+", label: "keepsakes made" },
-  { value: "12", label: "artisans" },
-  { value: "40+", label: "countries shipped" },
-];
+  { value: "50k+", labelKey: "keepsakes" },
+  { value: "12", labelKey: "artisans" },
+  { value: "40+", labelKey: "countries" },
+] as const;
 
 const Section = styled.section`
   padding: 92px 0;
@@ -144,40 +145,29 @@ const QuoteCard = styled.div`
 `;
 
 export function About() {
+  const t = useTranslations("About");
   return (
     <Section id="about">
       <Container>
         <Grid>
           <Copy data-reveal>
-            <Eyebrow>Our story</Eyebrow>
-            <Title>Made for the ones who never leave us.</Title>
-            <Paragraph>
-              Tailtelier started with a single engraving — a little dog named
-              Biscuit, captured in steel so his family could keep him close. We
-              realized a photo on a phone fades into the camera roll, but a
-              keepsake in your hand stays with you.
-            </Paragraph>
-            <Paragraph>
-              Today our small studio of artisans turns thousands of pet
-              portraits into heirlooms every month. Each one is a promise: that
-              love this big deserves to be held onto.
-            </Paragraph>
+            <Eyebrow>{t("eyebrow")}</Eyebrow>
+            <Title>{t("title")}</Title>
+            <Paragraph>{t("paragraph1")}</Paragraph>
+            <Paragraph>{t("paragraph2")}</Paragraph>
             <Stats>
               {STATS.map((s) => (
-                <Stat key={s.label}>
+                <Stat key={s.labelKey}>
                   <strong>{s.value}</strong>
-                  <span>{s.label}</span>
+                  <span>{t(`stats.${s.labelKey}`)}</span>
                 </Stat>
               ))}
             </Stats>
           </Copy>
           <Art aria-hidden="true">
             <QuoteCard>
-              <p>
-                &ldquo;A photo fades in your pocket. A keepsake stays in your
-                hand.&rdquo;
-              </p>
-              <span>— The Tailtelier studio</span>
+              <p>&ldquo;{t("quote")}&rdquo;</p>
+              <span>{t("quoteAttribution")}</span>
             </QuoteCard>
           </Art>
         </Grid>

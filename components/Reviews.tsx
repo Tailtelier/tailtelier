@@ -1,6 +1,7 @@
 "use client";
 
 import styled from "@emotion/styled";
+import { useTranslations } from "next-intl";
 import { revealStyles } from "@/components/Reveal";
 
 /**
@@ -26,26 +27,7 @@ const token = {
 
 const mobile = "@media (max-width: 900px)";
 
-const REVIEWS = [
-  {
-    quote:
-      "I lost my Luna last spring. Wearing her portrait around my neck makes it feel like she's still on every walk with me. The detail is unreal.",
-    name: "Maya R.",
-    role: "Luna's mom",
-  },
-  {
-    quote:
-      "The collar tag looks exactly like my dog's face. People stop me to ask where I got it. Worth every penny.",
-    name: "Daniel K.",
-    role: "Cooper's dad",
-  },
-  {
-    quote:
-      "Bought a keychain as a surprise for my partner. She cried. The craftsmanship is genuinely beautiful and feels so solid.",
-    name: "Priya S.",
-    role: "Mochi's human",
-  },
-];
+const REVIEW_KEYS = ["luna", "cooper", "mochi"] as const;
 
 const Section = styled.section`
   padding: 92px 0;
@@ -154,26 +136,30 @@ const Cite = styled.footer`
 `;
 
 export function Reviews() {
+  const t = useTranslations("Reviews");
   return (
     <Section id="reviews">
       <Container>
         <Head>
-          <Eyebrow>Loved by pet parents</Eyebrow>
-          <Title>50,000+ keepsakes carried with love</Title>
+          <Eyebrow>{t("eyebrow")}</Eyebrow>
+          <Title>{t("title")}</Title>
           <Trust>
-            <Stars aria-label="4.9 out of 5 stars">★★★★★</Stars>
+            <Stars aria-label={t("starsAriaLabel")}>★★★★★</Stars>
             <span>
-              <strong>4.9/5</strong> average rating
+              <strong>{t("ratingPrefix")}</strong> {t("ratingSuffix")}
             </span>
           </Trust>
         </Head>
         <Grid>
-          {REVIEWS.map((r) => (
-            <Review key={r.name} data-reveal>
-              <ReviewStars aria-label="5 out of 5 stars">★★★★★</ReviewStars>
-              <Quote>&ldquo;{r.quote}&rdquo;</Quote>
+          {REVIEW_KEYS.map((key) => (
+            <Review key={key} data-reveal>
+              <ReviewStars aria-label={t("reviewStarsAriaLabel")}>
+                ★★★★★
+              </ReviewStars>
+              <Quote>&ldquo;{t(`items.${key}.quote`)}&rdquo;</Quote>
               <Cite>
-                — {r.name}, <span>{r.role}</span>
+                — {t(`items.${key}.name`)},{" "}
+                <span>{t(`items.${key}.role`)}</span>
               </Cite>
             </Review>
           ))}

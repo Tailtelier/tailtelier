@@ -1,0 +1,598 @@
+{
+  "Metadata": {
+    "home": {
+      "title": "Tailtelier — Turn Your Pet's Photo Into a Keepsake",
+      "description": "Turn your pet's photo into something forever — engraved in solid metal, made by hand. Custom pet portrait jewelry: collar tags, keychains, necklaces, and bracelets.",
+      "ogTitle": "Tailtelier — Handcrafted Pet Keepsakes",
+      "ogDescription": "Turn your pet's photo into something forever — engraved in solid metal, made by hand."
+    },
+    "shop": {
+      "title": "Shop Pet Keepsakes",
+      "description": "Browse handcrafted pet keepsakes: collar tags, keychains, necklaces, and bracelets, each engraved in solid metal from your pet's photo.",
+      "ogTitle": "Shop Pet Keepsakes — Tailtelier"
+    },
+    "checkout": {
+      "title": "Checkout"
+    },
+    "orders": {
+      "title": "Your order"
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "description": "How Tailtelier collects, uses, and protects your personal information and the photos you share to create your handcrafted pet keepsake."
+    },
+    "terms": {
+      "title": "Terms of Service",
+      "description": "The terms that apply to orders placed through Tailtelier, including ordering, custom-made products, cancellations, returns, and shipping."
+    }
+  },
+  "Common": {
+    "createYours": "Create Yours",
+    "home": "Home",
+    "shop": "Shop"
+  },
+  "Announce": {
+    "banner": "✦ Free engraving & worldwide shipping on every keepsake ✦"
+  },
+  "Header": {
+    "homeAriaLabel": "Tailtelier home",
+    "cartAriaLabel": "{count, plural, one {Cart, # item} other {Cart, # items}}",
+    "toggleMenu": "Toggle menu",
+    "cta": "Create Yours",
+    "nav": {
+      "shop": "Shop",
+      "howItWorks": "How It Works",
+      "reviews": "Reviews",
+      "about": "About",
+      "faq": "FAQ",
+      "manageOrder": "Manage order"
+    }
+  },
+  "LocaleSwitcher": {
+    "label": "Language",
+    "en": "English",
+    "es": "Español",
+    "zh-TW": "繁體中文"
+  },
+  "Footer": {
+    "brandDescription": "Handcrafted pet keepsakes, engraved in solid metal and made to be carried forever.",
+    "copyright": "© 2026 Tailtelier. Made by hand, with ❤️ in Los Angeles.",
+    "columns": {
+      "shop": "Shop",
+      "company": "Company",
+      "support": "Support"
+    },
+    "links": {
+      "collarTags": "Collar Tags",
+      "keychains": "Keychains",
+      "necklaces": "Necklaces",
+      "bracelets": "Bracelets",
+      "about": "About",
+      "reviews": "Reviews",
+      "faq": "FAQ",
+      "email": "hello@tailtelier.com",
+      "shippingReturns": "Shipping & Returns",
+      "manageOrder": "Manage Order",
+      "contact": "Contact"
+    },
+    "legal": {
+      "privacy": "Privacy",
+      "terms": "Terms"
+    }
+  },
+  "Hero": {
+    "eyebrow": "Handcrafted pet keepsakes",
+    "titleLine1": "Turn your pet's photo",
+    "titleLine2": "into something forever.",
+    "lead": "We engrave your pet's portrait into solid metal — keepsakes you can hold, wear, and carry with you every single day.",
+    "ctaPrimary": "Create Yours",
+    "ctaSecondary": "See how it works",
+    "starsAriaLabel": "4.9 out of 5 stars",
+    "ratingPrefix": "4.9/5",
+    "ratingSuffix": "from 2,400+ pet parents",
+    "badgeHandmade": "Made by hand",
+    "badgeLoved": "Loved by 50,000+ pets"
+  },
+  "ValueStrip": {
+    "solidMetal": "Solid metal",
+    "solidMetalSub": "Built to last a lifetime",
+    "handFinished": "Hand-finished",
+    "handFinishedSub": "By real artisans",
+    "photoAccurate": "Photo-accurate",
+    "photoAccurateSub": "Engraved from your image",
+    "promise": "30-day promise",
+    "promiseSub": "Love it or it's free"
+  },
+  "Feature": {
+    "eyebrow": "Artisan craftsmanship",
+    "title": "We turn metal into memory.",
+    "paragraph1": "Every keepsake begins with your photo and ends in a real artisan's hands. We trace the contours of your pet's face, engrave them into solid, hypoallergenic metal, and hand-finish each piece until the detail catches the light just right.",
+    "paragraph2": "No mass production. No plastic. Just one piece, made for one pet, meant to outlast us all.",
+    "cta": "Start your keepsake"
+  },
+  "Process": {
+    "eyebrow": "How it works",
+    "title": "From photo to forever in five steps",
+    "steps": {
+      "upload": {
+        "title": "Upload a photo",
+        "text": "Any clear photo of your pet works. Snap one or pick a favorite."
+      },
+      "choose": {
+        "title": "Choose your piece",
+        "text": "Pick a tag, keychain, necklace, or bracelet, plus your metal."
+      },
+      "approve": {
+        "title": "Chat & approve",
+        "text": "Your order opens a private conversation page where we share a preview of the finished keepsake and refine it together until you approve."
+      },
+      "craft": {
+        "title": "We handcraft it",
+        "text": "Once you give the go-ahead, our artisans engrave and hand-finish your piece."
+      },
+      "cherish": {
+        "title": "Cherish forever",
+        "text": "It arrives gift-ready, built to be carried for a lifetime."
+      }
+    }
+  },
+  "Reviews": {
+    "eyebrow": "Loved by pet parents",
+    "title": "50,000+ keepsakes carried with love",
+    "starsAriaLabel": "4.9 out of 5 stars",
+    "reviewStarsAriaLabel": "5 out of 5 stars",
+    "ratingPrefix": "4.9/5",
+    "ratingSuffix": "average rating",
+    "items": {
+      "luna": {
+        "quote": "I lost my Luna last spring. Wearing her portrait around my neck makes it feel like she's still on every walk with me. The detail is unreal.",
+        "name": "Maya R.",
+        "role": "Luna's mom"
+      },
+      "cooper": {
+        "quote": "The collar tag looks exactly like my dog's face. People stop me to ask where I got it. Worth every penny.",
+        "name": "Daniel K.",
+        "role": "Cooper's dad"
+      },
+      "mochi": {
+        "quote": "Bought a keychain as a surprise for my partner. She cried. The craftsmanship is genuinely beautiful and feels so solid.",
+        "name": "Priya S.",
+        "role": "Mochi's human"
+      }
+    }
+  },
+  "About": {
+    "eyebrow": "Our story",
+    "title": "Made for the ones who never leave us.",
+    "paragraph1": "Tailtelier started with a single engraving — a little dog named Biscuit, captured in steel so his family could keep him close. We realized a photo on a phone fades into the camera roll, but a keepsake in your hand stays with you.",
+    "paragraph2": "Today our small studio of artisans turns thousands of pet portraits into heirlooms every month. Each one is a promise: that love this big deserves to be held onto.",
+    "quote": "A photo fades in your pocket. A keepsake stays in your hand.",
+    "quoteAttribution": "— The Tailtelier studio",
+    "stats": {
+      "keepsakes": "keepsakes made",
+      "artisans": "artisans",
+      "countries": "countries shipped"
+    }
+  },
+  "Faq": {
+    "eyebrow": "Good to know",
+    "title": "Frequently asked questions",
+    "items": {
+      "photo": {
+        "q": "What kind of photo do I need?",
+        "a": "Any clear, well-lit photo where your pet's face is visible works great. After you order, our team reviews it and reaches out if we need a better one — at no extra cost."
+      },
+      "metals": {
+        "q": "What metals do you offer?",
+        "a": "Our keepsakes come in solid stainless steel, 18k gold-plated steel, and sterling silver. All are hypoallergenic and made to last."
+      },
+      "leadtime": {
+        "q": "How long does it take?",
+        "a": "Because each piece is handcrafted, production takes 5–7 business days, plus shipping. Worldwide shipping is free on every order."
+      },
+      "memorial": {
+        "q": "Can I order for a pet who has passed?",
+        "a": "Absolutely — memorial keepsakes are at the heart of what we do. Many families order to keep a beloved companion close. We handle every order with care."
+      },
+      "guarantee": {
+        "q": "What if I'm not happy with it?",
+        "a": "We stand behind every keepsake with a 30-day promise. If you don't love yours, we'll remake it or refund you — no questions asked."
+      }
+    }
+  },
+  "CtaBand": {
+    "title": "Keep your pet close",
+    "lead": "Join our list for early access to new keepsakes and the occasional note from the studio.",
+    "finePrint": "No spam, just pet things. Unsubscribe anytime."
+  },
+  "Newsletter": {
+    "placeholder": "you@email.com",
+    "emailAriaLabel": "Email address",
+    "submit": "Join our list",
+    "submitted": "You're on the list ✓"
+  },
+  "Shop": {
+    "breadcrumbAriaLabel": "Breadcrumb",
+    "eyebrow": "The collection",
+    "title": "Keepsakes for every kind of love",
+    "subtitle": "Every piece is engraved from your photo and finished by hand. Pick a favorite to start."
+  },
+  "ProductCard": {
+    "priceFrom": "from ${price}",
+    "customize": "Customize →"
+  },
+  "HomeShop": {
+    "eyebrow": "The collection",
+    "title": "Keepsakes for every kind of love",
+    "subtitle": "Choose a piece, upload a photo, and we'll handcraft the rest.",
+    "viewAll": "View all keepsakes"
+  },
+  "ProductDetail": {
+    "breadcrumbAriaLabel": "Breadcrumb",
+    "medallionTag": "Engraved & hand-finished",
+    "eyebrow": "Tailtelier keepsake",
+    "priceFrom": "from",
+    "relatedEyebrow": "Keep exploring",
+    "relatedTitle": "More keepsakes",
+    "notFound": "Not found",
+    "metaDescription": "{tagline} Handcrafted from your pet's photo, engraved in solid metal — from ${price}.",
+    "ogTitleSuffix": "{name} — Tailtelier"
+  },
+  "ProductBuyForm": {
+    "chooseMetal": "Choose your metal",
+    "uploadPhoto": "Upload your pet's photo",
+    "previewAlt": "Preview of {name}",
+    "savingPhoto": "Saving photo…",
+    "photoSaved": "✓ Photo saved",
+    "photoError": "We'll confirm your photo after checkout.",
+    "change": "Change",
+    "remove": "Remove",
+    "choosePhoto": "Choose a photo…",
+    "hint": "Any clear photo works — our team reviews every order.",
+    "addedToCart": "Added to cart ✓",
+    "addPhotoToContinue": "Add a photo to continue",
+    "addToCart": "Add to cart — ${price}"
+  },
+  "OrderStatus": {
+    "pending": "Pending confirmation",
+    "confirmed": "Confirmed",
+    "in_production": "In production",
+    "shipped": "Shipped",
+    "delivered": "Delivered",
+    "cancelled": "Cancelled"
+  },
+  "CartDrawer": {
+    "title": "Your bag",
+    "titleWithCount": "Your bag ({count})",
+    "closeCart": "Close cart",
+    "ariaLabel": "Shopping cart",
+    "empty": "Your cart is empty — let's make something to remember.",
+    "browse": "Browse keepsakes",
+    "uploadedPhotoAlt": "Uploaded photo: {name}",
+    "uploadedPhotoAltFallback": "Uploaded pet photo",
+    "decreaseQuantity": "Decrease quantity",
+    "increaseQuantity": "Increase quantity",
+    "remove": "Remove",
+    "subtotal": "Subtotal",
+    "checkout": "Checkout",
+    "redirecting": "Redirecting…",
+    "clearCart": "Clear cart"
+  },
+  "Checkout": {
+    "eyebrow": "Order confirmed",
+    "title": "Thank you ✦",
+    "body": "Your keepsakes are on their way to our studio. We'll email you a proof of each engraving before we begin handcrafting.",
+    "totalCharged": "Total charged:",
+    "receiptSuffix": " · Receipt sent to {email}",
+    "viewOrder": "View your order",
+    "backToShop": "Back to the shop"
+  },
+  "Orders": {
+    "breadcrumbAriaLabel": "Breadcrumb",
+    "breadcrumbManage": "Manage order",
+    "breadcrumbYourOrder": "Your order",
+    "manageEyebrow": "Manage order",
+    "manageTitle": "Find your order",
+    "manageLead": "Enter the order ID from your confirmation email to view its status and chat with our studio.",
+    "orderIdLabel": "Order ID",
+    "orderIdPlaceholder": "e.g. 1a2b3c4d-5e6f-7890-abcd-ef1234567890",
+    "orderIdHint": "You'll find this in your confirmation email or the order page link.",
+    "invalidOrderId": "That doesn't look like a valid order ID. Paste the full ID from your confirmation email.",
+    "viewMyOrder": "View my order",
+    "orderNumber": "Order #{id}",
+    "yourOrder": "Your order",
+    "placed": "Placed {date}",
+    "summary": "Summary",
+    "uploadedPhotoAltFallback": "Your uploaded photo",
+    "viewFullSize": "View full size",
+    "total": "Total",
+    "shippingTo": "Shipping to {name}",
+    "confirmYourOrder": "Confirm your order",
+    "conversation": "Conversation",
+    "confirmPrompt": "Chat with our studio about engraving details, then confirm when you're ready.",
+    "conversationPrompt": "Chat with our studio about your order — we'll reply here as it progresses."
+  },
+  "OrderConversation": {
+    "empty": "No messages yet. Share any engraving notes, questions, or a photo below — our studio will reply here.",
+    "studioAuthor": "Tailtelier studio",
+    "customerAuthor": "You",
+    "sharedPhotoAlt": "Shared photo",
+    "viewFullSize": "View full size",
+    "previewAlt": "Preview of {name}",
+    "uploading": "Uploading…",
+    "readyToSend": "✓ Ready to send",
+    "uploadFailed": "Upload failed — try again",
+    "remove": "Remove",
+    "attachPhoto": "Attach a photo",
+    "messagePlaceholder": "Write a message…",
+    "messageLabel": "Message",
+    "send": "Send",
+    "confirmPrompt": "Happy with the details? Confirm to start crafting.",
+    "confirmOrder": "Confirm order",
+    "confirming": "Confirming…",
+    "closed": "Conversation closed — this order is complete. Thank you for choosing our studio."
+  },
+  "Legal": {
+    "privacy": {
+      "breadcrumbCurrent": "Privacy",
+      "eyebrow": "Your trust matters",
+      "title": "Privacy Policy",
+      "lastUpdated": "Last updated: June 25, 2026",
+      "intro": "Tailtelier (“we,” “us,” or “our”) handcrafts custom pet keepsakes from the photos you share with us. We know those photos are personal, and we treat your information with the same care we put into every piece. This policy explains what we collect, why we collect it, and the choices you have.",
+      "sections": {
+        "collect": {
+          "heading": "Information we collect",
+          "intro": "We only collect what we need to make your keepsake and get it to you:",
+          "items": [
+            "<strong>Order details</strong> — your name, email address, shipping address, the products you choose, and the engraving or personalization options you select.",
+            "<strong>Pet photos</strong> — the images you upload so our artisans can engrave your keepsake. We use them only to create and fulfill your order.",
+            "<strong>Payment information</strong> — your card details are entered directly with our payment processor, Stripe. We never see or store your full card number.",
+            "<strong>Communications</strong> — messages you send us about an order, plus the order conversation tied to your purchase.",
+            "<strong>Usage data</strong> — basic technical information your browser sends, such as device type and pages visited, used to keep the site working and improve it."
+          ]
+        },
+        "use": {
+          "heading": "How we use your information",
+          "intro": "We use the information above to:",
+          "items": [
+            "Create, engrave, and ship your custom keepsake.",
+            "Process payments and prevent fraudulent or unauthorized transactions.",
+            "Send order confirmations, shipping updates, and replies to your questions.",
+            "Provide customer support and manage your order.",
+            "Maintain, secure, and improve our website."
+          ],
+          "outro": "We do <strong>not</strong> sell your personal information, and we do not use your pet photos for advertising or share them publicly without your permission."
+        },
+        "share": {
+          "heading": "Service providers we share with",
+          "intro": "We share information only with the trusted partners that help us run Tailtelier, and only as much as each one needs:",
+          "items": [
+            "<strong>Stripe</strong> — securely processes your payment.",
+            "<strong>Shipping carriers</strong> — deliver your keepsake to the address you provide.",
+            "<strong>Email provider</strong> — sends your order confirmations and updates on our behalf.",
+            "<strong>Hosting & database providers</strong> — store your order securely so we can fulfill and support it."
+          ],
+          "outro": "We may also disclose information when required by law, or to protect the rights, property, or safety of Tailtelier and our customers."
+        },
+        "photos": {
+          "heading": "Your photos",
+          "body": "The photos you upload are used solely to design and produce your keepsake. We retain them while your order is active and for a reasonable period afterward in case you reorder or need a replacement. You can ask us to delete your photos at any time by contacting us — see below."
+        },
+        "retention": {
+          "heading": "Data retention",
+          "body": "We keep order information for as long as needed to fulfill your purchase, provide support, and meet our legal and accounting obligations. When information is no longer needed, we delete or anonymize it."
+        },
+        "security": {
+          "heading": "Security",
+          "body": "We use industry-standard safeguards to protect your information, including encryption in transit and secure, access-controlled storage. No method of transmission or storage is ever completely secure, but we work hard to keep your data safe."
+        },
+        "rights": {
+          "heading": "Your rights",
+          "body": "Depending on where you live, you may have the right to access, correct, delete, or export your personal information, or to object to certain uses. To exercise any of these rights, just email us and we'll help."
+        },
+        "cookies": {
+          "heading": "Cookies",
+          "body": "We use a small number of cookies and similar technologies to keep your cart working, remember your preferences, and understand how the site is used. You can control cookies through your browser settings, though some features may not work without them."
+        },
+        "children": {
+          "heading": "Children's privacy",
+          "body": "Tailtelier is intended for adults. We do not knowingly collect personal information from children under 13. If you believe a child has provided us information, please contact us and we will delete it."
+        },
+        "changes": {
+          "heading": "Changes to this policy",
+          "body": "We may update this policy from time to time. When we do, we'll revise the “last updated” date above, and significant changes will be highlighted on this page."
+        },
+        "contact": {
+          "heading": "Contact us",
+          "body": "Questions about your privacy or this policy? Email us at <email></email> and we'll get back to you."
+        }
+      }
+    },
+    "terms": {
+      "breadcrumbCurrent": "Terms",
+      "eyebrow": "The fine print",
+      "title": "Terms of Service",
+      "lastUpdated": "Last updated: June 25, 2026",
+      "intro": "These terms apply to every purchase made through tailtelier.com (the “site”). By placing an order, you agree to the terms below. Please read them carefully — because our keepsakes are made to order from your photos, the rules around cancellations and returns are a little different from off-the-shelf goods.",
+      "sections": {
+        "about": {
+          "heading": "About us",
+          "body": "Tailtelier handcrafts custom pet-portrait jewelry and keepsakes, engraved in solid metal from the photo you provide. We're based in Los Angeles and ship worldwide."
+        },
+        "placing": {
+          "heading": "Placing an order",
+          "body": "Product listings on the site are an invitation to order, not a binding offer. When you complete checkout, you submit a binding order for the items in your cart. Your contract with us is formed once we send an order confirmation by email. We reserve the right to decline or cancel an order — for example, if an item is unavailable or a photo cannot be used (see below) — in which case any payment is refunded in full."
+        },
+        "prices": {
+          "heading": "Prices and payment",
+          "items": [
+            "Prices are shown in US dollars. Any applicable taxes and shipping are displayed at checkout before you pay.",
+            "Payments are processed securely by Stripe. We accept the major cards and wallets Stripe supports, including Visa, Mastercard, American Express, Apple Pay, and Google Pay.",
+            "We never see or store your full card details — they go directly to our payment processor."
+          ]
+        },
+        "custom": {
+          "heading": "Custom-made products",
+          "body": "Every Tailtelier keepsake is personalized and made to order from the photo and engraving details you provide. Because each piece is produced uniquely for you, it cannot be resold, and the cancellation and return rules below reflect that."
+        },
+        "cancellations": {
+          "heading": "Cancellations",
+          "body": "You can cancel your order within <strong>24 hours</strong> of placing it by emailing <email></email> with your order number. After 24 hours, production of your custom piece begins and the order can no longer be cancelled."
+        },
+        "returns": {
+          "heading": "Returns and refunds",
+          "intro": "Because our keepsakes are custom-made, they are exempt from standard change-of-mind returns. That said, we stand behind our craft:",
+          "items": [
+            "If your keepsake arrives <strong>damaged or defective</strong>, contact us within 14 days of delivery with photos and we'll replace it or refund you.",
+            "If we made an error — the wrong item, metal, or engraving from what you ordered — we'll put it right at no cost to you.",
+            "We can't accept returns for change of mind, or for issues caused by an unclear or low-quality photo that was approved at checkout."
+          ]
+        },
+        "shipping": {
+          "heading": "Shipping and delivery",
+          "body": "Production typically takes 5–7 business days, after which your keepsake ships. Delivery times vary by destination and the shipping method chosen at checkout. Title and risk of loss pass to you once the order is handed to the carrier."
+        },
+        "photos": {
+          "heading": "Your photos",
+          "body": "By uploading a photo, you confirm that you own it or have the right to use it, and that it contains nothing unlawful, offensive, or unsuitable for engraving. We may decline to produce an order if a photo is unsuitable, and we use your photos only to create your keepsake (see our <privacy>Privacy Policy</privacy>)."
+        },
+        "ip": {
+          "heading": "Intellectual property",
+          "body": "All content on this site — including text, images, logos, and designs — belongs to Tailtelier and may not be reproduced without our written permission. You keep all rights to the photos you upload."
+        },
+        "liability": {
+          "heading": "Limitation of liability",
+          "body": "To the fullest extent permitted by law, our total liability for any order is limited to the amount you paid for it. We are not liable for indirect or consequential losses arising from your use of the site or our products."
+        },
+        "law": {
+          "heading": "Governing law",
+          "body": "These terms are governed by the laws of the State of California, USA, and any disputes will be subject to the courts located there."
+        },
+        "contact": {
+          "heading": "Contact us",
+          "body": "Questions about these terms or your order? Email us at <email></email>."
+        }
+      }
+    }
+  },
+  "Product": {
+    "collar-tags": {
+      "name": "Pet Collar Tags",
+      "tagline": "A portrait that rides along on every walk.",
+      "description": [
+        "Your pet's face, engraved into a solid metal tag that clips onto any collar. Durable enough for daily adventures, detailed enough to stop strangers in their tracks.",
+        "Each tag is laser-traced from your photo, then hand-finished so the contours of their face catch the light. Add their name and your number on the back for a keepsake that's as practical as it is personal."
+      ],
+      "highlights": [
+        "Double-sided engraving (portrait + custom text)",
+        "Scratch- and weather-resistant finish",
+        "Split-ring included, fits any collar",
+        "Ø 30mm — sized for cats to large dogs"
+      ],
+      "metals": [
+        "Stainless steel",
+        "18k gold-plated",
+        "Sterling silver"
+      ],
+      "alts": [
+        "A round engraved collar tag with a spaniel portrait and the name \"Peanut\", clipped securely to a dog's brown leather collar.",
+        "The round \"Peanut\" portrait collar tag shown in stainless steel and brass, side by side.",
+        "Two round \"Peanut\" portrait collar tags — stainless steel and brass — resting on a leather collar.",
+        "A pet collar tag engraved with a French bulldog portrait and \"If you find me call\", clipped to a brown leather collar.",
+        "A contour-cut collar tag with a terrier portrait and the engraving \"My name is Zeke\", on a black leather collar."
+      ]
+    },
+    "keychains": {
+      "name": "Keychains",
+      "tagline": "Keep them close, from pocket to door.",
+      "description": [
+        "A pocket-sized portrait you'll reach for a dozen times a day. Solid, weighty, and built to survive years of keys, bags, and being dropped on the sidewalk.",
+        "We engrave your pet's likeness into a polished metal fob and pair it with a sturdy ring and clasp. A quiet little reminder of them, everywhere you go."
+      ],
+      "highlights": [
+        "Heavyweight solid-metal fob",
+        "Reinforced ring + lobster clasp",
+        "Optional name engraving",
+        "Gift-boxed and ready to give"
+      ],
+      "metals": [
+        "Stainless steel",
+        "18k gold-plated"
+      ],
+      "alts": [
+        "A contour-cut beagle keychain shown front and back — the engraved portrait and the reverse with a heart and the name \"Luna\".",
+        "Stainless steel and gold-plated photo keychains of a German shepherd puppy, held beside the real puppy.",
+        "A contour-cut keychain engraved with a tabby cat's portrait, held beside the cat on a bed.",
+        "Macro close-up of the keychain's textured photo engraving.",
+        "Three keychain sizes side by side — Standard, Large, and Life-Like — each engraved with the same dog portrait.",
+        "A heart-shaped keychain engraved with a dog portrait and the name \"Buddy\".",
+        "A heart-shaped keychain engraved with a cat portrait and the name \"Tyrese\", clipped to a set of keys and held in hand.",
+        "A heart-shaped cat-portrait keychain shown in stainless steel and brass, side by side.",
+        "A round cut-out keychain with a standing cat and the engraving \"Queen Bee — You will always be missed\".",
+        "A brass round cut-out keychain engraved \"Best Friends Forever\" with a corgi and the name \"Biscuit\", resting on linen.",
+        "A dog-tag keychain engraved with a pit bull portrait and the name \"Jaxson\".",
+        "The dog-tag pet-portrait keychain shown in stainless steel and brass, side by side.",
+        "A heart-outline cut-out keychain with a dog portrait, shown in stainless steel and brass.",
+        "A round cut-out keychain with a German shepherd portrait and the name \"Charlie\".",
+        "A round cut-out keychain with a French bulldog portrait and the name \"Luna\", shown in stainless steel and brass."
+      ]
+    },
+    "necklaces": {
+      "name": "Necklaces",
+      "tagline": "Wear their portrait over your heart.",
+      "description": [
+        "A delicate pendant that keeps your companion close, all day. The engraving is fine enough to capture the softness of an ear or the shine of an eye.",
+        "Choose your chain length and metal, and we'll handcraft a pendant from your favorite photo — an heirloom meant to be worn for a lifetime and passed on."
+      ],
+      "highlights": [
+        "Pendant Ø 20mm with fine detail engraving",
+        "Adjustable 16–20\" chain included",
+        "Hypoallergenic, tarnish-resistant",
+        "Optional engraved message on the reverse"
+      ],
+      "metals": [
+        "Stainless steel",
+        "18k gold-plated",
+        "Sterling silver"
+      ],
+      "alts": [
+        "A sterling silver contour-cut pendant engraved with a dog portrait, on a box chain.",
+        "A round cut-out husky pendant engraved \"Muffin — I love you\", shown in stainless steel and brass.",
+        "A heart pendant engraved with a pit bull portrait and the name \"Jax\", shown in sterling silver and gold-plated.",
+        "A heart-outline cut-out pendant with a dog portrait, shown in sterling silver and gold-plated.",
+        "Macro close-up of a pendant's reverse engraved with a heart and the name \"Ozzy\", resting on linen.",
+        "A silver round cut-out husky pendant engraved \"Muffin — I love you\", on a chain.",
+        "A silver heart pendant engraved with a dog portrait and the name \"Bonnie\".",
+        "A silver heart-outline cut-out pendant with a cat portrait inside.",
+        "A gold winged-heart name pendant engraved \"Klara\".",
+        "A gold heart-outline name pendant engraved \"Elia\"."
+      ]
+    },
+    "bracelets": {
+      "name": "Bracelets",
+      "tagline": "A quiet reminder around your wrist.",
+      "description": [
+        "An engraved charm set into a refined bracelet — understated, but unmistakably them. The kind of piece people lean in to look at.",
+        "We finish each charm by hand and fit it to an adjustable band so it sits comfortably whether you're at your desk or out for a walk."
+      ],
+      "highlights": [
+        "Engraved charm on an adjustable band",
+        "One size fits most wrists",
+        "Comfortable, everyday-wear finish",
+        "Optional name or date engraving"
+      ],
+      "metals": [
+        "Stainless steel",
+        "18k gold-plated"
+      ],
+      "alts": [
+        "A silver round cut-out charm bracelet engraved \"Lucas — My best boy\" with a dog portrait.",
+        "A gold-plated bracelet with a contour-cut golden retriever-portrait charm, worn on a wrist beside the original photo.",
+        "A sterling silver bracelet with a contour-cut corgi-portrait charm, worn on a wrist beside the original photo.",
+        "A gold round cut-out charm bracelet engraved \"Best Friends Forever\" with a corgi and the name \"Biscuit\".",
+        "A gold infinity bracelet with two engraved names and hearts.",
+        "A gold infinity name bracelet worn on a wrist."
+      ]
+    }
+  }
+}

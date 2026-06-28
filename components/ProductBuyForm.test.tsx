@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { CartProvider } from "@/components/context/CartContext";
+import { screen, fireEvent, waitFor } from "@testing-library/react";
+import { renderWithProviders } from "@/lib/test/intl-render";
 import { ProductBuyForm } from "@/components/ProductBuyForm";
 
 // Control the Blob upload from each test: resolve it to assert the "saved"
@@ -13,15 +13,13 @@ vi.mock("@vercel/blob/client", () => ({
 const STORAGE_KEY = "tailtelier-cart";
 
 function renderForm() {
-  return render(
-    <CartProvider>
-      <ProductBuyForm
-        slug="collar-tags"
-        name="Pet Collar Tags"
-        price={49}
-        metals={["Stainless steel", "Gold"]}
-      />
-    </CartProvider>
+  return renderWithProviders(
+    <ProductBuyForm
+      slug="collar-tags"
+      name="Pet Collar Tags"
+      price={49}
+      metals={["Stainless steel", "Gold"]}
+    />
   );
 }
 

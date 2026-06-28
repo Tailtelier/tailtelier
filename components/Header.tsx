@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import styled from "@emotion/styled";
+import { useTranslations } from "next-intl";
 
+import { Link } from "@/i18n/navigation";
 import { Logo } from "./Logo";
 import { CartDrawer } from "./CartDrawer";
+import { LocaleSwitcher } from "./LocaleSwitcher";
 import { useCart } from "@/components/hooks/useCart";
 
 /**
@@ -25,20 +27,23 @@ const token = {
   sans: "var(--font-inter), system-ui, sans-serif",
 };
 
-// Collapse to the hamburger menu before the full nav (logo + 6 links + CTA +
-// cart) runs out of horizontal room and overflows the header. ~960px is where
-// the desktop layout stops fitting, so anything narrower — phones through
-// tablets/md — gets the compact menu instead.
-const mobile = "@media (max-width: 960px)";
+// Collapse to the hamburger menu before the full nav (logo + 6 links +
+// language switcher + CTA + cart) runs out of horizontal room and overflows
+// the header. The flag switcher widened the bar, so the desktop layout now
+// stops fitting a touch higher; anything narrower — phones through tablets/md —
+// gets the compact menu (which holds the switcher inside it) instead.
+const mobile = "@media (max-width: 1024px)";
 
+// Nav targets paired with their translation key under `Header.nav`. Labels are
+// resolved at render time so they follow the active locale.
 const NAV_LINKS = [
-  { href: "/shop", label: "Shop" },
-  { href: "/#process", label: "How It Works" },
-  { href: "/#reviews", label: "Reviews" },
-  { href: "/#about", label: "About" },
-  { href: "/#faq", label: "FAQ" },
-  { href: "/orders", label: "Manage order" },
-];
+  { href: "/shop", key: "shop" },
+  { href: "/#process", key: "howItWorks" },
+  { href: "/#reviews", key: "reviews" },
+  { href: "/#about", key: "about" },
+  { href: "/#faq", key: "faq" },
+  { href: "/orders", key: "manageOrder" },
+] as const;
 
 const HeaderRoot = styled.header`
   position: sticky;
@@ -60,7 +65,7 @@ const Nav = styled.nav`
   padding: 0 24px;
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 18px;
   height: 72px;
 
   /*
@@ -99,13 +104,14 @@ const Brand = styled(Link)`
 const NavLinks = styled.ul`
   list-style: none;
   display: flex;
-  gap: 28px;
+  gap: 22px;
   margin-left: auto;
 
   a {
     font-size: 0.92rem;
     font-weight: 500;
     color: ${token.inkSoft};
+    white-space: nowrap;
     transition: color 0.15s;
   }
 
@@ -204,6 +210,23 @@ const CartBadge = styled.span`
   justify-content: center;
 `;
 
+// The language picker shows in the desktop bar (left of the CTA) and, on
+// mobile, inside the collapsed menu instead.
+const DesktopSwitcher = styled.div`
+  ${mobile} {
+    display: none;
+  }
+`;
+
+const MobileSwitcher = styled.li`
+  display: none;
+
+  ${mobile} {
+    display: block;
+    margin-top: 4px;
+  }
+`;
+
 const NavToggle = styled.button`
   display: none;
   flex-direction: column;
@@ -230,29 +253,36 @@ const NavToggle = styled.button`
 `;
 
 export function Header() {
+  const t = useTranslations("Header");
   const [open, setOpen] = useState(false);
   const { count, drawerOpen, openDrawer, closeDrawer } = useCart();
 
   return (
     <HeaderRoot id="top">
       <Nav>
-        <Brand href="/" aria-label="Tailtelier home">
+        <Brand href="/" aria-label={t("homeAriaLabel")}>
           <Logo height={44} />
         </Brand>
         <NavLinks data-open={open}>
           {NAV_LINKS.map((link) => (
             <li key={link.href}>
               <Link href={link.href} onClick={() => setOpen(false)}>
-                {link.label}
+                {t(`nav.${link.key}`)}
               </Link>
             </li>
           ))}
+          <MobileSwitcher>
+            <LocaleSwitcher />
+          </MobileSwitcher>
         </NavLinks>
-        <Cta href="/shop">Create Yours</Cta>
+        <DesktopSwitcher>
+          <LocaleSwitcher />
+        </DesktopSwitcher>
+        <Cta href="/shop">{t("cta")}</Cta>
         <CartButton
           type="button"
           onClick={openDrawer}
-          aria-label={`Cart, ${count} items`}
+          aria-label={t("cartAriaLabel", { count })}
           aria-haspopup="dialog"
           aria-expanded={drawerOpen}
         >
@@ -273,7 +303,7 @@ export function Header() {
           {count > 0 && <CartBadge>{count > 9 ? "9+" : count}</CartBadge>}
         </CartButton>
         <NavToggle
-          aria-label="Toggle menu"
+          aria-label={t("toggleMenu")}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
         >

@@ -1,5 +1,6 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import {
   OrderConversation,
   type ConversationMessage,
@@ -37,9 +38,11 @@ function formatMoney(amount: number | null, currency: string | null) {
 export default async function OrderDetailPage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ locale: string; id: string }>;
 }) {
-  const { id } = await params;
+  const { locale, id } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations();
   const order = await getOrderById(id);
   if (!order) notFound();
 
@@ -59,24 +62,24 @@ export default async function OrderDetailPage({
     <main>
       <Section>
         <OrderPage>
-          <Breadcrumb aria-label="Breadcrumb">
-            <Link href="/shop">Shop</Link>
+          <Breadcrumb aria-label={t("Orders.breadcrumbAriaLabel")}>
+            <Link href="/shop">{t("Common.shop")}</Link>
             <span>/</span>
-            <span>Your order</span>
+            <span>{t("Orders.breadcrumbYourOrder")}</span>
           </Breadcrumb>
 
           <OrderHeader>
             <div>
-              <Eyebrow>Order #{order.id.slice(0, 8)}</Eyebrow>
-              <h1>Your order</h1>
-              {placed && <OrderMeta>Placed {placed}</OrderMeta>}
+              <Eyebrow>{t("Orders.orderNumber", { id: order.id.slice(0, 8) })}</Eyebrow>
+              <h1>{t("Orders.yourOrder")}</h1>
+              {placed && <OrderMeta>{t("Orders.placed", { date: placed })}</OrderMeta>}
             </div>
             <OrderStatusBadge status={order.status} />
           </OrderHeader>
 
           <OrderGrid>
             <OrderSummary>
-              <OrderSectionTitle>Summary</OrderSectionTitle>
+              <OrderSectionTitle>{t("Orders.summary")}</OrderSectionTitle>
               <OrderItems>
                 {order.items.map((item, i) => {
                   const photoUrl = safeHttpUrl(item.photoUrl);
@@ -88,12 +91,12 @@ export default async function OrderDetailPage({
                           href={photoUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          title="View full size"
+                          title={t("Orders.viewFullSize")}
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={photoUrl}
-                            alt={item.photo ?? "Your uploaded photo"}
+                            alt={item.photo ?? t("Orders.uploadedPhotoAltFallback")}
                           />
                         </OrderItemThumb>
                       )}
@@ -109,12 +112,14 @@ export default async function OrderDetailPage({
               </OrderItems>
               {total && (
                 <OrderTotal>
-                  <span>Total</span>
+                  <span>{t("Orders.total")}</span>
                   <strong>{total}</strong>
                 </OrderTotal>
               )}
               {order.shipping?.name && (
-                <OrderShip>Shipping to {order.shipping.name}</OrderShip>
+                <OrderShip>
+                  {t("Orders.shippingTo", { name: order.shipping.name })}
+                </OrderShip>
               )}
               {order.trackingUrl && (
                 <TrackShipmentButton
@@ -127,13 +132,13 @@ export default async function OrderDetailPage({
             <div>
               <OrderSectionTitle>
                 {order.status === "pending"
-                  ? "Confirm your order"
-                  : "Conversation"}
+                  ? t("Orders.confirmYourOrder")
+                  : t("Orders.conversation")}
               </OrderSectionTitle>
               <OrderMeta>
                 {order.status === "pending"
-                  ? "Chat with our studio about engraving details, then confirm when you're ready."
-                  : "Chat with our studio about your order — we'll reply here as it progresses."}
+                  ? t("Orders.confirmPrompt")
+                  : t("Orders.conversationPrompt")}
               </OrderMeta>
               <OrderConversation
                 orderId={order.id}

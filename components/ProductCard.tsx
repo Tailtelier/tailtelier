@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import Image from "next/image";
 import styled from "@emotion/styled";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { revealStyles } from "@/components/Reveal";
 import type { Product } from "@/lib/products";
 
@@ -113,6 +114,7 @@ const LinkArrow = styled.span`
 
 /** A single keepsake card linking to its product detail page. */
 export function ProductCard({ product }: { product: Product }) {
+  const t = useTranslations("ProductCard");
   // Prefer the first product photo as the thumbnail, falling back to the
   // decorative icon if there are none or the image fails to load.
   const [imgFailed, setImgFailed] = useState(false);
@@ -136,8 +138,8 @@ export function ProductCard({ product }: { product: Product }) {
       <h3>{product.name}</h3>
       <p>{product.tagline}</p>
       <Meta>
-        <Price>from ${product.priceFrom}</Price>
-        <LinkArrow>Customize →</LinkArrow>
+        <Price>{t("priceFrom", { price: product.priceFrom })}</Price>
+        <LinkArrow>{t("customize")}</LinkArrow>
       </Meta>
     </Card>
   );

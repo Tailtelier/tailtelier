@@ -1,24 +1,40 @@
 import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/lib/seo";
 import { products } from "@/lib/products";
+import { routing } from "@/i18n/routing";
+import { alternatesFor } from "@/lib/i18n/alternates";
 
-// Generates /sitemap.xml listing every publicly indexable route: the marketing
-// home, the shop index, each product detail page, and the legal pages. Private
-// flows (cart, checkout, orders, admin) are intentionally excluded — they're
-// also disallowed in robots.ts.
-export default function sitemap(): MetadataRoute.Sitemap {
-  const staticEntries: MetadataRoute.Sitemap = [
-    { url: absoluteUrl("/"), changeFrequency: "weekly", priority: 1 },
-    { url: absoluteUrl("/shop"), changeFrequency: "weekly", priority: 0.9 },
-    { url: absoluteUrl("/privacy"), changeFrequency: "yearly", priority: 0.3 },
-    { url: absoluteUrl("/terms"), changeFrequency: "yearly", priority: 0.3 },
-  ];
-
-  const productEntries: MetadataRoute.Sitemap = products.map((product) => ({
-    url: absoluteUrl(`/shop/${product.slug}`),
-    changeFrequency: "monthly",
+// Generates /sitemap.xml listing every publicly indexable route, once per
+// locale, with hreflang alternates linking the language variants together.
+// Private flows (cart, checkout, orders, admin) are intentionally excluded —
+// they're also disallowed in robots.ts.
+//
+// With `localePrefix: "as-needed"`, the default locale (en) is unprefixed and
+// other locales carry a `/<locale>` prefix.
+const ROUTES: { path: string; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]; priority: number }[] = [
+  { path: "/", changeFrequency: "weekly", priority: 1 },
+  { path: "/shop", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/terms", changeFrequency: "yearly", priority: 0.3 },
+  ...products.map((product) => ({
+    path: `/shop/${product.slug}`,
+    changeFrequency: "monthly" as const,
     priority: 0.8,
-  }));
+  })),
+];
 
-  return [...staticEntries, ...productEntries];
+export default function sitemap(): MetadataRoute.Sitemap {
+  return ROUTES.flatMap(({ path, changeFrequency, priority }) => {
+    const { languages } = alternatesFor(path);
+    return routing.locales.map((locale) => ({
+      url: absoluteUrl(languages[locale]),
+      changeFrequency,
+      priority,
+      alternates: {
+        languages: Object.fromEntries(
+          routing.locales.map((l) => [l, absoluteUrl(languages[l])])
+        ),
+      },
+    }));
+  });
 }

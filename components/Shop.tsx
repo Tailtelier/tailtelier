@@ -1,21 +1,23 @@
+import { getLocale, getTranslations } from "next-intl/server";
 import { ButtonLink } from "@/components/ui/Button";
-import { products } from "@/lib/products";
 import { Section, SectionHead, SectionSub } from "@/components/ui/Section";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductCarousel } from "@/components/ui/ProductCarousel";
 import { ShopAll } from "@/components/ui/ShopAll";
+import { getLocalizedProducts } from "@/lib/products-i18n";
 
-export function Shop() {
+export async function Shop() {
+  const locale = await getLocale();
+  const t = await getTranslations("HomeShop");
+  const products = await getLocalizedProducts(locale);
   return (
     <Section id="shop">
       <div className="container">
         <SectionHead>
-          <Eyebrow>The collection</Eyebrow>
-          <h2>Keepsakes for every kind of love</h2>
-          <SectionSub>
-            Choose a piece, upload a photo, and we&apos;ll handcraft the rest.
-          </SectionSub>
+          <Eyebrow>{t("eyebrow")}</Eyebrow>
+          <h2>{t("title")}</h2>
+          <SectionSub>{t("subtitle")}</SectionSub>
         </SectionHead>
         <ProductCarousel>
           {products.map((p) => (
@@ -24,7 +26,7 @@ export function Shop() {
         </ProductCarousel>
         <ShopAll>
           <ButtonLink href="/shop" variant="ghost">
-            View all keepsakes
+            {t("viewAll")}
           </ButtonLink>
         </ShopAll>
       </div>

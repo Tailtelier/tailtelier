@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import {
   Chat,
@@ -44,6 +45,7 @@ export function OrderConversation({
   initialStatus: string;
   initialMessages: ConversationMessage[];
 }) {
+  const t = useTranslations("OrderConversation");
   const {
     messages,
     canMessage,
@@ -189,15 +191,14 @@ export function OrderConversation({
     <Chat>
       <ChatLog role="log" aria-live="polite" ref={logRef}>
         {messages.length === 0 ? (
-          <ChatEmpty>
-            No messages yet. Share any engraving notes, questions, or a photo
-            below — our studio will reply here.
-          </ChatEmpty>
+          <ChatEmpty>{t("empty")}</ChatEmpty>
         ) : (
           messages.map((m) => (
             <ChatBubble key={m.id} sender={m.sender}>
               <ChatAuthor>
-                {m.sender === "studio" ? "Tailtelier studio" : "You"}
+                {m.sender === "studio"
+                  ? t("studioAuthor")
+                  : t("customerAuthor")}
               </ChatAuthor>
               {m.body && <p>{m.body}</p>}
               {m.photoUrl && (
@@ -205,10 +206,10 @@ export function OrderConversation({
                   href={m.photoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  title="View full size"
+                  title={t("viewFullSize")}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={m.photoUrl} alt={m.photo ?? "Shared photo"} />
+                  <img src={m.photoUrl} alt={m.photo ?? t("sharedPhotoAlt")} />
                 </ChatImageLink>
               )}
             </ChatBubble>
@@ -224,19 +225,19 @@ export function OrderConversation({
             {file && previewUrl && (
               <ChatPending>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={previewUrl} alt={`Preview of ${file.name}`} />
+                <img src={previewUrl} alt={t("previewAlt", { name: file.name })} />
                 <ChatPendingMeta>
                   <strong>{file.name}</strong>
-                  {uploadState === "uploading" && <span>Uploading…</span>}
+                  {uploadState === "uploading" && <span>{t("uploading")}</span>}
                   {uploadState === "done" && (
-                    <span data-state="done">✓ Ready to send</span>
+                    <span data-state="done">{t("readyToSend")}</span>
                   )}
                   {uploadState === "error" && (
-                    <span data-state="error">Upload failed — try again</span>
+                    <span data-state="error">{t("uploadFailed")}</span>
                   )}
                 </ChatPendingMeta>
                 <ChatPendingRemove type="button" onClick={clearPhoto}>
-                  Remove
+                  {t("remove")}
                 </ChatPendingRemove>
               </ChatPending>
             )}
@@ -251,8 +252,8 @@ export function OrderConversation({
               <ChatAttach
                 htmlFor="conversation-photo"
                 aria-disabled={sending}
-                title="Attach a photo"
-                aria-label="Attach a photo"
+                title={t("attachPhoto")}
+                aria-label={t("attachPhoto")}
               >
                 <PaperclipIcon />
               </ChatAttach>
@@ -260,34 +261,31 @@ export function OrderConversation({
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Write a message…"
-                aria-label="Message"
+                placeholder={t("messagePlaceholder")}
+                aria-label={t("messageLabel")}
                 disabled={sending}
               />
               <Button type="submit" variant="ghost" disabled={!canSend}>
-                Send
+                {t("send")}
               </Button>
             </ChatInput>
           </ChatComposer>
           {canConfirm && (
             <ChatConfirm>
-              <p>Happy with the details? Confirm to start crafting.</p>
+              <p>{t("confirmPrompt")}</p>
               <Button
                 type="button"
                 variant="primary"
                 onClick={confirm}
                 disabled={confirming}
               >
-                {confirming ? "Confirming…" : "Confirm order"}
+                {confirming ? t("confirming") : t("confirmOrder")}
               </Button>
             </ChatConfirm>
           )}
         </>
       ) : (
-        <ChatClosed>
-          Conversation closed — this order is complete. Thank you for choosing
-          our studio.
-        </ChatClosed>
+        <ChatClosed>{t("closed")}</ChatClosed>
       )}
     </Chat>
   );

@@ -2,7 +2,7 @@
 
 import { css } from "@emotion/react";
 import styled from "@emotion/styled";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 
 export type ButtonVariant = "primary" | "ghost";
 export type ButtonSize = "md" | "lg";

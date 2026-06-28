@@ -75,12 +75,16 @@ export function breadcrumbSchema(
   };
 }
 
-// The homepage FAQ, surfaced as a FAQPage for rich results.
-export function faqSchema(): Record<string, unknown> {
+// The homepage FAQ, surfaced as a FAQPage for rich results. Defaults to the
+// authoritative English copy in `lib/faq.ts`; callers can pass locale-resolved
+// `{ q, a }` items (built from the message catalog) to localize the schema.
+export function faqSchema(
+  items: { q: string; a: string }[] = FAQS
+): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: FAQS.map((item) => ({
+    mainEntity: items.map((item) => ({
       "@type": "Question",
       name: item.q,
       acceptedAnswer: { "@type": "Answer", text: item.a },

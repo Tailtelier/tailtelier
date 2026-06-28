@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
+import { renderWithProviders } from "@/lib/test/intl-render";
 import { OrderConversation } from "@/components/OrderConversation";
 
 // The component delegates all behaviour to useOrderConversation; mock the hook
@@ -22,7 +23,7 @@ const baseHook = {
 
 function renderWith(overrides: Partial<typeof baseHook>) {
   hook.value = { ...baseHook, ...overrides };
-  return render(
+  return renderWithProviders(
     <OrderConversation
       orderId="o1"
       initialStatus="pending"
