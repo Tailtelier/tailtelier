@@ -5,6 +5,8 @@ import {
   formatOrderNumber,
 } from "@/lib/emails/order-confirmation";
 import { OrderShippedEmail } from "@/lib/emails/order-shipped";
+import { OrderInProductionEmail } from "@/lib/emails/order-in-production";
+import { OrderCancelledEmail } from "@/lib/emails/order-cancelled";
 import type { OrderItem } from "@/lib/db/schema";
 
 // Regression guard for the "b is not a function" failure: handing Resend a
@@ -64,6 +66,45 @@ describe("rendering transactional emails (sendEmail's path)", () => {
     expect(html).toContain("Track your shipment");
     expect(text).toContain("on its way");
     // The brand title renders as the hosted logo image, not the text wordmark.
+    expect(html).toContain("https://example.com/logo.png");
+  });
+
+  it("renders the in-production email to HTML and plain text", async () => {
+    const el = OrderInProductionEmail({
+      orderRef: "a1b2c3d4-1111-2222-3333-444455556666",
+      customerName: "Tony Lin",
+      orderUrl: "https://example.com/orders/1",
+      logoUrl: "https://example.com/logo.png",
+    });
+
+    const [html, text] = await Promise.all([
+      render(el),
+      render(el, { plainText: true }),
+    ]);
+
+    expect(html).toContain("crafting your piece");
+    // Short, friendly order number, matching the other emails.
+    expect(html).toContain("#a1b2c3d4");
+    expect(text).toContain("in production");
+    expect(html).toContain("https://example.com/logo.png");
+  });
+
+  it("renders the cancelled email to HTML and plain text", async () => {
+    const el = OrderCancelledEmail({
+      orderRef: "a1b2c3d4-1111-2222-3333-444455556666",
+      customerName: "Tony Lin",
+      orderUrl: "https://example.com/orders/1",
+      logoUrl: "https://example.com/logo.png",
+    });
+
+    const [html, text] = await Promise.all([
+      render(el),
+      render(el, { plainText: true }),
+    ]);
+
+    expect(html).toContain("has been cancelled");
+    expect(html).toContain("#a1b2c3d4");
+    expect(text).toContain("refund");
     expect(html).toContain("https://example.com/logo.png");
   });
 

@@ -11,11 +11,10 @@ import { useCart } from "@/components/hooks/useCart";
 import { useCheckout } from "@/lib/trpc/use-checkout";
 
 /**
- * Slide-out cart drawer opened from the header cart button on desktop. It is a
- * quick-look companion to the full /cart page — not a replacement: the
- * "expand" button in its header navigates to the full page, and on mobile the
- * header cart button skips the drawer and links straight to /cart (see
- * components/Header.tsx). Checkout logic mirrors app/cart/page.tsx.
+ * Slide-out cart drawer opened from the header cart button (see
+ * components/Header.tsx). This is the only cart surface — there is no full
+ * /cart page — so it owns the whole flow: review items, adjust quantities,
+ * clear, and check out.
  *
  * Design tokens are inlined so this component is self-contained and does not
  * depend on the `:root` custom properties declared in globals.css. The font
@@ -106,10 +105,6 @@ const IconButton = styled.button`
     color: ${token.goldDeep};
   }
 `;
-
-// Same affordance as IconButton, rendered as a Link so it can navigate to the
-// full cart page.
-const IconLink = IconButton.withComponent(Link);
 
 const Body = styled.div`
   flex: 1;
@@ -260,16 +255,26 @@ const CheckoutButton = styled(Button)`
   width: 100%;
 `;
 
-const FullPageLink = styled(Link)`
+const ClearButton = styled.button`
   display: block;
-  text-align: center;
+  width: 100%;
   margin-top: 12px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-align: center;
   font-size: 0.85rem;
   color: ${token.inkSoft};
   text-decoration: underline;
+  font-family: ${token.sans};
 
   &:hover {
     color: ${token.ink};
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 `;
 
@@ -288,7 +293,7 @@ export function CartDrawer({
   onClose: () => void;
 }) {
   const t = useTranslations("CartDrawer");
-  const { items, subtotal, count, setQty, removeItem } = useCart();
+  const { items, subtotal, count, setQty, removeItem, clear } = useCart();
   const { checkout, loading, error } = useCheckout();
   const [mounted, setMounted] = useState(false);
 
@@ -340,22 +345,6 @@ export function CartDrawer({
       >
         <DrawerHead>
           <h2>{count > 0 ? t("titleWithCount", { count }) : t("title")}</h2>
-          <IconLink
-            href="/cart"
-            onClick={onClose}
-            aria-label={t("openFullCart")}
-            title={t("openFullCart")}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M14 4h6v6M20 4l-8 8M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </IconLink>
           <IconButton onClick={onClose} aria-label={t("closeCart")}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path
@@ -441,9 +430,9 @@ export function CartDrawer({
                 {loading ? t("redirecting") : t("checkout")}
               </CheckoutButton>
               {error && <ErrorText>{error}</ErrorText>}
-              <FullPageLink href="/cart" onClick={onClose}>
-                {t("viewFullCart")}
-              </FullPageLink>
+              <ClearButton onClick={clear} disabled={loading}>
+                {t("clearCart")}
+              </ClearButton>
             </Foot>
           </>
         )}

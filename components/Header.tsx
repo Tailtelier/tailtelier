@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type MouseEvent } from "react";
+import { useState } from "react";
 import styled from "@emotion/styled";
 import { useTranslations } from "next-intl";
 
@@ -166,8 +166,9 @@ const Cta = styled(Link)`
 // Borderless icon button matching silvercut.com: a muted-color glyph that
 // darkens to the full ink color on hover (text-muted-foreground →
 // hover:text-foreground). The 40px box is a comfortable tap target around the
-// 20px icon.
-const CartLink = styled(Link)`
+// 20px icon. It opens the cart drawer (the only cart surface — there is no
+// full /cart page), so it's a real <button>, not a link.
+const CartButton = styled.button`
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -175,6 +176,10 @@ const CartLink = styled(Link)`
   flex-shrink: 0;
   width: 40px;
   height: 40px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
   color: ${token.inkSoft};
   transition: color 0.15s;
 
@@ -248,18 +253,7 @@ const NavToggle = styled.button`
 export function Header() {
   const t = useTranslations("Header");
   const [open, setOpen] = useState(false);
-  const [cartOpen, setCartOpen] = useState(false);
-  const { count } = useCart();
-
-  // On desktop the cart button opens the quick-look drawer; on mobile we let
-  // the link fall through and navigate straight to the full /cart page. The
-  // 961px floor mirrors the `mobile` breakpoint (max-width: 960px) above.
-  function handleCartClick(e: MouseEvent<HTMLAnchorElement>) {
-    if (window.matchMedia("(min-width: 961px)").matches) {
-      e.preventDefault();
-      setCartOpen(true);
-    }
-  }
+  const { count, drawerOpen, openDrawer, closeDrawer } = useCart();
 
   return (
     <HeaderRoot id="top">
@@ -283,10 +277,12 @@ export function Header() {
           <LocaleSwitcher />
         </DesktopSwitcher>
         <Cta href="/shop">{t("cta")}</Cta>
-        <CartLink
-          href="/cart"
-          onClick={handleCartClick}
+        <CartButton
+          type="button"
+          onClick={openDrawer}
           aria-label={t("cartAriaLabel", { count })}
+          aria-haspopup="dialog"
+          aria-expanded={drawerOpen}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
@@ -303,7 +299,7 @@ export function Header() {
             />
           </svg>
           {count > 0 && <CartBadge>{count > 9 ? "9+" : count}</CartBadge>}
-        </CartLink>
+        </CartButton>
         <NavToggle
           aria-label={t("toggleMenu")}
           aria-expanded={open}
@@ -314,7 +310,7 @@ export function Header() {
           <span />
         </NavToggle>
       </Nav>
-      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+      <CartDrawer open={drawerOpen} onClose={closeDrawer} />
     </HeaderRoot>
   );
 }

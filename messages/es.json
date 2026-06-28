@@ -11,9 +11,6 @@
       "description": "Explora recuerdos para mascotas hechos a mano: placas para collar, llaveros, collares y pulseras, cada uno grabado en metal sólido a partir de la foto de tu mascota.",
       "ogTitle": "Tienda de recuerdos para mascotas — Tailtelier"
     },
-    "cart": {
-      "title": "Tu carrito"
-    },
     "checkout": {
       "title": "Pago"
     },
@@ -264,32 +261,9 @@
     "delivered": "Entregado",
     "cancelled": "Cancelado"
   },
-  "Cart": {
-    "breadcrumbAriaLabel": "Ruta de navegación",
-    "breadcrumbCurrent": "Carrito",
-    "eyebrow": "Tu bolsa",
-    "title": "Carrito de compras",
-    "empty": "Tu carrito está vacío: creemos algo para recordar.",
-    "browse": "Explorar recuerdos",
-    "uploadedPhotoAlt": "Foto subida: {name}",
-    "uploadedPhotoAltFallback": "Foto de mascota subida",
-    "photoLabel": "Foto: {name}",
-    "remove": "Quitar",
-    "decreaseQuantity": "Disminuir cantidad",
-    "increaseQuantity": "Aumentar cantidad",
-    "summaryTitle": "Resumen del pedido",
-    "subtotal": "{count, plural, one {Subtotal (# artículo)} other {Subtotal (# artículos)}}",
-    "shipping": "Envío",
-    "free": "Gratis",
-    "total": "Total",
-    "checkout": "Pagar",
-    "redirecting": "Redirigiendo…",
-    "clear": "Vaciar carrito"
-  },
   "CartDrawer": {
     "title": "Tu bolsa",
     "titleWithCount": "Tu bolsa ({count})",
-    "openFullCart": "Abrir la página completa del carrito",
     "closeCart": "Cerrar carrito",
     "ariaLabel": "Carrito de compras",
     "empty": "Tu carrito está vacío: creemos algo para recordar.",
@@ -302,7 +276,7 @@
     "subtotal": "Subtotal",
     "checkout": "Pagar",
     "redirecting": "Redirigiendo…",
-    "viewFullCart": "Ver carrito completo"
+    "clearCart": "Vaciar carrito"
   },
   "Checkout": {
     "eyebrow": "Pedido confirmado",
@@ -515,7 +489,11 @@
         "Anilla incluida, se adapta a cualquier collar",
         "Ø 30mm — del tamaño ideal para gatos y perros grandes"
       ],
-      "metals": ["Acero inoxidable", "Chapado en oro de 18k", "Plata de ley"],
+      "metals": [
+        "Acero inoxidable",
+        "Chapado en oro de 18k",
+        "Plata de ley"
+      ],
       "alts": [
         "Una placa redonda grabada para collar con el retrato de un spaniel y el nombre \"Peanut\", enganchada de forma segura al collar de cuero marrón de un perro.",
         "La placa redonda con el retrato de \"Peanut\" mostrada en acero inoxidable y latón, una junto a la otra.",
@@ -537,7 +515,10 @@
         "Grabado de nombre opcional",
         "En caja de regalo y listo para obsequiar"
       ],
-      "metals": ["Acero inoxidable", "Chapado en oro de 18k"],
+      "metals": [
+        "Acero inoxidable",
+        "Chapado en oro de 18k"
+      ],
       "alts": [
         "Un llavero de beagle con corte de contorno mostrado por delante y por detrás: el retrato grabado y el reverso con un corazón y el nombre \"Luna\".",
         "Llaveros con foto en acero inoxidable y chapado en oro de un cachorro de pastor alemán, sostenidos junto al cachorro real.",
@@ -569,7 +550,11 @@
         "Hipoalergénico, resistente al deslustre",
         "Mensaje grabado opcional en el reverso"
       ],
-      "metals": ["Acero inoxidable", "Chapado en oro de 18k", "Plata de ley"],
+      "metals": [
+        "Acero inoxidable",
+        "Chapado en oro de 18k",
+        "Plata de ley"
+      ],
       "alts": [
         "Un colgante de plata de ley con corte de contorno grabado con el retrato de un perro, en una cadena tipo caja.",
         "Un colgante redondo calado de husky grabado \"Muffin — I love you\", mostrado en acero inoxidable y latón.",
@@ -596,7 +581,10 @@
         "Acabado cómodo para uso diario",
         "Grabado de nombre o fecha opcional"
       ],
-      "metals": ["Acero inoxidable", "Chapado en oro de 18k"],
+      "metals": [
+        "Acero inoxidable",
+        "Chapado en oro de 18k"
+      ],
       "alts": [
         "Una pulsera de plata con dije redondo calado grabado \"Lucas — My best boy\" con el retrato de un perro.",
         "Una pulsera chapada en oro con un dije de retrato de golden retriever con corte de contorno, en una muñeca junto a la foto original.",

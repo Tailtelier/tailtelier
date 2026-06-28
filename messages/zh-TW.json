@@ -11,9 +11,6 @@
       "description": "瀏覽手工打造的寵物紀念品：項圈吊牌、鑰匙圈、項鍊與手鍊，每一件都依您毛孩的照片以實心金屬雕刻而成。",
       "ogTitle": "選購寵物紀念品 — Tailtelier"
     },
-    "cart": {
-      "title": "您的購物車"
-    },
     "checkout": {
       "title": "結帳"
     },
@@ -264,32 +261,9 @@
     "delivered": "已送達",
     "cancelled": "已取消"
   },
-  "Cart": {
-    "breadcrumbAriaLabel": "麵包屑導覽",
-    "breadcrumbCurrent": "購物車",
-    "eyebrow": "您的提袋",
-    "title": "購物車",
-    "empty": "您的購物車是空的——一起打造一件值得珍藏的紀念品吧。",
-    "browse": "瀏覽紀念品",
-    "uploadedPhotoAlt": "已上傳的照片：{name}",
-    "uploadedPhotoAltFallback": "已上傳的寵物照片",
-    "photoLabel": "照片：{name}",
-    "remove": "移除",
-    "decreaseQuantity": "減少數量",
-    "increaseQuantity": "增加數量",
-    "summaryTitle": "訂單摘要",
-    "subtotal": "{count, plural, other {小計（# 件商品）}}",
-    "shipping": "運費",
-    "free": "免費",
-    "total": "總計",
-    "checkout": "結帳",
-    "redirecting": "正在前往…",
-    "clear": "清空購物車"
-  },
   "CartDrawer": {
     "title": "您的提袋",
     "titleWithCount": "您的提袋（{count}）",
-    "openFullCart": "開啟完整購物車頁面",
     "closeCart": "關閉購物車",
     "ariaLabel": "購物車",
     "empty": "您的購物車是空的——一起打造一件值得珍藏的紀念品吧。",
@@ -302,7 +276,7 @@
     "subtotal": "小計",
     "checkout": "結帳",
     "redirecting": "正在前往…",
-    "viewFullCart": "查看完整購物車"
+    "clearCart": "清空購物車"
   },
   "Checkout": {
     "eyebrow": "訂單已確認",
@@ -515,7 +489,11 @@
         "附開口環，適用任何項圈",
         "Ø 30mm——適合貓咪至大型犬"
       ],
-      "metals": ["不鏽鋼", "18k 鍍金", "純銀"],
+      "metals": [
+        "不鏽鋼",
+        "18k 鍍金",
+        "純銀"
+      ],
       "alts": [
         "一枚刻有西班牙獵犬肖像與名字「Peanut」的圓形雕刻項圈吊牌，牢牢扣在狗狗的棕色皮革項圈上。",
         "圓形「Peanut」肖像項圈吊牌的不鏽鋼與黃銅版本並排展示。",
@@ -537,7 +515,10 @@
         "可加刻名字",
         "禮盒包裝，隨時可送禮"
       ],
-      "metals": ["不鏽鋼", "18k 鍍金"],
+      "metals": [
+        "不鏽鋼",
+        "18k 鍍金"
+      ],
       "alts": [
         "一枚輪廓裁切的米格魯鑰匙圈，正反面展示——雕刻的肖像，以及背面的愛心與名字「Luna」。",
         "不鏽鋼與鍍金的德國牧羊犬幼犬照片鑰匙圈，與真正的小狗一同握著。",
@@ -569,7 +550,11 @@
         "低致敏、抗氧化變色",
         "可在背面加刻訊息"
       ],
-      "metals": ["不鏽鋼", "18k 鍍金", "純銀"],
+      "metals": [
+        "不鏽鋼",
+        "18k 鍍金",
+        "純銀"
+      ],
       "alts": [
         "一枚純銀輪廓裁切墜飾，刻有狗狗肖像，搭配方形鍊條。",
         "一枚圓形鏤空哈士奇墜飾，刻有「Muffin — I love you」，以不鏽鋼與黃銅展示。",
@@ -596,7 +581,10 @@
         "舒適、適合日常配戴的質感",
         "可加刻名字或日期"
       ],
-      "metals": ["不鏽鋼", "18k 鍍金"],
+      "metals": [
+        "不鏽鋼",
+        "18k 鍍金"
+      ],
       "alts": [
         "一條銀色圓形鏤空吊飾手鍊，刻有「Lucas — My best boy」與狗狗肖像。",
         "一條鍍金手鍊，搭配輪廓裁切的黃金獵犬肖像吊飾，戴在手腕上並與原始照片並列。",

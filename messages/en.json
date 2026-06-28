@@ -11,9 +11,6 @@
       "description": "Browse handcrafted pet keepsakes: collar tags, keychains, necklaces, and bracelets, each engraved in solid metal from your pet's photo.",
       "ogTitle": "Shop Pet Keepsakes — Tailtelier"
     },
-    "cart": {
-      "title": "Your cart"
-    },
     "checkout": {
       "title": "Checkout"
     },
@@ -264,32 +261,9 @@
     "delivered": "Delivered",
     "cancelled": "Cancelled"
   },
-  "Cart": {
-    "breadcrumbAriaLabel": "Breadcrumb",
-    "breadcrumbCurrent": "Cart",
-    "eyebrow": "Your bag",
-    "title": "Shopping cart",
-    "empty": "Your cart is empty — let's make something to remember.",
-    "browse": "Browse keepsakes",
-    "uploadedPhotoAlt": "Uploaded photo: {name}",
-    "uploadedPhotoAltFallback": "Uploaded pet photo",
-    "photoLabel": "Photo: {name}",
-    "remove": "Remove",
-    "decreaseQuantity": "Decrease quantity",
-    "increaseQuantity": "Increase quantity",
-    "summaryTitle": "Order summary",
-    "subtotal": "{count, plural, one {Subtotal (# item)} other {Subtotal (# items)}}",
-    "shipping": "Shipping",
-    "free": "Free",
-    "total": "Total",
-    "checkout": "Checkout",
-    "redirecting": "Redirecting…",
-    "clear": "Clear cart"
-  },
   "CartDrawer": {
     "title": "Your bag",
     "titleWithCount": "Your bag ({count})",
-    "openFullCart": "Open full cart page",
     "closeCart": "Close cart",
     "ariaLabel": "Shopping cart",
     "empty": "Your cart is empty — let's make something to remember.",
@@ -302,7 +276,7 @@
     "subtotal": "Subtotal",
     "checkout": "Checkout",
     "redirecting": "Redirecting…",
-    "viewFullCart": "View full cart"
+    "clearCart": "Clear cart"
   },
   "Checkout": {
     "eyebrow": "Order confirmed",
@@ -515,7 +489,11 @@
         "Split-ring included, fits any collar",
         "Ø 30mm — sized for cats to large dogs"
       ],
-      "metals": ["Stainless steel", "18k gold-plated", "Sterling silver"],
+      "metals": [
+        "Stainless steel",
+        "18k gold-plated",
+        "Sterling silver"
+      ],
       "alts": [
         "A round engraved collar tag with a spaniel portrait and the name \"Peanut\", clipped securely to a dog's brown leather collar.",
         "The round \"Peanut\" portrait collar tag shown in stainless steel and brass, side by side.",
@@ -537,7 +515,10 @@
         "Optional name engraving",
         "Gift-boxed and ready to give"
       ],
-      "metals": ["Stainless steel", "18k gold-plated"],
+      "metals": [
+        "Stainless steel",
+        "18k gold-plated"
+      ],
       "alts": [
         "A contour-cut beagle keychain shown front and back — the engraved portrait and the reverse with a heart and the name \"Luna\".",
         "Stainless steel and gold-plated photo keychains of a German shepherd puppy, held beside the real puppy.",
@@ -569,7 +550,11 @@
         "Hypoallergenic, tarnish-resistant",
         "Optional engraved message on the reverse"
       ],
-      "metals": ["Stainless steel", "18k gold-plated", "Sterling silver"],
+      "metals": [
+        "Stainless steel",
+        "18k gold-plated",
+        "Sterling silver"
+      ],
       "alts": [
         "A sterling silver contour-cut pendant engraved with a dog portrait, on a box chain.",
         "A round cut-out husky pendant engraved \"Muffin — I love you\", shown in stainless steel and brass.",
@@ -596,7 +581,10 @@
         "Comfortable, everyday-wear finish",
         "Optional name or date engraving"
       ],
-      "metals": ["Stainless steel", "18k gold-plated"],
+      "metals": [
+        "Stainless steel",
+        "18k gold-plated"
+      ],
       "alts": [
         "A silver round cut-out charm bracelet engraved \"Lucas — My best boy\" with a dog portrait.",
         "A gold-plated bracelet with a contour-cut golden retriever-portrait charm, worn on a wrist beside the original photo.",

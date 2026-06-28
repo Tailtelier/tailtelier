@@ -78,6 +78,38 @@ describe("ProductBuyForm — photo required before add to cart", () => {
     });
   });
 
+  it("resets the form's photo and metal selection after adding to cart", async () => {
+    upload.mockResolvedValue({ url: "https://blob.example/buddy.png" });
+    renderForm();
+
+    // Pick a non-default metal so we can assert it returns to the default.
+    fireEvent.click(screen.getByRole("button", { name: "Gold" }));
+    expect(screen.getByRole("button", { name: "Gold" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+
+    selectPhoto();
+    const cta = await screen.findByRole("button", { name: /add to cart — \$49/i });
+    fireEvent.click(cta);
+
+    // The chosen photo preview clears: the dropzone returns and the file name
+    // is gone.
+    await waitFor(() => {
+      expect(screen.queryByText("buddy.png")).not.toBeInTheDocument();
+    });
+    expect(screen.getByText(/choose a photo/i)).toBeInTheDocument();
+
+    // The metal selection returns to the default (first option).
+    expect(
+      screen.getByRole("button", { name: "Stainless steel" })
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Gold" })).toHaveAttribute(
+      "aria-pressed",
+      "false"
+    );
+  });
+
   it("still allows add to cart when the upload fails (storage degrades gracefully)", async () => {
     upload.mockRejectedValue(new Error("storage disabled"));
     renderForm();

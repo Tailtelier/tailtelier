@@ -49,6 +49,22 @@ vars unset, the app behaves exactly as before — email is silently skipped.
   customer their order is on its way. Best-effort via `sendEmail()`, so a failed
   send never breaks the status update.
 
+### #3 — In production ✅
+
+- Template: `lib/emails/order-in-production.tsx`
+- Sent from the admin `updateStatus` tRPC procedure (`lib/trpc/routers/admin.ts`)
+  when an order moves to the `in_production` status. Tells the customer the
+  studio has started handcrafting their keepsake. Best-effort via `sendEmail()`.
+
+### #4 — Cancellation ✅
+
+- Template: `lib/emails/order-cancelled.tsx`
+- Sent from the admin `updateStatus` tRPC procedure (`lib/trpc/routers/admin.ts`)
+  when an order moves to the `cancelled` status. Reassures the customer that any
+  payment is refunded. Best-effort via `sendEmail()`. (Note: this fires on the
+  studio-driven status change, not on Stripe's `charge.refunded` — the actual
+  refund is issued separately in Stripe.)
+
 ## TODO — remaining emails
 
 Build order roughly by value. Each new email is a `lib/emails/*.tsx` template
@@ -63,8 +79,7 @@ plus a trigger; reuse `sendEmail()`.
 - [ ] **#5 Refund / cancellation confirmation** — trigger on `charge.refunded`.
       Small, builds trust; cheap once the helper exists.
 - [ ] **#6 Abandoned cart** — needs an email captured pre-checkout (the cart in
-      `components/CartContext.tsx` / `app/cart` has none yet) plus a scheduled
-      job.
+      `components/context/CartContext.tsx` has none yet) plus a scheduled job.
 - [ ] **#7 Review request** — N days after delivery; tie to the `Reviews`
       component. Needs delivery tracking (#2) + scheduling.
 - [ ] **#8 Back-in-stock / restock** — only once inventory tracking exists.
