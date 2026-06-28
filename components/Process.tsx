@@ -1,6 +1,7 @@
 "use client";
 
 import styled from "@emotion/styled";
+import { useTranslations } from "next-intl";
 import { revealStyles } from "@/components/Reveal";
 
 /**
@@ -22,28 +23,7 @@ const token = {
 const tablet = "@media (max-width: 900px)";
 const mobile = "@media (max-width: 640px)";
 
-const STEPS = [
-  {
-    title: "Upload a photo",
-    text: "Any clear photo of your pet works. Snap one or pick a favorite.",
-  },
-  {
-    title: "Choose your piece",
-    text: "Pick a tag, keychain, necklace, or bracelet, plus your metal.",
-  },
-  {
-    title: "Chat & approve",
-    text: "Your order opens a private conversation page where we share a preview of the finished keepsake and refine it together until you approve.",
-  },
-  {
-    title: "We handcraft it",
-    text: "Once you give the go-ahead, our artisans engrave and hand-finish your piece.",
-  },
-  {
-    title: "Cherish forever",
-    text: "It arrives gift-ready, built to be carried for a lifetime.",
-  },
-];
+const STEP_KEYS = ["upload", "choose", "approve", "craft", "cherish"] as const;
 
 const Section = styled.section`
   padding: 92px 0;
@@ -139,19 +119,20 @@ const StepNum = styled.span`
 `;
 
 export function Process() {
+  const t = useTranslations("Process");
   return (
     <Section id="process">
       <Container>
         <Head>
-          <Eyebrow>How it works</Eyebrow>
-          <Title>From photo to forever in five steps</Title>
+          <Eyebrow>{t("eyebrow")}</Eyebrow>
+          <Title>{t("title")}</Title>
         </Head>
         <Steps>
-          {STEPS.map((step, i) => (
-            <Step key={step.title} data-reveal>
+          {STEP_KEYS.map((key, i) => (
+            <Step key={key} data-reveal>
               <StepNum>{i + 1}</StepNum>
-              <h3>{step.title}</h3>
-              <p>{step.text}</p>
+              <h3>{t(`steps.${key}.title`)}</h3>
+              <p>{t(`steps.${key}.text`)}</p>
             </Step>
           ))}
         </Steps>

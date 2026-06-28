@@ -1,6 +1,7 @@
 "use client";
 
 import styled from "@emotion/styled";
+import { useTranslations } from "next-intl";
 import { FAQS } from "@/lib/faq";
 
 /**
@@ -109,18 +110,19 @@ const Accordion = styled.div`
 `;
 
 export function Faq() {
+  const t = useTranslations("Faq");
   return (
     <Section id="faq">
       <Container>
         <Head>
-          <Eyebrow>Good to know</Eyebrow>
-          <Title>Frequently asked questions</Title>
+          <Eyebrow>{t("eyebrow")}</Eyebrow>
+          <Title>{t("title")}</Title>
         </Head>
         <Accordion>
           {FAQS.map((item) => (
-            <details key={item.q}>
-              <summary>{item.q}</summary>
-              <p>{item.a}</p>
+            <details key={item.key}>
+              <summary>{t(`items.${item.key}.q`)}</summary>
+              <p>{t(`items.${item.key}.a`)}</p>
             </details>
           ))}
         </Accordion>

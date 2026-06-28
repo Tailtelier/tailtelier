@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import styled from "@emotion/styled";
 
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -286,6 +287,7 @@ export function CartDrawer({
   open: boolean;
   onClose: () => void;
 }) {
+  const t = useTranslations("CartDrawer");
   const { items, subtotal, count, setQty, removeItem } = useCart();
   const { checkout, loading, error } = useCheckout();
   const [mounted, setMounted] = useState(false);
@@ -333,16 +335,16 @@ export function CartDrawer({
         data-open={open}
         role="dialog"
         aria-modal="true"
-        aria-label="Shopping cart"
+        aria-label={t("ariaLabel")}
         aria-hidden={!open}
       >
         <DrawerHead>
-          <h2>Your bag{count > 0 ? ` (${count})` : ""}</h2>
+          <h2>{count > 0 ? t("titleWithCount", { count }) : t("title")}</h2>
           <IconLink
             href="/cart"
             onClick={onClose}
-            aria-label="Open full cart page"
-            title="Open full cart page"
+            aria-label={t("openFullCart")}
+            title={t("openFullCart")}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path
@@ -354,7 +356,7 @@ export function CartDrawer({
               />
             </svg>
           </IconLink>
-          <IconButton onClick={onClose} aria-label="Close cart">
+          <IconButton onClick={onClose} aria-label={t("closeCart")}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path
                 d="M6 6l12 12M18 6L6 18"
@@ -368,9 +370,9 @@ export function CartDrawer({
 
         {count === 0 ? (
           <Empty>
-            <p>Your cart is empty — let&apos;s make something to remember.</p>
+            <p>{t("empty")}</p>
             <ButtonLink href="/shop" variant="primary" onClick={onClose}>
-              Browse keepsakes
+              {t("browse")}
             </ButtonLink>
           </Empty>
         ) : (
@@ -384,8 +386,8 @@ export function CartDrawer({
                         src={item.photoPreview}
                         alt={
                           item.photo
-                            ? `Uploaded photo: ${item.photo}`
-                            : "Uploaded pet photo"
+                            ? t("uploadedPhotoAlt", { name: item.photo })
+                            : t("uploadedPhotoAltFallback")
                         }
                       />
                     ) : (
@@ -400,14 +402,14 @@ export function CartDrawer({
                       <ItemMeta>{item.metal}</ItemMeta>
                       <Qty>
                         <button
-                          aria-label="Decrease quantity"
+                          aria-label={t("decreaseQuantity")}
                           onClick={() => setQty(item.id, item.qty - 1)}
                         >
                           −
                         </button>
                         <span>{item.qty}</span>
                         <button
-                          aria-label="Increase quantity"
+                          aria-label={t("increaseQuantity")}
                           onClick={() => setQty(item.id, item.qty + 1)}
                         >
                           +
@@ -416,7 +418,9 @@ export function CartDrawer({
                     </ItemMain>
                     <ItemSide>
                       <Price>${item.price * item.qty}</Price>
-                      <Remove onClick={() => removeItem(item.id)}>Remove</Remove>
+                      <Remove onClick={() => removeItem(item.id)}>
+                        {t("remove")}
+                      </Remove>
                     </ItemSide>
                   </Item>
                 ))}
@@ -425,7 +429,7 @@ export function CartDrawer({
 
             <Foot>
               <SummaryRow>
-                <span>Subtotal</span>
+                <span>{t("subtotal")}</span>
                 <strong>${subtotal}</strong>
               </SummaryRow>
               <CheckoutButton
@@ -434,11 +438,11 @@ export function CartDrawer({
                 onClick={handleCheckout}
                 disabled={loading}
               >
-                {loading ? "Redirecting…" : "Checkout"}
+                {loading ? t("redirecting") : t("checkout")}
               </CheckoutButton>
               {error && <ErrorText>{error}</ErrorText>}
               <FullPageLink href="/cart" onClick={onClose}>
-                View full cart
+                {t("viewFullCart")}
               </FullPageLink>
             </Foot>
           </>

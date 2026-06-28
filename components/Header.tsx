@@ -1,11 +1,13 @@
 "use client";
 
 import { useState, type MouseEvent } from "react";
-import Link from "next/link";
 import styled from "@emotion/styled";
+import { useTranslations } from "next-intl";
 
+import { Link } from "@/i18n/navigation";
 import { Logo } from "./Logo";
 import { CartDrawer } from "./CartDrawer";
+import { LocaleSwitcher } from "./LocaleSwitcher";
 import { useCart } from "@/components/hooks/useCart";
 
 /**
@@ -31,14 +33,16 @@ const token = {
 // tablets/md — gets the compact menu instead.
 const mobile = "@media (max-width: 960px)";
 
+// Nav targets paired with their translation key under `Header.nav`. Labels are
+// resolved at render time so they follow the active locale.
 const NAV_LINKS = [
-  { href: "/shop", label: "Shop" },
-  { href: "/#process", label: "How It Works" },
-  { href: "/#reviews", label: "Reviews" },
-  { href: "/#about", label: "About" },
-  { href: "/#faq", label: "FAQ" },
-  { href: "/orders", label: "Manage order" },
-];
+  { href: "/shop", key: "shop" },
+  { href: "/#process", key: "howItWorks" },
+  { href: "/#reviews", key: "reviews" },
+  { href: "/#about", key: "about" },
+  { href: "/#faq", key: "faq" },
+  { href: "/orders", key: "manageOrder" },
+] as const;
 
 const HeaderRoot = styled.header`
   position: sticky;
@@ -199,6 +203,23 @@ const CartBadge = styled.span`
   justify-content: center;
 `;
 
+// The language picker shows in the desktop bar (left of the CTA) and, on
+// mobile, inside the collapsed menu instead.
+const DesktopSwitcher = styled.div`
+  ${mobile} {
+    display: none;
+  }
+`;
+
+const MobileSwitcher = styled.li`
+  display: none;
+
+  ${mobile} {
+    display: block;
+    margin-top: 4px;
+  }
+`;
+
 const NavToggle = styled.button`
   display: none;
   flex-direction: column;
@@ -225,6 +246,7 @@ const NavToggle = styled.button`
 `;
 
 export function Header() {
+  const t = useTranslations("Header");
   const [open, setOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const { count } = useCart();
@@ -242,23 +264,29 @@ export function Header() {
   return (
     <HeaderRoot id="top">
       <Nav>
-        <Brand href="/" aria-label="Tailtelier home">
+        <Brand href="/" aria-label={t("homeAriaLabel")}>
           <Logo height={44} />
         </Brand>
         <NavLinks data-open={open}>
           {NAV_LINKS.map((link) => (
             <li key={link.href}>
               <Link href={link.href} onClick={() => setOpen(false)}>
-                {link.label}
+                {t(`nav.${link.key}`)}
               </Link>
             </li>
           ))}
+          <MobileSwitcher>
+            <LocaleSwitcher />
+          </MobileSwitcher>
         </NavLinks>
-        <Cta href="/shop">Create Yours</Cta>
+        <DesktopSwitcher>
+          <LocaleSwitcher />
+        </DesktopSwitcher>
+        <Cta href="/shop">{t("cta")}</Cta>
         <CartLink
           href="/cart"
           onClick={handleCartClick}
-          aria-label={`Cart, ${count} items`}
+          aria-label={t("cartAriaLabel", { count })}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
@@ -277,7 +305,7 @@ export function Header() {
           {count > 0 && <CartBadge>{count > 9 ? "9+" : count}</CartBadge>}
         </CartLink>
         <NavToggle
-          aria-label="Toggle menu"
+          aria-label={t("toggleMenu")}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
         >

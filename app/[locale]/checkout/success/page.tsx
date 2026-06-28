@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ActionRow } from "@/components/ui/ActionRow";
 import { ButtonLink } from "@/components/ui/Button";
 import { CartEmpty } from "@/components/ui/Cart";
@@ -23,10 +24,15 @@ async function getSession(sessionId: string | undefined) {
 }
 
 export default async function SuccessPage({
+  params,
   searchParams,
 }: {
+  params: Promise<{ locale: string }>;
   searchParams: Promise<{ session_id?: string }>;
 }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations("Checkout");
   const { session_id } = await searchParams;
   const session = await getSession(session_id);
   const email = session?.customer_details?.email;
@@ -52,29 +58,26 @@ export default async function SuccessPage({
       <ClearCart />
       <Section>
         <CartEmpty className="container">
-          <Eyebrow>Order confirmed</Eyebrow>
-          <h1>Thank you ✦</h1>
-          <p>
-            Your keepsakes are on their way to our studio. We&apos;ll email you a
-            proof of each engraving before we begin handcrafting.
-          </p>
+          <Eyebrow>{t("eyebrow")}</Eyebrow>
+          <h1>{t("title")}</h1>
+          <p>{t("body")}</p>
           {total && (
             <SuccessDetail>
-              Total charged: <strong>{total}</strong>
-              {email ? ` · Receipt sent to ${email}` : ""}
+              {t("totalCharged")} <strong>{total}</strong>
+              {email ? t("receiptSuffix", { email }) : ""}
             </SuccessDetail>
           )}
           <ActionRow>
             {orderId && (
               <ButtonLink href={`/orders/${orderId}`} variant="primary">
-                View your order
+                {t("viewOrder")}
               </ButtonLink>
             )}
             <ButtonLink
               href="/shop"
               variant={orderId ? "ghost" : "primary"}
             >
-              Back to the shop
+              {t("backToShop")}
             </ButtonLink>
           </ActionRow>
         </CartEmpty>

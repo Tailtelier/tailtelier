@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import styled from "@emotion/styled";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { CartEmpty } from "@/components/ui/Cart";
@@ -243,6 +244,8 @@ const CartError = styled.p`
 `;
 
 export default function CartPage() {
+  const t = useTranslations("Cart");
+  const tCommon = useTranslations("Common");
   const { items, subtotal, count, setQty, removeItem, clear } = useCart();
   const { checkout, loading, error } = useCheckout();
 
@@ -263,23 +266,23 @@ export default function CartPage() {
     <main>
       <Section>
         <div className="container">
-          <Breadcrumb aria-label="Breadcrumb">
-            <Link href="/">Home</Link>
+          <Breadcrumb aria-label={t("breadcrumbAriaLabel")}>
+            <Link href="/">{tCommon("home")}</Link>
             <span>/</span>
-            <Link href="/shop">Shop</Link>
+            <Link href="/shop">{tCommon("shop")}</Link>
             <span>/</span>
-            <span>Cart</span>
+            <span>{t("breadcrumbCurrent")}</span>
           </Breadcrumb>
           <SectionHead $align="left">
-            <Eyebrow>Your bag</Eyebrow>
-            <h1>Shopping cart</h1>
+            <Eyebrow>{t("eyebrow")}</Eyebrow>
+            <h1>{t("title")}</h1>
           </SectionHead>
 
           {count === 0 ? (
             <CartEmpty>
-              <p>Your cart is empty — let&apos;s make something to remember.</p>
+              <p>{t("empty")}</p>
               <ButtonLink href="/shop" variant="primary">
-                Browse keepsakes
+                {t("browse")}
               </ButtonLink>
             </CartEmpty>
           ) : (
@@ -300,8 +303,8 @@ export default function CartPage() {
                                 src={item.photoPreview}
                                 alt={
                                   item.photo
-                                    ? `Uploaded photo: ${item.photo}`
-                                    : "Uploaded pet photo"
+                                    ? t("uploadedPhotoAlt", { name: item.photo })
+                                    : t("uploadedPhotoAltFallback")
                                 }
                               />
                               {item.photo && (
@@ -309,24 +312,26 @@ export default function CartPage() {
                               )}
                             </>
                           ) : (
-                            <CartItemPhoto>Photo: {item.photo}</CartItemPhoto>
+                            <CartItemPhoto>
+                              {t("photoLabel", { name: item.photo ?? "" })}
+                            </CartItemPhoto>
                           )}
                         </CartItemPhotoRow>
                       )}
                       <CartRemove onClick={() => removeItem(item.id)}>
-                        Remove
+                        {t("remove")}
                       </CartRemove>
                     </CartItemMain>
                     <CartQty>
                       <button
-                        aria-label="Decrease quantity"
+                        aria-label={t("decreaseQuantity")}
                         onClick={() => setQty(item.id, item.qty - 1)}
                       >
                         −
                       </button>
                       <span>{item.qty}</span>
                       <button
-                        aria-label="Increase quantity"
+                        aria-label={t("increaseQuantity")}
                         onClick={() => setQty(item.id, item.qty + 1)}
                       >
                         +
@@ -338,17 +343,17 @@ export default function CartPage() {
               </CartItems>
 
               <CartSummary>
-                <h3>Order summary</h3>
+                <h3>{t("summaryTitle")}</h3>
                 <SummaryRow>
-                  <span>Subtotal ({count} items)</span>
+                  <span>{t("subtotal", { count })}</span>
                   <span>${subtotal}</span>
                 </SummaryRow>
                 <SummaryRow>
-                  <span>Shipping</span>
-                  <span>Free</span>
+                  <span>{t("shipping")}</span>
+                  <span>{t("free")}</span>
                 </SummaryRow>
                 <SummaryTotal>
-                  <span>Total</span>
+                  <span>{t("total")}</span>
                   <span>${subtotal}</span>
                 </SummaryTotal>
                 <CartCheckout
@@ -357,11 +362,11 @@ export default function CartPage() {
                   onClick={handleCheckout}
                   disabled={loading}
                 >
-                  {loading ? "Redirecting…" : "Checkout"}
+                  {loading ? t("redirecting") : t("checkout")}
                 </CartCheckout>
                 {error && <CartError>{error}</CartError>}
                 <CartClear onClick={clear} disabled={loading}>
-                  Clear cart
+                  {t("clear")}
                 </CartClear>
               </CartSummary>
             </CartGrid>

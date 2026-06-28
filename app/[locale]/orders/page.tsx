@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { Link, useRouter } from "@/i18n/navigation";
 import styled from "@emotion/styled";
 
 /**
@@ -42,6 +42,8 @@ function extractOrderId(input: string): string | null {
 }
 
 export default function ManageOrderPage() {
+  const t = useTranslations("Orders");
+  const tCommon = useTranslations("Common");
   const router = useRouter();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -50,9 +52,7 @@ export default function ManageOrderPage() {
     e.preventDefault();
     const id = extractOrderId(value);
     if (!id) {
-      setError(
-        "That doesn't look like a valid order ID. Paste the full ID from your confirmation email."
-      );
+      setError(t("invalidOrderId"));
       return;
     }
     setError(null);

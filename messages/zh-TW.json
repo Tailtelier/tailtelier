@@ -1,0 +1,219 @@
+{
+  "Metadata": {
+    "home": {
+      "title": "Tailtelier — Turn Your Pet's Photo Into a Keepsake",
+      "description": "Turn your pet's photo into something forever — engraved in solid metal, made by hand. Custom pet portrait jewelry: collar tags, keychains, necklaces, and bracelets.",
+      "ogTitle": "Tailtelier — Handcrafted Pet Keepsakes",
+      "ogDescription": "Turn your pet's photo into something forever — engraved in solid metal, made by hand."
+    },
+    "shop": {
+      "title": "Shop Pet Keepsakes",
+      "description": "Browse handcrafted pet keepsakes: collar tags, keychains, necklaces, and bracelets, each engraved in solid metal from your pet's photo.",
+      "ogTitle": "Shop Pet Keepsakes — Tailtelier"
+    }
+  },
+  "Common": {
+    "createYours": "Create Yours",
+    "home": "Home",
+    "shop": "Shop"
+  },
+  "Announce": {
+    "banner": "✦ Free engraving & worldwide shipping on every keepsake ✦"
+  },
+  "Header": {
+    "homeAriaLabel": "Tailtelier home",
+    "cartAriaLabel": "{count, plural, one {Cart, # item} other {Cart, # items}}",
+    "toggleMenu": "Toggle menu",
+    "cta": "Create Yours",
+    "nav": {
+      "shop": "Shop",
+      "howItWorks": "How It Works",
+      "reviews": "Reviews",
+      "about": "About",
+      "faq": "FAQ",
+      "manageOrder": "Manage order"
+    }
+  },
+  "LocaleSwitcher": {
+    "label": "Language",
+    "en": "English",
+    "es": "Español",
+    "zh-TW": "繁體中文"
+  },
+  "Footer": {
+    "brandDescription": "Handcrafted pet keepsakes, engraved in solid metal and made to be carried forever.",
+    "copyright": "© 2026 Tailtelier. Made by hand, with ❤️ in Los Angeles.",
+    "columns": {
+      "shop": "Shop",
+      "company": "Company",
+      "support": "Support"
+    },
+    "links": {
+      "collarTags": "Collar Tags",
+      "keychains": "Keychains",
+      "necklaces": "Necklaces",
+      "bracelets": "Bracelets",
+      "about": "About",
+      "reviews": "Reviews",
+      "faq": "FAQ",
+      "email": "hello@tailtelier.com",
+      "shippingReturns": "Shipping & Returns",
+      "manageOrder": "Manage Order",
+      "contact": "Contact"
+    },
+    "legal": {
+      "privacy": "Privacy",
+      "terms": "Terms"
+    }
+  },
+  "Hero": {
+    "eyebrow": "Handcrafted pet keepsakes",
+    "titleLine1": "Turn your pet's photo",
+    "titleLine2": "into something forever.",
+    "lead": "We engrave your pet's portrait into solid metal — keepsakes you can hold, wear, and carry with you every single day.",
+    "ctaPrimary": "Create Yours",
+    "ctaSecondary": "See how it works",
+    "starsAriaLabel": "4.9 out of 5 stars",
+    "ratingPrefix": "4.9/5",
+    "ratingSuffix": "from 2,400+ pet parents",
+    "badgeHandmade": "Made by hand",
+    "badgeLoved": "Loved by 50,000+ pets"
+  },
+  "ValueStrip": {
+    "solidMetal": "Solid metal",
+    "solidMetalSub": "Built to last a lifetime",
+    "handFinished": "Hand-finished",
+    "handFinishedSub": "By real artisans",
+    "photoAccurate": "Photo-accurate",
+    "photoAccurateSub": "Engraved from your image",
+    "promise": "30-day promise",
+    "promiseSub": "Love it or it's free"
+  },
+  "Feature": {
+    "eyebrow": "Artisan craftsmanship",
+    "title": "We turn metal into memory.",
+    "paragraph1": "Every keepsake begins with your photo and ends in a real artisan's hands. We trace the contours of your pet's face, engrave them into solid, hypoallergenic metal, and hand-finish each piece until the detail catches the light just right.",
+    "paragraph2": "No mass production. No plastic. Just one piece, made for one pet, meant to outlast us all.",
+    "cta": "Start your keepsake"
+  },
+  "Process": {
+    "eyebrow": "How it works",
+    "title": "From photo to forever in five steps",
+    "steps": {
+      "upload": {
+        "title": "Upload a photo",
+        "text": "Any clear photo of your pet works. Snap one or pick a favorite."
+      },
+      "choose": {
+        "title": "Choose your piece",
+        "text": "Pick a tag, keychain, necklace, or bracelet, plus your metal."
+      },
+      "approve": {
+        "title": "Chat & approve",
+        "text": "Your order opens a private conversation page where we share a preview of the finished keepsake and refine it together until you approve."
+      },
+      "craft": {
+        "title": "We handcraft it",
+        "text": "Once you give the go-ahead, our artisans engrave and hand-finish your piece."
+      },
+      "cherish": {
+        "title": "Cherish forever",
+        "text": "It arrives gift-ready, built to be carried for a lifetime."
+      }
+    }
+  },
+  "Reviews": {
+    "eyebrow": "Loved by pet parents",
+    "title": "50,000+ keepsakes carried with love",
+    "starsAriaLabel": "4.9 out of 5 stars",
+    "reviewStarsAriaLabel": "5 out of 5 stars",
+    "ratingPrefix": "4.9/5",
+    "ratingSuffix": "average rating",
+    "items": {
+      "luna": {
+        "quote": "I lost my Luna last spring. Wearing her portrait around my neck makes it feel like she's still on every walk with me. The detail is unreal.",
+        "name": "Maya R.",
+        "role": "Luna's mom"
+      },
+      "cooper": {
+        "quote": "The collar tag looks exactly like my dog's face. People stop me to ask where I got it. Worth every penny.",
+        "name": "Daniel K.",
+        "role": "Cooper's dad"
+      },
+      "mochi": {
+        "quote": "Bought a keychain as a surprise for my partner. She cried. The craftsmanship is genuinely beautiful and feels so solid.",
+        "name": "Priya S.",
+        "role": "Mochi's human"
+      }
+    }
+  },
+  "About": {
+    "eyebrow": "Our story",
+    "title": "Made for the ones who never leave us.",
+    "paragraph1": "Tailtelier started with a single engraving — a little dog named Biscuit, captured in steel so his family could keep him close. We realized a photo on a phone fades into the camera roll, but a keepsake in your hand stays with you.",
+    "paragraph2": "Today our small studio of artisans turns thousands of pet portraits into heirlooms every month. Each one is a promise: that love this big deserves to be held onto.",
+    "quote": "A photo fades in your pocket. A keepsake stays in your hand.",
+    "quoteAttribution": "— The Tailtelier studio",
+    "stats": {
+      "keepsakes": "keepsakes made",
+      "artisans": "artisans",
+      "countries": "countries shipped"
+    }
+  },
+  "Faq": {
+    "eyebrow": "Good to know",
+    "title": "Frequently asked questions",
+    "items": {
+      "photo": {
+        "q": "What kind of photo do I need?",
+        "a": "Any clear, well-lit photo where your pet's face is visible works great. After you order, our team reviews it and reaches out if we need a better one — at no extra cost."
+      },
+      "metals": {
+        "q": "What metals do you offer?",
+        "a": "Our keepsakes come in solid stainless steel, 18k gold-plated steel, and sterling silver. All are hypoallergenic and made to last."
+      },
+      "leadtime": {
+        "q": "How long does it take?",
+        "a": "Because each piece is handcrafted, production takes 5–7 business days, plus shipping. Worldwide shipping is free on every order."
+      },
+      "memorial": {
+        "q": "Can I order for a pet who has passed?",
+        "a": "Absolutely — memorial keepsakes are at the heart of what we do. Many families order to keep a beloved companion close. We handle every order with care."
+      },
+      "guarantee": {
+        "q": "What if I'm not happy with it?",
+        "a": "We stand behind every keepsake with a 30-day promise. If you don't love yours, we'll remake it or refund you — no questions asked."
+      }
+    }
+  },
+  "CtaBand": {
+    "title": "Keep your pet close",
+    "lead": "Join our list for early access to new keepsakes and the occasional note from the studio.",
+    "finePrint": "No spam, just pet things. Unsubscribe anytime."
+  },
+  "Newsletter": {
+    "placeholder": "you@email.com",
+    "emailAriaLabel": "Email address",
+    "submit": "Join our list",
+    "submitted": "You're on the list ✓"
+  },
+  "Shop": {
+    "breadcrumbAriaLabel": "Breadcrumb",
+    "eyebrow": "The collection",
+    "title": "Keepsakes for every kind of love",
+    "subtitle": "Every piece is engraved from your photo and finished by hand. Pick a favorite to start."
+  },
+  "ProductCard": {
+    "priceFrom": "from ${price}",
+    "customize": "Customize →"
+  },
+  "OrderStatus": {
+    "pending": "Pending confirmation",
+    "confirmed": "Confirmed",
+    "in_production": "In production",
+    "shipped": "Shipped",
+    "delivered": "Delivered",
+    "cancelled": "Cancelled"
+  },
+  "Product": {}
+}

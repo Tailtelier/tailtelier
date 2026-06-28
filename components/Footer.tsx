@@ -1,7 +1,9 @@
 "use client";
 
 import styled from "@emotion/styled";
+import { useTranslations } from "next-intl";
 
+import { Link } from "@/i18n/navigation";
 import { Logo } from "./Logo";
 
 /**
@@ -24,34 +26,45 @@ const token = {
 const tablet = "@media (max-width: 900px)";
 const mobile = "@media (max-width: 640px)";
 
+// Column titles and link labels resolve from the `Footer` namespace at render
+// time. `href` values starting with `mailto:` or `#` render as plain anchors;
+// internal paths use the locale-aware <Link>.
 const COLUMNS = [
   {
-    title: "Shop",
+    titleKey: "shop",
     links: [
-      { label: "Collar Tags", href: "/shop/collar-tags" },
-      { label: "Keychains", href: "/shop/keychains" },
-      { label: "Necklaces", href: "/shop/necklaces" },
-      { label: "Bracelets", href: "/shop/bracelets" },
+      { labelKey: "collarTags", href: "/shop/collar-tags" },
+      { labelKey: "keychains", href: "/shop/keychains" },
+      { labelKey: "necklaces", href: "/shop/necklaces" },
+      { labelKey: "bracelets", href: "/shop/bracelets" },
     ],
   },
   {
-    title: "Company",
+    titleKey: "company",
     links: [
-      { label: "About", href: "#about" },
-      { label: "Reviews", href: "#reviews" },
-      { label: "FAQ", href: "#faq" },
+      { labelKey: "about", href: "#about" },
+      { labelKey: "reviews", href: "#reviews" },
+      { labelKey: "faq", href: "#faq" },
     ],
   },
   {
-    title: "Support",
+    titleKey: "support",
     links: [
-      { label: "hello@tailtelier.com", href: "mailto:hello@tailtelier.com" },
-      { label: "Shipping & Returns", href: "/terms#shipping" },
-      { label: "Manage Order", href: "/orders" },
-      { label: "Contact", href: "mailto:hello@tailtelier.com" },
+      { labelKey: "email", href: "mailto:hello@tailtelier.com" },
+      { labelKey: "shippingReturns", href: "/terms#shipping" },
+      { labelKey: "manageOrder", href: "/orders" },
+      { labelKey: "contact", href: "mailto:hello@tailtelier.com" },
     ],
   },
-];
+] as const;
+
+// Internal paths get the locale-aware <Link>; mailto/hash stay plain anchors.
+function FooterLink({ href, children }: { href: string; children: string }) {
+  if (href.startsWith("mailto:") || href.startsWith("#")) {
+    return <a href={href}>{children}</a>;
+  }
+  return <Link href={href}>{children}</Link>;
+}
 
 const FooterRoot = styled.footer`
   background: ${token.bgSoft};
@@ -147,6 +160,7 @@ const Legal = styled.div`
 `;
 
 export function Footer() {
+  const t = useTranslations("Footer");
   return (
     <FooterRoot>
       <Grid>
@@ -154,18 +168,17 @@ export function Footer() {
           <BrandLink href="#top">
             <Logo height={44} />
           </BrandLink>
-          <p>
-            Handcrafted pet keepsakes, engraved in solid metal and made to be
-            carried forever.
-          </p>
+          <p>{t("brandDescription")}</p>
         </Brand>
         {COLUMNS.map((col) => (
-          <Column key={col.title}>
-            <h4>{col.title}</h4>
+          <Column key={col.titleKey}>
+            <h4>{t(`columns.${col.titleKey}`)}</h4>
             <ul>
               {col.links.map((link) => (
-                <li key={link.label}>
-                  <a href={link.href}>{link.label}</a>
+                <li key={link.labelKey}>
+                  <FooterLink href={link.href}>
+                    {t(`links.${link.labelKey}`)}
+                  </FooterLink>
                 </li>
               ))}
             </ul>
@@ -173,10 +186,10 @@ export function Footer() {
         ))}
       </Grid>
       <Bottom>
-        <span>© 2026 Tailtelier. Made by hand, with ❤️ in Los Angeles.</span>
+        <span>{t("copyright")}</span>
         <Legal>
-          <a href="/privacy">Privacy</a>
-          <a href="/terms">Terms</a>
+          <Link href="/privacy">{t("legal.privacy")}</Link>
+          <Link href="/terms">{t("legal.terms")}</Link>
         </Legal>
       </Bottom>
     </FooterRoot>

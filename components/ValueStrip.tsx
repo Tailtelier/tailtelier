@@ -1,6 +1,7 @@
 "use client";
 
 import styled from "@emotion/styled";
+import { useTranslations } from "next-intl";
 import { revealStyles } from "@/components/Reveal";
 
 /**
@@ -22,11 +23,11 @@ const token = {
 const mobile = "@media (max-width: 900px)";
 
 const VALUES = [
-  { title: "Solid metal", sub: "Built to last a lifetime" },
-  { title: "Hand-finished", sub: "By real artisans" },
-  { title: "Photo-accurate", sub: "Engraved from your image" },
-  { title: "30-day promise", sub: "Love it or it's free" },
-];
+  { titleKey: "solidMetal", subKey: "solidMetalSub" },
+  { titleKey: "handFinished", subKey: "handFinishedSub" },
+  { titleKey: "photoAccurate", subKey: "photoAccurateSub" },
+  { titleKey: "promise", subKey: "promiseSub" },
+] as const;
 
 const Section = styled.section`
   border-top: 1px solid ${token.line};
@@ -82,14 +83,15 @@ const Value = styled.div`
 `;
 
 export function ValueStrip() {
+  const t = useTranslations("ValueStrip");
   return (
     <Section>
       <Container>
         <Grid>
           {VALUES.map((v) => (
-            <Value key={v.title} data-reveal>
-              <strong>{v.title}</strong>
-              <span>{v.sub}</span>
+            <Value key={v.titleKey} data-reveal>
+              <strong>{t(v.titleKey)}</strong>
+              <span>{t(v.subKey)}</span>
             </Value>
           ))}
         </Grid>

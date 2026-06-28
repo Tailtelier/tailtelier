@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import { products, getProduct } from "@/lib/products";
+import { getLocalizedProduct, getLocalizedProducts } from "@/lib/products-i18n";
 import { ProductBuyForm } from "@/components/ProductBuyForm";
 import { Section, SectionHead } from "@/components/ui/Section";
 import { Eyebrow } from "@/components/ui/Eyebrow";
@@ -14,6 +16,7 @@ import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { JsonLd } from "@/components/JsonLd";
 import { absoluteUrl, OG_IMAGE } from "@/lib/seo";
 import { breadcrumbSchema, productSchema } from "@/lib/structured-data";
+import { alternatesFor } from "@/lib/i18n/alternates";
 import {
   DetailGrid,
   DetailInfo,
@@ -23,9 +26,9 @@ import {
   DetailHighlights,
 } from "@/components/ui/ProductDetail";
 
-type Params = { slug: string };
+type Params = { locale: string; slug: string };
 
-export function generateStaticParams(): Params[] {
+export function generateStaticParams() {
   return products.map((p) => ({ slug: p.slug }));
 }
 
@@ -34,19 +37,23 @@ export async function generateMetadata({
 }: {
   params: Promise<Params>;
 }): Promise<Metadata> {
-  const { slug } = await params;
-  const product = getProduct(slug);
-  if (!product) return { title: "Not found" };
+  const { locale, slug } = await params;
+  const t = await getTranslations({ locale, namespace: "ProductDetail" });
+  const product = await getLocalizedProduct(slug, locale);
+  if (!product) return { title: t("notFound") };
   const canonical = `/shop/${product.slug}`;
-  const description = `${product.tagline} Handcrafted from your pet's photo, engraved in solid metal — from $${product.priceFrom}.`;
+  const description = t("metaDescription", {
+    tagline: product.tagline,
+    price: product.priceFrom,
+  });
   return {
     title: product.name,
     description,
-    alternates: { canonical },
+    alternates: alternatesFor(canonical),
     openGraph: {
-      title: `${product.name} — Tailtelier`,
+      title: t("ogTitleSuffix", { name: product.name }),
       description,
-      url: absoluteUrl(canonical),
+      url: absoluteUrl(alternatesFor(canonical).languages[locale] ?? canonical),
       type: "website",
       images: [{ url: OG_IMAGE, alt: product.name }],
     },
@@ -58,28 +65,32 @@ export default async function ProductPage({
 }: {
   params: Promise<Params>;
 }) {
-  const { slug } = await params;
-  const product = getProduct(slug);
-  if (!product) notFound();
+  const { locale, slug } = await params;
+  setRequestLocale(locale);
+  if (!getProduct(slug)) notFound();
 
-  const related = products.filter((p) => p.slug !== product.slug).slice(0, 3);
+  const product = (await getLocalizedProduct(slug, locale))!;
+  const t = await getTranslations("ProductDetail");
+  const tCommon = await getTranslations("Common");
+  const allProducts = await getLocalizedProducts(locale);
+  const related = allProducts.filter((p) => p.slug !== product.slug).slice(0, 3);
 
   return (
     <main>
       <JsonLd data={productSchema(product)} />
       <JsonLd
         data={breadcrumbSchema([
-          { name: "Home", path: "/" },
-          { name: "Shop", path: "/shop" },
+          { name: tCommon("home"), path: "/" },
+          { name: tCommon("shop"), path: "/shop" },
           { name: product.name, path: `/shop/${product.slug}` },
         ])}
       />
       <Section>
         <div className="container">
-          <Breadcrumb aria-label="Breadcrumb">
-            <Link href="/">Home</Link>
+          <Breadcrumb aria-label={t("breadcrumbAriaLabel")}>
+            <Link href="/">{tCommon("home")}</Link>
             <span>/</span>
-            <Link href="/shop">Shop</Link>
+            <Link href="/shop">{tCommon("shop")}</Link>
             <span>/</span>
             <span>{product.name}</span>
           </Breadcrumb>
@@ -89,18 +100,18 @@ export default async function ProductPage({
               <ProductGallery
                 images={product.images}
                 icon={product.icon}
-                tag="Engraved & hand-finished"
+                tag={t("medallionTag")}
               />
             ) : (
-              <Medallion icon={product.icon} tag="Engraved & hand-finished" />
+              <Medallion icon={product.icon} tag={t("medallionTag")} />
             )}
 
             <DetailInfo>
-              <Eyebrow>Tailtelier keepsake</Eyebrow>
+              <Eyebrow>{t("eyebrow")}</Eyebrow>
               <h1>{product.name}</h1>
               <DetailTagline>{product.tagline}</DetailTagline>
               <DetailPrice>
-                from <strong>${product.priceFrom}</strong>
+                {t("priceFrom")} <strong>${product.priceFrom}</strong>
               </DetailPrice>
 
               {product.description.map((para, i) => (
@@ -127,8 +138,8 @@ export default async function ProductPage({
       <RelatedSection>
         <div className="container">
           <SectionHead $align="left">
-            <Eyebrow>Keep exploring</Eyebrow>
-            <h2>More keepsakes</h2>
+            <Eyebrow>{t("relatedEyebrow")}</Eyebrow>
+            <h2>{t("relatedTitle")}</h2>
           </SectionHead>
           <ProductCarousel>
             {related.map((p) => (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { uploadPhoto } from "@/lib/storage-client";
 import {
   BuyCta,
@@ -93,6 +94,7 @@ export function ProductBuyForm({
   price: number;
   metals: string[];
 }) {
+  const t = useTranslations("ProductBuyForm");
   const { addItem } = useCart();
   const [metal, setMetal] = useState(metals[0]);
   const [file, setFile] = useState<File | null>(null);
@@ -200,7 +202,7 @@ export function ProductBuyForm({
   return (
     <BuyFields onSubmit={handleSubmit}>
       <BuyField>
-        <BuyLabel>Choose your metal</BuyLabel>
+        <BuyLabel>{t("chooseMetal")}</BuyLabel>
         <MetalOptions>
           {metals.map((m) => (
             <MetalChip
@@ -216,7 +218,7 @@ export function ProductBuyForm({
       </BuyField>
 
       <BuyField>
-        <BuyLabel>Upload your pet&apos;s photo</BuyLabel>
+        <BuyLabel>{t("uploadPhoto")}</BuyLabel>
         <UploadInput
           id={inputId}
           type="file"
@@ -225,37 +227,36 @@ export function ProductBuyForm({
         />
         {file && previewUrl ? (
           <UploadPreview>
-            <UploadThumb src={previewUrl} alt={`Preview of ${file.name}`} />
+            <UploadThumb
+              src={previewUrl}
+              alt={t("previewAlt", { name: file.name })}
+            />
             <UploadMeta>
               <UploadFileName>{file.name}</UploadFileName>
               <UploadFileSize>{formatFileSize(file.size)}</UploadFileSize>
               {uploadState === "uploading" && (
-                <UploadStatus>Saving photo…</UploadStatus>
+                <UploadStatus>{t("savingPhoto")}</UploadStatus>
               )}
               {uploadState === "done" && (
-                <UploadStatus data-state="done">✓ Photo saved</UploadStatus>
+                <UploadStatus data-state="done">{t("photoSaved")}</UploadStatus>
               )}
               {uploadState === "error" && (
-                <UploadStatus>
-                  We&apos;ll confirm your photo after checkout.
-                </UploadStatus>
+                <UploadStatus>{t("photoError")}</UploadStatus>
               )}
               <UploadActions>
-                <UploadChange htmlFor={inputId}>Change</UploadChange>
+                <UploadChange htmlFor={inputId}>{t("change")}</UploadChange>
                 <UploadAction type="button" onClick={clearFile}>
-                  Remove
+                  {t("remove")}
                 </UploadAction>
               </UploadActions>
             </UploadMeta>
           </UploadPreview>
         ) : (
           <UploadDropzone htmlFor={inputId}>
-            <span>Choose a photo…</span>
+            <span>{t("choosePhoto")}</span>
           </UploadDropzone>
         )}
-        <UploadHint>
-          Any clear photo works — our team reviews every order.
-        </UploadHint>
+        <UploadHint>{t("hint")}</UploadHint>
       </BuyField>
 
       <BuyCta
@@ -269,12 +270,12 @@ export function ProductBuyForm({
         disabled={!file || uploadState === "uploading"}
       >
         {added
-          ? "Added to cart ✓"
+          ? t("addedToCart")
           : !file
-            ? "Add a photo to continue"
+            ? t("addPhotoToContinue")
             : uploadState === "uploading"
-              ? "Saving photo…"
-              : `Add to cart — $${price}`}
+              ? t("savingPhoto")
+              : t("addToCart", { price })}
       </BuyCta>
     </BuyFields>
   );

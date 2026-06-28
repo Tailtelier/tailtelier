@@ -1,6 +1,7 @@
 "use client";
 
 import styled from "@emotion/styled";
+import { useTranslations } from "next-intl";
 
 import { Newsletter } from "./Newsletter";
 
@@ -64,17 +65,15 @@ const Fineprint = styled.p`
 `;
 
 export function CtaBand() {
+  const t = useTranslations("CtaBand");
   return (
     <Section>
       <Container>
         <Inner>
-          <Title>Keep your pet close</Title>
-          <Lead>
-            Join our list for early access to new keepsakes and the occasional
-            note from the studio.
-          </Lead>
+          <Title>{t("title")}</Title>
+          <Lead>{t("lead")}</Lead>
           <Newsletter />
-          <Fineprint>No spam, just pet things. Unsubscribe anytime.</Fineprint>
+          <Fineprint>{t("finePrint")}</Fineprint>
         </Inner>
       </Container>
     </Section>

@@ -8,12 +8,25 @@ import { About } from "@/components/About";
 import { Faq } from "@/components/Faq";
 import { CtaBand } from "@/components/CtaBand";
 import { JsonLd } from "@/components/JsonLd";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { faqSchema } from "@/lib/structured-data";
+import { FAQS } from "@/lib/faq";
 
-export default function Home() {
+export default async function Home({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const tFaq = await getTranslations("Faq");
+  const faqItems = FAQS.map((f) => ({
+    q: tFaq(`items.${f.key}.q`),
+    a: tFaq(`items.${f.key}.a`),
+  }));
   return (
     <main>
-      <JsonLd data={faqSchema()} />
+      <JsonLd data={faqSchema(faqItems)} />
       <Hero />
       <ValueStrip />
       <Shop />

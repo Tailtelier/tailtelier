@@ -1,6 +1,7 @@
 "use client";
 
 import styled from "@emotion/styled";
+import { useTranslations } from "next-intl";
 
 /**
  * Design tokens, inlined so this component is fully self-contained and does
@@ -245,38 +246,36 @@ const BadgeHeart = styled.span`
 `;
 
 export function Hero() {
+  const t = useTranslations("Hero");
   return (
     <Section>
       <Container>
         <Grid>
           <Copy>
-            <Eyebrow>Handcrafted pet keepsakes</Eyebrow>
+            <Eyebrow>{t("eyebrow")}</Eyebrow>
             <Title>
-              Turn your pet&apos;s photo
+              {t("titleLine1")}
               <br />
-              into something forever.
+              {t("titleLine2")}
             </Title>
-            <Lead>
-              We engrave your pet&apos;s portrait into solid metal — keepsakes
-              you can hold, wear, and carry with you every single day.
-            </Lead>
+            <Lead>{t("lead")}</Lead>
             <Actions>
-              <PrimaryButton href="#shop">Create Yours</PrimaryButton>
-              <GhostButton href="#process">See how it works</GhostButton>
+              <PrimaryButton href="#shop">{t("ctaPrimary")}</PrimaryButton>
+              <GhostButton href="#process">{t("ctaSecondary")}</GhostButton>
             </Actions>
             <Trust>
-              <Stars aria-label="4.9 out of 5 stars">★★★★★</Stars>
+              <Stars aria-label={t("starsAriaLabel")}>★★★★★</Stars>
               <span>
-                <strong>4.9/5</strong> from 2,400+ pet parents
+                <strong>{t("ratingPrefix")}</strong> {t("ratingSuffix")}
               </span>
             </Trust>
             <Badges>
               <li>
-                <Dot /> Made by hand
+                <Dot /> {t("badgeHandmade")}
               </li>
               <li>
-                <BadgeHeart aria-hidden="true">❤</BadgeHeart> Loved by 50,000+
-                pets
+                <BadgeHeart aria-hidden="true">❤</BadgeHeart>{" "}
+                {t("badgeLoved")}
               </li>
             </Badges>
           </Copy>
