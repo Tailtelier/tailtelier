@@ -30,6 +30,10 @@ import { router, adminProcedure } from "../init";
 
 const orderIdInput = z.object({ id: z.string().min(1) });
 
+// Default page size for the admin order list when the client doesn't specify
+// one. Kept here so the server has a sensible bound even for an input-less call.
+const DEFAULT_PAGE_SIZE = 20;
+
 // A carrier tracking link. Restricted to http(s) so the value — which is
 // rendered as an href on the customer's order page — can't carry a javascript:
 // or other non-web scheme. Exported for unit testing, mirroring the
@@ -162,14 +166,43 @@ async function sendCancelledEmail(
 // Studio-only order management. Every procedure here runs behind
 // `adminProcedure`, which verifies the signed admin session cookie.
 export const adminRouter = router({
-  // Orders for the dashboard list, newest first, optionally filtered by status.
+  // A page of orders for the dashboard list, newest first, optionally filtered
+  // by status and/or a free-text search term. Paginated server-side so the list
+  // loads a bounded number of rows however many orders exist; returns the total
+  // match count alongside the page so the UI can render pagination controls.
   listOrders: adminProcedure
     .input(
-      z.object({ status: z.enum(ORDER_STATUSES).optional() }).optional()
+      z
+        .object({
+          status: z.enum(ORDER_STATUSES).optional(),
+          // Trimmed search term; empty after trimming is treated as no search.
+          search: z.string().trim().max(200).optional(),
+          // Zero-based page index and page size, both bounded so a crafted input
+          // can't request an unbounded result set.
+          page: z.number().int().min(0).optional(),
+          pageSize: z.number().int().min(1).max(100).optional(),
+        })
+        .optional()
     )
     .query(async ({ input }) => {
-      const rows = await listOrders(input?.status);
-      return { orders: rows.map(toAdminOrderDto) };
+      const page = input?.page ?? 0;
+      const pageSize = input?.pageSize ?? DEFAULT_PAGE_SIZE;
+      const search = input?.search || undefined;
+      const { orders, total } = await listOrders({
+        status: input?.status,
+        search,
+        limit: pageSize,
+        offset: page * pageSize,
+      });
+      return {
+        orders: orders.map(toAdminOrderDto),
+        total,
+        page,
+        pageSize,
+        // Total number of pages for the current filters, at least 1 so the UI
+        // always has a sensible upper bound even when there are no results.
+        pageCount: Math.max(1, Math.ceil(total / pageSize)),
+      };
     }),
 
   // A single order with its full conversation, for the detail page.
