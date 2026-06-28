@@ -11,10 +11,12 @@ import {
   BrandHeader,
   firstName,
   formatMoney,
+  formatOrderNumber,
 } from "@/lib/emails/order-confirmation";
 
 export type OrderCancelledProps = {
-  // Stripe session id or order UUID, shown as a human-facing order reference.
+  // The order's identifier, shown as a human-friendly order number (same
+  // formatting as the confirmation email).
   orderRef: string;
   customerName?: string | null;
   // Public URL to view the order (the /orders/[id] page). When omitted the
@@ -76,7 +78,10 @@ export function OrderCancelledEmail({
             your order has been cancelled.
           </Text>
           <Text style={meta}>
-            Order <span style={{ color: c.text, fontWeight: 600 }}>{orderRef}</span>
+            Order{" "}
+            <span style={{ color: c.text, fontWeight: 600 }}>
+              {formatOrderNumber(orderRef)}
+            </span>
           </Text>
 
           {refunded ? (

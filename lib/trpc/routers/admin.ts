@@ -24,6 +24,7 @@ import { env } from "@/lib/env";
 import { sendEmail, isEmailConfigured } from "@/lib/email";
 import { OrderConfirmationEmail } from "@/lib/emails/order-confirmation";
 import { OrderShippedEmail } from "@/lib/emails/order-shipped";
+import { OrderInProductionEmail } from "@/lib/emails/order-in-production";
 import { OrderCancelledEmail } from "@/lib/emails/order-cancelled";
 import { router, adminProcedure } from "../init";
 
@@ -107,6 +108,28 @@ async function sendShippedEmail(order: {
       customerName: order.shipping?.name ?? null,
       orderUrl: base ? `${base}/orders/${order.id}` : null,
       trackingUrl: order.trackingUrl,
+      logoUrl: base ? `${base}/logo.png` : null,
+    }),
+  });
+}
+
+// Notify the customer that their order is now in production. Best-effort, like
+// the shipped notification: non-throwing and a no-op when email isn't
+// configured, so it never breaks the status update that triggered it.
+async function sendInProductionEmail(order: {
+  id: string;
+  email: string | null;
+  shipping: { name?: string | null } | null;
+}) {
+  if (!order.email) return;
+  const base = env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+  await sendEmail({
+    to: order.email,
+    subject: "We're crafting your Tailtelier piece ✦",
+    react: OrderInProductionEmail({
+      orderRef: order.id,
+      customerName: order.shipping?.name ?? null,
+      orderUrl: base ? `${base}/orders/${order.id}` : null,
       logoUrl: base ? `${base}/logo.png` : null,
     }),
   });
@@ -198,7 +221,13 @@ export const adminRouter = router({
           message: "Order status changed — refresh and try again.",
         });
       }
-      if (shipping) await sendShippedEmail(updated);
+      // Fire the per-transition customer notification. Each is best-effort and
+      // never throws, so a failed send can't roll back the status change.
+      // Cancellation is intentionally not handled here — it flows through the
+      // dedicated `cancelOrder` mutation, which also issues the refund.
+      if (input.status === "shipped") await sendShippedEmail(updated);
+      else if (input.status === "in_production")
+        await sendInProductionEmail(updated);
       return { status: updated.status, trackingUrl: updated.trackingUrl };
     }),
 
