@@ -80,11 +80,15 @@ const menuOut = keyframes`
 `;
 
 // The dropdown panel: a white rounded card listing every locale as a small
-// flag + native name, with a check on the active one.
-const Menu = styled.ul`
+// flag + native name, with a check on the active one. Anchors to the trigger's
+// right edge by default (desktop bar, where the switcher sits at the right) or
+// to its left edge when `$align="left"` — used inside the mobile menu, where the
+// switcher sits at the left edge and a right-anchored panel would overflow off
+// the left side of the viewport.
+const Menu = styled.ul<{ $align: "left" | "right" }>`
   position: absolute;
   top: calc(100% + 4px);
-  right: 0;
+  ${(p) => (p.$align === "left" ? "left: 0;" : "right: 0;")}
   z-index: 100;
   list-style: none;
   min-width: 180px;
@@ -93,7 +97,7 @@ const Menu = styled.ul`
   border: 1px solid ${token.line};
   border-radius: 12px;
   box-shadow: ${token.shadow};
-  transform-origin: top right;
+  transform-origin: top ${(p) => p.$align};
   animation: ${menuIn} 0.15s ease-out;
 
   &[data-state="closed"] {
@@ -242,7 +246,13 @@ function shortCode(locale: Locale) {
  * next-intl returns locale-stripped), so it works on dynamic routes like
  * /shop/[slug] and /orders/[id] without needing the slug/id.
  */
-export function LocaleSwitcher({ className }: { className?: string }) {
+export function LocaleSwitcher({
+  className,
+  align = "right",
+}: {
+  className?: string;
+  align?: "left" | "right";
+}) {
   const t = useTranslations("LocaleSwitcher");
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -311,6 +321,7 @@ export function LocaleSwitcher({ className }: { className?: string }) {
           role="listbox"
           aria-label={t("label")}
           data-state={open ? "open" : "closed"}
+          $align={align}
         >
           {routing.locales.map((loc) => (
             <li key={loc}>
