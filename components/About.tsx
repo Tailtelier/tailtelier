@@ -145,7 +145,7 @@ const QuoteCard = styled.div`
 `;
 
 export function About() {
-  const t = useTranslations("About");
+  const t = useTranslations("about");
   return (
     <Section id="about">
       <Container>

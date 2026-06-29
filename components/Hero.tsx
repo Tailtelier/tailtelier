@@ -246,7 +246,7 @@ const BadgeHeart = styled.span`
 `;
 
 export function Hero() {
-  const t = useTranslations("Hero");
+  const t = useTranslations("hero");
   return (
     <Section>
       <Container>

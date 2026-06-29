@@ -3,7 +3,7 @@
 // FAQPage JSON-LD so the two never drift apart.
 //
 // `key` is the stable, locale-independent identifier shared with the message
-// catalogs (`Faq.items.<key>`); the <Faq> component renders translated q/a by
+// catalogs (`faq.items.<key>`); the <Faq> component renders translated q/a by
 // that key, while the English text here remains the source of truth (mirrored
 // in messages/en.json) and the default for the FAQ schema.
 export type FaqItem = {

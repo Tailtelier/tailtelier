@@ -91,7 +91,7 @@ const Eyebrow = styled.p`
 `;
 
 export function PreviewNotice() {
-  const t = useTranslations("PreviewNotice");
+  const t = useTranslations("previewNotice");
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 

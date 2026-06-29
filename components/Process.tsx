@@ -119,7 +119,7 @@ const StepNum = styled.span`
 `;
 
 export function Process() {
-  const t = useTranslations("Process");
+  const t = useTranslations("process");
   return (
     <Section id="process">
       <Container>

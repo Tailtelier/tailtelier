@@ -83,7 +83,7 @@ const Value = styled.div`
 `;
 
 export function ValueStrip() {
-  const t = useTranslations("ValueStrip");
+  const t = useTranslations("valueStrip");
   return (
     <Section>
       <Container>

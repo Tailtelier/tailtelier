@@ -14,7 +14,7 @@ import styled from "@emotion/styled";
  *
  * Pure CSS: native overflow scrolling plus CSS scroll-snap, so it needs no
  * JavaScript and degrades to an ordinary horizontal scroll where snap is
- * unsupported. Tokens/breakpoints mirror `ProductCard` so the two stay in
+ * unsupported. Tokens/breakpoints mirror `productCard` so the two stay in
  * step.
  */
 const tablet = "@media (max-width: 900px)";

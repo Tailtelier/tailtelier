@@ -19,7 +19,7 @@ export default async function Home({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const tFaq = await getTranslations("Faq");
+  const tFaq = await getTranslations("faq");
   const faqItems = FAQS.map((f) => ({
     q: tFaq(`items.${f.key}.q`),
     a: tFaq(`items.${f.key}.a`),

@@ -114,7 +114,7 @@ const LinkArrow = styled.span`
 
 /** A single keepsake card linking to its product detail page. */
 export function ProductCard({ product }: { product: Product }) {
-  const t = useTranslations("ProductCard");
+  const t = useTranslations("productCard");
   // Prefer the first product photo as the thumbnail, falling back to the
   // decorative icon if there are none or the image fails to load.
   const [imgFailed, setImgFailed] = useState(false);

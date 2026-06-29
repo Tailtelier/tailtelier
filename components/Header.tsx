@@ -44,7 +44,7 @@ const LOCALE_LAYOUT: Record<string, HeaderLayout> = {
 // the given locale's breakpoint.
 const collapseMq = (p: { $bp: number }) => `@media (max-width: ${p.$bp}px)`;
 
-// Nav targets paired with their translation key under `Header.nav`. Labels are
+// Nav targets paired with their translation key under `header.nav`. Labels are
 // resolved at render time so they follow the active locale.
 const NAV_LINKS = [
   { href: "/shop", key: "shop" },
@@ -235,7 +235,7 @@ const NavToggle = styled.button<{ $bp: number }>`
 `;
 
 export function Header() {
-  const t = useTranslations("Header");
+  const t = useTranslations("header");
   const locale = useLocale();
   const { collapseAt, maxw } = LOCALE_LAYOUT[locale] ?? DEFAULT_LAYOUT;
   const [open, setOpen] = useState(false);
