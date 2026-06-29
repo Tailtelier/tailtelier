@@ -34,7 +34,7 @@ export async function generateMetadata({
   const active: Locale = hasLocale(routing.locales, locale)
     ? locale
     : routing.defaultLocale;
-  const t = await getTranslations({ locale: active, namespace: "Metadata" });
+  const t = await getTranslations({ locale: active, namespace: "metadata" });
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -109,7 +109,7 @@ export default async function LocaleLayout({
   // Enables static rendering for this locale's pages.
   setRequestLocale(locale);
 
-  const t = await getTranslations("Announce");
+  const t = await getTranslations("announce");
 
   return (
     <html lang={locale} className={fontVariables}>

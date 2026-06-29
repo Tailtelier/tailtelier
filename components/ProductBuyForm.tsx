@@ -94,7 +94,7 @@ export function ProductBuyForm({
   price: number;
   metals: string[];
 }) {
-  const t = useTranslations("ProductBuyForm");
+  const t = useTranslations("productBuyForm");
   const { addItem } = useCart();
   const [metal, setMetal] = useState(metals[0]);
   const [file, setFile] = useState<File | null>(null);

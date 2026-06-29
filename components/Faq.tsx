@@ -110,7 +110,7 @@ const Accordion = styled.div`
 `;
 
 export function Faq() {
-  const t = useTranslations("Faq");
+  const t = useTranslations("faq");
   return (
     <Section id="faq">
       <Container>

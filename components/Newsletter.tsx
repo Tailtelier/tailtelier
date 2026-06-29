@@ -71,7 +71,7 @@ const SubmitButton = styled.button`
 `;
 
 export function Newsletter() {
-  const t = useTranslations("Newsletter");
+  const t = useTranslations("newsletter");
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
 

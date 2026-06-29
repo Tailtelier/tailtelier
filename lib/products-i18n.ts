@@ -4,7 +4,7 @@ import { routing } from "@/i18n/routing";
 
 // Locale-aware product resolution. The English copy in `lib/products.tsx` stays
 // authoritative (and is what the unit tests assert against); for other locales
-// we overlay translated display strings from the `Product.<slug>` namespace in
+// we overlay translated display strings from the `product.<slug>` namespace in
 // the message catalogs, keeping the non-translatable structure (slug, price,
 // image sources, icon) from the data file.
 //
@@ -31,7 +31,7 @@ function localize(product: Product, t: ProductTranslator): Product {
 
 export async function getLocalizedProducts(locale: string): Promise<Product[]> {
   if (locale === routing.defaultLocale) return products;
-  const t = await getTranslations({ locale, namespace: "Product" });
+  const t = await getTranslations({ locale, namespace: "product" });
   return products.map((p) => localize(p, t));
 }
 
@@ -42,6 +42,6 @@ export async function getLocalizedProduct(
   const product = getProduct(slug);
   if (!product) return undefined;
   if (locale === routing.defaultLocale) return product;
-  const t = await getTranslations({ locale, namespace: "Product" });
+  const t = await getTranslations({ locale, namespace: "product" });
   return localize(product, t);
 }

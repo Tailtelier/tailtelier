@@ -19,7 +19,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "Metadata" });
+  const t = await getTranslations({ locale, namespace: "metadata" });
   return {
     title: t("shop.title"),
     description: t("shop.description"),
@@ -47,8 +47,8 @@ export default async function ShopPage({
     <main>
       <JsonLd
         data={breadcrumbSchema([
-          { name: t("Common.home"), path: "/" },
-          { name: t("Common.shop"), path: "/shop" },
+          { name: t("common.home"), path: "/" },
+          { name: t("common.shop"), path: "/shop" },
         ])}
       />
       {products.map((product) => (
@@ -56,15 +56,15 @@ export default async function ShopPage({
       ))}
       <ShopHero>
         <div className="container">
-          <Breadcrumb aria-label={t("Shop.breadcrumbAriaLabel")}>
-            <Link href="/">{t("Common.home")}</Link>
+          <Breadcrumb aria-label={t("shop.breadcrumbAriaLabel")}>
+            <Link href="/">{t("common.home")}</Link>
             <span>/</span>
-            <span>{t("Common.shop")}</span>
+            <span>{t("common.shop")}</span>
           </Breadcrumb>
           <SectionHead $align="left">
-            <Eyebrow>{t("Shop.eyebrow")}</Eyebrow>
-            <h1>{t("Shop.title")}</h1>
-            <SectionSub>{t("Shop.subtitle")}</SectionSub>
+            <Eyebrow>{t("shop.eyebrow")}</Eyebrow>
+            <h1>{t("shop.title")}</h1>
+            <SectionSub>{t("shop.subtitle")}</SectionSub>
           </SectionHead>
         </div>
       </ShopHero>
