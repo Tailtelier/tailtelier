@@ -747,7 +747,7 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
         </Subtle>
         <Header style={{ marginTop: 12 }}>
           <div>
-            <PageTitle>Order #{order.id.slice(0, 8)}</PageTitle>
+            <PageTitle>Order {order.orderNumber}</PageTitle>
             <Subtle>
               Placed {formatDate(order.createdAt)}
               {order.email ? ` · ${order.email}` : ""}

@@ -42,14 +42,15 @@ export default async function SuccessPage({
       : null;
 
   // Link to the order page if the webhook has already recorded the order. If
-  // not (a brief race after payment), we simply omit the link.
-  let orderId: string | null = null;
+  // not (a brief race after payment), we simply omit the link. We link by the
+  // short order number — the same friendly reference shown in the email.
+  let orderRef: string | null = null;
   if (session_id && env.DATABASE_URL) {
     try {
       const order = await getOrderBySessionId(session_id);
-      orderId = order?.id ?? null;
+      orderRef = order?.orderNumber ?? null;
     } catch {
-      orderId = null;
+      orderRef = null;
     }
   }
 
@@ -68,14 +69,14 @@ export default async function SuccessPage({
             </SuccessDetail>
           )}
           <ActionRow>
-            {orderId && (
-              <ButtonLink href={`/orders/${orderId}`} variant="primary">
+            {orderRef && (
+              <ButtonLink href={`/orders/${orderRef}`} variant="primary">
                 {t("viewOrder")}
               </ButtonLink>
             )}
             <ButtonLink
               href="/shop"
-              variant={orderId ? "ghost" : "primary"}
+              variant={orderRef ? "ghost" : "primary"}
             >
               {t("backToShop")}
             </ButtonLink>

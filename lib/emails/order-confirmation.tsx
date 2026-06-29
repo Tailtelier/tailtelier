@@ -16,9 +16,10 @@ import {
 import type { OrderItem, ShippingDetails } from "@/lib/db/schema";
 
 export type OrderConfirmationProps = {
-  // The order's identifier, shown as a human-friendly order number. A persisted
-  // order's UUID is rendered as #<first-segment> (matching the on-site order
-  // page); a Stripe session id (the database-less path) is shown verbatim.
+  // The order's reference, shown verbatim. Persisted orders pass their short
+  // order number (e.g. "TT-7K3P9-QX4MN"); the database-less path passes a Stripe
+  // session id. (formatOrderNumber also still shortens a bare UUID for any
+  // legacy caller that passes one.)
   orderRef: string;
   customerName?: string | null;
   customerEmail?: string | null;

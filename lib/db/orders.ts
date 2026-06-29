@@ -3,6 +3,10 @@ import { and, count, desc, eq, ilike, inArray, isNull, or, sql } from "drizzle-o
 import { getDb } from "./index";
 import { orders, type NewOrder, type Order, type OrderItem } from "./schema";
 import { ORDER_STATUSES, canTransition } from "@/lib/orders/status";
+import {
+  generateOrderNumber,
+  normalizeOrderNumber,
+} from "@/lib/orders/order-number";
 import { readPhotoMetadata } from "@/lib/orders/photo-metadata";
 import { env } from "@/lib/env";
 import { sendEmail } from "@/lib/email";
@@ -53,6 +57,9 @@ export async function recordOrderFromSession(
     }).shipping_details;
 
   const order: NewOrder = {
+    // Mint the short, customer-facing reference up front so it's stored with the
+    // order and reused for the email and the order-page link below.
+    orderNumber: generateOrderNumber(),
     stripeSessionId: session.id,
     stripePaymentIntentId:
       typeof session.payment_intent === "string"
@@ -86,18 +93,18 @@ export async function recordOrderFromSession(
   // to decide whether this is the first time we've seen the session. With no
   // database there's nothing to dedupe against, so we treat it as new.
   let isNewOrder = true;
-  // The persisted order's UUID, used to build the customer-facing order page
-  // link and a short, human-friendly order number for the email. Null on the
-  // database-less path, where there's no order page to link to.
-  let orderId: string | null = null;
+  // The persisted order's short, customer-facing reference (e.g. "TT-7K3P9-…"),
+  // used both as the order number shown in the email and as the order-page link.
+  // Null on the database-less path, where there's no order page to link to.
+  let orderRef: string | null = null;
   if (env.DATABASE_URL) {
     const inserted = await getDb()
       .insert(orders)
       .values(order)
       .onConflictDoNothing({ target: orders.stripeSessionId })
-      .returning({ id: orders.id });
+      .returning({ id: orders.id, orderNumber: orders.orderNumber });
     isNewOrder = inserted.length > 0;
-    orderId = inserted[0]?.id ?? null;
+    orderRef = inserted[0]?.orderNumber ?? null;
     console.info(
       isNewOrder
         ? `[orders] Recorded order for session ${session.id}`
@@ -114,13 +121,13 @@ export async function recordOrderFromSession(
     // Link to the customer-facing order page (with its confirmation
     // conversation) when the order was persisted. Without a database there's no
     // order page, so the CTA is simply omitted.
-    const orderUrl = base && orderId ? `${base}/orders/${orderId}` : null;
+    const orderUrl = base && orderRef ? `${base}/orders/${orderRef}` : null;
 
     await sendEmail({
       to: order.email,
       subject: "Your Tailtelier order is confirmed ✦",
       react: OrderConfirmationEmail({
-        orderRef: orderId ?? session.id,
+        orderRef: orderRef ?? session.id,
         customerName: session.customer_details?.name ?? shipping?.name ?? null,
         customerEmail: order.email,
         placedAt: session.created,
@@ -145,6 +152,38 @@ export async function getOrderById(id: string): Promise<Order | null> {
     .where(eq(orders.id, id))
     .limit(1);
   return rows[0] ?? null;
+}
+
+// A UUID, the legacy customer-facing identifier. Older confirmation emails link
+// to /orders/<uuid>, so the order page still resolves those.
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Fetch a single order by its short, customer-facing reference (the order
+// number, e.g. "TT-7K3P9-QX4MN"). Returns null when not found.
+export async function getOrderByNumber(
+  orderNumber: string
+): Promise<Order | null> {
+  const rows = await getDb()
+    .select()
+    .from(orders)
+    .where(eq(orders.orderNumber, orderNumber))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+// Resolve the public order identifier a customer arrives with — either the short
+// order number (the current scheme) or a bare UUID (older email links) — to the
+// order. The order number doubles as the access token, so this is the only auth
+// the order page needs. Returns null when the input is neither form or no order
+// matches.
+export async function getOrderByPublicRef(ref: string): Promise<Order | null> {
+  const orderNumber = normalizeOrderNumber(ref);
+  if (orderNumber) return getOrderByNumber(orderNumber);
+  // Guard the UUID path: handing a non-UUID string to the uuid-typed column
+  // would raise a Postgres syntax error rather than simply not matching.
+  if (UUID_RE.test(ref.trim())) return getOrderById(ref.trim());
+  return null;
 }
 
 // Look up the order recorded for a given Stripe Checkout Session. Used by the
@@ -207,11 +246,15 @@ export async function listOrders(
   if (opts.status) filters.push(eq(orders.status, opts.status));
   if (opts.search) {
     const term = `%${opts.search}%`;
-    // Email is a plain text column; the id is a uuid, so cast it to text before
-    // matching so the short ref shown in the list (the id's leading characters)
-    // is searchable too.
+    // Match the customer email, the short order number shown throughout the UI,
+    // or the raw UUID (cast to text) for back-compat — all case-insensitive
+    // substring matches, so a partial of any of them resolves.
     filters.push(
-      or(ilike(orders.email, term), sql`${orders.id}::text ilike ${term}`)
+      or(
+        ilike(orders.email, term),
+        ilike(orders.orderNumber, term),
+        sql`${orders.id}::text ilike ${term}`
+      )
     );
   }
   const where = filters.length ? and(...filters) : undefined;

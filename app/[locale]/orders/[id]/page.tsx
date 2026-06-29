@@ -21,7 +21,7 @@ import {
   OrderSummary,
   OrderTotal,
 } from "@/components/ui/OrderDetailLayout";
-import { getOrderById } from "@/lib/db/orders";
+import { getOrderByPublicRef } from "@/lib/db/orders";
 import { getMessagesForOrder, toMessageDto } from "@/lib/db/messages";
 import { safeHttpUrl } from "@/lib/safe-url";
 import { Section } from "@/components/ui/Section";
@@ -43,10 +43,13 @@ export default async function OrderDetailPage({
   const { locale, id } = await params;
   setRequestLocale(locale);
   const t = await getTranslations();
-  const order = await getOrderById(id);
+  // `id` is the customer-facing reference (the short order number, or a legacy
+  // UUID from older email links). Resolve it to the order, then key everything
+  // else off the order's real UUID primary key.
+  const order = await getOrderByPublicRef(id);
   if (!order) notFound();
 
-  const messages = await getMessagesForOrder(id);
+  const messages = await getMessagesForOrder(order.id);
   const initialMessages: ConversationMessage[] = messages.map(toMessageDto);
 
   const total = formatMoney(order.amountTotal, order.currency);
@@ -70,7 +73,7 @@ export default async function OrderDetailPage({
 
           <OrderHeader>
             <div>
-              <Eyebrow>{t("Orders.orderNumber", { id: order.id.slice(0, 8) })}</Eyebrow>
+              <Eyebrow>{t("Orders.orderNumber", { id: order.orderNumber })}</Eyebrow>
               <h1>{t("Orders.yourOrder")}</h1>
               {placed && <OrderMeta>{t("Orders.placed", { date: placed })}</OrderMeta>}
             </div>

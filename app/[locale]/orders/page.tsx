@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import styled from "@emotion/styled";
+import { normalizeOrderNumber } from "@/lib/orders/order-number";
 
 /**
  * Design tokens, inlined so this page is fully self-contained and does not
@@ -30,13 +31,18 @@ const token = {
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// The order id is an unguessable UUID that doubles as the customer's access
-// token, so "managing" an order is just navigating to /orders/<id>. We accept
-// either a bare id or a pasted order URL/path and pull the UUID out of it.
-function extractOrderId(input: string): string | null {
+// The order reference doubles as the customer's unguessable access token, so
+// "managing" an order is just navigating to /orders/<ref>. We accept the short
+// order number (in any reasonable form — see normalizeOrderNumber) and, for
+// older confirmation emails, a bare UUID or a pasted order URL/path containing
+// one. Returns the canonical value to route to, or null if it's neither.
+function extractOrderRef(input: string): string | null {
   const trimmed = input.trim();
   if (!trimmed) return null;
-  // Last path-ish segment handles a pasted URL like .../orders/<uuid>.
+  // The current scheme: a short order number, however the customer typed it.
+  const orderNumber = normalizeOrderNumber(trimmed);
+  if (orderNumber) return orderNumber;
+  // Legacy: a bare UUID, or one pulled from a pasted .../orders/<uuid> URL.
   const candidate = trimmed.split(/[/\s?#]/).filter(Boolean).pop() ?? trimmed;
   return UUID_RE.test(candidate) ? candidate.toLowerCase() : null;
 }
@@ -49,13 +55,13 @@ export default function ManageOrderPage() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const id = extractOrderId(value);
-    if (!id) {
+    const ref = extractOrderRef(value);
+    if (!ref) {
       setError(t("Orders.invalidOrderId"));
       return;
     }
     setError(null);
-    router.push(`/orders/${id}`);
+    router.push(`/orders/${ref}`);
   }
 
   return (
