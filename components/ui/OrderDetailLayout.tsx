@@ -48,6 +48,7 @@ export const OrderMeta = styled.p`
   color: ${token.inkSoft};
   font-size: 0.92rem;
   margin-top: 6px;
+  margin-bottom: 20px;
 `;
 
 export const OrderGrid = styled.div`
