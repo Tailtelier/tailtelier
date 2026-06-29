@@ -160,7 +160,7 @@ const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Fetch a single order by its short, customer-facing reference (the order
-// number, e.g. "TT-7K3P9-QX4MN"). Returns null when not found.
+// number, e.g. "TT-7K3P9QM"). Returns null when not found.
 export async function getOrderByNumber(
   orderNumber: string
 ): Promise<Order | null> {

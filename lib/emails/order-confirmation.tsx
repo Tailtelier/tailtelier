@@ -17,7 +17,7 @@ import type { OrderItem, ShippingDetails } from "@/lib/db/schema";
 
 export type OrderConfirmationProps = {
   // The order's reference, shown verbatim. Persisted orders pass their short
-  // order number (e.g. "TT-7K3P9-QX4MN"); the database-less path passes a Stripe
+  // order number (e.g. "TT-7K3P9QM"); the database-less path passes a Stripe
   // session id. (formatOrderNumber also still shortens a bare UUID for any
   // legacy caller that passes one.)
   orderRef: string;

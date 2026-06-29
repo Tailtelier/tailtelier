@@ -6,15 +6,13 @@ import {
 } from "@/lib/orders/order-number";
 
 describe("generateOrderNumber", () => {
-  it("produces the canonical TT-XXXXX-XXXXX shape", () => {
-    expect(generateOrderNumber()).toMatch(
-      /^TT-[0-9A-HJKMNP-TV-Z]{5}-[0-9A-HJKMNP-TV-Z]{5}$/
-    );
+  it("produces the canonical TT-XXXXXXX shape", () => {
+    expect(generateOrderNumber()).toMatch(/^TT-[0-9A-HJKMNP-TV-Z]{7}$/);
   });
 
   it("never includes the ambiguous characters I, L, O, U", () => {
     for (let i = 0; i < 200; i++) {
-      const body = generateOrderNumber().replace(/^TT-/, "").replace(/-/g, "");
+      const body = generateOrderNumber().replace(/^TT-/, "");
       expect(body).not.toMatch(/[ILOU]/);
     }
   });
@@ -26,47 +24,48 @@ describe("generateOrderNumber", () => {
     }
   });
 
-  it("is overwhelmingly likely to be unique", () => {
+  it("is overwhelmingly likely to be unique across a batch", () => {
     const seen = new Set<string>();
     for (let i = 0; i < 1000; i++) seen.add(generateOrderNumber());
+    // 32-bit space; a 1000-draw collision is astronomically unlikely.
     expect(seen.size).toBe(1000);
   });
 });
 
 describe("normalizeOrderNumber", () => {
   it("accepts the canonical form", () => {
-    expect(normalizeOrderNumber("TT-7K3P9-QX4MN")).toBe("TT-7K3P9-QX4MN");
+    expect(normalizeOrderNumber("TT-7K3P9QM")).toBe("TT-7K3P9QM");
   });
 
   it("is case-insensitive", () => {
-    expect(normalizeOrderNumber("tt-7k3p9-qx4mn")).toBe("TT-7K3P9-QX4MN");
+    expect(normalizeOrderNumber("tt-7k3p9qm")).toBe("TT-7K3P9QM");
   });
 
   it("tolerates missing or extra hyphens and spaces", () => {
-    expect(normalizeOrderNumber("TT7K3P9QX4MN")).toBe("TT-7K3P9-QX4MN");
-    expect(normalizeOrderNumber(" TT 7K3P9 QX4MN ")).toBe("TT-7K3P9-QX4MN");
-    expect(normalizeOrderNumber("TT-7K3-P9QX-4MN")).toBe("TT-7K3P9-QX4MN");
+    expect(normalizeOrderNumber("TT7K3P9QM")).toBe("TT-7K3P9QM");
+    expect(normalizeOrderNumber(" TT 7K3 P9QM ")).toBe("TT-7K3P9QM");
+    expect(normalizeOrderNumber("TT-7K3-P9QM")).toBe("TT-7K3P9QM");
   });
 
   it("maps look-alike characters (O→0, I/L→1)", () => {
     // O, I and L aren't in the alphabet; they collapse onto 0 and 1.
-    expect(normalizeOrderNumber("TT-OIL00-00000")).toBe("TT-01100-00000");
+    expect(normalizeOrderNumber("TT-OIL0000")).toBe("TT-0110000");
   });
 
   it("extracts the reference from a pasted order URL", () => {
     expect(
-      normalizeOrderNumber("https://tailtelier.com/orders/TT-7K3P9-QX4MN")
-    ).toBe("TT-7K3P9-QX4MN");
+      normalizeOrderNumber("https://tailtelier.com/orders/TT-7K3P9QM")
+    ).toBe("TT-7K3P9QM");
   });
 
   it("rejects input of the wrong length", () => {
     expect(normalizeOrderNumber("TT-7K3P9")).toBeNull();
-    expect(normalizeOrderNumber("TT-7K3P9-QX4MN-EXTRA")).toBeNull();
+    expect(normalizeOrderNumber("TT-7K3P9QMEXTRA")).toBeNull();
   });
 
   it("rejects input without the TT prefix", () => {
-    expect(normalizeOrderNumber("XY-7K3P9-QX4MN")).toBeNull();
-    expect(normalizeOrderNumber("7K3P9QX4MN")).toBeNull();
+    expect(normalizeOrderNumber("XY-7K3P9QM")).toBeNull();
+    expect(normalizeOrderNumber("7K3P9QM")).toBeNull();
   });
 
   it("rejects a UUID and empty input", () => {

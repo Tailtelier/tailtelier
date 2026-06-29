@@ -39,7 +39,7 @@ export type ShippingDetails = {
 
 export const orders = pgTable("orders", {
   id: uuid("id").primaryKey().defaultRandom(),
-  // A short, human-friendly order reference (e.g. "TT-7K3P9-QX4MN"), generated
+  // A short, human-friendly order reference (e.g. "TT-7K3P9QM"), generated
   // at insert time by lib/orders/order-number.ts. Unlike the UUID id it's easy
   // to read off an email or type into the order-lookup form, and it carries
   // enough entropy to serve as the customer's (login-less) access key. Unique so

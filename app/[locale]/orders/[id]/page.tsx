@@ -1,6 +1,7 @@
-import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { OrderAccessForm } from "@/components/OrderAccessForm";
 import {
   OrderConversation,
   type ConversationMessage,
@@ -23,6 +24,11 @@ import {
 } from "@/components/ui/OrderDetailLayout";
 import { getOrderByPublicRef } from "@/lib/db/orders";
 import { getMessagesForOrder, toMessageDto } from "@/lib/db/messages";
+import {
+  ORDER_COOKIE,
+  orderAccessSecret,
+  verifyOrderAccess,
+} from "@/lib/orders/access";
 import { safeHttpUrl } from "@/lib/safe-url";
 import { Section } from "@/components/ui/Section";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
@@ -47,7 +53,43 @@ export default async function OrderDetailPage({
   // UUID from older email links). Resolve it to the order, then key everything
   // else off the order's real UUID primary key.
   const order = await getOrderByPublicRef(id);
-  if (!order) notFound();
+
+  // Viewing an order requires proof of the email it was placed with: a signed
+  // access cookie scoped to this order (set once the customer enters a matching
+  // email — see lib/orders/access.ts and the lookup action). Without it, show the
+  // email gate instead of the order. The same gate renders whether the order is
+  // missing or just unauthorized, so the reference space can't be probed for
+  // which orders exist.
+  const secret = orderAccessSecret();
+  const token = (await cookies()).get(ORDER_COOKIE)?.value;
+  const authorized =
+    !!order &&
+    !!secret &&
+    (await verifyOrderAccess(token, order.id, secret, Date.now()));
+
+  if (!order || !authorized) {
+    return (
+      <main>
+        <Section>
+          <OrderPage>
+            <Breadcrumb aria-label={t("orders.breadcrumbAriaLabel")}>
+              <Link href="/shop">{t("common.shop")}</Link>
+              <span>/</span>
+              <span>{t("orders.breadcrumbManage")}</span>
+            </Breadcrumb>
+            <OrderHeader>
+              <div>
+                <Eyebrow>{t("orders.manageEyebrow")}</Eyebrow>
+                <h1>{t("orders.gateTitle")}</h1>
+                <OrderMeta>{t("orders.gateLead")}</OrderMeta>
+              </div>
+            </OrderHeader>
+            <OrderAccessForm lockedRef={id} />
+          </OrderPage>
+        </Section>
+      </main>
+    );
+  }
 
   const messages = await getMessagesForOrder(order.id);
   const initialMessages: ConversationMessage[] = messages.map(toMessageDto);
