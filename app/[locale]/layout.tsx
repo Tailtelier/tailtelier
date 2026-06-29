@@ -10,6 +10,7 @@ import { Reveal } from "@/components/Reveal";
 import { CartProvider } from "@/components/context/CartContext";
 import { EmotionRegistry } from "@/components/context/EmotionRegistry";
 import { Announce } from "@/components/ui/Announce";
+import { PreviewNotice } from "@/components/PreviewNotice";
 import { JsonLd } from "@/components/JsonLd";
 import { OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
 import { organizationSchema, websiteSchema } from "@/lib/structured-data";
@@ -125,6 +126,7 @@ export default async function LocaleLayout({
               {children}
               <Footer />
               <Reveal />
+              <PreviewNotice />
             </CartProvider>
           </NextIntlClientProvider>
         </EmotionRegistry>

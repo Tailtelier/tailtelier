@@ -34,6 +34,13 @@
   "Announce": {
     "banner": "✦ 每一件紀念品都享免費雕刻與全球免運 ✦"
   },
+  "PreviewNotice": {
+    "eyebrow": "搶先預覽",
+    "title": "我們還沒正式開張",
+    "body": "Tailtelier 仍在最後調整中，目前尚未接受實際訂單。歡迎隨意逛逛——結帳僅供預覽，不會扣款或出貨。",
+    "dismiss": "了解，我先看看",
+    "close": "關閉提示"
+  },
   "Header": {
     "homeAriaLabel": "Tailtelier 首頁",
     "cartAriaLabel": "{count, plural, other {購物車，# 件商品}}",

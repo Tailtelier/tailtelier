@@ -34,6 +34,13 @@
   "Announce": {
     "banner": "✦ Grabado gratis y envío a todo el mundo en cada recuerdo ✦"
   },
+  "PreviewNotice": {
+    "eyebrow": "Vista previa",
+    "title": "Todavía no estamos abiertos",
+    "body": "Tailtelier aún se está puliendo y todavía no acepta pedidos reales. Mira con calma: el pago es solo de muestra, así que no se cobrará ni se enviará nada.",
+    "dismiss": "Entendido, quiero echar un vistazo",
+    "close": "Cerrar aviso"
+  },
   "Header": {
     "homeAriaLabel": "Inicio de Tailtelier",
     "cartAriaLabel": "{count, plural, one {Carrito, # artículo} other {Carrito, # artículos}}",
