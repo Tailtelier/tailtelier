@@ -38,7 +38,6 @@
     "homeAriaLabel": "Tailtelier home",
     "cartAriaLabel": "{count, plural, one {Cart, # item} other {Cart, # items}}",
     "toggleMenu": "Toggle menu",
-    "cta": "Create Yours",
     "nav": {
       "shop": "Shop",
       "howItWorks": "How It Works",
