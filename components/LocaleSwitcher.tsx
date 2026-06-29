@@ -24,26 +24,29 @@ const Root = styled.div`
   display: inline-flex;
 `;
 
-// Compact trigger: a circular flag + the uppercased language code (EN / ES /
-// ZH) with a small chevron, mirroring the storefront language picker pattern.
+// Compact ghost trigger: a small rounded-rectangle flag + the uppercased
+// language code (EN / ES / ZH), muted by default and darkening on hover. No
+// chevron — the flag itself signals it's a language picker.
 const Trigger = styled.button`
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   padding: 6px 8px;
   background: none;
   border: 0;
-  border-radius: 999px;
+  border-radius: 8px;
   cursor: pointer;
   font-family: ${token.sans};
-  font-size: 0.9rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: ${token.inkSoft};
-  transition: color 0.15s ease;
+  transition: color 0.15s ease, background 0.15s ease;
 
   &:hover {
     color: ${token.ink};
+    background: ${token.hover};
   }
 
   &:disabled {
@@ -51,22 +54,13 @@ const Trigger = styled.button`
   }
 `;
 
-const Chevron = styled.svg`
-  width: 12px;
-  height: 12px;
-  transition: transform 0.2s ease;
-
-  &[data-open="true"] {
-    transform: rotate(180deg);
-  }
-`;
-
-// Entrance animation for the panel: a quick fade + lift-and-scale from the
-// top-left, so it reads as growing out of the trigger.
+// Open/close transitions for the panel, mirroring the shadcn/Radix dropdown:
+// fade + zoom from 95% + an 8px slide down from the top, played in reverse on
+// close. The panel is right-aligned, so it grows from its top-right corner.
 const menuIn = keyframes`
   from {
     opacity: 0;
-    transform: translateY(-6px) scale(0.96);
+    transform: translateY(-8px) scale(0.95);
   }
   to {
     opacity: 1;
@@ -74,35 +68,37 @@ const menuIn = keyframes`
   }
 `;
 
-// Each row settles in slightly after the panel, with a small per-row stagger
-// applied inline so the list cascades into view.
-const optionIn = keyframes`
+const menuOut = keyframes`
   from {
-    opacity: 0;
-    transform: translateY(4px);
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
   to {
-    opacity: 1;
-    transform: translateY(0);
+    opacity: 0;
+    transform: translateY(-8px) scale(0.95);
   }
 `;
 
-// The dropdown panel: a white rounded card listing every locale as a circular
+// The dropdown panel: a white rounded card listing every locale as a small
 // flag + native name, with a check on the active one.
 const Menu = styled.ul`
   position: absolute;
-  top: calc(100% + 10px);
-  left: 0;
+  top: calc(100% + 4px);
+  right: 0;
   z-index: 100;
   list-style: none;
-  min-width: 210px;
-  padding: 8px;
+  min-width: 180px;
+  padding: 6px;
   background: ${token.card};
   border: 1px solid ${token.line};
-  border-radius: 16px;
+  border-radius: 12px;
   box-shadow: ${token.shadow};
-  transform-origin: top left;
-  animation: ${menuIn} 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: top right;
+  animation: ${menuIn} 0.15s ease-out;
+
+  &[data-state="closed"] {
+    animation: ${menuOut} 0.15s ease-in forwards;
+  }
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
@@ -112,50 +108,54 @@ const Menu = styled.ul`
 const Option = styled.button`
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
   width: 100%;
-  padding: 10px 12px;
+  padding: 9px 10px;
   background: none;
   border: 0;
-  border-radius: 10px;
+  border-radius: 8px;
   cursor: pointer;
   text-align: left;
   font-family: ${token.serif};
-  font-size: 1.05rem;
+  font-size: 1rem;
   color: ${token.ink};
   transition: background 0.15s ease;
-  animation: ${optionIn} 0.22s ease both;
 
   &:hover {
     background: ${token.hover};
   }
+`;
 
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
+const OptLabel = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
 `;
 
 const OptName = styled.span`
-  flex: 1;
+  &[data-active="true"] {
+    font-weight: 600;
+  }
 `;
 
 const Check = styled.svg`
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   color: ${token.ink};
   flex-shrink: 0;
 `;
 
-// Circular flag — the rectangular flag SVG is cropped to a circle via a round,
-// overflow-hidden container; the SVG uses `slice` so it covers the circle.
-const FlagCircle = styled.span`
+// Small rounded-rectangle flag — the flag SVG fills a ~20×14 rounded box with a
+// hairline border and a soft shadow, matching the storefront language picker.
+const FlagBadge = styled.span`
   display: inline-block;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 14px;
   flex-shrink: 0;
-  border-radius: 50%;
+  border-radius: 3px;
   overflow: hidden;
-  box-shadow: inset 0 0 0 1px rgba(43, 38, 32, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(43, 38, 32, 0.12), 0 1px 2px rgba(43, 38, 32, 0.15);
 
   svg {
     display: block;
@@ -222,12 +222,12 @@ const FLAGS: Record<Locale, () => React.ReactElement> = {
   "zh-TW": TwFlag,
 };
 
-function CircleFlag({ locale }: { locale: Locale }) {
-  const Flag = FLAGS[locale];
+function Flag({ locale }: { locale: Locale }) {
+  const FlagSvg = FLAGS[locale];
   return (
-    <FlagCircle>
-      <Flag />
-    </FlagCircle>
+    <FlagBadge>
+      <FlagSvg />
+    </FlagBadge>
   );
 }
 
@@ -248,8 +248,22 @@ export function LocaleSwitcher({ className }: { className?: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  // `mounted` keeps the panel in the DOM through its close animation so the
+  // exit transition (fade + zoom out) can play before it unmounts.
+  const [mounted, setMounted] = useState(false);
   const [isPending, startTransition] = useTransition();
   const rootRef = useRef<HTMLDivElement>(null);
+
+  // Mount on open; on close, keep mounted briefly so the exit animation runs,
+  // then unmount. The timeout also covers reduced-motion (no animationend).
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      return;
+    }
+    const id = setTimeout(() => setMounted(false), 160);
+    return () => clearTimeout(id);
+  }, [open]);
 
   // Close the menu on outside click or Escape.
   useEffect(() => {
@@ -288,33 +302,28 @@ export function LocaleSwitcher({ className }: { className?: string }) {
         disabled={isPending}
         onClick={() => setOpen((v) => !v)}
       >
-        <CircleFlag locale={locale} />
+        <Flag locale={locale} />
         <span>{shortCode(locale)}</span>
-        <Chevron
-          data-open={open}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          aria-hidden="true"
-        >
-          <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-        </Chevron>
       </Trigger>
 
-      {open && (
-        <Menu role="listbox" aria-label={t("label")}>
-          {routing.locales.map((loc, i) => (
+      {mounted && (
+        <Menu
+          role="listbox"
+          aria-label={t("label")}
+          data-state={open ? "open" : "closed"}
+        >
+          {routing.locales.map((loc) => (
             <li key={loc}>
               <Option
                 type="button"
                 role="option"
                 aria-selected={loc === locale}
                 onClick={() => select(loc)}
-                style={{ animationDelay: `${0.04 + i * 0.04}s` }}
               >
-                <CircleFlag locale={loc} />
-                <OptName>{t(loc)}</OptName>
+                <OptLabel>
+                  <Flag locale={loc} />
+                  <OptName data-active={loc === locale}>{t(loc)}</OptName>
+                </OptLabel>
                 {loc === locale && (
                   <Check
                     viewBox="0 0 24 24"
