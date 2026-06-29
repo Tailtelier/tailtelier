@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import styled from "@emotion/styled";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
 import { Logo } from "./Logo";
@@ -12,24 +12,37 @@ import { useCart } from "@/components/hooks/useCart";
 
 /**
  * Design tokens, inlined so this component is fully self-contained and does
- * not depend on the `:root` custom properties declared in globals.css. The
- * font stacks reference the next/font CSS variables, which are set on the
- * <html> element by app/layout.tsx (not by global CSS).
+ * not depend on the `:root` custom properties declared in globals.css.
  */
 const token = {
   bgSoft: "#fffdf9",
   ink: "#2b2620",
   inkSoft: "#6b6256",
   line: "#e6ddcf",
-  maxw: "1140px",
 };
 
-// Collapse to the hamburger menu before the full nav (logo + 6 links +
-// language switcher + cart) runs out of horizontal room and overflows
-// the header. The flag switcher widened the bar, so the desktop layout now
-// stops fitting a touch higher; anything narrower — phones through tablets/md —
-// gets the compact menu (which holds the switcher inside it) instead.
-const mobile = "@media (max-width: 1024px)";
+// The full desktop bar (logo + 6 links + language switcher + cart) collapses to
+// the hamburger menu before it runs out of horizontal room; anything narrower
+// gets the compact menu (which holds the switcher inside it).
+//
+// How early the bar collapses depends on the locale: Spanish labels ("Cómo
+// funciona", "Preguntas frecuentes", "Gestionar pedido") are far longer than
+// English or Chinese, so the inline nav (~1094px) still fits the standard
+// 1140px bar but runs out of room sooner — it would overflow between the
+// default 1024px breakpoint and ~1094px. Spanish therefore collapses to the
+// hamburger a touch earlier; the short locales keep the tight default. Keep
+// `collapseAt` >= the locale's measured nav content width and `maxw` >= it too.
+type HeaderLayout = { collapseAt: number; maxw: number };
+
+const DEFAULT_LAYOUT: HeaderLayout = { collapseAt: 1024, maxw: 1140 };
+
+const LOCALE_LAYOUT: Record<string, HeaderLayout> = {
+  es: { collapseAt: 1120, maxw: 1140 },
+};
+
+// Media query (as an Emotion interpolation) for the collapsed/mobile layout at
+// the given locale's breakpoint.
+const collapseMq = (p: { $bp: number }) => `@media (max-width: ${p.$bp}px)`;
 
 // Nav targets paired with their translation key under `Header.nav`. Labels are
 // resolved at render time so they follow the active locale.
@@ -42,7 +55,7 @@ const NAV_LINKS = [
   { href: "/orders", key: "manageOrder" },
 ] as const;
 
-const HeaderRoot = styled.header`
+const HeaderRoot = styled.header<{ $bp: number }>`
   position: sticky;
   top: 0;
   z-index: 50;
@@ -50,14 +63,14 @@ const HeaderRoot = styled.header`
   backdrop-filter: blur(12px);
   border-bottom: 1px solid ${token.line};
 
-  ${mobile} {
+  ${collapseMq} {
     position: relative;
   }
 `;
 
-const Nav = styled.nav`
+const Nav = styled.nav<{ $bp: number; $maxw: number }>`
   width: 100%;
-  max-width: ${token.maxw};
+  max-width: ${(p) => p.$maxw}px;
   margin: 0 auto;
   padding: 0 24px;
   display: flex;
@@ -70,7 +83,7 @@ const Nav = styled.nav`
    * flow items (toggle + cart) sit at the edges via space-between, while the
    * logo is absolutely centered, so it stays put regardless of their widths.
    */
-  ${mobile} {
+  ${collapseMq} {
     position: relative;
     justify-content: space-between;
     gap: 0;
@@ -78,13 +91,13 @@ const Nav = styled.nav`
   }
 `;
 
-const Brand = styled(Link)`
+const Brand = styled(Link)<{ $bp: number }>`
   display: inline-flex;
   align-items: center;
   gap: 9px;
   color: ${token.ink};
 
-  ${mobile} {
+  ${collapseMq} {
     position: absolute;
     left: 50%;
     top: 50%;
@@ -98,7 +111,7 @@ const Brand = styled(Link)`
   }
 `;
 
-const NavLinks = styled.ul`
+const NavLinks = styled.ul<{ $bp: number }>`
   list-style: none;
   display: flex;
   gap: 22px;
@@ -116,7 +129,7 @@ const NavLinks = styled.ul`
     color: ${token.ink};
   }
 
-  ${mobile} {
+  ${collapseMq} {
     display: none;
 
     &[data-open="true"] {
@@ -179,24 +192,24 @@ const CartBadge = styled.span`
   justify-content: center;
 `;
 
-// The language picker shows in the desktop bar (left of the CTA) and, on
+// The language picker shows in the desktop bar (left of the cart) and, on
 // mobile, inside the collapsed menu instead.
-const DesktopSwitcher = styled.div`
-  ${mobile} {
+const DesktopSwitcher = styled.div<{ $bp: number }>`
+  ${collapseMq} {
     display: none;
   }
 `;
 
-const MobileSwitcher = styled.li`
+const MobileSwitcher = styled.li<{ $bp: number }>`
   display: none;
 
-  ${mobile} {
+  ${collapseMq} {
     display: block;
     margin-top: 4px;
   }
 `;
 
-const NavToggle = styled.button`
+const NavToggle = styled.button<{ $bp: number }>`
   display: none;
   flex-direction: column;
   gap: 5px;
@@ -214,7 +227,7 @@ const NavToggle = styled.button`
     transition: 0.25s;
   }
 
-  ${mobile} {
+  ${collapseMq} {
     display: flex;
     order: -1;
     margin-left: 0;
@@ -223,16 +236,18 @@ const NavToggle = styled.button`
 
 export function Header() {
   const t = useTranslations("Header");
+  const locale = useLocale();
+  const { collapseAt, maxw } = LOCALE_LAYOUT[locale] ?? DEFAULT_LAYOUT;
   const [open, setOpen] = useState(false);
   const { count, drawerOpen, openDrawer, closeDrawer } = useCart();
 
   return (
-    <HeaderRoot id="top">
-      <Nav>
-        <Brand href="/" aria-label={t("homeAriaLabel")}>
+    <HeaderRoot id="top" $bp={collapseAt}>
+      <Nav $bp={collapseAt} $maxw={maxw}>
+        <Brand href="/" aria-label={t("homeAriaLabel")} $bp={collapseAt}>
           <Logo height={44} />
         </Brand>
-        <NavLinks data-open={open}>
+        <NavLinks data-open={open} $bp={collapseAt}>
           {NAV_LINKS.map((link) => (
             <li key={link.href}>
               <Link href={link.href} onClick={() => setOpen(false)}>
@@ -240,11 +255,11 @@ export function Header() {
               </Link>
             </li>
           ))}
-          <MobileSwitcher>
+          <MobileSwitcher $bp={collapseAt}>
             <LocaleSwitcher />
           </MobileSwitcher>
         </NavLinks>
-        <DesktopSwitcher>
+        <DesktopSwitcher $bp={collapseAt}>
           <LocaleSwitcher />
         </DesktopSwitcher>
         <CartButton
@@ -274,6 +289,7 @@ export function Header() {
           aria-label={t("toggleMenu")}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
+          $bp={collapseAt}
         >
           <span />
           <span />
