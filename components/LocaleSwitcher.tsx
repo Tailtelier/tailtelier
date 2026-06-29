@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import { keyframes } from "@emotion/react";
 import styled from "@emotion/styled";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
@@ -60,6 +61,32 @@ const Chevron = styled.svg`
   }
 `;
 
+// Entrance animation for the panel: a quick fade + lift-and-scale from the
+// top-left, so it reads as growing out of the trigger.
+const menuIn = keyframes`
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+`;
+
+// Each row settles in slightly after the panel, with a small per-row stagger
+// applied inline so the list cascades into view.
+const optionIn = keyframes`
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+`;
+
 // The dropdown panel: a white rounded card listing every locale as a circular
 // flag + native name, with a check on the active one.
 const Menu = styled.ul`
@@ -74,6 +101,12 @@ const Menu = styled.ul`
   border: 1px solid ${token.line};
   border-radius: 16px;
   box-shadow: ${token.shadow};
+  transform-origin: top left;
+  animation: ${menuIn} 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 `;
 
 const Option = styled.button`
@@ -91,9 +124,14 @@ const Option = styled.button`
   font-size: 1.05rem;
   color: ${token.ink};
   transition: background 0.15s ease;
+  animation: ${optionIn} 0.22s ease both;
 
   &:hover {
     background: ${token.hover};
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
   }
 `;
 
@@ -266,13 +304,14 @@ export function LocaleSwitcher({ className }: { className?: string }) {
 
       {open && (
         <Menu role="listbox" aria-label={t("label")}>
-          {routing.locales.map((loc) => (
+          {routing.locales.map((loc, i) => (
             <li key={loc}>
               <Option
                 type="button"
                 role="option"
                 aria-selected={loc === locale}
                 onClick={() => select(loc)}
+                style={{ animationDelay: `${0.04 + i * 0.04}s` }}
               >
                 <CircleFlag locale={loc} />
                 <OptName>{t(loc)}</OptName>
