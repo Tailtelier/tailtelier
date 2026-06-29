@@ -12,9 +12,10 @@ import { Button } from "@/components/ui/Button";
  * goes live. It is intentionally not wired to any service — it just informs
  * visitors the storefront isn't taking real orders yet and lets them close it.
  *
- * The dismissal is remembered in localStorage so it only appears once per
- * browser. Bump STORAGE_KEY to re-show it (e.g. after a meaningful change), or
- * delete this component and its <PreviewNotice /> mount when the site launches.
+ * The dismissal is remembered in sessionStorage, so it appears once per
+ * browsing session — closing it hides it for the rest of the session, but a
+ * new session (new tab/window, or after the browser is closed) shows it again.
+ * Delete this component and its <PreviewNotice /> mount when the site launches.
  *
  * Rendered through a portal into <body> so the fixed backdrop is positioned
  * against the viewport rather than any transformed ancestor (see CartDrawer).
@@ -94,15 +95,15 @@ export function PreviewNotice() {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
-  // Decide visibility on the client only — reading localStorage during render
+  // Decide visibility on the client only — reading sessionStorage during render
   // would mismatch the server-rendered markup. Defaulting to closed means no
-  // flash for visitors who have already dismissed it.
+  // flash for visitors who have already dismissed it this session.
   useEffect(() => {
     setMounted(true);
     try {
-      if (window.localStorage.getItem(STORAGE_KEY) !== "1") setOpen(true);
+      if (window.sessionStorage.getItem(STORAGE_KEY) !== "1") setOpen(true);
     } catch {
-      // localStorage can throw (private mode, blocked cookies) — show anyway.
+      // sessionStorage can throw (private mode, blocked cookies) — show anyway.
       setOpen(true);
     }
   }, []);
@@ -125,9 +126,9 @@ export function PreviewNotice() {
 
   function close() {
     try {
-      window.localStorage.setItem(STORAGE_KEY, "1");
+      window.sessionStorage.setItem(STORAGE_KEY, "1");
     } catch {
-      // Ignore — worst case the notice reappears on the next visit.
+      // Ignore — worst case the notice reappears on the next navigation.
     }
     setOpen(false);
   }
