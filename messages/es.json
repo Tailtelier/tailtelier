@@ -38,7 +38,6 @@
     "homeAriaLabel": "Inicio de Tailtelier",
     "cartAriaLabel": "{count, plural, one {Carrito, # artículo} other {Carrito, # artículos}}",
     "toggleMenu": "Abrir o cerrar el menú",
-    "cta": "Crea el tuyo",
     "nav": {
       "shop": "Tienda",
       "howItWorks": "Cómo funciona",

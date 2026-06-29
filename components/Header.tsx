@@ -21,14 +21,11 @@ const token = {
   ink: "#2b2620",
   inkSoft: "#6b6256",
   line: "#e6ddcf",
-  shadowSm: "0 8px 24px -16px rgba(43, 38, 32, 0.4)",
   maxw: "1140px",
-  serif: "var(--font-fraunces), Georgia, serif",
-  sans: "var(--font-inter), system-ui, sans-serif",
 };
 
 // Collapse to the hamburger menu before the full nav (logo + 6 links +
-// language switcher + CTA + cart) runs out of horizontal room and overflows
+// language switcher + cart) runs out of horizontal room and overflows
 // the header. The flag switcher widened the bar, so the desktop layout now
 // stops fitting a touch higher; anything narrower — phones through tablets/md —
 // gets the compact menu (which holds the switcher inside it) instead.
@@ -134,34 +131,6 @@ const NavLinks = styled.ul`
       padding: 18px 24px;
       gap: 18px;
     }
-  }
-`;
-
-const Cta = styled(Link)`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: ${token.sans};
-  font-weight: 600;
-  font-size: 0.95rem;
-  padding: 13px 26px;
-  border-radius: 999px;
-  cursor: pointer;
-  border: 1px solid transparent;
-  background: ${token.ink};
-  color: ${token.bgSoft};
-  white-space: nowrap;
-  margin-left: 4px;
-  transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
-
-  &:hover {
-    transform: translateY(-2px);
-    background: #1d1914;
-    box-shadow: ${token.shadowSm};
-  }
-
-  ${mobile} {
-    display: none;
   }
 `;
 
@@ -278,7 +247,6 @@ export function Header() {
         <DesktopSwitcher>
           <LocaleSwitcher />
         </DesktopSwitcher>
-        <Cta href="/shop">{t("cta")}</Cta>
         <CartButton
           type="button"
           onClick={openDrawer}
