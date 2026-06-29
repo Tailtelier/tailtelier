@@ -256,7 +256,7 @@ export function Header() {
             </li>
           ))}
           <MobileSwitcher $bp={collapseAt}>
-            <LocaleSwitcher />
+            <LocaleSwitcher align="left" />
           </MobileSwitcher>
         </NavLinks>
         <DesktopSwitcher $bp={collapseAt}>
