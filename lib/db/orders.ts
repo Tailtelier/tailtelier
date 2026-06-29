@@ -1,5 +1,5 @@
 import type Stripe from "stripe";
-import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, count, desc, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
 import { getDb } from "./index";
 import { orders, type NewOrder, type Order, type OrderItem } from "./schema";
 import { ORDER_STATUSES, canTransition } from "@/lib/orders/status";
@@ -173,14 +173,64 @@ export async function confirmOrder(id: string): Promise<Order | null> {
   return rows[0] ?? null;
 }
 
-// All orders for the studio admin list, newest first. Optionally filtered to a
-// single status.
-export async function listOrders(status?: string): Promise<Order[]> {
+// Options for the paginated, searchable admin order list.
+export type ListOrdersOptions = {
+  // Restrict to a single lifecycle status.
+  status?: string;
+  // Free-text search across the customer email and the order id. Matched
+  // case-insensitively as a substring, so a partial email or the short order
+  // ref shown in the UI both resolve.
+  search?: string;
+  // Page size. When omitted, all matching rows are returned (unpaginated).
+  limit?: number;
+  // Row offset for pagination. Ignored unless `limit` is set.
+  offset?: number;
+};
+
+// A page of orders plus the total number of rows matching the same filters
+// (ignoring limit/offset), so the admin UI can render pagination controls.
+export type ListOrdersResult = {
+  orders: Order[];
+  total: number;
+};
+
+// Orders for the studio admin list, newest first. Filtered by status and/or a
+// free-text search term, and paginated when a `limit` is supplied. Returns the
+// page of rows together with the total match count so the caller can compute
+// how many pages exist without a second round-trip from the UI.
+export async function listOrders(
+  opts: ListOrdersOptions = {}
+): Promise<ListOrdersResult> {
   const db = getDb();
-  const base = db.select().from(orders).orderBy(desc(orders.createdAt));
-  return status
-    ? base.where(eq(orders.status, status))
-    : base;
+
+  const filters = [];
+  if (opts.status) filters.push(eq(orders.status, opts.status));
+  if (opts.search) {
+    const term = `%${opts.search}%`;
+    // Email is a plain text column; the id is a uuid, so cast it to text before
+    // matching so the short ref shown in the list (the id's leading characters)
+    // is searchable too.
+    filters.push(
+      or(ilike(orders.email, term), sql`${orders.id}::text ilike ${term}`)
+    );
+  }
+  const where = filters.length ? and(...filters) : undefined;
+
+  const page = db
+    .select()
+    .from(orders)
+    .where(where)
+    .orderBy(desc(orders.createdAt))
+    .$dynamic();
+  if (opts.limit != null) page.limit(opts.limit).offset(opts.offset ?? 0);
+
+  // Run the page query and the count in parallel — both share the same WHERE.
+  const [rows, totals] = await Promise.all([
+    page,
+    db.select({ value: count() }).from(orders).where(where),
+  ]);
+
+  return { orders: rows, total: totals[0]?.value ?? 0 };
 }
 
 // Apply an admin-driven status change. Guarded twice: the caller validates the

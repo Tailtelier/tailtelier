@@ -1,8 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import styled from "@emotion/styled";
+import {
+  createColumnHelper,
+  flexRender,
+  getCoreRowModel,
+  useReactTable,
+} from "@tanstack/react-table";
 import { OrderStatusBadge } from "@/components/OrderStatusBadge";
 import { AdminTopBar } from "@/components/admin/AdminTopBar";
 import {
@@ -13,18 +19,31 @@ import {
   token,
   mobile,
 } from "@/components/admin/ui";
-import { useAdminOrders } from "@/lib/trpc/use-admin-orders";
+import {
+  useAdminOrders,
+  type AdminOrder,
+} from "@/lib/trpc/use-admin-orders";
 import {
   ORDER_STATUSES,
   ORDER_STATUS_LABELS,
   type OrderStatus,
 } from "@/lib/orders/status";
 
+const PAGE_SIZE = 20;
+
+const Controls = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 20px 0 24px;
+`;
+
 const Filters = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 20px 0 24px;
 `;
 
 const Chip = styled.button<{ active: boolean }>`
@@ -39,45 +58,87 @@ const Chip = styled.button<{ active: boolean }>`
   color: ${({ active }) => (active ? "#fff" : token.inkSoft)};
 `;
 
-const List = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-`;
-
-const Row = styled(Link)`
-  display: grid;
-  /* Fixed tracks (not fr/auto) so every row lines up: the status badge's width
-     varies per row, and an auto/fr last track would otherwise rebalance the
-     other columns differently on each line. Email flexes; the rest are fixed. */
-  grid-template-columns: 104px minmax(0, 1fr) 128px 104px 168px;
-  align-items: center;
-  gap: 16px;
-  padding: 16px 20px;
-  background: ${token.card};
+const Search = styled.input`
+  font-family: ${token.sans};
+  font-size: 0.9rem;
+  padding: 9px 14px;
+  border-radius: 999px;
   border: 1px solid ${token.line};
-  border-radius: 14px;
-  text-decoration: none;
+  background: ${token.card};
   color: ${token.ink};
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  min-width: 240px;
+  flex: 0 1 280px;
 
-  &:hover {
+  &::placeholder {
+    color: ${token.inkSoft};
+  }
+
+  &:focus {
+    outline: none;
     border-color: ${token.gold};
-    box-shadow: ${token.shadowSm};
   }
 
   ${mobile} {
-    grid-template-columns: 1fr auto;
-    row-gap: 6px;
+    flex: 1 1 100%;
   }
 `;
 
-const Cell = styled.span`
+const TableWrap = styled.div`
+  border: 1px solid ${token.line};
+  border-radius: 14px;
+  overflow: hidden;
+  background: ${token.card};
+`;
+
+const Table = styled.table`
+  width: 100%;
+  border-collapse: collapse;
   font-size: 0.9rem;
+`;
+
+const Th = styled.th`
+  text-align: left;
+  font-family: ${token.sans};
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
   color: ${token.inkSoft};
+  padding: 14px 20px;
+  background: ${token.bgSoft};
+  border-bottom: 1px solid ${token.line};
+  white-space: nowrap;
+
+  &:last-of-type {
+    text-align: right;
+  }
+`;
+
+const Tr = styled.tr`
+  cursor: pointer;
+  transition: background 0.15s ease;
+
+  &:not(:last-of-type) td {
+    border-bottom: 1px solid ${token.line};
+  }
+
+  &:hover {
+    background: ${token.bgSoft};
+  }
+`;
+
+const Td = styled.td`
+  padding: 16px 20px;
+  color: ${token.inkSoft};
+  vertical-align: middle;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  max-width: 280px;
+
+  &:last-of-type {
+    text-align: right;
+  }
 `;
 
 const Ref = styled.span`
@@ -86,10 +147,36 @@ const Ref = styled.span`
   color: ${token.ink};
 `;
 
-// Right-align the badge within its track so the chips form a clean trailing
-// column without stretching to fill it.
-const StatusCell = styled.span`
-  justify-self: end;
+const Pagination = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+`;
+
+const Pager = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+`;
+
+const PageButton = styled.button`
+  font-family: ${token.sans};
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  border: 1px solid ${token.line};
+  background: ${token.card};
+  color: ${token.ink};
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
 `;
 
 function formatMoney(amount: number | null, currency: string | null) {
@@ -106,9 +193,81 @@ function formatDate(iso: string) {
   });
 }
 
+const columnHelper = createColumnHelper<AdminOrder>();
+
+const columns = [
+  columnHelper.accessor("id", {
+    header: "Order",
+    cell: (info) => <Ref>#{info.getValue().slice(0, 8)}</Ref>,
+  }),
+  columnHelper.accessor("email", {
+    header: "Customer",
+    cell: (info) => info.getValue() ?? "—",
+  }),
+  columnHelper.accessor("createdAt", {
+    header: "Placed",
+    cell: (info) => formatDate(info.getValue()),
+  }),
+  columnHelper.display({
+    id: "amount",
+    header: "Total",
+    cell: ({ row }) =>
+      formatMoney(row.original.amountTotal, row.original.currency),
+  }),
+  columnHelper.accessor("status", {
+    header: "Status",
+    cell: (info) => <OrderStatusBadge status={info.getValue()} />,
+  }),
+];
+
 export default function AdminOrdersPage() {
+  const router = useRouter();
   const [status, setStatus] = useState<OrderStatus | null>(null);
-  const { orders, loading, error } = useAdminOrders(status);
+  const [searchInput, setSearchInput] = useState("");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(0);
+
+  // Debounce the search box so we don't fire a query on every keystroke. The
+  // committed `search` value (and a reset to the first page) lands 300ms after
+  // typing stops.
+  useEffect(() => {
+    const id = setTimeout(() => {
+      setSearch(searchInput);
+      setPage(0);
+    }, 300);
+    return () => clearTimeout(id);
+  }, [searchInput]);
+
+  const { orders, total, pageCount, loading, error } = useAdminOrders({
+    status,
+    search,
+    page,
+    pageSize: PAGE_SIZE,
+  });
+
+  const table = useReactTable({
+    data: orders,
+    columns,
+    getCoreRowModel: getCoreRowModel(),
+    // Pagination is handled server-side, so the table renders the current page
+    // verbatim and we drive page changes through our own controls.
+    manualPagination: true,
+    pageCount,
+  });
+
+  // Reset to the first page whenever the status filter changes so a high page
+  // index from one filter doesn't carry into another with fewer results.
+  function selectStatus(next: OrderStatus | null) {
+    setStatus(next);
+    setPage(0);
+  }
+
+  const rangeLabel = useMemo(() => {
+    if (total === 0) return "0 orders";
+    const start = page * PAGE_SIZE + 1;
+    const end = Math.min(total, start + orders.length - 1);
+    return `${start}–${end} of ${total}`;
+  }, [page, total, orders.length]);
 
   return (
     <>
@@ -117,37 +276,103 @@ export default function AdminOrdersPage() {
         <PageTitle>Orders</PageTitle>
         <Subtle>Manage statuses and chat with customers about their orders.</Subtle>
 
-        <Filters>
-          <Chip active={status === null} onClick={() => setStatus(null)}>
-            All
-          </Chip>
-          {ORDER_STATUSES.map((s) => (
-            <Chip key={s} active={status === s} onClick={() => setStatus(s)}>
-              {ORDER_STATUS_LABELS[s]}
+        <Controls>
+          <Filters>
+            <Chip active={status === null} onClick={() => selectStatus(null)}>
+              All
             </Chip>
-          ))}
-        </Filters>
+            {ORDER_STATUSES.map((s) => (
+              <Chip
+                key={s}
+                active={status === s}
+                onClick={() => selectStatus(s)}
+              >
+                {ORDER_STATUS_LABELS[s]}
+              </Chip>
+            ))}
+          </Filters>
+          <Search
+            type="search"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder="Search by email or order #"
+            aria-label="Search orders by email or order number"
+          />
+        </Controls>
 
         {error && <ErrorText>{error}</ErrorText>}
 
         {loading ? (
           <Subtle>Loading…</Subtle>
         ) : orders.length === 0 ? (
-          <Subtle>No orders{status ? " with this status" : ""} yet.</Subtle>
+          <Subtle>
+            No orders
+            {status ? " with this status" : ""}
+            {search ? " match your search" : ""}.
+          </Subtle>
         ) : (
-          <List>
-            {orders.map((o) => (
-              <Row key={o.id} href={`/admin/orders/${o.id}`}>
-                <Ref>#{o.id.slice(0, 8)}</Ref>
-                <Cell>{o.email ?? "—"}</Cell>
-                <Cell>{formatDate(o.createdAt)}</Cell>
-                <Cell>{formatMoney(o.amountTotal, o.currency)}</Cell>
-                <StatusCell>
-                  <OrderStatusBadge status={o.status} />
-                </StatusCell>
-              </Row>
-            ))}
-          </List>
+          <>
+            <TableWrap>
+              <Table>
+                <thead>
+                  {table.getHeaderGroups().map((headerGroup) => (
+                    <tr key={headerGroup.id}>
+                      {headerGroup.headers.map((header) => (
+                        <Th key={header.id}>
+                          {flexRender(
+                            header.column.columnDef.header,
+                            header.getContext()
+                          )}
+                        </Th>
+                      ))}
+                    </tr>
+                  ))}
+                </thead>
+                <tbody>
+                  {table.getRowModel().rows.map((row) => (
+                    <Tr
+                      key={row.id}
+                      onClick={() =>
+                        router.push(`/admin/orders/${row.original.id}`)
+                      }
+                    >
+                      {row.getVisibleCells().map((cell) => (
+                        <Td key={cell.id}>
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext()
+                          )}
+                        </Td>
+                      ))}
+                    </Tr>
+                  ))}
+                </tbody>
+              </Table>
+            </TableWrap>
+
+            <Pagination>
+              <Subtle>{rangeLabel}</Subtle>
+              <Pager>
+                <PageButton
+                  onClick={() => setPage((p) => Math.max(0, p - 1))}
+                  disabled={page === 0}
+                >
+                  Previous
+                </PageButton>
+                <Subtle>
+                  Page {page + 1} of {pageCount}
+                </Subtle>
+                <PageButton
+                  onClick={() =>
+                    setPage((p) => Math.min(pageCount - 1, p + 1))
+                  }
+                  disabled={page >= pageCount - 1}
+                >
+                  Next
+                </PageButton>
+              </Pager>
+            </Pagination>
+          </>
         )}
       </Container>
     </>
