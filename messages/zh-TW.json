@@ -1,5 +1,5 @@
 {
-  "Metadata": {
+  "metadata": {
     "home": {
       "title": "Tailtelier — 把毛孩的照片化作永恆的紀念",
       "description": "把毛孩的照片化作永恆的紀念——以實心金屬手工雕刻而成。客製寵物肖像飾品：項圈吊牌、鑰匙圈、項鍊與手鍊。",
@@ -26,15 +26,22 @@
       "description": "透過 Tailtelier 下訂時適用的條款，包含訂購、客製商品、取消、退貨與運送。"
     }
   },
-  "Common": {
+  "common": {
     "createYours": "打造專屬於您的",
     "home": "首頁",
     "shop": "選購"
   },
-  "Announce": {
+  "announce": {
     "banner": "✦ 每一件紀念品都享免費雕刻與全球免運 ✦"
   },
-  "Header": {
+  "previewNotice": {
+    "eyebrow": "搶先預覽",
+    "title": "我們還沒正式開張",
+    "body": "Tailtelier 仍在最後調整中，目前尚未接受實際訂單。歡迎隨意逛逛——結帳僅供預覽，不會扣款或出貨。",
+    "dismiss": "了解，我先看看",
+    "close": "關閉提示"
+  },
+  "header": {
     "homeAriaLabel": "Tailtelier 首頁",
     "cartAriaLabel": "{count, plural, other {購物車，# 件商品}}",
     "toggleMenu": "切換選單",
@@ -47,13 +54,13 @@
       "manageOrder": "管理訂單"
     }
   },
-  "LocaleSwitcher": {
+  "localeSwitcher": {
     "label": "語言",
     "en": "English",
     "es": "Español",
     "zh-TW": "繁體中文"
   },
-  "Footer": {
+  "footer": {
     "brandDescription": "手工打造的寵物紀念品，以實心金屬雕刻而成，值得一生珍藏隨身相伴。",
     "copyright": "© 2026 Tailtelier。於洛杉磯以雙手與 ❤️ 親手打造。",
     "columns": {
@@ -79,7 +86,7 @@
       "terms": "條款"
     }
   },
-  "Hero": {
+  "hero": {
     "eyebrow": "手工打造的寵物紀念品",
     "titleLine1": "把毛孩的照片",
     "titleLine2": "化作永恆的紀念。",
@@ -92,7 +99,7 @@
     "badgeHandmade": "純手工打造",
     "badgeLoved": "超過 50,000 隻毛孩的最愛"
   },
-  "ValueStrip": {
+  "valueStrip": {
     "solidMetal": "實心金屬",
     "solidMetalSub": "堅固耐用，陪伴一生",
     "handFinished": "手工修飾",
@@ -102,14 +109,14 @@
     "promise": "30 天承諾",
     "promiseSub": "不滿意即免費"
   },
-  "Feature": {
+  "feature": {
     "eyebrow": "職人工藝",
     "title": "我們將金屬化作回憶。",
     "paragraph1": "每一件紀念品都始於您的照片，成於真正工匠的雙手。我們描繪毛孩臉龐的輪廓，將其雕刻於實心、低致敏的金屬上，再逐件手工修飾，直到每一處細節都恰好映著光輝。",
     "paragraph2": "沒有量產，沒有塑料。只為一隻毛孩，打造唯一一件，註定長存於世。",
     "cta": "開始打造您的紀念品"
   },
-  "Process": {
+  "process": {
     "eyebrow": "製作流程",
     "title": "從照片到永恆，只需五個步驟",
     "steps": {
@@ -135,7 +142,7 @@
       }
     }
   },
-  "Reviews": {
+  "reviews": {
     "eyebrow": "深受毛孩家長喜愛",
     "title": "超過 50,000 件用愛珍藏的紀念品",
     "starsAriaLabel": "5 顆星中的 4.9 顆",
@@ -160,7 +167,7 @@
       }
     }
   },
-  "About": {
+  "about": {
     "eyebrow": "我們的故事",
     "title": "獻給那些永遠不曾離開我們的牠們。",
     "paragraph1": "Tailtelier 始於一件雕刻作品——一隻名叫 Biscuit 的小狗，被刻入鋼材之中，讓他的家人得以將他留在身邊。我們明白，手機裡的照片終會淹沒在相簿之中，而握在手心的紀念品卻會一直伴隨著您。",
@@ -173,7 +180,7 @@
       "countries": "個運送國家"
     }
   },
-  "Faq": {
+  "faq": {
     "eyebrow": "貼心小提醒",
     "title": "常見問題",
     "items": {
@@ -199,34 +206,34 @@
       }
     }
   },
-  "CtaBand": {
+  "ctaBand": {
     "title": "把毛孩留在身邊",
     "lead": "訂閱我們，搶先體驗全新紀念品，並不時收到工作室的暖心訊息。",
     "finePrint": "沒有垃圾訊息，只有關於毛孩的點滴。隨時可取消訂閱。"
   },
-  "Newsletter": {
+  "newsletter": {
     "placeholder": "you@email.com",
     "emailAriaLabel": "電子郵件地址",
     "submit": "訂閱我們",
     "submitted": "您已成功訂閱 ✓"
   },
-  "Shop": {
+  "shop": {
     "breadcrumbAriaLabel": "麵包屑導覽",
     "eyebrow": "系列商品",
     "title": "獻給每一種愛的紀念品",
     "subtitle": "每一件都依您的照片雕刻並手工修飾完成。挑一件喜歡的，開始打造吧。"
   },
-  "ProductCard": {
+  "productCard": {
     "priceFrom": "${price} 起",
     "customize": "客製化 →"
   },
-  "HomeShop": {
+  "homeShop": {
     "eyebrow": "系列商品",
     "title": "獻給每一種愛的紀念品",
     "subtitle": "選擇一款、上傳一張照片，其餘的就交給我們親手打造。",
     "viewAll": "查看所有紀念品"
   },
-  "ProductDetail": {
+  "productDetail": {
     "breadcrumbAriaLabel": "麵包屑導覽",
     "medallionTag": "雕刻並手工修飾",
     "eyebrow": "Tailtelier 紀念品",
@@ -237,7 +244,7 @@
     "metaDescription": "{tagline} 依您毛孩的照片手工打造，以實心金屬雕刻——${price} 起。",
     "ogTitleSuffix": "{name} — Tailtelier"
   },
-  "ProductBuyForm": {
+  "productBuyForm": {
     "chooseMetal": "選擇您的金屬",
     "uploadPhoto": "上傳您毛孩的照片",
     "previewAlt": "{name} 的預覽",
@@ -252,7 +259,7 @@
     "addPhotoToContinue": "新增照片以繼續",
     "addToCart": "加入購物車 — ${price}"
   },
-  "OrderStatus": {
+  "orderStatus": {
     "pending": "待確認",
     "confirmed": "已確認",
     "in_production": "製作中",
@@ -260,7 +267,7 @@
     "delivered": "已送達",
     "cancelled": "已取消"
   },
-  "CartDrawer": {
+  "cartDrawer": {
     "title": "您的提袋",
     "titleWithCount": "您的提袋（{count}）",
     "closeCart": "關閉購物車",
@@ -277,7 +284,7 @@
     "redirecting": "正在前往…",
     "clearCart": "清空購物車"
   },
-  "Checkout": {
+  "checkout": {
     "eyebrow": "訂單已確認",
     "title": "謝謝您 ✦",
     "body": "您的紀念品正在前往我們工作室的路上。在開始手工製作前，我們會將每一件雕刻的打樣以電子郵件寄給您。",
@@ -286,7 +293,7 @@
     "viewOrder": "查看您的訂單",
     "backToShop": "返回商店"
   },
-  "Orders": {
+  "orders": {
     "breadcrumbAriaLabel": "麵包屑導覽",
     "breadcrumbManage": "管理訂單",
     "breadcrumbYourOrder": "您的訂單",
@@ -311,7 +318,7 @@
     "confirmPrompt": "與我們的工作室討論雕刻細節，準備好後即可確認。",
     "conversationPrompt": "與我們的工作室討論您的訂單——隨著進度，我們會在此回覆您。"
   },
-  "OrderConversation": {
+  "orderConversation": {
     "empty": "目前還沒有訊息。在下方分享任何雕刻備註、問題或照片——我們的工作室會在此回覆。",
     "studioAuthor": "Tailtelier 工作室",
     "customerAuthor": "您",
@@ -331,7 +338,7 @@
     "confirming": "確認中…",
     "closed": "對話已結束——此訂單已完成。感謝您選擇我們的工作室。"
   },
-  "Legal": {
+  "legal": {
     "privacy": {
       "breadcrumbCurrent": "隱私權",
       "eyebrow": "您的信任至關重要",
@@ -474,7 +481,7 @@
       }
     }
   },
-  "Product": {
+  "product": {
     "collar-tags": {
       "name": "寵物項圈吊牌",
       "tagline": "一幅隨您散步同行的肖像。",

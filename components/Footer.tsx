@@ -26,7 +26,7 @@ const token = {
 const tablet = "@media (max-width: 900px)";
 const mobile = "@media (max-width: 640px)";
 
-// Column titles and link labels resolve from the `Footer` namespace at render
+// Column titles and link labels resolve from the `footer` namespace at render
 // time. `href` values starting with `mailto:` or `#` render as plain anchors;
 // internal paths use the locale-aware <Link>.
 const COLUMNS = [
@@ -160,7 +160,7 @@ const Legal = styled.div`
 `;
 
 export function Footer() {
-  const t = useTranslations("Footer");
+  const t = useTranslations("footer");
   return (
     <FooterRoot>
       <Grid>

@@ -57,7 +57,7 @@ export default function ManageOrderPage() {
     e.preventDefault();
     const ref = extractOrderRef(value);
     if (!ref) {
-      setError(t("Orders.invalidOrderId"));
+      setError(t("orders.invalidOrderId"));
       return;
     }
     setError(null);
@@ -68,27 +68,27 @@ export default function ManageOrderPage() {
     <Main>
       <Section>
         <Container>
-          <Crumbs aria-label={t("Orders.breadcrumbAriaLabel")}>
-            <Link href="/shop">{t("Common.shop")}</Link>
+          <Crumbs aria-label={t("orders.breadcrumbAriaLabel")}>
+            <Link href="/shop">{t("common.shop")}</Link>
             <span aria-hidden="true">/</span>
-            <span>{t("Orders.breadcrumbManage")}</span>
+            <span>{t("orders.breadcrumbManage")}</span>
           </Crumbs>
 
           <Header>
-            <Eyebrow>{t("Orders.manageEyebrow")}</Eyebrow>
-            <Title>{t("Orders.manageTitle")}</Title>
-            <Lead>{t("Orders.manageLead")}</Lead>
+            <Eyebrow>{t("orders.manageEyebrow")}</Eyebrow>
+            <Title>{t("orders.manageTitle")}</Title>
+            <Lead>{t("orders.manageLead")}</Lead>
           </Header>
 
           <Form onSubmit={handleSubmit} noValidate>
-            <Label htmlFor="order-id">{t("Orders.orderIdLabel")}</Label>
+            <Label htmlFor="order-id">{t("orders.orderIdLabel")}</Label>
             <Input
               id="order-id"
               name="order-id"
               type="text"
               autoComplete="off"
               spellCheck={false}
-              placeholder={t("Orders.orderIdPlaceholder")}
+              placeholder={t("orders.orderIdPlaceholder")}
               value={value}
               onChange={(e) => {
                 setValue(e.target.value);
@@ -97,13 +97,13 @@ export default function ManageOrderPage() {
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? "order-id-error" : "order-id-hint"}
             />
-            <Hint id="order-id-hint">{t("Orders.orderIdHint")}</Hint>
+            <Hint id="order-id-hint">{t("orders.orderIdHint")}</Hint>
             {error && (
               <ErrorText id="order-id-error" role="alert">
                 {error}
               </ErrorText>
             )}
-            <Submit type="submit">{t("Orders.viewMyOrder")}</Submit>
+            <Submit type="submit">{t("orders.viewMyOrder")}</Submit>
           </Form>
         </Container>
       </Section>

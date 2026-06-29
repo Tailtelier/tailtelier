@@ -39,7 +39,7 @@ const Pill = styled.span<{ variant: Variant }>`
 // in sync. `data-status` exposes the resolved variant for tests and styling
 // hooks without leaking layout concerns into this component.
 export function OrderStatusBadge({ status }: { status: string }) {
-  const t = useTranslations("OrderStatus");
+  const t = useTranslations("orderStatus");
   const known = isOrderStatus(status);
   const variant: Variant = known ? status : "neutral";
   // Known lifecycle states resolve to a translated label; an unrecognised

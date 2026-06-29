@@ -45,7 +45,7 @@ export function OrderConversation({
   initialStatus: string;
   initialMessages: ConversationMessage[];
 }) {
-  const t = useTranslations("OrderConversation");
+  const t = useTranslations("orderConversation");
   const {
     messages,
     canMessage,

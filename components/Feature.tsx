@@ -132,7 +132,7 @@ const PrimaryButton = styled.a`
 `;
 
 export function Feature() {
-  const t = useTranslations("Feature");
+  const t = useTranslations("feature");
   return (
     <Section>
       <Container>

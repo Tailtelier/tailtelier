@@ -65,7 +65,7 @@ const Fineprint = styled.p`
 `;
 
 export function CtaBand() {
-  const t = useTranslations("CtaBand");
+  const t = useTranslations("ctaBand");
   return (
     <Section>
       <Container>

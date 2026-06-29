@@ -10,6 +10,7 @@ import { Reveal } from "@/components/Reveal";
 import { CartProvider } from "@/components/context/CartContext";
 import { EmotionRegistry } from "@/components/context/EmotionRegistry";
 import { Announce } from "@/components/ui/Announce";
+import { PreviewNotice } from "@/components/PreviewNotice";
 import { JsonLd } from "@/components/JsonLd";
 import { OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
 import { organizationSchema, websiteSchema } from "@/lib/structured-data";
@@ -33,7 +34,7 @@ export async function generateMetadata({
   const active: Locale = hasLocale(routing.locales, locale)
     ? locale
     : routing.defaultLocale;
-  const t = await getTranslations({ locale: active, namespace: "Metadata" });
+  const t = await getTranslations({ locale: active, namespace: "metadata" });
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -108,7 +109,7 @@ export default async function LocaleLayout({
   // Enables static rendering for this locale's pages.
   setRequestLocale(locale);
 
-  const t = await getTranslations("Announce");
+  const t = await getTranslations("announce");
 
   return (
     <html lang={locale} className={fontVariables}>
@@ -125,6 +126,7 @@ export default async function LocaleLayout({
               {children}
               <Footer />
               <Reveal />
+              <PreviewNotice />
             </CartProvider>
           </NextIntlClientProvider>
         </EmotionRegistry>

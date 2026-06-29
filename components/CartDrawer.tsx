@@ -292,7 +292,7 @@ export function CartDrawer({
   open: boolean;
   onClose: () => void;
 }) {
-  const t = useTranslations("CartDrawer");
+  const t = useTranslations("cartDrawer");
   const { items, subtotal, count, setQty, removeItem, clear } = useCart();
   const { checkout, loading, error } = useCheckout();
   const [mounted, setMounted] = useState(false);

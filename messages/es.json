@@ -1,5 +1,5 @@
 {
-  "Metadata": {
+  "metadata": {
     "home": {
       "title": "Tailtelier — Convierte la foto de tu mascota en un recuerdo para siempre",
       "description": "Convierte la foto de tu mascota en algo eterno: grabado en metal sólido, hecho a mano. Joyería personalizada con el retrato de tu mascota: placas para collar, llaveros, collares y pulseras.",
@@ -26,15 +26,22 @@
       "description": "Los términos que aplican a los pedidos realizados a través de Tailtelier, incluidos pedidos, productos hechos a medida, cancelaciones, devoluciones y envíos."
     }
   },
-  "Common": {
+  "common": {
     "createYours": "Crea el tuyo",
     "home": "Inicio",
     "shop": "Tienda"
   },
-  "Announce": {
+  "announce": {
     "banner": "✦ Grabado gratis y envío a todo el mundo en cada recuerdo ✦"
   },
-  "Header": {
+  "previewNotice": {
+    "eyebrow": "Vista previa",
+    "title": "Todavía no estamos abiertos",
+    "body": "Tailtelier aún se está puliendo y todavía no acepta pedidos reales. Mira con calma: el pago es solo de muestra, así que no se cobrará ni se enviará nada.",
+    "dismiss": "Entendido, quiero echar un vistazo",
+    "close": "Cerrar aviso"
+  },
+  "header": {
     "homeAriaLabel": "Inicio de Tailtelier",
     "cartAriaLabel": "{count, plural, one {Carrito, # artículo} other {Carrito, # artículos}}",
     "toggleMenu": "Abrir o cerrar el menú",
@@ -47,13 +54,13 @@
       "manageOrder": "Gestionar pedido"
     }
   },
-  "LocaleSwitcher": {
+  "localeSwitcher": {
     "label": "Idioma",
     "en": "English",
     "es": "Español",
     "zh-TW": "繁體中文"
   },
-  "Footer": {
+  "footer": {
     "brandDescription": "Recuerdos de mascotas hechos a mano, grabados en metal sólido y diseñados para llevarlos contigo para siempre.",
     "copyright": "© 2026 Tailtelier. Hecho a mano, con ❤️ en Los Ángeles.",
     "columns": {
@@ -79,7 +86,7 @@
       "terms": "Términos"
     }
   },
-  "Hero": {
+  "hero": {
     "eyebrow": "Recuerdos de mascotas hechos a mano",
     "titleLine1": "Convierte la foto de tu mascota",
     "titleLine2": "en algo para siempre.",
@@ -92,7 +99,7 @@
     "badgeHandmade": "Hecho a mano",
     "badgeLoved": "Amado por más de 50,000 mascotas"
   },
-  "ValueStrip": {
+  "valueStrip": {
     "solidMetal": "Metal sólido",
     "solidMetalSub": "Hecho para durar toda la vida",
     "handFinished": "Acabado a mano",
@@ -102,14 +109,14 @@
     "promise": "Garantía de 30 días",
     "promiseSub": "Te encanta o es gratis"
   },
-  "Feature": {
+  "feature": {
     "eyebrow": "Artesanía hecha a mano",
     "title": "Convertimos el metal en memoria.",
     "paragraph1": "Cada recuerdo comienza con tu foto y termina en las manos de un verdadero artesano. Trazamos los contornos del rostro de tu mascota, los grabamos en metal sólido e hipoalergénico y damos a cada pieza un acabado a mano hasta que el detalle capta la luz a la perfección.",
     "paragraph2": "Sin producción en masa. Sin plástico. Solo una pieza, hecha para una mascota, pensada para perdurar más que todos nosotros.",
     "cta": "Comienza tu recuerdo"
   },
-  "Process": {
+  "process": {
     "eyebrow": "Cómo funciona",
     "title": "De la foto a la eternidad en cinco pasos",
     "steps": {
@@ -135,7 +142,7 @@
       }
     }
   },
-  "Reviews": {
+  "reviews": {
     "eyebrow": "Amado por dueños de mascotas",
     "title": "Más de 50,000 recuerdos llevados con amor",
     "starsAriaLabel": "4.9 de 5 estrellas",
@@ -160,7 +167,7 @@
       }
     }
   },
-  "About": {
+  "about": {
     "eyebrow": "Nuestra historia",
     "title": "Hecho para quienes nunca nos dejan.",
     "paragraph1": "Tailtelier comenzó con un solo grabado: un perrito llamado Biscuit, capturado en acero para que su familia pudiera tenerlo cerca. Nos dimos cuenta de que una foto en el teléfono se pierde en el carrete de la cámara, pero un recuerdo en tu mano se queda contigo.",
@@ -173,7 +180,7 @@
       "countries": "países a los que enviamos"
     }
   },
-  "Faq": {
+  "faq": {
     "eyebrow": "Bueno saberlo",
     "title": "Preguntas frecuentes",
     "items": {
@@ -199,34 +206,34 @@
       }
     }
   },
-  "CtaBand": {
+  "ctaBand": {
     "title": "Mantén a tu mascota cerca",
     "lead": "Únete a nuestra lista para tener acceso anticipado a nuevos recuerdos y alguna que otra nota del estudio.",
     "finePrint": "Nada de spam, solo cosas de mascotas. Cancela tu suscripción cuando quieras."
   },
-  "Newsletter": {
+  "newsletter": {
     "placeholder": "tu@correo.com",
     "emailAriaLabel": "Correo electrónico",
     "submit": "Únete a nuestra lista",
     "submitted": "Ya estás en la lista ✓"
   },
-  "Shop": {
+  "shop": {
     "breadcrumbAriaLabel": "Ruta de navegación",
     "eyebrow": "La colección",
     "title": "Recuerdos para cada tipo de amor",
     "subtitle": "Cada pieza se graba a partir de tu foto y se termina a mano. Elige tu favorita para empezar."
   },
-  "ProductCard": {
+  "productCard": {
     "priceFrom": "desde ${price}",
     "customize": "Personalizar →"
   },
-  "HomeShop": {
+  "homeShop": {
     "eyebrow": "La colección",
     "title": "Recuerdos para cada tipo de amor",
     "subtitle": "Elige una pieza, sube una foto y nosotros nos encargamos del resto a mano.",
     "viewAll": "Ver todos los recuerdos"
   },
-  "ProductDetail": {
+  "productDetail": {
     "breadcrumbAriaLabel": "Ruta de navegación",
     "medallionTag": "Grabado y acabado a mano",
     "eyebrow": "Recuerdo Tailtelier",
@@ -237,7 +244,7 @@
     "metaDescription": "{tagline} Hecho a mano a partir de la foto de tu mascota, grabado en metal sólido — desde ${price}.",
     "ogTitleSuffix": "{name} — Tailtelier"
   },
-  "ProductBuyForm": {
+  "productBuyForm": {
     "chooseMetal": "Elige tu metal",
     "uploadPhoto": "Sube la foto de tu mascota",
     "previewAlt": "Vista previa de {name}",
@@ -252,7 +259,7 @@
     "addPhotoToContinue": "Añade una foto para continuar",
     "addToCart": "Añadir al carrito — ${price}"
   },
-  "OrderStatus": {
+  "orderStatus": {
     "pending": "Pendiente de confirmación",
     "confirmed": "Confirmado",
     "in_production": "En producción",
@@ -260,7 +267,7 @@
     "delivered": "Entregado",
     "cancelled": "Cancelado"
   },
-  "CartDrawer": {
+  "cartDrawer": {
     "title": "Tu bolsa",
     "titleWithCount": "Tu bolsa ({count})",
     "closeCart": "Cerrar carrito",
@@ -277,7 +284,7 @@
     "redirecting": "Redirigiendo…",
     "clearCart": "Vaciar carrito"
   },
-  "Checkout": {
+  "checkout": {
     "eyebrow": "Pedido confirmado",
     "title": "Gracias ✦",
     "body": "Tus recuerdos van en camino a nuestro estudio. Te enviaremos por correo una prueba de cada grabado antes de empezar a hacerlo a mano.",
@@ -286,7 +293,7 @@
     "viewOrder": "Ver tu pedido",
     "backToShop": "Volver a la tienda"
   },
-  "Orders": {
+  "orders": {
     "breadcrumbAriaLabel": "Ruta de navegación",
     "breadcrumbManage": "Gestionar pedido",
     "breadcrumbYourOrder": "Tu pedido",
@@ -311,7 +318,7 @@
     "confirmPrompt": "Conversa con nuestro estudio sobre los detalles del grabado y confirma cuando estés listo.",
     "conversationPrompt": "Conversa con nuestro estudio sobre tu pedido: te responderemos aquí a medida que avance."
   },
-  "OrderConversation": {
+  "orderConversation": {
     "empty": "Aún no hay mensajes. Comparte abajo cualquier nota sobre el grabado, pregunta o foto: nuestro estudio responderá aquí.",
     "studioAuthor": "Estudio Tailtelier",
     "customerAuthor": "Tú",
@@ -331,7 +338,7 @@
     "confirming": "Confirmando…",
     "closed": "Conversación cerrada: este pedido está completo. Gracias por elegir nuestro estudio."
   },
-  "Legal": {
+  "legal": {
     "privacy": {
       "breadcrumbCurrent": "Privacidad",
       "eyebrow": "Tu confianza importa",
@@ -474,7 +481,7 @@
       }
     }
   },
-  "Product": {
+  "product": {
     "collar-tags": {
       "name": "Placas para collar",
       "tagline": "Un retrato que te acompaña en cada paseo.",

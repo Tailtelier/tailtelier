@@ -32,7 +32,7 @@ export default async function SuccessPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("Checkout");
+  const t = await getTranslations("checkout");
   const { session_id } = await searchParams;
   const session = await getSession(session_id);
   const email = session?.customer_details?.email;

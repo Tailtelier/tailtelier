@@ -253,7 +253,7 @@ export function LocaleSwitcher({
   className?: string;
   align?: "left" | "right";
 }) {
-  const t = useTranslations("LocaleSwitcher");
+  const t = useTranslations("localeSwitcher");
   const locale = useLocale() as Locale;
   const router = useRouter();
   const pathname = usePathname();

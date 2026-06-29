@@ -136,7 +136,7 @@ const Cite = styled.footer`
 `;
 
 export function Reviews() {
-  const t = useTranslations("Reviews");
+  const t = useTranslations("reviews");
   return (
     <Section id="reviews">
       <Container>
