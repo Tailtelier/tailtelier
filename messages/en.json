@@ -34,6 +34,13 @@
   "Announce": {
     "banner": "✦ Free engraving & worldwide shipping on every keepsake ✦"
   },
+  "PreviewNotice": {
+    "eyebrow": "Preview",
+    "title": "We're not quite open yet",
+    "body": "Tailtelier is still being polished and isn't taking real orders yet. Feel free to look around — checkout is just for preview, so nothing will be charged or shipped.",
+    "dismiss": "Got it, let me look around",
+    "close": "Close notice"
+  },
   "Header": {
     "homeAriaLabel": "Tailtelier home",
     "cartAriaLabel": "{count, plural, one {Cart, # item} other {Cart, # items}}",
