@@ -196,9 +196,9 @@ function formatDate(iso: string) {
 const columnHelper = createColumnHelper<AdminOrder>();
 
 const columns = [
-  columnHelper.accessor("id", {
+  columnHelper.accessor("orderNumber", {
     header: "Order",
-    cell: (info) => <Ref>#{info.getValue().slice(0, 8)}</Ref>,
+    cell: (info) => <Ref>{info.getValue()}</Ref>,
   }),
   columnHelper.accessor("email", {
     header: "Customer",

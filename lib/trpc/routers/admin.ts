@@ -50,6 +50,9 @@ function toAdminOrderDto(o: Awaited<ReturnType<typeof getOrderById>>) {
   if (!o) return null;
   return {
     id: o.id,
+    // The short, customer-facing reference shown in the dashboard and used in
+    // the customer's emails/links.
+    orderNumber: o.orderNumber,
     email: o.email,
     status: o.status,
     amountTotal: o.amountTotal,
@@ -79,11 +82,11 @@ async function sendConfirmationEmail(order: Order): Promise<boolean> {
     to: order.email,
     subject: "Your Tailtelier order is confirmed ✦",
     react: OrderConfirmationEmail({
-      orderRef: order.id,
+      orderRef: order.orderNumber,
       customerName: order.shipping?.name ?? null,
       customerEmail: order.email,
       placedAt: order.createdAt,
-      orderUrl: base ? `${base}/orders/${order.id}` : null,
+      orderUrl: base ? `${base}/orders/${order.orderNumber}` : null,
       items: order.items,
       amountTotal: order.amountTotal,
       currency: order.currency,
@@ -97,7 +100,7 @@ async function sendConfirmationEmail(order: Order): Promise<boolean> {
 // non-throwing and no-ops when email isn't configured, so this never breaks the
 // status update that triggered it.
 async function sendShippedEmail(order: {
-  id: string;
+  orderNumber: string;
   email: string | null;
   trackingUrl: string | null;
   shipping: { name?: string | null } | null;
@@ -108,9 +111,9 @@ async function sendShippedEmail(order: {
     to: order.email,
     subject: "Your Tailtelier order has shipped ✦",
     react: OrderShippedEmail({
-      orderRef: order.id,
+      orderRef: order.orderNumber,
       customerName: order.shipping?.name ?? null,
-      orderUrl: base ? `${base}/orders/${order.id}` : null,
+      orderUrl: base ? `${base}/orders/${order.orderNumber}` : null,
       trackingUrl: order.trackingUrl,
       logoUrl: base ? `${base}/logo.png` : null,
     }),
@@ -121,7 +124,7 @@ async function sendShippedEmail(order: {
 // the shipped notification: non-throwing and a no-op when email isn't
 // configured, so it never breaks the status update that triggered it.
 async function sendInProductionEmail(order: {
-  id: string;
+  orderNumber: string;
   email: string | null;
   shipping: { name?: string | null } | null;
 }) {
@@ -131,9 +134,9 @@ async function sendInProductionEmail(order: {
     to: order.email,
     subject: "We're crafting your Tailtelier piece ✦",
     react: OrderInProductionEmail({
-      orderRef: order.id,
+      orderRef: order.orderNumber,
       customerName: order.shipping?.name ?? null,
-      orderUrl: base ? `${base}/orders/${order.id}` : null,
+      orderUrl: base ? `${base}/orders/${order.orderNumber}` : null,
       logoUrl: base ? `${base}/logo.png` : null,
     }),
   });
@@ -152,9 +155,9 @@ async function sendCancelledEmail(
     to: order.email,
     subject: "Your Tailtelier order has been cancelled",
     react: OrderCancelledEmail({
-      orderRef: order.id,
+      orderRef: order.orderNumber,
       customerName: order.shipping?.name ?? null,
-      orderUrl: base ? `${base}/orders/${order.id}` : null,
+      orderUrl: base ? `${base}/orders/${order.orderNumber}` : null,
       refunded: opts.refunded,
       amountTotal: order.amountTotal,
       currency: order.currency,
