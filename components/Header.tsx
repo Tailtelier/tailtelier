@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styled from "@emotion/styled";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -19,6 +19,7 @@ const token = {
   ink: "#2b2620",
   inkSoft: "#6b6256",
   line: "#e6ddcf",
+  hover: "#f4efe6",
 };
 
 // The full desktop bar (logo + 6 links + language switcher + cart) collapses to
@@ -55,7 +56,13 @@ const NAV_LINKS = [
   { href: "/orders", key: "manageOrder" },
 ] as const;
 
-const HeaderRoot = styled.header<{ $bp: number }>`
+// The mobile menu leads with the shop as a prominent pill (mirroring
+// silvercut.com's "Best Sellers"/"Collections" pills); the rest of the nav
+// follows as a flat list. `shop` is pulled out here so it isn't repeated.
+const SHOP_LINK = NAV_LINKS[0];
+const MOBILE_NAV_LINKS = NAV_LINKS.slice(1);
+
+const HeaderRoot = styled.header<{ $bp: number; $hidden: boolean }>`
   position: sticky;
   top: 0;
   z-index: 50;
@@ -63,8 +70,16 @@ const HeaderRoot = styled.header<{ $bp: number }>`
   backdrop-filter: blur(12px);
   border-bottom: 1px solid ${token.line};
 
-  ${collapseMq} {
-    position: relative;
+  /* Hide-on-scroll-down / reveal-on-scroll-up, matching silvercut.com's
+     header (transition-transform, translate-y-full when hidden). The header
+     stays sticky at the top so the transform slides it just out of view and
+     back. */
+  transform: translateY(${(p) => (p.$hidden ? "-100%" : "0")});
+  transition: transform 0.3s ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    transform: none;
   }
 `;
 
@@ -111,7 +126,9 @@ const Brand = styled(Link)<{ $bp: number }>`
   }
 `;
 
-const NavLinks = styled.ul<{ $bp: number }>`
+// The inline desktop nav (logo → links → switcher → cart). Hidden entirely once
+// the bar collapses; the mobile menu below takes over.
+const DesktopNav = styled.ul<{ $bp: number }>`
   list-style: none;
   display: flex;
   gap: 22px;
@@ -131,19 +148,6 @@ const NavLinks = styled.ul<{ $bp: number }>`
 
   ${collapseMq} {
     display: none;
-
-    &[data-open="true"] {
-      display: flex;
-      flex-direction: column;
-      position: absolute;
-      top: 72px;
-      left: 0;
-      right: 0;
-      background: ${token.bgSoft};
-      border-bottom: 1px solid ${token.line};
-      padding: 18px 24px;
-      gap: 18px;
-    }
   }
 `;
 
@@ -200,15 +204,6 @@ const DesktopSwitcher = styled.div<{ $bp: number }>`
   }
 `;
 
-const MobileSwitcher = styled.li<{ $bp: number }>`
-  display: none;
-
-  ${collapseMq} {
-    display: block;
-    margin-top: 4px;
-  }
-`;
-
 const NavToggle = styled.button<{ $bp: number }>`
   display: none;
   flex-direction: column;
@@ -220,11 +215,32 @@ const NavToggle = styled.button<{ $bp: number }>`
   margin-left: auto;
 
   span {
+    display: block;
     width: 24px;
     height: 2px;
     background: ${token.ink};
     border-radius: 2px;
-    transition: 0.25s;
+    /* Animate position, rotation and opacity together so the three bars fold
+       into an X (and unfold back to a hamburger) on toggle. */
+    transition: transform 0.25s ease, opacity 0.2s ease;
+  }
+
+  /* Open state: top bar rotates down to the centre, bottom bar rotates up to
+     meet it, middle bar fades out — the classic hamburger → X morph. */
+  &[data-open="true"] span:nth-of-type(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  &[data-open="true"] span:nth-of-type(2) {
+    opacity: 0;
+  }
+  &[data-open="true"] span:nth-of-type(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    span {
+      transition: none;
+    }
   }
 
   ${collapseMq} {
@@ -234,31 +250,197 @@ const NavToggle = styled.button<{ $bp: number }>`
   }
 `;
 
+// The collapsing mobile panel. It only exists below the breakpoint and expands
+// downward from the bar. The height animation uses the grid-template-rows
+// 0fr → 1fr technique — the pure-CSS equivalent of Framer Motion's
+// `height: 0 → auto` that silvercut.com animates — so it opens/closes smoothly
+// without measuring content height in JS.
+const MobileMenu = styled.div<{ $bp: number }>`
+  display: none;
+
+  ${collapseMq} {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    background: ${token.bgSoft};
+    border-bottom: 1px solid ${token.line};
+    transition: grid-template-rows 0.32s ease, opacity 0.28s ease,
+      visibility 0.32s;
+
+    &[data-open="true"] {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity 0.15s ease, visibility 0.15s;
+  }
+`;
+
+// Clips the panel while the row collapses. `min-height: 0` lets the grid row
+// shrink below the content's intrinsic height; the inner padding lives on the
+// content so it collapses with it.
+const MobileMenuClip = styled.div`
+  overflow: hidden;
+  min-height: 0;
+`;
+
+const MobileMenuBody = styled.div`
+  max-height: calc(100vh - 72px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+`;
+
+// Fade + rise applied to each menu row; a per-row delay (set inline) staggers
+// them in as the panel opens, echoing silvercut's motion list.
+const MobileItem = styled.div<{ $i: number }>`
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+
+  [data-open="true"] & {
+    opacity: 1;
+    transform: none;
+    transition-delay: ${(p) => 80 + p.$i * 45}ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    [data-open="true"] & {
+      transition-delay: 0ms;
+    }
+  }
+`;
+
+// Prominent lead action — a rounded "pill" link to the shop with a trailing
+// arrow, matching silvercut.com's "Best Sellers"/"Collections" pill treatment.
+const MobilePill = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid ${token.line};
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: ${token.ink};
+  transition: background 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    background: ${token.hover};
+    border-color: ${token.ink};
+  }
+
+  svg {
+    transition: transform 0.15s ease;
+  }
+
+  &:hover svg {
+    transform: translateX(2px);
+  }
+`;
+
+const MobileNavList = styled.ul`
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+
+  a {
+    display: block;
+    padding: 11px 0;
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: ${token.inkSoft};
+    transition: color 0.15s ease;
+  }
+
+  a:hover {
+    color: ${token.ink};
+  }
+`;
+
+const MobileFooter = styled.div`
+  padding-top: 16px;
+  border-top: 1px solid ${token.line};
+`;
+
+// Trailing arrow used inside the shop pill.
+function ArrowIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M5 12h14M13 6l6 6-6 6"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function Header() {
   const t = useTranslations("header");
   const locale = useLocale();
   const { collapseAt, maxw } = LOCALE_LAYOUT[locale] ?? DEFAULT_LAYOUT;
   const [open, setOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const { count, drawerOpen, openDrawer, closeDrawer } = useCart();
 
+  const closeMenu = () => setOpen(false);
+
+  // Hide the header when scrolling down and reveal it when scrolling up, the
+  // way silvercut.com's header behaves. Skipped while the menu is open (so it
+  // never slides the open panel out from under the user) and near the very top.
+  const lastScroll = useRef(0);
+  useEffect(() => {
+    if (open) {
+      setHidden(false);
+      return;
+    }
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y < 60 || y < lastScroll.current) {
+        setHidden(false);
+      } else if (y > lastScroll.current) {
+        setHidden(true);
+      }
+      lastScroll.current = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [open]);
+
+  // Close the menu on Escape for keyboard users.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
-    <HeaderRoot id="top" $bp={collapseAt}>
+    <HeaderRoot id="top" $bp={collapseAt} $hidden={hidden}>
       <Nav $bp={collapseAt} $maxw={maxw}>
         <Brand href="/" aria-label={t("homeAriaLabel")} $bp={collapseAt}>
           <Logo height={44} />
         </Brand>
-        <NavLinks data-open={open} $bp={collapseAt}>
+        <DesktopNav $bp={collapseAt}>
           {NAV_LINKS.map((link) => (
             <li key={link.href}>
-              <Link href={link.href} onClick={() => setOpen(false)}>
-                {t(`nav.${link.key}`)}
-              </Link>
+              <Link href={link.href}>{t(`nav.${link.key}`)}</Link>
             </li>
           ))}
-          <MobileSwitcher $bp={collapseAt}>
-            <LocaleSwitcher align="left" />
-          </MobileSwitcher>
-        </NavLinks>
+        </DesktopNav>
         <DesktopSwitcher $bp={collapseAt}>
           <LocaleSwitcher />
         </DesktopSwitcher>
@@ -288,6 +470,8 @@ export function Header() {
         <NavToggle
           aria-label={t("toggleMenu")}
           aria-expanded={open}
+          aria-controls="mobile-menu"
+          data-open={open}
           onClick={() => setOpen((v) => !v)}
           $bp={collapseAt}
         >
@@ -296,6 +480,36 @@ export function Header() {
           <span />
         </NavToggle>
       </Nav>
+
+      <MobileMenu id="mobile-menu" data-open={open} $bp={collapseAt}>
+        <MobileMenuClip>
+          <MobileMenuBody>
+            <MobileItem $i={0}>
+              <MobilePill href={SHOP_LINK.href} onClick={closeMenu}>
+                {t(`nav.${SHOP_LINK.key}`)}
+                <ArrowIcon />
+              </MobilePill>
+            </MobileItem>
+            <MobileItem $i={1}>
+              <MobileNavList>
+                {MOBILE_NAV_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} onClick={closeMenu}>
+                      {t(`nav.${link.key}`)}
+                    </Link>
+                  </li>
+                ))}
+              </MobileNavList>
+            </MobileItem>
+            <MobileItem $i={2}>
+              <MobileFooter>
+                <LocaleSwitcher align="left" />
+              </MobileFooter>
+            </MobileItem>
+          </MobileMenuBody>
+        </MobileMenuClip>
+      </MobileMenu>
+
       <CartDrawer open={drawerOpen} onClose={closeDrawer} />
     </HeaderRoot>
   );
