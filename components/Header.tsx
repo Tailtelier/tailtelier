@@ -503,7 +503,9 @@ export function Header() {
             </MobileItem>
             <MobileItem $i={2}>
               <MobileFooter>
-                <LocaleSwitcher align="left" />
+                {/* Portaled so the dropdown floats over the menu instead of
+                    being clipped by the panel's overflow containers. */}
+                <LocaleSwitcher align="left" portal />
               </MobileFooter>
             </MobileItem>
           </MobileMenuBody>

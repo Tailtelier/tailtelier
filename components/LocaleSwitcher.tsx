@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
 import { keyframes } from "@emotion/react";
 import styled from "@emotion/styled";
 import { useLocale, useTranslations } from "next-intl";
@@ -85,10 +86,18 @@ const menuOut = keyframes`
 // to its left edge when `$align="left"` — used inside the mobile menu, where the
 // switcher sits at the left edge and a right-anchored panel would overflow off
 // the left side of the viewport.
-const Menu = styled.ul<{ $align: "left" | "right" }>`
-  position: absolute;
-  top: calc(100% + 4px);
-  ${(p) => (p.$align === "left" ? "left: 0;" : "right: 0;")}
+//
+// With `$fixed` the panel is position: fixed and portaled to <body>, with its
+// coordinates supplied as inline styles from the trigger's viewport rect. This
+// lets it float over ancestors that clip absolutely-positioned children — the
+// mobile menu's overflow: hidden height-animation wrapper and overflow-y: auto
+// scroll body would otherwise cut the panel off.
+const Menu = styled.ul<{ $align: "left" | "right"; $fixed: boolean }>`
+  position: ${(p) => (p.$fixed ? "fixed" : "absolute")};
+  ${(p) =>
+    p.$fixed
+      ? ""
+      : `top: calc(100% + 4px); ${p.$align === "left" ? "left: 0;" : "right: 0;"}`}
   z-index: 100;
   list-style: none;
   min-width: 180px;
@@ -249,9 +258,16 @@ function shortCode(locale: Locale) {
 export function LocaleSwitcher({
   className,
   align = "right",
+  portal = false,
 }: {
   className?: string;
   align?: "left" | "right";
+  /**
+   * Render the dropdown in a portal on <body> with fixed positioning. Use when
+   * the switcher sits inside a container whose `overflow` would clip an
+   * absolutely-positioned panel (e.g. the mobile menu).
+   */
+  portal?: boolean;
 }) {
   const t = useTranslations("localeSwitcher");
   const locale = useLocale() as Locale;
@@ -263,6 +279,10 @@ export function LocaleSwitcher({
   const [mounted, setMounted] = useState(false);
   const [isPending, startTransition] = useTransition();
   const rootRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLUListElement>(null);
+  // Viewport coordinates for the portaled (fixed) panel, derived from the
+  // trigger's bounding rect. Null until first measured.
+  const [pos, setPos] = useState<React.CSSProperties | null>(null);
 
   // Mount on open; on close, keep mounted briefly so the exit animation runs,
   // then unmount. The timeout also covers reduced-motion (no animationend).
@@ -275,13 +295,38 @@ export function LocaleSwitcher({
     return () => clearTimeout(id);
   }, [open]);
 
-  // Close the menu on outside click or Escape.
+  // Keep the fixed panel glued to the trigger: measure before paint on open,
+  // then re-measure on any scroll (capture catches scrolling containers like
+  // the mobile menu body) or resize while it's up.
+  useLayoutEffect(() => {
+    if (!portal || !mounted) return;
+    function update() {
+      const rect = rootRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      setPos(
+        align === "left"
+          ? { top: rect.bottom + 4, left: rect.left }
+          : { top: rect.bottom + 4, right: window.innerWidth - rect.right }
+      );
+    }
+    update();
+    window.addEventListener("scroll", update, true);
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update, true);
+      window.removeEventListener("resize", update);
+    };
+  }, [portal, mounted, align]);
+
+  // Close the menu on outside click or Escape. The panel may be portaled out
+  // of the root, so a click inside it must be checked separately.
   useEffect(() => {
     if (!open) return;
     function onPointerDown(e: MouseEvent) {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
+      const target = e.target as Node;
+      if (rootRef.current?.contains(target)) return;
+      if (menuRef.current?.contains(target)) return;
+      setOpen(false);
     }
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") setOpen(false);
@@ -293,6 +338,11 @@ export function LocaleSwitcher({
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
+
+  // In portal mode the panel mounts on <body>, escaping any overflow-clipping
+  // ancestor; otherwise it stays inline, anchored to the relative root.
+  const renderMenu = (node: React.ReactElement) =>
+    portal ? createPortal(node, document.body) : node;
 
   function select(next: Locale) {
     setOpen(false);
@@ -316,12 +366,15 @@ export function LocaleSwitcher({
         <span>{shortCode(locale)}</span>
       </Trigger>
 
-      {mounted && (
+      {mounted && renderMenu(
         <Menu
+          ref={menuRef}
           role="listbox"
           aria-label={t("label")}
           data-state={open ? "open" : "closed"}
           $align={align}
+          $fixed={portal}
+          style={portal ? pos ?? { visibility: "hidden" } : undefined}
         >
           {routing.locales.map((loc) => (
             <li key={loc}>
