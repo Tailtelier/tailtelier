@@ -48,7 +48,6 @@
     "nav": {
       "shop": "Tienda",
       "howItWorks": "Cómo funciona",
-      "reviews": "Opiniones",
       "about": "Nosotros",
       "faq": "Preguntas frecuentes",
       "manageOrder": "Gestionar pedido"
@@ -74,7 +73,6 @@
       "necklaces": "Collares",
       "bracelets": "Pulseras",
       "about": "Nosotros",
-      "reviews": "Opiniones",
       "faq": "Preguntas frecuentes",
       "email": "hello@tailtelier.com",
       "shippingReturns": "Envíos y devoluciones",
@@ -86,102 +84,98 @@
       "terms": "Términos"
     }
   },
-  "hero": {
-    "eyebrow": "Recuerdos de mascotas hechos a mano",
-    "titleLine1": "Convierte la foto de tu mascota",
-    "titleLine2": "en algo para siempre.",
-    "lead": "Grabamos el retrato de tu mascota en metal sólido: recuerdos que puedes sostener, lucir y llevar contigo cada día.",
-    "ctaPrimary": "Crea el tuyo",
-    "ctaSecondary": "Mira cómo funciona",
-    "starsAriaLabel": "4.9 de 5 estrellas",
-    "ratingPrefix": "4.9/5",
-    "ratingSuffix": "de más de 2,400 dueños de mascotas",
-    "badgeHandmade": "Hecho a mano",
-    "badgeLoved": "Amado por más de 50,000 mascotas"
-  },
-  "valueStrip": {
-    "solidMetal": "Metal sólido",
-    "solidMetalSub": "Hecho para durar toda la vida",
-    "handFinished": "Acabado a mano",
-    "handFinishedSub": "Por artesanos de verdad",
-    "photoAccurate": "Fiel a la foto",
-    "photoAccurateSub": "Grabado a partir de tu imagen",
-    "promise": "Garantía de 30 días",
-    "promiseSub": "Te encanta o es gratis"
-  },
-  "feature": {
-    "eyebrow": "Artesanía hecha a mano",
-    "title": "Convertimos el metal en memoria.",
-    "paragraph1": "Cada recuerdo comienza con tu foto y termina en las manos de un verdadero artesano. Trazamos los contornos del rostro de tu mascota, los grabamos en metal sólido e hipoalergénico y damos a cada pieza un acabado a mano hasta que el detalle capta la luz a la perfección.",
-    "paragraph2": "Sin producción en masa. Sin plástico. Solo una pieza, hecha para una mascota, pensada para perdurar más que todos nosotros.",
-    "cta": "Comienza tu recuerdo"
-  },
-  "process": {
-    "eyebrow": "Cómo funciona",
-    "title": "De la foto a la eternidad en cinco pasos",
-    "steps": {
-      "upload": {
-        "title": "Sube una foto",
-        "text": "Cualquier foto nítida de tu mascota sirve. Toma una o elige tu favorita."
-      },
-      "choose": {
-        "title": "Elige tu pieza",
-        "text": "Escoge una placa, un llavero, un collar o una pulsera, además de tu metal."
-      },
-      "approve": {
-        "title": "Conversa y aprueba",
-        "text": "Tu pedido abre una página de conversación privada donde compartimos una vista previa del recuerdo terminado y lo perfeccionamos juntos hasta que lo apruebes."
-      },
-      "craft": {
-        "title": "Lo hacemos a mano",
-        "text": "Una vez que nos das luz verde, nuestros artesanos graban y dan el acabado a mano a tu pieza."
-      },
-      "cherish": {
-        "title": "Atesóralo para siempre",
-        "text": "Llega listo para regalar, hecho para llevarlo durante toda la vida."
+  "home": {
+    "hero": {
+      "titleLead": "Conserva su carita cerca,",
+      "titleEm": "grabada en metal macizo.",
+      "lead": "Envíanos una foto que te encante. Nuestro taller de Los Ángeles graba el retrato en una placa, un llavero, un collar o una pulsera, y no grabamos nada hasta que hayas visto una prueba y la hayas aprobado.",
+      "cta": "Empieza con una foto",
+      "ctaSecondary": "Cómo funcionan las pruebas",
+      "proofNote": "Prueba de estado, para tu aprobación",
+      "studioNote": "Tailtelier, Los Ángeles",
+      "plateAlt": "Primer plano del retrato de un perro grabado en acero, con cada pelo dibujado en finas líneas de grabado.",
+      "indexLabel": "Elige una pieza"
+    },
+    "pieces": {
+      "titleLead": "Cuatro maneras",
+      "titleEm": "de llevarlos contigo.",
+      "lead": "Cada pieza parte de tu fotografía y se graba y termina a mano en nuestro taller. El grabado es gratis, y el envío también, a cualquier parte del mundo.",
+      "all": "Ver todas las piezas y metales",
+      "open": "Elegir esta pieza"
+    },
+    "proof": {
+      "titleLead": "No grabamos nada",
+      "titleEm": "hasta que apruebes la prueba.",
+      "lead": "Cada pedido abre una conversación privada con el taller. Allí publicamos una vista previa de tu grabado y la ajustamos contigo hasta que se parezca a él.",
+      "imageAlt": "Un llavero en forma de corazón grabado con el retrato de un perro y el nombre Buddy.",
+      "noteCustomer": "¿Podrían quedar sus orejas un poco más suaves?",
+      "noteStudio": "Suavizadas. Nueva prueba abajo.",
+      "stamp": "Aprobado",
+      "caption": "Una ilustración de una prueba que vuelve con notas. La tuya ocurre en la conversación de tu pedido.",
+      "steps": {
+        "send": {
+          "title": "Nos envías la foto",
+          "text": "Elige una pieza y un metal, sube la foto a la que siempre vuelves y finaliza la compra."
+        },
+        "preview": {
+          "title": "Preparamos una prueba",
+          "text": "El taller prepara una vista previa de tu grabado y la publica en la página privada de tu pedido."
+        },
+        "refine": {
+          "title": "Le haces tus notas",
+          "text": "Pide cualquier cambio en la conversación o comparte otra foto si la tienes. Lo revisamos y te enviamos una nueva prueba."
+        },
+        "approve": {
+          "title": "La apruebas",
+          "text": "Solo tu aprobación manda la pieza a grabar."
+        },
+        "made": {
+          "title": "Grabada, terminada, enviada",
+          "text": "La grabamos y terminamos a mano en 5–7 días hábiles, y te la enviamos gratis, estés donde estés."
+        }
       }
-    }
-  },
-  "reviews": {
-    "eyebrow": "Amado por dueños de mascotas",
-    "title": "Más de 50,000 recuerdos llevados con amor",
-    "starsAriaLabel": "4.9 de 5 estrellas",
-    "reviewStarsAriaLabel": "5 de 5 estrellas",
-    "ratingPrefix": "4.9/5",
-    "ratingSuffix": "calificación promedio",
-    "items": {
-      "luna": {
-        "quote": "Perdí a mi Luna la primavera pasada. Llevar su retrato al cuello hace que sienta que sigue conmigo en cada paseo. El detalle es increíble.",
-        "name": "Maya R.",
-        "role": "mamá de Luna"
-      },
-      "cooper": {
-        "quote": "La placa para collar es idéntica a la cara de mi perro. La gente me detiene para preguntarme dónde la conseguí. Vale cada centavo.",
-        "name": "Daniel K.",
-        "role": "papá de Cooper"
-      },
-      "mochi": {
-        "quote": "Compré un llavero como sorpresa para mi pareja. Lloró. La artesanía es realmente hermosa y se siente muy sólida.",
-        "name": "Priya S.",
-        "role": "humana de Mochi"
+    },
+    "studio": {
+      "titleLead": "Un taller pequeño,",
+      "titleEm": "las mismas manos de principio a fin.",
+      "body1": "Cada pieza se graba y se termina en nuestro propio taller de Los Ángeles. Las personas que hablan contigo sobre tu prueba son las mismas que la graban, la pulen y la empaquetan.",
+      "body2": "Trabajamos en acero inoxidable, acero bañado en oro de 18 k y plata de ley. Todos son hipoalergénicos y están hechos para llevarse cada día.",
+      "imageAlt": "Dos colgantes en forma de corazón grabados con el mismo retrato de un pit bull y el nombre Jax, uno en plata de ley y otro bañado en oro.",
+      "captionLeft": "Plata de ley y baño de oro de 18 k",
+      "captionRight": "Hecho en Los Ángeles",
+      "terms": {
+        "engraving": {
+          "label": "Grabado",
+          "value": "Gratis"
+        },
+        "shipping": {
+          "label": "Envío",
+          "value": "Gratis, a todo el mundo"
+        },
+        "time": {
+          "label": "Tiempo en el taller",
+          "value": "5–7 días hábiles"
+        },
+        "promise": {
+          "label": "Nuestra promesa",
+          "value": "30 días para rehacerla o reembolsarte"
+        }
       }
-    }
-  },
-  "about": {
-    "eyebrow": "Nuestra historia",
-    "title": "Hecho para quienes nunca nos dejan.",
-    "paragraph1": "Tailtelier comenzó con un solo grabado: un perrito llamado Biscuit, capturado en acero para que su familia pudiera tenerlo cerca. Nos dimos cuenta de que una foto en el teléfono se pierde en el carrete de la cámara, pero un recuerdo en tu mano se queda contigo.",
-    "paragraph2": "Hoy, nuestro pequeño estudio de artesanos convierte miles de retratos de mascotas en reliquias cada mes. Cada uno es una promesa: que un amor tan grande merece conservarse.",
-    "quote": "Una foto se desvanece en tu bolsillo. Un recuerdo permanece en tu mano.",
-    "quoteAttribution": "— El estudio de Tailtelier",
-    "stats": {
-      "keepsakes": "recuerdos creados",
-      "artisans": "artesanos",
-      "countries": "países a los que enviamos"
+    },
+    "memorial": {
+      "title": "Para los que ya no están",
+      "quote": "Una foto se desvanece en tu bolsillo. Un recuerdo se queda en tu mano.",
+      "body": "Si estás aquí porque ha muerto tu mascota, tómate tu tiempo; no hay prisa por elegir. Envía la foto cuando estés listo. La cuidaremos, y si no es lo bastante clara para grabarla, te lo diremos con delicadeza y te ayudaremos a encontrar otra."
+    },
+    "close": {
+      "titleLead": "Empieza con la fotografía",
+      "titleEm": "a la que siempre vuelves.",
+      "lead": "Elige una pieza y un metal, añade tu foto y te escribiremos con una prueba.",
+      "cta": "Elige una pieza",
+      "order": "¿Ya hiciste tu pedido? Encuéntralo"
     }
   },
   "faq": {
-    "eyebrow": "Bueno saberlo",
     "title": "Preguntas frecuentes",
     "items": {
       "photo": {
@@ -206,17 +200,6 @@
       }
     }
   },
-  "ctaBand": {
-    "title": "Mantén a tu mascota cerca",
-    "lead": "Únete a nuestra lista para tener acceso anticipado a nuevos recuerdos y alguna que otra nota del estudio.",
-    "finePrint": "Nada de spam, solo cosas de mascotas. Cancela tu suscripción cuando quieras."
-  },
-  "newsletter": {
-    "placeholder": "tu@correo.com",
-    "emailAriaLabel": "Correo electrónico",
-    "submit": "Únete a nuestra lista",
-    "submitted": "Ya estás en la lista ✓"
-  },
   "shop": {
     "breadcrumbAriaLabel": "Ruta de navegación",
     "eyebrow": "La colección",
@@ -226,12 +209,6 @@
   "productCard": {
     "priceFrom": "desde ${price}",
     "customize": "Personalizar →"
-  },
-  "homeShop": {
-    "eyebrow": "La colección",
-    "title": "Recuerdos para cada tipo de amor",
-    "subtitle": "Elige una pieza, sube una foto y nosotros nos encargamos del resto a mano.",
-    "viewAll": "Ver todos los recuerdos"
   },
   "productDetail": {
     "breadcrumbAriaLabel": "Ruta de navegación",

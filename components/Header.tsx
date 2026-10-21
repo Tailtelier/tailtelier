@@ -49,9 +49,8 @@ const collapseMq = (p: { $bp: number }) => `@media (max-width: ${p.$bp}px)`;
 // resolved at render time so they follow the active locale.
 const NAV_LINKS = [
   { href: "/shop", key: "shop" },
-  { href: "/#process", key: "howItWorks" },
-  { href: "/#reviews", key: "reviews" },
-  { href: "/#about", key: "about" },
+  { href: "/#proof", key: "howItWorks" },
+  { href: "/#studio", key: "about" },
   { href: "/#faq", key: "faq" },
   { href: "/orders", key: "manageOrder" },
 ] as const;

@@ -1,4 +1,4 @@
-import { Fraunces, Inter } from "next/font/google";
+import { Bodoni_Moda, Fraunces, Inter, Spectral } from "next/font/google";
 
 // Shared next/font instances. Both root layouts — the localized storefront
 // (`app/[locale]/layout.tsx`) and the self-contained admin portal
@@ -18,4 +18,22 @@ export const inter = Inter({
   display: "swap",
 });
 
-export const fontVariables = `${fraunces.variable} ${inter.variable}`;
+// The landing page's engraver's-proof world: an engraved didone for display
+// and a screen-built text serif for reading.
+export const bodoni = Bodoni_Moda({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
+  variable: "--font-bodoni",
+  display: "swap",
+});
+
+export const spectral = Spectral({
+  subsets: ["latin"],
+  weight: ["300", "400", "500"],
+  style: ["normal", "italic"],
+  variable: "--font-spectral",
+  display: "swap",
+});
+
+export const fontVariables = `${fraunces.variable} ${inter.variable} ${bodoni.variable} ${spectral.variable}`;

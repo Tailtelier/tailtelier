@@ -44,8 +44,7 @@ const COLUMNS = [
   {
     titleKey: "company",
     links: [
-      { labelKey: "about", href: "/#about" },
-      { labelKey: "reviews", href: "/#reviews" },
+      { labelKey: "about", href: "/#studio" },
       { labelKey: "faq", href: "/#faq" },
     ],
   },

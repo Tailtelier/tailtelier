@@ -48,7 +48,6 @@
     "nav": {
       "shop": "選購",
       "howItWorks": "製作流程",
-      "reviews": "顧客評價",
       "about": "關於我們",
       "faq": "常見問題",
       "manageOrder": "管理訂單"
@@ -74,7 +73,6 @@
       "necklaces": "項鍊",
       "bracelets": "手鍊",
       "about": "關於我們",
-      "reviews": "顧客評價",
       "faq": "常見問題",
       "email": "hello@tailtelier.com",
       "shippingReturns": "運送與退貨",
@@ -86,102 +84,98 @@
       "terms": "條款"
     }
   },
-  "hero": {
-    "eyebrow": "手工打造的寵物紀念品",
-    "titleLine1": "把毛孩的照片",
-    "titleLine2": "化作永恆的紀念。",
-    "lead": "我們將毛孩的肖像雕刻於實心金屬——一件能握在手心、戴在身上、每天隨身相伴的紀念品。",
-    "ctaPrimary": "打造專屬於您的",
-    "ctaSecondary": "看看製作流程",
-    "starsAriaLabel": "5 顆星中的 4.9 顆",
-    "ratingPrefix": "4.9/5",
-    "ratingSuffix": "來自 2,400+ 位毛孩家長",
-    "badgeHandmade": "純手工打造",
-    "badgeLoved": "超過 50,000 隻毛孩的最愛"
-  },
-  "valueStrip": {
-    "solidMetal": "實心金屬",
-    "solidMetalSub": "堅固耐用，陪伴一生",
-    "handFinished": "手工修飾",
-    "handFinishedSub": "出自真正的工匠之手",
-    "photoAccurate": "高度還原照片",
-    "photoAccurateSub": "依您的照片雕刻",
-    "promise": "30 天承諾",
-    "promiseSub": "不滿意即免費"
-  },
-  "feature": {
-    "eyebrow": "職人工藝",
-    "title": "我們將金屬化作回憶。",
-    "paragraph1": "每一件紀念品都始於您的照片，成於真正工匠的雙手。我們描繪毛孩臉龐的輪廓，將其雕刻於實心、低致敏的金屬上，再逐件手工修飾，直到每一處細節都恰好映著光輝。",
-    "paragraph2": "沒有量產，沒有塑料。只為一隻毛孩，打造唯一一件，註定長存於世。",
-    "cta": "開始打造您的紀念品"
-  },
-  "process": {
-    "eyebrow": "製作流程",
-    "title": "從照片到永恆，只需五個步驟",
-    "steps": {
-      "upload": {
-        "title": "上傳照片",
-        "text": "任何一張清晰的毛孩照片都可以。隨手拍一張，或挑一張最喜歡的。"
-      },
-      "choose": {
-        "title": "選擇款式",
-        "text": "選擇吊牌、鑰匙圈、項鍊或手鍊，並挑選您喜歡的金屬。"
-      },
-      "approve": {
-        "title": "對話與確認",
-        "text": "下單後會為您開啟一個專屬對話頁面，我們會分享成品的預覽圖，並與您一同細修，直到您滿意確認。"
-      },
-      "craft": {
-        "title": "我們親手製作",
-        "text": "經您同意後，工匠便開始雕刻並手工修飾您的作品。"
-      },
-      "cherish": {
-        "title": "永遠珍藏",
-        "text": "送達時即為精美禮盒包裝，足以隨身珍藏一生。"
+  "home": {
+    "hero": {
+      "titleLead": "把牠的模樣留在身邊，",
+      "titleEm": "鐫刻於實心金屬。",
+      "lead": "寄給我們一張你珍愛的照片。我們位於洛杉磯的工作室會將肖像雕刻在吊牌、鑰匙圈、項鍊或手鍊上；在你看過打樣並確認之前，我們不會動刀。",
+      "cta": "從一張照片開始",
+      "ctaSecondary": "打樣如何進行",
+      "proofNote": "試印打樣，待你確認",
+      "studioNote": "Tailtelier・洛杉磯",
+      "plateAlt": "鋼材上雕刻的狗狗肖像特寫，每一根毛髮都以細緻的雕刻線條呈現。",
+      "indexLabel": "選擇一件作品"
+    },
+    "pieces": {
+      "titleLead": "四種方式，",
+      "titleEm": "把牠帶在身邊。",
+      "lead": "每件作品都從你的照片開始，在我們的工作室手工雕刻與修飾。雕刻免費，寄送全球也免費。",
+      "all": "查看所有作品與金屬",
+      "open": "選擇這件作品"
+    },
+    "proof": {
+      "titleLead": "在你確認打樣之前，",
+      "titleEm": "我們不會雕刻。",
+      "lead": "每筆訂單都會開啟一段與工作室的私人對話。我們會在那裡貼出雕刻預覽，並與你一起調整，直到像牠為止。",
+      "imageAlt": "心形鑰匙圈，刻有一隻狗的肖像與名字 Buddy。",
+      "noteCustomer": "耳朵可以再柔和一點嗎？",
+      "noteStudio": "已調柔和，新打樣在下方。",
+      "stamp": "確認",
+      "caption": "示意圖：打樣帶著註記回到你手上。實際過程在你訂單的對話中進行。",
+      "steps": {
+        "send": {
+          "title": "你寄來照片",
+          "text": "選擇作品與金屬，上傳那張你一再回看的照片，然後結帳。"
+        },
+        "preview": {
+          "title": "我們製作打樣",
+          "text": "工作室準備你的雕刻預覽，並貼在你的私人訂單頁面上。"
+        },
+        "refine": {
+          "title": "你寫下意見",
+          "text": "在對話中提出任何修改，或分享另一張照片。我們修改後會寄上新的打樣。"
+        },
+        "approve": {
+          "title": "你確認打樣",
+          "text": "只有你的確認，才會讓作品進入雕刻。"
+        },
+        "made": {
+          "title": "雕刻、修飾、寄出",
+          "text": "我們在 5–7 個工作天內完成雕刻與手工修飾，並免費寄到你所在的任何地方。"
+        }
       }
-    }
-  },
-  "reviews": {
-    "eyebrow": "深受毛孩家長喜愛",
-    "title": "超過 50,000 件用愛珍藏的紀念品",
-    "starsAriaLabel": "5 顆星中的 4.9 顆",
-    "reviewStarsAriaLabel": "5 顆星中的 5 顆",
-    "ratingPrefix": "4.9/5",
-    "ratingSuffix": "平均評分",
-    "items": {
-      "luna": {
-        "quote": "去年春天我失去了我的 Luna。把她的肖像戴在頸間，彷彿她依然陪我走著每一段路。細節真實得令人難以置信。",
-        "name": "Maya R.",
-        "role": "Luna 的媽媽"
-      },
-      "cooper": {
-        "quote": "這個項圈吊牌和我家狗狗的臉一模一樣。常有人攔下我問是在哪裡買的。每一分錢都值得。",
-        "name": "Daniel K.",
-        "role": "Cooper 的爸爸"
-      },
-      "mochi": {
-        "quote": "買了一個鑰匙圈給另一半當驚喜，她哭了。工藝真的非常美，握在手裡也很有份量。",
-        "name": "Priya S.",
-        "role": "Mochi 的家人"
+    },
+    "studio": {
+      "titleLead": "一間小小的工作室，",
+      "titleEm": "從頭到尾同一雙手。",
+      "body1": "每件作品都在我們位於洛杉磯的自家工作室雕刻與修飾。和你討論打樣的人，就是雕刻、拋光並包裝它的人。",
+      "body2": "我們使用不鏽鋼、18K 鍍金鋼與純銀。全部低敏，適合每天配戴或隨身攜帶。",
+      "imageAlt": "兩個心形墜飾，刻有同一隻比特犬的肖像與名字 Jax，一個是純銀，一個是鍍金。",
+      "captionLeft": "純銀與 18K 鍍金",
+      "captionRight": "洛杉磯製作",
+      "terms": {
+        "engraving": {
+          "label": "雕刻",
+          "value": "免費"
+        },
+        "shipping": {
+          "label": "寄送",
+          "value": "全球免運"
+        },
+        "time": {
+          "label": "工作室製作時間",
+          "value": "5–7 個工作天"
+        },
+        "promise": {
+          "label": "我們的承諾",
+          "value": "30 天內重製或退款"
+        }
       }
-    }
-  },
-  "about": {
-    "eyebrow": "我們的故事",
-    "title": "獻給那些永遠不曾離開我們的牠們。",
-    "paragraph1": "Tailtelier 始於一件雕刻作品——一隻名叫 Biscuit 的小狗，被刻入鋼材之中，讓他的家人得以將他留在身邊。我們明白，手機裡的照片終會淹沒在相簿之中，而握在手心的紀念品卻會一直伴隨著您。",
-    "paragraph2": "如今，我們小小的工匠工作室每個月將數千張寵物肖像化作傳家之寶。每一件都是一個承諾：如此深厚的愛，值得被緊緊握住。",
-    "quote": "照片在口袋裡褪色，紀念品在手心裡長存。",
-    "quoteAttribution": "— Tailtelier 工作室",
-    "stats": {
-      "keepsakes": "件紀念品",
-      "artisans": "位工匠",
-      "countries": "個運送國家"
+    },
+    "memorial": {
+      "title": "獻給已經不在身邊的牠們",
+      "quote": "照片會在口袋裡褪色，紀念品會留在你手中。",
+      "body": "如果你是因為毛孩離開而來到這裡，請慢慢來，不必急著選擇。準備好了再寄照片給我們。我們會好好珍惜它；如果照片不夠清楚、難以雕刻，我們會溫和地告訴你，並幫你找到另一張。"
+    },
+    "close": {
+      "titleLead": "從那張",
+      "titleEm": "你一再回看的照片開始。",
+      "lead": "選擇作品與金屬，加上你的照片，我們會帶著打樣與你聯繫。",
+      "cta": "選擇一件作品",
+      "order": "已經下單了嗎？查詢你的訂單"
     }
   },
   "faq": {
-    "eyebrow": "貼心小提醒",
     "title": "常見問題",
     "items": {
       "photo": {
@@ -206,17 +200,6 @@
       }
     }
   },
-  "ctaBand": {
-    "title": "把毛孩留在身邊",
-    "lead": "訂閱我們，搶先體驗全新紀念品，並不時收到工作室的暖心訊息。",
-    "finePrint": "沒有垃圾訊息，只有關於毛孩的點滴。隨時可取消訂閱。"
-  },
-  "newsletter": {
-    "placeholder": "you@email.com",
-    "emailAriaLabel": "電子郵件地址",
-    "submit": "訂閱我們",
-    "submitted": "您已成功訂閱 ✓"
-  },
   "shop": {
     "breadcrumbAriaLabel": "麵包屑導覽",
     "eyebrow": "系列商品",
@@ -226,12 +209,6 @@
   "productCard": {
     "priceFrom": "${price} 起",
     "customize": "客製化 →"
-  },
-  "homeShop": {
-    "eyebrow": "系列商品",
-    "title": "獻給每一種愛的紀念品",
-    "subtitle": "選擇一款、上傳一張照片，其餘的就交給我們親手打造。",
-    "viewAll": "查看所有紀念品"
   },
   "productDetail": {
     "breadcrumbAriaLabel": "麵包屑導覽",

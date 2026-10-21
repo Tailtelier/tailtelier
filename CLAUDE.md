@@ -82,6 +82,12 @@ non-trivial `npm run build`.
   `checkout.session.completed` persists the order and sends the confirmation
   email (gated on a *new* DB row so retries don't resend).
 
+- **Landing page world.** The home page (`app/[locale]/page.tsx`) uses its own
+  "engraver's proof" look — copper plate, sepia ink, rag-paper proof sheets,
+  Bodoni Moda + Spectral — with tokens in `lib/proof-theme.ts` and primitives in
+  `components/ui/Proof.tsx`. Build new home sections from those; the rest of the
+  storefront still uses the linen/Fraunces tokens.
+
 - **Layout:** `app/` is the App Router (routes + API route handlers under
   `app/api/`). `components/` holds the UI; products are defined statically in
   `lib/products.tsx`. Orders have a customer-facing confirmation conversation
@@ -94,7 +100,7 @@ non-trivial `npm run build`.
     `ProductDetail`, `OrderDetailLayout`). These are the reusable building
     blocks consumed by composite components and pages.
   - `components/` (root) — **composite components**: files that export a React
-    function component composing children and other components (e.g. `Hero`,
+    function component composing children and other components (e.g. `ProofHero`,
     `Header`, `Footer`, `Faq`, `ProductCard`, `OrderConversation`).
   - `components/context/` — React context providers (`CartContext` exposing
     `CartProvider`, `EmotionRegistry`).
