@@ -28,7 +28,9 @@ const mobile = "@media (max-width: 640px)";
 
 // Column titles and link labels resolve from the `footer` namespace at render
 // time. `href` values starting with `mailto:` or `#` render as plain anchors;
-// internal paths use the locale-aware <Link>.
+// internal paths use the locale-aware <Link>. Home-page sections are linked as
+// `/#section` (not bare `#section`) so they still work from other pages like
+// /shop/keychains, matching the header nav.
 const COLUMNS = [
   {
     titleKey: "shop",
@@ -42,9 +44,9 @@ const COLUMNS = [
   {
     titleKey: "company",
     links: [
-      { labelKey: "about", href: "#about" },
-      { labelKey: "reviews", href: "#reviews" },
-      { labelKey: "faq", href: "#faq" },
+      { labelKey: "about", href: "/#about" },
+      { labelKey: "reviews", href: "/#reviews" },
+      { labelKey: "faq", href: "/#faq" },
     ],
   },
   {
