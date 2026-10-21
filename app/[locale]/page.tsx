@@ -1,24 +1,26 @@
-import { ProofHero } from "@/components/ProofHero";
-import { Edition, type EditionPiece } from "@/components/Edition";
-import { ProofRitual } from "@/components/ProofRitual";
-import { Studio } from "@/components/Studio";
-import { Memorial } from "@/components/Memorial";
+import { HomeHero } from "@/components/HomeHero";
+import { HomePieces, type HomePiece } from "@/components/HomePieces";
+import { HomeHow } from "@/components/HomeHow";
+import { HomeStudio } from "@/components/HomeStudio";
+import { HomeMemorial } from "@/components/HomeMemorial";
 import { Faq } from "@/components/Faq";
-import { ProofClose } from "@/components/ProofClose";
+import { HomeClose } from "@/components/HomeClose";
 import { JsonLd } from "@/components/JsonLd";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { faqSchema } from "@/lib/structured-data";
 import { FAQS } from "@/lib/faq";
 import { getLocalizedProducts } from "@/lib/products-i18n";
 
-// The photograph each piece hangs on the drying line with, in hanging order.
+// The photograph each piece is shown with on the home page.
+const PIECE_PHOTOS: Record<string, string> = {
+  necklaces: "/necklaces/heart-bonnie-silver.png",
+  "collar-tags": "/collar-tags/peanut-disc-pair-collar.jpg",
+  keychains: "/keychains/circle-charlie-studio.jpg",
+  bracelets: "/bracelets/circle-lucas-silver-studio.jpg",
+};
+
 // Necklaces lead: for someone keeping a pet close, it is the piece worn nearest.
-const EDITION: { slug: string; src: string }[] = [
-  { slug: "necklaces", src: "/necklaces/silhouette-dog-silver-studio.jpg" },
-  { slug: "collar-tags", src: "/collar-tags/peanut-disc-brown-collar.jpg" },
-  { slug: "keychains", src: "/keychains/heart-tyrese-cat-lifestyle.jpg" },
-  { slug: "bracelets", src: "/bracelets/retriever-charm-wrist-gold.jpg" },
-];
+const PIECE_ORDER = ["necklaces", "keychains", "bracelets", "collar-tags"];
 
 export default async function Home({
   params,
@@ -28,23 +30,32 @@ export default async function Home({
   const { locale } = await params;
   setRequestLocale(locale);
   const tFaq = await getTranslations("faq");
+  const tHome = await getTranslations("home");
   const faqItems = FAQS.map((f) => ({
     q: tFaq(`items.${f.key}.q`),
     a: tFaq(`items.${f.key}.a`),
   }));
   const products = await getLocalizedProducts(locale);
 
-  const pieces: EditionPiece[] = EDITION.flatMap(({ slug, src }) => {
+  // Every photo on the page is one of the studio's catalog shots; reuse the
+  // catalog's (localized) alt text for it.
+  const photo = (src: string) => {
+    for (const p of products) {
+      const img = p.images?.find((i) => i.src === src);
+      if (img) return { src, alt: img.alt };
+    }
+    return { src, alt: "" };
+  };
+
+  const pieces: HomePiece[] = PIECE_ORDER.flatMap((slug) => {
     const product = products.find((p) => p.slug === slug);
     if (!product) return [];
-    const alt = product.images?.find((img) => img.src === src)?.alt ?? product.name;
     return [
       {
         slug,
         name: product.name,
-        tagline: product.tagline,
         priceFrom: product.priceFrom,
-        image: { src, alt },
+        image: photo(PIECE_PHOTOS[slug]),
       },
     ];
   });
@@ -52,15 +63,19 @@ export default async function Home({
   return (
     <main>
       <JsonLd data={faqSchema(faqItems)} />
-      <ProofHero
-        pieces={products.map(({ slug, name, priceFrom }) => ({ slug, name, priceFrom }))}
+      <HomeHero
+        main={photo("/necklaces/silhouette-dog-silver-studio.jpg")}
+        second={photo("/keychains/heart-tyrese-cat-lifestyle.jpg")}
       />
-      <Edition pieces={pieces} />
-      <ProofRitual />
-      <Studio />
-      <Memorial />
+      <HomePieces pieces={pieces} />
+      <HomeHow alt={photo("/bracelets/corgi-charm-wrist-silver.jpg").alt} />
+      <HomeStudio
+        macroAlt={tHome("studio.macroAlt")}
+        pairAlt={photo("/necklaces/heart-outline-dog-materials.jpg").alt}
+      />
+      <HomeMemorial alt={photo("/keychains/circle-queenbee-memorial.jpg").alt} />
       <Faq />
-      <ProofClose />
+      <HomeClose alt={photo("/keychains/circle-biscuit-brass-linen.jpg").alt} />
     </main>
   );
 }

@@ -32,7 +32,7 @@
     "shop": "Shop"
   },
   "announce": {
-    "banner": "✦ Free engraving & worldwide shipping on every keepsake ✦"
+    "banner": "Free engraving & worldwide shipping on every keepsake"
   },
   "previewNotice": {
     "eyebrow": "Preview",
@@ -61,7 +61,7 @@
   },
   "footer": {
     "brandDescription": "Handcrafted pet keepsakes, engraved in solid metal and made to be carried forever.",
-    "copyright": "© 2026 Tailtelier. Made by hand, with ❤️ in Los Angeles.",
+    "copyright": "© 2026 Tailtelier. Made by hand in Los Angeles.",
     "columns": {
       "shop": "Shop",
       "company": "Company",
@@ -86,63 +86,45 @@
   },
   "home": {
     "hero": {
-      "titleLead": "Keep their face close,",
-      "titleEm": "engraved in solid metal.",
-      "lead": "Send us a photograph you love. Our studio in Los Angeles engraves the portrait into a tag, keychain, necklace or bracelet, and nothing is cut until you've seen a proof and approved it.",
-      "cta": "Begin with a photograph",
-      "ctaSecondary": "How proofs work",
-      "proofNote": "Trial proof, for your approval",
-      "studioNote": "Tailtelier, Los Angeles",
-      "plateAlt": "Close-up of a dog's portrait engraved in steel, every hair of the fur drawn in fine engraved lines.",
-      "indexLabel": "Choose a piece"
+      "title": "Keep them close, in solid metal.",
+      "lead": "Send us a favourite photo of your pet. We engrave their portrait into a tag, keychain, necklace or bracelet in our Los Angeles studio, and show you a preview before anything is engraved.",
+      "cta": "Choose a piece",
+      "ctaSecondary": "How it works"
+    },
+    "facts": {
+      "studio": "Engraved and finished by hand in Los Angeles",
+      "preview": "You approve a preview before we engrave",
+      "shipping": "Free engraving and worldwide shipping"
     },
     "pieces": {
-      "titleLead": "Four ways",
-      "titleEm": "to carry them with you.",
-      "lead": "Each piece starts from your photograph and is engraved and finished by hand in our studio. Engraving is free, and so is shipping, anywhere in the world.",
-      "all": "See every piece and metal",
-      "open": "Choose this piece"
+      "title": "Choose a piece",
+      "lead": "Every piece starts from your photo.",
+      "all": "See all pieces"
     },
-    "proof": {
-      "titleLead": "Nothing is engraved",
-      "titleEm": "until you approve the proof.",
-      "lead": "Every order opens a private conversation with the studio. We post a preview of your engraving there, and refine it with you until it looks like them.",
-      "imageAlt": "A heart-shaped keychain engraved with a dog's portrait and the name Buddy.",
-      "noteCustomer": "Could his ears be a little softer?",
-      "noteStudio": "Softened. New proof below.",
-      "stamp": "Approved",
-      "caption": "An illustration of a proof coming back with notes. Yours happens in your order's conversation.",
+    "how": {
+      "title": "Nothing is engraved until it looks like them.",
+      "lead": "Every order opens a private conversation with our studio. That's where we share your preview and refine it with you.",
       "steps": {
         "send": {
-          "title": "You send the photograph",
-          "text": "Choose a piece and a metal, upload the photo you keep coming back to, and check out."
+          "title": "Send a photo",
+          "text": "Choose a piece and a metal, then upload the photo you love most."
         },
         "preview": {
-          "title": "We pull a proof",
-          "text": "The studio prepares a preview of your engraving and posts it on your private order page."
-        },
-        "refine": {
-          "title": "You mark it up",
-          "text": "Ask for any change in the conversation, share another photo if you have one. We revise and send a new proof."
+          "title": "See your preview",
+          "text": "We post a preview of the engraving on your private order page. Ask for any change, as often as you need."
         },
         "approve": {
-          "title": "You approve it",
-          "text": "Only your approval sends the piece to be engraved."
-        },
-        "made": {
-          "title": "Engraved, finished, sent",
-          "text": "We engrave and hand-finish it in 5–7 business days, then ship it to you free, wherever you are."
+          "title": "Approve, and we engrave",
+          "text": "Once you approve, we engrave and hand-finish your piece in 5–7 business days, then ship it free."
         }
-      }
+      },
+      "cta": "Start with a photo"
     },
     "studio": {
-      "titleLead": "One small studio,",
-      "titleEm": "the same hands throughout.",
-      "body1": "Every piece is engraved and finished in our own studio in Los Angeles. The people who talk with you about your proof are the people who engrave it, polish it and pack it.",
-      "body2": "We work in stainless steel, 18k gold-plated steel and sterling silver. Each is hypoallergenic and made to be worn or carried every day.",
-      "imageAlt": "Two heart-shaped pendants engraved with the same pit bull portrait and the name Jax, one in sterling silver and one gold-plated.",
-      "captionLeft": "Sterling silver and 18k gold-plated",
-      "captionRight": "Made in Los Angeles",
+      "title": "Made by hand in one small studio.",
+      "body1": "Every piece is engraved and finished in our own studio in Los Angeles, by the same people who talk with you about your preview.",
+      "body2": "We work in stainless steel, 18k gold-plated steel and sterling silver. All are hypoallergenic and made to be worn every day.",
+      "macroAlt": "Close-up of a dog's portrait engraved in steel, every hair drawn in fine engraved lines.",
       "terms": {
         "engraving": {
           "label": "Engraving",
@@ -153,26 +135,24 @@
           "value": "Free, worldwide"
         },
         "time": {
-          "label": "Time in the studio",
+          "label": "Made in",
           "value": "5–7 business days"
         },
         "promise": {
           "label": "Our promise",
-          "value": "30 days to remake or refund"
+          "value": "30-day remake or refund"
         }
       }
     },
     "memorial": {
-      "title": "For the ones who aren't here anymore",
       "quote": "A photo fades in your pocket. A keepsake stays in your hand.",
-      "body": "If you're here because a pet has died, take your time; there's no hurry to choose. Send the photo when you're ready. We'll look after it, and if it's too unclear to engrave, we'll tell you gently and help you find another."
+      "body": "If you're here because a pet has died, take your time; there's no hurry. Send the photo when you're ready. We'll look after it, and if it's too unclear to engrave, we'll tell you gently and help you choose another."
     },
     "close": {
-      "titleLead": "Begin with the photograph",
-      "titleEm": "you keep coming back to.",
-      "lead": "Choose a piece and a metal, add your photo, and we'll be in touch with a proof.",
+      "title": "Start with the photo you love most.",
+      "lead": "Choose a piece and a metal, add your photo, and we'll be in touch with a preview.",
       "cta": "Choose a piece",
-      "order": "Already ordered? Find your order"
+      "order": "Find an existing order"
     }
   },
   "faq": {

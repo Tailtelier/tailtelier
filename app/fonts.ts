@@ -1,4 +1,4 @@
-import { Bodoni_Moda, Fraunces, Inter, Spectral } from "next/font/google";
+import { Figtree, Fraunces, Gloock, Inter } from "next/font/google";
 
 // Shared next/font instances. Both root layouts — the localized storefront
 // (`app/[locale]/layout.tsx`) and the self-contained admin portal
@@ -18,22 +18,20 @@ export const inter = Inter({
   display: "swap",
 });
 
-// The landing page's engraver's-proof world: an engraved didone for display
-// and a screen-built text serif for reading.
-export const bodoni = Bodoni_Moda({
+// The home page: a high-contrast display serif for headlines and a warm,
+// modern sans for everything people read or press.
+export const gloock = Gloock({
   subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz"],
-  variable: "--font-bodoni",
+  weight: "400",
+  variable: "--font-gloock",
   display: "swap",
 });
 
-export const spectral = Spectral({
+export const figtree = Figtree({
   subsets: ["latin"],
-  weight: ["300", "400", "500"],
-  style: ["normal", "italic"],
-  variable: "--font-spectral",
+  weight: ["400", "500", "600"],
+  variable: "--font-figtree",
   display: "swap",
 });
 
-export const fontVariables = `${fraunces.variable} ${inter.variable} ${bodoni.variable} ${spectral.variable}`;
+export const fontVariables = `${fraunces.variable} ${inter.variable} ${gloock.variable} ${figtree.variable}`;

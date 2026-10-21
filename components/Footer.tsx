@@ -13,14 +13,14 @@ import { Logo } from "./Logo";
  * <html> element by app/layout.tsx (not by global CSS).
  */
 const token = {
-  bgSoft: "#fffdf9",
-  ink: "#2b2620",
-  inkSoft: "#6b6256",
-  line: "#e6ddcf",
-  goldDeep: "#8a6d3f",
-  maxw: "1140px",
-  serif: "var(--font-fraunces), Georgia, serif",
-  sans: "var(--font-inter), system-ui, sans-serif",
+  bgSoft: "#f1e9de",
+  ink: "#2b2119",
+  inkSoft: "#6f6257",
+  line: "rgba(43, 33, 25, 0.14)",
+  goldDeep: "#8f5a37",
+  maxw: "1280px",
+  serif: "var(--font-gloock), Georgia, serif",
+  sans: "var(--font-figtree), system-ui, sans-serif",
 };
 
 const tablet = "@media (max-width: 900px)";
@@ -68,6 +68,7 @@ function FooterLink({ href, children }: { href: string; children: string }) {
 }
 
 const FooterRoot = styled.footer`
+  font-family: ${token.sans};
   background: ${token.bgSoft};
   border-top: 1px solid ${token.line};
   padding: 64px 0 28px;
@@ -77,7 +78,11 @@ const Container = styled.div`
   width: 100%;
   max-width: ${token.maxw};
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 32px;
+
+  ${mobile} {
+    padding: 0 20px;
+  }
 `;
 
 const Grid = styled(Container)`

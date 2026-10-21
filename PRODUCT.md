@@ -45,6 +45,7 @@ Every piece is engraved and finished in Tailtelier's own studio in Los Angeles, 
 
 - Name: Tailtelier (tail + atelier).
 - Logo: `public/logo.png`, a swash serif wordmark with a heart-and-paw mark and the line "Handcrafted pet keepsakes".
+- Look: a modern, image-led fine-jewellery storefront at the level of Silvercut (silvercut.com), warm and quiet rather than themed. The owner rejected a costume concept (engraver's proof) as old and unpleasant; prefer the category standard executed with full craft.
 
 ## Evidence on Hand
 

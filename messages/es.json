@@ -32,7 +32,7 @@
     "shop": "Tienda"
   },
   "announce": {
-    "banner": "✦ Grabado gratis y envío a todo el mundo en cada recuerdo ✦"
+    "banner": "Grabado gratis y envío a todo el mundo en cada recuerdo"
   },
   "previewNotice": {
     "eyebrow": "Vista previa",
@@ -61,7 +61,7 @@
   },
   "footer": {
     "brandDescription": "Recuerdos de mascotas hechos a mano, grabados en metal sólido y diseñados para llevarlos contigo para siempre.",
-    "copyright": "© 2026 Tailtelier. Hecho a mano, con ❤️ en Los Ángeles.",
+    "copyright": "© 2026 Tailtelier. Hecho a mano en Los Ángeles.",
     "columns": {
       "shop": "Tienda",
       "company": "Empresa",
@@ -86,63 +86,45 @@
   },
   "home": {
     "hero": {
-      "titleLead": "Conserva su carita cerca,",
-      "titleEm": "grabada en metal macizo.",
-      "lead": "Envíanos una foto que te encante. Nuestro taller de Los Ángeles graba el retrato en una placa, un llavero, un collar o una pulsera, y no grabamos nada hasta que hayas visto una prueba y la hayas aprobado.",
-      "cta": "Empieza con una foto",
-      "ctaSecondary": "Cómo funcionan las pruebas",
-      "proofNote": "Prueba de estado, para tu aprobación",
-      "studioNote": "Tailtelier, Los Ángeles",
-      "plateAlt": "Primer plano del retrato de un perro grabado en acero, con cada pelo dibujado en finas líneas de grabado.",
-      "indexLabel": "Elige una pieza"
+      "title": "Tenlos cerca, en metal macizo.",
+      "lead": "Envíanos tu foto favorita de tu mascota. Grabamos su retrato en una placa, un llavero, un collar o una pulsera en nuestro taller de Los Ángeles, y te mostramos una vista previa antes de grabar nada.",
+      "cta": "Elige una pieza",
+      "ctaSecondary": "Cómo funciona"
+    },
+    "facts": {
+      "studio": "Grabado y terminado a mano en Los Ángeles",
+      "preview": "Apruebas una vista previa antes de grabar",
+      "shipping": "Grabado gratis y envío gratis a todo el mundo"
     },
     "pieces": {
-      "titleLead": "Cuatro maneras",
-      "titleEm": "de llevarlos contigo.",
-      "lead": "Cada pieza parte de tu fotografía y se graba y termina a mano en nuestro taller. El grabado es gratis, y el envío también, a cualquier parte del mundo.",
-      "all": "Ver todas las piezas y metales",
-      "open": "Elegir esta pieza"
+      "title": "Elige una pieza",
+      "lead": "Cada pieza empieza con tu foto.",
+      "all": "Ver todas las piezas"
     },
-    "proof": {
-      "titleLead": "No grabamos nada",
-      "titleEm": "hasta que apruebes la prueba.",
-      "lead": "Cada pedido abre una conversación privada con el taller. Allí publicamos una vista previa de tu grabado y la ajustamos contigo hasta que se parezca a él.",
-      "imageAlt": "Un llavero en forma de corazón grabado con el retrato de un perro y el nombre Buddy.",
-      "noteCustomer": "¿Podrían quedar sus orejas un poco más suaves?",
-      "noteStudio": "Suavizadas. Nueva prueba abajo.",
-      "stamp": "Aprobado",
-      "caption": "Una ilustración de una prueba que vuelve con notas. La tuya ocurre en la conversación de tu pedido.",
+    "how": {
+      "title": "No grabamos nada hasta que se parezca a él.",
+      "lead": "Cada pedido abre una conversación privada con nuestro taller. Ahí compartimos tu vista previa y la ajustamos contigo.",
       "steps": {
         "send": {
-          "title": "Nos envías la foto",
-          "text": "Elige una pieza y un metal, sube la foto a la que siempre vuelves y finaliza la compra."
+          "title": "Envía una foto",
+          "text": "Elige una pieza y un metal, y sube la foto que más quieras."
         },
         "preview": {
-          "title": "Preparamos una prueba",
-          "text": "El taller prepara una vista previa de tu grabado y la publica en la página privada de tu pedido."
-        },
-        "refine": {
-          "title": "Le haces tus notas",
-          "text": "Pide cualquier cambio en la conversación o comparte otra foto si la tienes. Lo revisamos y te enviamos una nueva prueba."
+          "title": "Mira tu vista previa",
+          "text": "Publicamos una vista previa del grabado en la página privada de tu pedido. Pide cualquier cambio, las veces que necesites."
         },
         "approve": {
-          "title": "La apruebas",
-          "text": "Solo tu aprobación manda la pieza a grabar."
-        },
-        "made": {
-          "title": "Grabada, terminada, enviada",
-          "text": "La grabamos y terminamos a mano en 5–7 días hábiles, y te la enviamos gratis, estés donde estés."
+          "title": "Apruébala y grabamos",
+          "text": "En cuanto la apruebes, grabamos y terminamos tu pieza a mano en 5–7 días hábiles, y te la enviamos gratis."
         }
-      }
+      },
+      "cta": "Empieza con una foto"
     },
     "studio": {
-      "titleLead": "Un taller pequeño,",
-      "titleEm": "las mismas manos de principio a fin.",
-      "body1": "Cada pieza se graba y se termina en nuestro propio taller de Los Ángeles. Las personas que hablan contigo sobre tu prueba son las mismas que la graban, la pulen y la empaquetan.",
+      "title": "Hecho a mano en un taller pequeño.",
+      "body1": "Cada pieza se graba y se termina en nuestro propio taller de Los Ángeles, por las mismas personas que hablan contigo sobre tu vista previa.",
       "body2": "Trabajamos en acero inoxidable, acero bañado en oro de 18 k y plata de ley. Todos son hipoalergénicos y están hechos para llevarse cada día.",
-      "imageAlt": "Dos colgantes en forma de corazón grabados con el mismo retrato de un pit bull y el nombre Jax, uno en plata de ley y otro bañado en oro.",
-      "captionLeft": "Plata de ley y baño de oro de 18 k",
-      "captionRight": "Hecho en Los Ángeles",
+      "macroAlt": "Primer plano del retrato de un perro grabado en acero, con cada pelo dibujado en finas líneas de grabado.",
       "terms": {
         "engraving": {
           "label": "Grabado",
@@ -153,26 +135,24 @@
           "value": "Gratis, a todo el mundo"
         },
         "time": {
-          "label": "Tiempo en el taller",
+          "label": "Hecho en",
           "value": "5–7 días hábiles"
         },
         "promise": {
           "label": "Nuestra promesa",
-          "value": "30 días para rehacerla o reembolsarte"
+          "value": "30 días: la rehacemos o te reembolsamos"
         }
       }
     },
     "memorial": {
-      "title": "Para los que ya no están",
       "quote": "Una foto se desvanece en tu bolsillo. Un recuerdo se queda en tu mano.",
-      "body": "Si estás aquí porque ha muerto tu mascota, tómate tu tiempo; no hay prisa por elegir. Envía la foto cuando estés listo. La cuidaremos, y si no es lo bastante clara para grabarla, te lo diremos con delicadeza y te ayudaremos a encontrar otra."
+      "body": "Si estás aquí porque ha muerto tu mascota, tómate tu tiempo; no hay prisa. Envía la foto cuando estés listo. La cuidaremos, y si no es lo bastante clara para grabarla, te lo diremos con delicadeza y te ayudaremos a elegir otra."
     },
     "close": {
-      "titleLead": "Empieza con la fotografía",
-      "titleEm": "a la que siempre vuelves.",
-      "lead": "Elige una pieza y un metal, añade tu foto y te escribiremos con una prueba.",
+      "title": "Empieza con la foto que más quieres.",
+      "lead": "Elige una pieza y un metal, añade tu foto y te escribiremos con una vista previa.",
       "cta": "Elige una pieza",
-      "order": "¿Ya hiciste tu pedido? Encuéntralo"
+      "order": "Buscar un pedido"
     }
   },
   "faq": {
