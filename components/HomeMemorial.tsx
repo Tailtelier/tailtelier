@@ -1,15 +1,25 @@
 "use client";
 
+import { useRef } from "react";
 import Image from "next/image";
 import styled from "@emotion/styled";
 import { useTranslations } from "next-intl";
 
 import { home } from "@/lib/home-theme";
+import { photoRevealStyles } from "@/components/Reveal";
 import { HomeWrap } from "@/components/ui/Home";
+import { useScrollProgress } from "@/components/hooks/useScrollProgress";
 
 const tablet = "@media (max-width: 960px)";
 
+/*
+ * The quote lights up word by word as it scrolls through the screen. `--p`
+ * (0 as the section enters, 1 as it leaves) becomes `--q`, the share of the
+ * quote lit; each word fades in when `--q` passes its place in the line.
+ * Without JavaScript or with reduced motion the whole quote is lit.
+ */
 const Section = styled.section`
+  --q: clamp(0, (var(--p, 1) - 0.18) / 0.36, 1);
   background: ${home.night};
   color: ${home.onNight};
   padding: clamp(80px, 11vw, 150px) 0;
@@ -27,6 +37,7 @@ const Grid = styled.div`
 `;
 
 const Photo = styled.div`
+  ${photoRevealStyles}
   position: relative;
   aspect-ratio: 4 / 5;
   border-radius: ${home.radius};
@@ -61,13 +72,27 @@ const Body = styled.p`
   max-width: 34em;
 `;
 
+const Word = styled.span`
+  opacity: clamp(0.2, calc(var(--q) * var(--n) - var(--i) + 0.4), 1);
+  transition: opacity 0.2s linear;
+`;
+
+// Words for spaced scripts; characters for scripts written without spaces
+// (Traditional Chinese). Deterministic, so server and client render alike.
+function splitWords(text: string): string[] {
+  return /\s/.test(text) ? text.split(/(?<=\s)/) : Array.from(text);
+}
+
 export function HomeMemorial({ alt }: { alt: string }) {
   const t = useTranslations("home.memorial");
+  const ref = useRef<HTMLElement>(null);
+  useScrollProgress(ref, "pass");
+  const words = splitWords(t("quote"));
   return (
-    <Section>
+    <Section ref={ref}>
       <HomeWrap>
         <Grid>
-          <Photo>
+          <Photo data-reveal>
             <Image
               src="/keychains/circle-queenbee-memorial.jpg"
               alt={alt}
@@ -76,7 +101,16 @@ export function HomeMemorial({ alt }: { alt: string }) {
             />
           </Photo>
           <div>
-            <Quote>{t("quote")}</Quote>
+            <Quote>
+              {words.map((w, i) => (
+                <Word
+                  key={i}
+                  style={{ "--i": i, "--n": words.length } as React.CSSProperties}
+                >
+                  {w}
+                </Word>
+              ))}
+            </Quote>
             <Body>{t("body")}</Body>
           </div>
         </Grid>

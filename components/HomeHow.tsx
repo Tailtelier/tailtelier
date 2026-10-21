@@ -5,6 +5,7 @@ import styled from "@emotion/styled";
 import { useTranslations } from "next-intl";
 
 import { home } from "@/lib/home-theme";
+import { photoRevealStyles } from "@/components/Reveal";
 import { HomeLead, HomeTitle, HomeWrap, PillLink } from "@/components/ui/Home";
 import { ArrowIcon } from "./ArrowIcon";
 
@@ -30,6 +31,7 @@ const Grid = styled.div`
 `;
 
 const Photo = styled.div`
+  ${photoRevealStyles}
   position: relative;
   aspect-ratio: 4 / 5;
   border-radius: ${home.radius};
@@ -100,7 +102,7 @@ export function HomeHow({ alt }: { alt: string }) {
     <Section id="how">
       <HomeWrap>
         <Grid>
-          <Photo>
+          <Photo data-reveal>
             <Image
               src="/bracelets/corgi-charm-wrist-silver.jpg"
               alt={alt}

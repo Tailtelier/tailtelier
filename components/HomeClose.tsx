@@ -5,6 +5,7 @@ import styled from "@emotion/styled";
 import { useTranslations } from "next-intl";
 
 import { home } from "@/lib/home-theme";
+import { photoRevealStyles } from "@/components/Reveal";
 import { HomeLead, HomeTitle, HomeWrap, PillLink, TextLink } from "@/components/ui/Home";
 import { ArrowIcon } from "./ArrowIcon";
 
@@ -46,6 +47,7 @@ const Actions = styled.div`
 `;
 
 const Photo = styled.div`
+  ${photoRevealStyles}
   position: relative;
   min-height: 420px;
 
@@ -76,7 +78,7 @@ export function HomeClose({ alt }: { alt: string }) {
               <TextLink href="/orders">{t("order")}</TextLink>
             </Actions>
           </Copy>
-          <Photo>
+          <Photo data-reveal>
             <Image
               src="/keychains/circle-biscuit-brass-linen.jpg"
               alt={alt}

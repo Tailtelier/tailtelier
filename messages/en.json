@@ -89,7 +89,9 @@
       "title": "Keep them close, in solid metal.",
       "lead": "Send us a favourite photo of your pet. We engrave their portrait into a tag, keychain, necklace or bracelet in our Los Angeles studio, and show you a preview before anything is engraved.",
       "cta": "Choose a piece",
-      "ctaSecondary": "How it works"
+      "ctaSecondary": "How it works",
+      "lineFrom": "From your photo,",
+      "lineTo": "to solid metal."
     },
     "facts": {
       "studio": "Engraved and finished by hand in Los Angeles",

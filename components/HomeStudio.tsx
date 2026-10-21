@@ -5,6 +5,7 @@ import styled from "@emotion/styled";
 import { useTranslations } from "next-intl";
 
 import { home } from "@/lib/home-theme";
+import { photoRevealStyles } from "@/components/Reveal";
 import { HomeLead, HomeTitle, HomeWrap } from "@/components/ui/Home";
 
 const tablet = "@media (max-width: 960px)";
@@ -45,6 +46,7 @@ const Photos = styled.div`
 `;
 
 const Shot = styled.div<{ $front?: boolean }>`
+  ${photoRevealStyles}
   position: absolute;
   overflow: hidden;
   border-radius: ${home.radius};
@@ -117,7 +119,7 @@ export function HomeStudio({
             </Terms>
           </Copy>
           <Photos>
-            <Shot>
+            <Shot data-reveal>
               <Image
                 src="/home/engraving-proof.jpg"
                 alt={macroAlt}
@@ -125,7 +127,7 @@ export function HomeStudio({
                 sizes="(max-width: 960px) 64vw, 420px"
               />
             </Shot>
-            <Shot $front>
+            <Shot $front data-reveal>
               <Image
                 src="/necklaces/heart-outline-dog-materials.jpg"
                 alt={pairAlt}

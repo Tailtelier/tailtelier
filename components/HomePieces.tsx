@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
 import { home } from "@/lib/home-theme";
+import { photoRevealStyles } from "@/components/Reveal";
 import { HomeLead, HomeTitle, HomeWrap, TextLink } from "@/components/ui/Home";
 import { ArrowIcon } from "./ArrowIcon";
 
@@ -93,6 +94,7 @@ const Grid = styled.ul`
 `;
 
 const Tile = styled(Link)`
+  ${photoRevealStyles}
   position: relative;
   display: block;
   aspect-ratio: 4 / 5;
@@ -197,7 +199,7 @@ export function HomePieces({ pieces }: { pieces: HomePiece[] }) {
           <Grid>
             {pieces.map((p) => (
               <li key={p.slug}>
-                <Tile href={`/shop/${p.slug}`}>
+                <Tile href={`/shop/${p.slug}`} data-reveal>
                   <Image
                     src={p.image.src}
                     alt={p.image.alt}
