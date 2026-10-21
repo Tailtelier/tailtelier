@@ -1,0 +1,595 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-21T20:00:45+00:00",
+  "title": "Design System: Tailtelier",
+  "extensions": {
+    "colorMeta": {
+      "espresso-ink": {
+        "role": "primary",
+        "displayName": "Espresso Ink",
+        "canonical": "#2b2620",
+        "tonalRamp": [
+          "oklch(15.0% 0.013 72.3)",
+          "oklch(26.4% 0.013 72.3)",
+          "oklch(37.9% 0.013 72.3)",
+          "oklch(49.3% 0.013 72.3)",
+          "oklch(60.7% 0.013 72.3)",
+          "oklch(72.1% 0.013 72.3)",
+          "oklch(83.6% 0.013 72.3)",
+          "oklch(95.0% 0.013 72.3)"
+        ]
+      },
+      "espresso-deep": {
+        "role": "primary",
+        "displayName": "Espresso Deep",
+        "canonical": "#1d1914",
+        "tonalRamp": [
+          "oklch(15.0% 0.011 73.3)",
+          "oklch(26.4% 0.011 73.3)",
+          "oklch(37.9% 0.011 73.3)",
+          "oklch(49.3% 0.011 73.3)",
+          "oklch(60.7% 0.011 73.3)",
+          "oklch(72.1% 0.011 73.3)",
+          "oklch(83.6% 0.011 73.3)",
+          "oklch(95.0% 0.011 73.3)"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Ink Soft",
+        "canonical": "#6b6256",
+        "tonalRamp": [
+          "oklch(15.0% 0.022 75.1)",
+          "oklch(26.4% 0.022 75.1)",
+          "oklch(37.9% 0.022 75.1)",
+          "oklch(49.3% 0.022 75.1)",
+          "oklch(60.7% 0.022 75.1)",
+          "oklch(72.1% 0.022 75.1)",
+          "oklch(83.6% 0.022 75.1)",
+          "oklch(95.0% 0.022 75.1)"
+        ]
+      },
+      "antique-brass": {
+        "role": "secondary",
+        "displayName": "Antique Brass",
+        "canonical": "#b08d57",
+        "tonalRamp": [
+          "oklch(15.0% 0.083 77.4)",
+          "oklch(26.4% 0.083 77.4)",
+          "oklch(37.9% 0.083 77.4)",
+          "oklch(49.3% 0.083 77.4)",
+          "oklch(60.7% 0.083 77.4)",
+          "oklch(72.1% 0.083 77.4)",
+          "oklch(83.6% 0.083 77.4)",
+          "oklch(95.0% 0.083 77.4)"
+        ]
+      },
+      "brass-deep": {
+        "role": "secondary",
+        "displayName": "Brass Deep",
+        "canonical": "#8a6d3f",
+        "tonalRamp": [
+          "oklch(15.0% 0.073 77.9)",
+          "oklch(26.4% 0.073 77.9)",
+          "oklch(37.9% 0.073 77.9)",
+          "oklch(49.3% 0.073 77.9)",
+          "oklch(60.7% 0.073 77.9)",
+          "oklch(72.1% 0.073 77.9)",
+          "oklch(83.6% 0.073 77.9)",
+          "oklch(95.0% 0.073 77.9)"
+        ]
+      },
+      "warm-linen": {
+        "role": "neutral",
+        "displayName": "Warm Linen",
+        "canonical": "#f7f3ec",
+        "tonalRamp": [
+          "oklch(15.0% 0.010 81.8)",
+          "oklch(26.4% 0.010 81.8)",
+          "oklch(37.9% 0.010 81.8)",
+          "oklch(49.3% 0.010 81.8)",
+          "oklch(60.7% 0.010 81.8)",
+          "oklch(72.1% 0.010 81.8)",
+          "oklch(83.6% 0.010 81.8)",
+          "oklch(95.0% 0.010 81.8)"
+        ]
+      },
+      "linen-soft": {
+        "role": "neutral",
+        "displayName": "Linen Soft",
+        "canonical": "#fffdf9",
+        "tonalRamp": [
+          "oklch(15.0% 0.006 84.6)",
+          "oklch(26.4% 0.006 84.6)",
+          "oklch(37.9% 0.006 84.6)",
+          "oklch(49.3% 0.006 84.6)",
+          "oklch(60.7% 0.006 84.6)",
+          "oklch(72.1% 0.006 84.6)",
+          "oklch(83.6% 0.006 84.6)",
+          "oklch(95.0% 0.006 84.6)"
+        ]
+      },
+      "card-white": {
+        "role": "neutral",
+        "displayName": "Card White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 89.9)",
+          "oklch(26.4% 0.000 89.9)",
+          "oklch(37.9% 0.000 89.9)",
+          "oklch(49.3% 0.000 89.9)",
+          "oklch(60.7% 0.000 89.9)",
+          "oklch(72.1% 0.000 89.9)",
+          "oklch(83.6% 0.000 89.9)",
+          "oklch(95.0% 0.000 89.9)"
+        ]
+      },
+      "linen-line": {
+        "role": "neutral",
+        "displayName": "Linen Line",
+        "canonical": "#e6ddcf",
+        "tonalRamp": [
+          "oklch(15.0% 0.021 79.1)",
+          "oklch(26.4% 0.021 79.1)",
+          "oklch(37.9% 0.021 79.1)",
+          "oklch(49.3% 0.021 79.1)",
+          "oklch(60.7% 0.021 79.1)",
+          "oklch(72.1% 0.021 79.1)",
+          "oklch(83.6% 0.021 79.1)",
+          "oklch(95.0% 0.021 79.1)"
+        ]
+      },
+      "steel": {
+        "role": "neutral",
+        "displayName": "Steel",
+        "canonical": "#9aa2a6",
+        "tonalRamp": [
+          "oklch(15.0% 0.011 229.0)",
+          "oklch(26.4% 0.011 229.0)",
+          "oklch(37.9% 0.011 229.0)",
+          "oklch(49.3% 0.011 229.0)",
+          "oklch(60.7% 0.011 229.0)",
+          "oklch(72.1% 0.011 229.0)",
+          "oklch(83.6% 0.011 229.0)",
+          "oklch(95.0% 0.011 229.0)"
+        ]
+      },
+      "danger": {
+        "role": "status",
+        "displayName": "Danger",
+        "canonical": "#b3392f",
+        "tonalRamp": [
+          "oklch(15.0% 0.160 28.5)",
+          "oklch(26.4% 0.160 28.5)",
+          "oklch(37.9% 0.160 28.5)",
+          "oklch(49.3% 0.160 28.5)",
+          "oklch(60.7% 0.160 28.5)",
+          "oklch(72.1% 0.160 28.5)",
+          "oklch(83.6% 0.160 28.5)",
+          "oklch(95.0% 0.160 28.5)"
+        ]
+      },
+      "status-pending-bg": {
+        "role": "status",
+        "displayName": "Status Pending Bg",
+        "canonical": "#faf0dc",
+        "tonalRamp": [
+          "oklch(15.0% 0.028 84.6)",
+          "oklch(26.4% 0.028 84.6)",
+          "oklch(37.9% 0.028 84.6)",
+          "oklch(49.3% 0.028 84.6)",
+          "oklch(60.7% 0.028 84.6)",
+          "oklch(72.1% 0.028 84.6)",
+          "oklch(83.6% 0.028 84.6)",
+          "oklch(95.0% 0.028 84.6)"
+        ]
+      },
+      "status-pending-line": {
+        "role": "status",
+        "displayName": "Status Pending Line",
+        "canonical": "#ecd8b4",
+        "tonalRamp": [
+          "oklch(15.0% 0.052 82.3)",
+          "oklch(26.4% 0.052 82.3)",
+          "oklch(37.9% 0.052 82.3)",
+          "oklch(49.3% 0.052 82.3)",
+          "oklch(60.7% 0.052 82.3)",
+          "oklch(72.1% 0.052 82.3)",
+          "oklch(83.6% 0.052 82.3)",
+          "oklch(95.0% 0.052 82.3)"
+        ]
+      },
+      "status-confirmed-fg": {
+        "role": "status",
+        "displayName": "Status Confirmed Fg",
+        "canonical": "#2f6b3c",
+        "tonalRamp": [
+          "oklch(15.0% 0.098 148.6)",
+          "oklch(26.4% 0.098 148.6)",
+          "oklch(37.9% 0.098 148.6)",
+          "oklch(49.3% 0.098 148.6)",
+          "oklch(60.7% 0.098 148.6)",
+          "oklch(72.1% 0.098 148.6)",
+          "oklch(83.6% 0.098 148.6)",
+          "oklch(95.0% 0.098 148.6)"
+        ]
+      },
+      "status-confirmed-bg": {
+        "role": "status",
+        "displayName": "Status Confirmed Bg",
+        "canonical": "#e4f1e6",
+        "tonalRamp": [
+          "oklch(15.0% 0.020 150.1)",
+          "oklch(26.4% 0.020 150.1)",
+          "oklch(37.9% 0.020 150.1)",
+          "oklch(49.3% 0.020 150.1)",
+          "oklch(60.7% 0.020 150.1)",
+          "oklch(72.1% 0.020 150.1)",
+          "oklch(83.6% 0.020 150.1)",
+          "oklch(95.0% 0.020 150.1)"
+        ]
+      },
+      "status-confirmed-line": {
+        "role": "status",
+        "displayName": "Status Confirmed Line",
+        "canonical": "#c4e2c9",
+        "tonalRamp": [
+          "oklch(15.0% 0.046 150.1)",
+          "oklch(26.4% 0.046 150.1)",
+          "oklch(37.9% 0.046 150.1)",
+          "oklch(49.3% 0.046 150.1)",
+          "oklch(60.7% 0.046 150.1)",
+          "oklch(72.1% 0.046 150.1)",
+          "oklch(83.6% 0.046 150.1)",
+          "oklch(95.0% 0.046 150.1)"
+        ]
+      },
+      "status-production-fg": {
+        "role": "status",
+        "displayName": "Status Production Fg",
+        "canonical": "#34508c",
+        "tonalRamp": [
+          "oklch(15.0% 0.105 263.8)",
+          "oklch(26.4% 0.105 263.8)",
+          "oklch(37.9% 0.105 263.8)",
+          "oklch(49.3% 0.105 263.8)",
+          "oklch(60.7% 0.105 263.8)",
+          "oklch(72.1% 0.105 263.8)",
+          "oklch(83.6% 0.105 263.8)",
+          "oklch(95.0% 0.105 263.8)"
+        ]
+      },
+      "status-production-bg": {
+        "role": "status",
+        "displayName": "Status Production Bg",
+        "canonical": "#eaf0fb",
+        "tonalRamp": [
+          "oklch(15.0% 0.016 262.8)",
+          "oklch(26.4% 0.016 262.8)",
+          "oklch(37.9% 0.016 262.8)",
+          "oklch(49.3% 0.016 262.8)",
+          "oklch(60.7% 0.016 262.8)",
+          "oklch(72.1% 0.016 262.8)",
+          "oklch(83.6% 0.016 262.8)",
+          "oklch(95.0% 0.016 262.8)"
+        ]
+      },
+      "status-production-line": {
+        "role": "status",
+        "displayName": "Status Production Line",
+        "canonical": "#cdddf4",
+        "tonalRamp": [
+          "oklch(15.0% 0.036 257.4)",
+          "oklch(26.4% 0.036 257.4)",
+          "oklch(37.9% 0.036 257.4)",
+          "oklch(49.3% 0.036 257.4)",
+          "oklch(60.7% 0.036 257.4)",
+          "oklch(72.1% 0.036 257.4)",
+          "oklch(83.6% 0.036 257.4)",
+          "oklch(95.0% 0.036 257.4)"
+        ]
+      },
+      "status-shipped-fg": {
+        "role": "status",
+        "displayName": "Status Shipped Fg",
+        "canonical": "#553c8b",
+        "tonalRamp": [
+          "oklch(15.0% 0.126 295.1)",
+          "oklch(26.4% 0.126 295.1)",
+          "oklch(37.9% 0.126 295.1)",
+          "oklch(49.3% 0.126 295.1)",
+          "oklch(60.7% 0.126 295.1)",
+          "oklch(72.1% 0.126 295.1)",
+          "oklch(83.6% 0.126 295.1)",
+          "oklch(95.0% 0.126 295.1)"
+        ]
+      },
+      "status-shipped-bg": {
+        "role": "status",
+        "displayName": "Status Shipped Bg",
+        "canonical": "#ece6f7",
+        "tonalRamp": [
+          "oklch(15.0% 0.024 301.9)",
+          "oklch(26.4% 0.024 301.9)",
+          "oklch(37.9% 0.024 301.9)",
+          "oklch(49.3% 0.024 301.9)",
+          "oklch(60.7% 0.024 301.9)",
+          "oklch(72.1% 0.024 301.9)",
+          "oklch(83.6% 0.024 301.9)",
+          "oklch(95.0% 0.024 301.9)"
+        ]
+      },
+      "status-shipped-line": {
+        "role": "status",
+        "displayName": "Status Shipped Line",
+        "canonical": "#d6c9ee",
+        "tonalRamp": [
+          "oklch(15.0% 0.052 301.3)",
+          "oklch(26.4% 0.052 301.3)",
+          "oklch(37.9% 0.052 301.3)",
+          "oklch(49.3% 0.052 301.3)",
+          "oklch(60.7% 0.052 301.3)",
+          "oklch(72.1% 0.052 301.3)",
+          "oklch(83.6% 0.052 301.3)",
+          "oklch(95.0% 0.052 301.3)"
+        ]
+      },
+      "status-cancelled-fg": {
+        "role": "status",
+        "displayName": "Status Cancelled Fg",
+        "canonical": "#8b3c3c",
+        "tonalRamp": [
+          "oklch(15.0% 0.108 22.2)",
+          "oklch(26.4% 0.108 22.2)",
+          "oklch(37.9% 0.108 22.2)",
+          "oklch(49.3% 0.108 22.2)",
+          "oklch(60.7% 0.108 22.2)",
+          "oklch(72.1% 0.108 22.2)",
+          "oklch(83.6% 0.108 22.2)",
+          "oklch(95.0% 0.108 22.2)"
+        ]
+      },
+      "status-cancelled-bg": {
+        "role": "status",
+        "displayName": "Status Cancelled Bg",
+        "canonical": "#f7e7e7",
+        "tonalRamp": [
+          "oklch(15.0% 0.017 17.5)",
+          "oklch(26.4% 0.017 17.5)",
+          "oklch(37.9% 0.017 17.5)",
+          "oklch(49.3% 0.017 17.5)",
+          "oklch(60.7% 0.017 17.5)",
+          "oklch(72.1% 0.017 17.5)",
+          "oklch(83.6% 0.017 17.5)",
+          "oklch(95.0% 0.017 17.5)"
+        ]
+      },
+      "status-cancelled-line": {
+        "role": "status",
+        "displayName": "Status Cancelled Line",
+        "canonical": "#eccaca",
+        "tonalRamp": [
+          "oklch(15.0% 0.038 17.9)",
+          "oklch(26.4% 0.038 17.9)",
+          "oklch(37.9% 0.038 17.9)",
+          "oklch(49.3% 0.038 17.9)",
+          "oklch(60.7% 0.038 17.9)",
+          "oklch(72.1% 0.038 17.9)",
+          "oklch(83.6% 0.038 17.9)",
+          "oklch(95.0% 0.038 17.9)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The hero headline only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card names, step names, FAQ questions and prices."
+      },
+      "body-lead": {
+        "displayName": "Body Lead",
+        "purpose": "The hero's supporting sentence."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Paragraphs and secondary copy."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Every button and chip."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Small uppercase labels above headings, in Brass Deep."
+      }
+    },
+    "shadows": [
+      {
+        "name": "soft-rest",
+        "value": "0 8px 24px -16px rgba(43, 38, 32, 0.4)",
+        "purpose": "Review cards, hero badges and primary-button hover."
+      },
+      {
+        "name": "lifted",
+        "value": "0 18px 40px -24px rgba(43, 38, 32, 0.45)",
+        "purpose": "Product-card hover, dark quote and newsletter panels, medallion."
+      },
+      {
+        "name": "drawer",
+        "value": "-24px 0 60px -40px rgba(43, 38, 32, 0.6)",
+        "purpose": "The cart drawer."
+      },
+      {
+        "name": "medallion-highlight",
+        "value": "inset 0 2px 6px rgba(255, 255, 255, 0.7)",
+        "purpose": "Inner highlight that makes the medallion disc read as polished metal."
+      }
+    ],
+    "motion": [
+      {
+        "name": "reveal",
+        "value": "opacity 0.5s ease, transform 0.5s ease; from translateY(18px)",
+        "purpose": "Sections and cards fade up once as they enter the viewport ([data-reveal])."
+      },
+      {
+        "name": "button-lift",
+        "value": "transform 0.15s ease; translateY(-2px)",
+        "purpose": "Button hover."
+      },
+      {
+        "name": "card-lift",
+        "value": "transform 0.2s ease; translateY(-6px)",
+        "purpose": "Product-card hover."
+      },
+      {
+        "name": "color-shift",
+        "value": "color 0.15s, border-color 0.15s",
+        "purpose": "Links, chips, fields and the upload area."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "xs",
+        "value": "480px"
+      },
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "900px"
+      },
+      {
+        "name": "container",
+        "value": "1140px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action: Create Yours, Start your keepsake, checkout.",
+      "html": "<button class=\"ds-btn-primary\">Create Yours</button>",
+      "css": ".ds-btn-primary { font-family: Inter, system-ui, sans-serif; font-weight: 600; font-size: 0.95rem; padding: 13px 26px; border-radius: 999px; border: 1px solid transparent; background: #2b2620; color: #fffdf9; cursor: pointer; transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease; } .ds-btn-primary:hover { transform: translateY(-2px); background: #1d1914; box-shadow: 0 8px 24px -16px rgba(43, 38, 32, 0.4); } .ds-btn-primary:focus-visible { outline: 2px solid #b08d57; outline-offset: 3px; } .ds-btn-primary:active { transform: translateY(0); }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary action beside a primary one, e.g. See how it works, View all keepsakes.",
+      "html": "<button class=\"ds-btn-ghost\">See how it works</button>",
+      "css": ".ds-btn-ghost { font-family: Inter, system-ui, sans-serif; font-weight: 600; font-size: 0.95rem; padding: 13px 26px; border-radius: 999px; border: 1px solid #e6ddcf; background: transparent; color: #2b2620; cursor: pointer; transition: transform 0.15s ease, border-color 0.2s ease; } .ds-btn-ghost:hover { transform: translateY(-2px); border-color: #2b2620; } .ds-btn-ghost:focus-visible { outline: 2px solid #b08d57; outline-offset: 3px; }"
+    },
+    {
+      "name": "Metal Chips",
+      "kind": "chip",
+      "refersTo": "metal-chip",
+      "description": "Metal choice on the product page; the selected metal fills with Espresso Ink.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip is-selected\">Stainless steel</button><button class=\"ds-chip\">18k gold-plated</button><button class=\"ds-chip\">Sterling silver</button></div>",
+      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 10px; } .ds-chip { font-family: Inter, system-ui, sans-serif; font-size: 0.92rem; font-weight: 500; padding: 10px 18px; border-radius: 999px; background: #ffffff; border: 1px solid #e6ddcf; color: #2b2620; cursor: pointer; transition: border-color 0.15s, background 0.15s; } .ds-chip:hover { border-color: #b08d57; } .ds-chip:focus-visible { outline: 2px solid #b08d57; outline-offset: 2px; } .ds-chip.is-selected { background: #2b2620; color: #fffdf9; border-color: #2b2620; }"
+    },
+    {
+      "name": "Order Status Pills",
+      "kind": "chip",
+      "refersTo": "status-pill-confirmed",
+      "description": "Order lifecycle on order pages and in the admin portal.",
+      "html": "<div class=\"ds-pills\"><span class=\"ds-pill ds-pending\">Pending confirmation</span><span class=\"ds-pill ds-confirmed\">Confirmed</span><span class=\"ds-pill ds-production\">In production</span><span class=\"ds-pill ds-shipped\">Shipped</span><span class=\"ds-pill ds-cancelled\">Cancelled</span></div>",
+      "css": ".ds-pills { display: flex; flex-wrap: wrap; gap: 8px; } .ds-pill { font-family: Inter, system-ui, sans-serif; display: inline-flex; padding: 8px 16px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.02em; border: 1px solid transparent; white-space: nowrap; } .ds-pending { background: #faf0dc; color: #8a6d3f; border-color: #ecd8b4; } .ds-confirmed { background: #e4f1e6; color: #2f6b3c; border-color: #c4e2c9; } .ds-production { background: #eaf0fb; color: #34508c; border-color: #cdddf4; } .ds-shipped { background: #ece6f7; color: #553c8b; border-color: #d6c9ee; } .ds-cancelled { background: #f7e7e7; color: #8b3c3c; border-color: #eccaca; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "text-field",
+      "description": "Order lookup and form fields: Linen Soft fill, hairline, brass border on focus.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Order number</span><input class=\"ds-input\" placeholder=\"e.g. TT-7K3P9QM\"></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 8px; max-width: 320px; } .ds-field-label { font-family: Inter, system-ui, sans-serif; font-size: 0.82rem; font-weight: 600; color: #6b6256; } .ds-input { font-family: Inter, system-ui, sans-serif; font-size: 0.95rem; padding: 12px 14px; border: 1px solid #e6ddcf; border-radius: 12px; background: #fffdf9; color: #2b2620; transition: border-color 0.15s; } .ds-input::placeholder { color: #6b6256; } .ds-input:focus { outline: none; border-color: #b08d57; }"
+    },
+    {
+      "name": "Product Card",
+      "kind": "card",
+      "refersTo": "product-card",
+      "description": "A keepsake in the collection: photo, name, tagline, starting price.",
+      "html": "<a class=\"ds-card\" href=\"#\"><div class=\"ds-card-img\"></div><h3 class=\"ds-card-title\">Keychains</h3><p class=\"ds-card-text\">Keep them close, from pocket to door.</p><div class=\"ds-card-meta\"><span class=\"ds-card-price\">from $44</span><span class=\"ds-card-link\">Customize →</span></div></a>",
+      "css": ".ds-card { display: block; width: 260px; text-decoration: none; color: #2b2620; background: #ffffff; border: 1px solid #e6ddcf; border-radius: 18px; padding: 22px; transition: transform 0.2s ease, box-shadow 0.2s ease; } .ds-card:hover { transform: translateY(-6px); box-shadow: 0 18px 40px -24px rgba(43, 38, 32, 0.45); } .ds-card:focus-visible { outline: 2px solid #b08d57; outline-offset: 3px; } .ds-card-img { aspect-ratio: 1; border-radius: 14px; margin-bottom: 18px; background: radial-gradient(circle at 35% 30%, #fffaf2, #ece2d2); } .ds-card-title { font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 1.22rem; line-height: 1.1; margin: 0 0 6px; } .ds-card-text { font-family: Inter, system-ui, sans-serif; font-size: 0.9rem; color: #6b6256; margin: 0 0 16px; } .ds-card-meta { display: flex; justify-content: space-between; align-items: center; } .ds-card-price { font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 1.05rem; } .ds-card-link { font-family: Inter, system-ui, sans-serif; font-size: 0.88rem; font-weight: 600; color: #8a6d3f; }"
+    },
+    {
+      "name": "Navigation Bar",
+      "kind": "nav",
+      "refersTo": "announce-bar",
+      "description": "Announcement bar above a sticky, translucent linen header.",
+      "html": "<div class=\"ds-nav\"><div class=\"ds-announce\">Free engraving and worldwide shipping on every keepsake</div><nav class=\"ds-header\"><span class=\"ds-logo\">Tailtelier</span><span class=\"ds-links\"><a href=\"#\">Shop</a><a href=\"#\">How It Works</a><a href=\"#\">FAQ</a></span><a class=\"ds-nav-cta\" href=\"#\">Create Yours</a></nav></div>",
+      "css": ".ds-nav { width: 100%; } .ds-announce { font-family: Inter, system-ui, sans-serif; background: #2b2620; color: #f7f3ec; text-align: center; font-size: 0.8rem; letter-spacing: 0.06em; padding: 9px 16px; } .ds-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 72px; padding: 0 24px; background: rgba(247, 243, 236, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid #e6ddcf; } .ds-logo { font-family: Fraunces, Georgia, serif; font-size: 1.5rem; color: #2b2620; } .ds-links { display: flex; gap: 28px; } .ds-links a { font-family: Inter, system-ui, sans-serif; font-size: 0.92rem; color: #6b6256; text-decoration: none; transition: color 0.15s; } .ds-links a:hover { color: #2b2620; } .ds-nav-cta { font-family: Inter, system-ui, sans-serif; font-weight: 600; font-size: 0.95rem; padding: 11px 22px; border-radius: 999px; background: #2b2620; color: #fffdf9; text-decoration: none; } .ds-nav-cta:hover { background: #1d1914; }"
+    },
+    {
+      "name": "Order Conversation",
+      "kind": "custom",
+      "refersTo": "chat-bubble-studio",
+      "description": "The private conversation where the studio shares a preview and the customer approves it.",
+      "html": "<div class=\"ds-chat\"><div class=\"ds-bubble ds-studio\"><span class=\"ds-author\">Tailtelier studio</span><p>Here is the preview of your tag. Shall we engrave it?</p></div><div class=\"ds-bubble ds-customer\"><span class=\"ds-author\">You</span><p>It looks just like her. Yes, please go ahead.</p></div></div>",
+      "css": ".ds-chat { font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 10px; width: 360px; padding: 18px; background: #ffffff; border: 1px solid #e6ddcf; border-radius: 18px; box-shadow: 0 8px 24px -16px rgba(43, 38, 32, 0.4); } .ds-bubble { max-width: 78%; padding: 10px 14px; border-radius: 16px; font-size: 0.95rem; } .ds-bubble p { margin: 0; } .ds-author { display: block; font-size: 0.72rem; font-weight: 600; opacity: 0.7; margin-bottom: 3px; } .ds-studio { align-self: flex-start; background: #f7f3ec; color: #2b2620; border: 1px solid #e6ddcf; border-bottom-left-radius: 4px; } .ds-customer { align-self: flex-end; background: #2b2620; color: #fffdf9; border-bottom-right-radius: 4px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Linen Workbench",
+    "overview": "Tailtelier looks like a craftsperson's bench set out on warm linen: an off-white ground, espresso-brown type in place of black, and small antique-brass details that read like the hardware on a finished piece. The headings are set in Fraunces, a soft, warm serif; everything people read at length or act on is set in Inter. Pages are calm and evenly paced, with generous section spacing inside a 1140px column.\n\nComponents are refined and restrained. Fills are quiet, edges are hairlines, and the only flourish is a gentle lift on hover. The work is meant to be shown by the product photographs, which are shot in warm afternoon light on sand-coloured card and sit naturally on the linen ground. Depth is a soft lift: cards and dark panels rest on warm, diffuse shadows tinted with the espresso ink, and hovering lifts them a little further.\n\nThis file records the current look as a reference. A redesign toward a more luxurious direction is under discussion and would replace it.",
+    "keyCharacteristics": [
+      "Warm linen ground (Warm Linen) with near-white panels (Linen Soft, Card White) separated by Linen Line hairlines.",
+      "Espresso Ink for all primary text and dark fills; Ink Soft for secondary text.",
+      "Antique Brass and Brass Deep reserved for small details: stars, labels, links, focus and hover borders, one button.",
+      "Fraunces for headings, prices and questions; Inter for body, buttons and labels.",
+      "Pill-shaped controls, 18px cards, 28px dark panels, circles for medallions and step numbers.",
+      "Soft, warm, espresso-tinted shadows; hover lifts of 2px (buttons) and 6px (cards)."
+    ],
+    "rules": [
+      {
+        "name": "The Espresso-Not-Black Rule",
+        "body": "Text and dark fills are Espresso Ink, never pure black; the darkest value in the system is Espresso Deep, used only for hover.",
+        "section": "colors"
+      },
+      {
+        "name": "The Brass Detail Rule",
+        "body": "Brass marks details: a star, a label, a link, a focus border, one button. It never fills a section or a card.",
+        "section": "colors"
+      },
+      {
+        "name": "The Serif Speaks, Sans Explains Rule",
+        "body": "Fraunces is for words that are read as a title or a figure; anything longer than a line, and anything you press, is Inter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Warm Shadow Rule",
+        "body": "Every shadow is tinted with Espresso Ink (rgba 43, 38, 32) and uses a negative spread so it pools under the object; no grey or black shadows.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Gentle Lift Rule",
+        "body": "Hover lifts are small and quick: buttons rise 2px in 0.15s, cards rise 6px in 0.2s.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** take colours from the tokens above; Espresso Ink for text and dark fills, Ink Soft for secondary text, Linen Line for every hairline.",
+      "**Do** keep every control a pill (999px) and every content card at 18px.",
+      "**Do** tint shadows with Espresso Ink and keep hover lifts to 2px for buttons and 6px for cards.",
+      "**Do** set headings, prices and questions in Fraunces 600 and everything else in Inter.",
+      "**Do** keep status colours to order pages and the admin portal."
+    ],
+    "donts": [
+      "**Don't** use pure black text or grey shadows.",
+      "**Don't** use Antique Brass for text on Warm Linen (2.8:1); use Brass Deep, which reaches 4.8:1 on Linen Soft but only 4.4:1 on Warm Linen, so keep it to large or bold text there.",
+      "**Don't** fill sections or cards with brass.",
+      "**Don't** remove a focus outline without a visible replacement; the current text fields rely on a brass border alone.",
+      "**Don't** add new reds or greys; the cart drawer's #b3261e should become Danger."
+    ]
+  }
+}
