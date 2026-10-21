@@ -12,7 +12,9 @@ const compat = new FlatCompat({
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   {
-    ignores: [".next/**", "node_modules/**", "next-env.d.ts"],
+    // `.claude/` holds vendored Claude Code skills and hooks: tooling, not app
+    // code, and not ours to restyle.
+    ignores: [".next/**", "node_modules/**", "next-env.d.ts", ".claude/**"],
   },
 ];
 
