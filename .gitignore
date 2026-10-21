@@ -37,4 +37,6 @@ next-env.d.ts
 .impeccable/config.local.json
 .impeccable/history/
 .impeccable/critique/
-.impeccable/live/
+# live mode runtime state; its config.json stays tracked
+.impeccable/live/*
+!.impeccable/live/config.json
