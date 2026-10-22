@@ -16,6 +16,23 @@ type Photo = { src: string; alt: string };
 const tablet = "@media (max-width: 960px)";
 const reduced = "@media (prefers-reduced-motion: reduce)";
 
+// The pendant spin: 96 renders of the pendant turning once on its jump ring,
+// each an RGBA sprite (pendant + its shadow) registered to a region of the
+// necklace photograph, drawn over a plate of the photo with the pendant
+// removed. Rendered from the photo itself, so the first sprite matches it.
+// Source and regeneration steps: scripts/pendant-spin/.
+const SPIN_FRAMES = 96;
+const SPIN_PLATE = "/home/hero/plate.jpg";
+const spinSprite = (i: number) =>
+  `/home/hero/pendant/p${String(i).padStart(3, "0")}.webp`;
+const PHOTO_W = 1200;
+const PHOTO_H = 1490;
+const SPRITE = { x: 430, y: 640, w: 770, h: 436 };
+// The share of the pinned scroll over which the pendant makes its turn; it
+// comes back to its engraved face just as the closing lines arrive.
+const SPIN_START = 0.3;
+const SPIN_END = 0.74;
+
 // The sunlit tan at the edges of the necklace photograph: the stage turns this
 // colour as the photo takes over, so the photo seems to fill the screen.
 const PHOTO_TAN = "#b39579";
@@ -39,13 +56,14 @@ const reveal = keyframes`
  *   - the necklace photo then travels to the centre and grows to the full
  *     height of the screen while the stage turns the photo's own tan, so the
  *     photo dissolves into the page;
+ *   - meanwhile the pendant in the photo turns once on its chain;
  *   - finally two lines appear either side of it.
  * `--e` is the eased-in share of that growth. The photo's start position is
  * measured into `--dx`, `--dy`, `--s` on resize.
  */
 const Section = styled.section`
   position: relative;
-  height: 260vh;
+  height: 320vh;
   --e: clamp(0, (var(--p, 0) - 0.12) / 0.5, 1);
 
   ${tablet} {
@@ -235,6 +253,25 @@ const Hero = styled(Frame)`
   }
 `;
 
+// The spinning pendant, drawn over the photo; it fades in as the turn begins
+// (its first frame is the photo, so the hand-over is invisible).
+const Spin = styled.canvas`
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: clamp(0, (var(--p, 0) - ${SPIN_START - 0.04}) / 0.04, 1);
+
+  ${tablet} {
+    display: none;
+  }
+
+  ${reduced} {
+    display: none;
+  }
+`;
+
 const Second = styled(Frame)`
   opacity: calc(1 - var(--p, 0) * 3.5);
   transform: translateX(calc(var(--p, 0) * 70%));
@@ -260,7 +297,7 @@ const Lines = styled.div`
   align-items: center;
   padding: 0 max(32px, calc((100vw - ${home.maxw}) / 2 + 32px));
   pointer-events: none;
-  opacity: clamp(0, (var(--p, 0) - 0.62) / 0.18, 1);
+  opacity: clamp(0, (var(--p, 0) - 0.72) / 0.14, 1);
 
   p {
     font-family: ${home.display};
@@ -270,7 +307,7 @@ const Lines = styled.div`
     white-space: nowrap;
     letter-spacing: -0.01em;
     color: ${home.ink};
-    transform: translateY(calc((1 - clamp(0, (var(--p, 0) - 0.62) / 0.18, 1)) * 24px));
+    transform: translateY(calc((1 - clamp(0, (var(--p, 0) - 0.72) / 0.14, 1)) * 24px));
   }
 
   p:first-of-type {
@@ -297,8 +334,117 @@ export function HomeHero({ main, second }: { main: Photo; second: Photo }) {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
+  const spinRef = useRef<HTMLCanvasElement>(null);
 
   useScrollProgress(sectionRef, "pin");
+
+  // Draw the pendant's turn for the current scroll position.
+  useEffect(() => {
+    const section = sectionRef.current;
+    const hero = heroRef.current;
+    const canvas = spinRef.current;
+    if (!section || !hero || !canvas) return;
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      window.matchMedia("(max-width: 960px)").matches
+    ) {
+      return;
+    }
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let plate: HTMLImageElement | null = null;
+    const sprites: (HTMLImageElement | null)[] = new Array(SPIN_FRAMES).fill(null);
+    let drawn = "";
+    let raf = 0;
+    let loading = false;
+
+    const nearest = (i: number) => {
+      for (let d = 0; d < SPIN_FRAMES; d++) {
+        const a = sprites[(i + d) % SPIN_FRAMES];
+        if (a) return a;
+        const b = sprites[(i - d + SPIN_FRAMES) % SPIN_FRAMES];
+        if (b) return b;
+      }
+      return null;
+    };
+
+    const draw = () => {
+      raf = 0;
+      if (!plate) return;
+      const rect = section.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, -rect.top / Math.max(1, rect.height - window.innerHeight)));
+      const turn = Math.min(1, Math.max(0, (p - SPIN_START) / (SPIN_END - SPIN_START)));
+      const i = Math.round(turn * SPIN_FRAMES) % SPIN_FRAMES;
+      const sprite = nearest(i);
+      // Back the canvas at the size the photo reaches when fully grown.
+      const stage = stageRef.current;
+      const scale = (stage && parseFloat(stage.style.getPropertyValue("--s"))) || 1;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2) * Math.max(1, scale);
+      const w = Math.round(hero.clientWidth * dpr);
+      const h = Math.round(hero.clientHeight * dpr);
+      const key = `${w}x${h}:${sprite ? sprites.indexOf(sprite) : -1}`;
+      if (key === drawn) return;
+      drawn = key;
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      // Same cover fit as the photo beneath (object-fit: cover, centred).
+      const k = Math.max(w / PHOTO_W, h / PHOTO_H);
+      const ox = (w - PHOTO_W * k) / 2;
+      const oy = (h - PHOTO_H * k) / 2;
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(plate, ox, oy, PHOTO_W * k, PHOTO_H * k);
+      if (sprite) {
+        ctx.drawImage(sprite, ox + SPRITE.x * k, oy + SPRITE.y * k, SPRITE.w * k, SPRITE.h * k);
+      }
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(draw);
+    };
+
+    // Load the plate, then the turn coarse-to-fine, once the visitor starts
+    // scrolling (or shortly after load), so the first paint stays light.
+    const load = () => {
+      if (loading) return;
+      loading = true;
+      const img = new window.Image();
+      img.onload = () => {
+        plate = img;
+        schedule();
+      };
+      img.src = SPIN_PLATE;
+      const seen = new Set<number>();
+      for (const step of [24, 12, 6, 3, 1]) {
+        for (let i = 0; i < SPIN_FRAMES; i += step) {
+          if (seen.has(i)) continue;
+          seen.add(i);
+          const s = new window.Image();
+          s.decoding = "async";
+          s.onload = () => {
+            sprites[i] = s;
+            schedule();
+          };
+          s.src = spinSprite(i);
+        }
+      }
+    };
+    const onScroll = () => {
+      load();
+      schedule();
+    };
+    const idle = window.setTimeout(load, 2500);
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      window.clearTimeout(idle);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", schedule);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
 
   // Measure where the necklace sits at rest, and how far it must travel and
   // grow to stand centred at the stage's full height.
@@ -349,6 +495,7 @@ export function HomeHero({ main, second }: { main: Photo; second: Photo }) {
               priority
               sizes="(max-width: 960px) 58vw, 40vw"
             />
+            <Spin ref={spinRef} aria-hidden="true" />
           </Hero>
           <Second $offset>
             <Image

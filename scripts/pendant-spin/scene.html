@@ -1,0 +1,140 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": { "three": "./three/build/three.module.js", "three/addons/": "./three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+
+// Units are the hero photograph's pixels (1200 x 1490), y flipped to point up,
+// so an orthographic camera over the sprite region registers the render
+// exactly over the photo.
+const data = await (await fetch('./pendant.json')).json();
+const [RX0, RY0, RX1, RY1] = data.region;
+const SS = +(new URLSearchParams(location.search).get('ss') || 2);
+const W = (RX1 - RX0) * SS, H = (RY1 - RY0) * SS;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.setClearColor(0x000000, 0);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NoToneMapping;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.OrthographicCamera(RX0, RX1, -RY0, -RY1, -2000, 2000);
+camera.position.set(0, 0, 1000);
+
+const photo = await new THREE.TextureLoader().loadAsync('./photo.jpg');
+photo.colorSpace = THREE.SRGBColorSpace;
+photo.anisotropy = 8;
+
+const [PW, PH] = data.photo;
+const [HX, HY] = data.hole;
+
+/*
+ * One shader for every surface of the pendant. The face shows the photograph
+ * itself, so at 0° the render is the photo; turning darkens it with the
+ * falling light it reflects toward the camera, and a soft glint sweeps across
+ * as it passes the key light. Back and edges are plain polished silver.
+ */
+const material = (kind) => new THREE.ShaderMaterial({
+  uniforms: { photo: { value: photo }, kind: { value: kind } },
+  vertexShader: `
+    varying vec2 vPhoto;
+    varying vec3 vN;
+    varying vec3 vPos;
+    void main() {
+      vPhoto = vec2(position.x / ${PW.toFixed(1)}, 1.0 + position.y / ${PH.toFixed(1)});
+      vN = normalize(mat3(modelMatrix) * normal);
+      vPos = (modelMatrix * vec4(position, 1.0)).xyz;
+      gl_Position = projectionMatrix * viewMatrix * vec4(vPos, 1.0);
+    }`,
+  fragmentShader: `
+    uniform sampler2D photo;
+    uniform float kind; // 0 face, 1 back, 2 edge
+    varying vec2 vPhoto;
+    varying vec3 vN;
+    varying vec3 vPos;
+    vec3 toLinear(vec3 c) { return pow(c, vec3(2.2)); }
+    void main() {
+      vec3 n = normalize(vN);
+      vec3 v = vec3(0.0, 0.0, 1.0);
+      float ndv = clamp(dot(n, v), 0.0, 1.0);
+      vec3 r = reflect(-v, n);
+      // Key softbox up and to the left; a broad fill from the right.
+      vec3 key = normalize(vec3(-0.55, 0.45, 0.7));
+      vec3 fill = normalize(vec3(0.75, 0.2, 0.6));
+      float glint = pow(max(dot(r, key), 0.0), 18.0) * 0.55 + pow(max(dot(r, fill), 0.0), 10.0) * 0.18;
+      vec3 base;
+      if (kind < 0.5) {
+        // sRGB texture: the sampler already returns linear values.
+        base = texture2D(photo, vPhoto).rgb;
+      } else {
+        // Polished silver reflecting the studio: bright above, falling to a
+        // warm shadow below, with a soft diagonal band of the backdrop's sun.
+        float h = clamp((vPos.y + 1036.0) / 364.0, 0.0, 1.0);
+        float band = smoothstep(0.25, 0.0, abs(h - 0.55 + 0.25 * (vPos.x - 600.0) / 300.0));
+        float g = mix(0.22, 0.62, h) + 0.18 * band;
+        base = vec3(g * 1.02, g, g * 0.96) * (kind > 1.5 ? 0.85 : 1.0);
+      }
+      float shade = mix(0.55, 1.0, pow(ndv, 0.7));
+      vec3 col = base * shade + vec3(1.0, 0.98, 0.95) * glint;
+      gl_FragColor = vec4(pow(col, vec3(1.0 / 2.2)), 1.0);
+    }`,
+});
+
+function shape(s) {
+  const sh = new THREE.Shape(s.outer.map(([x, y]) => new THREE.Vector2(x, -y)));
+  sh.holes = s.holes.map((h) => new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, -y))));
+  return sh;
+}
+const shapes = data.shapes.map(shape);
+
+// About 1.2 mm thick: the pendant is ~25 mm tall and ~364 px in the photo.
+const DEPTH = 15, BEVEL = 1.6;
+const pendant = new THREE.Group();
+const bodyGeo = new THREE.ExtrudeGeometry(shapes, { depth: DEPTH, bevelEnabled: true, bevelThickness: BEVEL, bevelSize: BEVEL, bevelSegments: 2, curveSegments: 12 });
+bodyGeo.translate(0, 0, -DEPTH / 2);
+pendant.add(new THREE.Mesh(bodyGeo, material(2)));
+const front = new THREE.Mesh(new THREE.ShapeGeometry(shapes, 12), material(0));
+front.position.z = DEPTH / 2 + BEVEL + 0.3;
+pendant.add(front);
+// The back: the same outline facing the other way (winding and normal flipped).
+const backGeo = new THREE.ShapeGeometry(shapes, 12);
+const idx = backGeo.index.array;
+for (let i = 0; i < idx.length; i += 3) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; }
+const nrm = backGeo.attributes.normal;
+for (let i = 0; i < nrm.count; i++) nrm.setXYZ(i, 0, 0, -1);
+const back = new THREE.Mesh(backGeo, material(1));
+back.position.z = -(DEPTH / 2 + BEVEL + 0.3);
+pendant.add(back);
+
+// Jump ring through the tab hole, up into the bail.
+const ring = new THREE.Mesh(new THREE.TorusGeometry(15, 3.2, 12, 40), material(1));
+ring.position.set(HX, -(HY - 13), 0);
+ring.rotation.y = Math.PI / 2;
+pendant.add(ring);
+
+// Spin about the vertical axis through the tab hole.
+const pivot = new THREE.Group();
+pivot.position.set(HX, 0, 0);
+pendant.position.set(-HX, 0, 0);
+pivot.add(pendant);
+scene.add(pivot);
+
+window.renderAt = (t) => {
+  pivot.rotation.y = t * Math.PI * 2;
+  renderer.render(scene, camera);
+  return renderer.domElement.toDataURL('image/png');
+};
+window.ready = true;
+</script>
+</body>
+</html>
