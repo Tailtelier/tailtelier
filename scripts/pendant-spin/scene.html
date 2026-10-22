@@ -38,6 +38,62 @@ photo.anisotropy = 8;
 const [PW, PH] = data.photo;
 const [HX, HY] = data.hole;
 
+// The back, engraved the way the studio engraves backs: a satin-brushed
+// finish, a small heart with stars, and the pet's name in a classic serif.
+// Drawn in photo pixels, mirrored about the spin axis so it reads correctly
+// once the pendant has turned round.
+const BACK_NAME = new URLSearchParams(location.search).get('name') || 'Oscar';
+function backTexture() {
+  const K = 2;
+  const c = document.createElement('canvas');
+  c.width = PW * K; c.height = PH * K;
+  const g = c.getContext('2d');
+  g.scale(K, K);
+  g.fillStyle = '#ffffff';
+  g.fillRect(0, 0, PW, PH);
+  // Satin brushing: fine horizontal strokes of slightly varying tone.
+  let seed = 11;
+  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let y = 600; y < 1100; y += 0.7) {
+    g.fillStyle = `rgba(0,0,0,${(rand() * 0.07).toFixed(3)})`;
+    g.fillRect(380 + rand() * 40, y, 380 + rand() * 120, 0.5);
+  }
+  g.save();
+  g.translate(2 * HX, 0);
+  g.scale(-1, 1);
+  const cx = 557; // centre of the back as seen from behind
+  // Heart, filled with the engraving's dark oxide, with three tiny stars.
+  const hy = 790, hs = 21;
+  g.fillStyle = '#1b1a19';
+  g.beginPath();
+  g.moveTo(cx, hy + hs * 0.95);
+  g.bezierCurveTo(cx - hs * 1.6, hy - hs * 0.1, cx - hs * 0.9, hy - hs * 1.25, cx, hy - hs * 0.45);
+  g.bezierCurveTo(cx + hs * 0.9, hy - hs * 1.25, cx + hs * 1.6, hy - hs * 0.1, cx, hy + hs * 0.95);
+  g.fill();
+  g.fillStyle = '#ffffff';
+  const star = (x, y, r) => {
+    g.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.45 : r;
+      g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+    }
+    g.closePath(); g.fill();
+  };
+  star(cx - 8, hy - 6, 4.2); star(cx + 7, hy - 2, 3.4); star(cx, hy + 8, 2.8);
+  // The name.
+  g.fillStyle = '#1b1a19';
+  g.font = '64px "Liberation Serif", "Times New Roman", serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'alphabetic';
+  g.fillText(BACK_NAME, cx, 892);
+  g.restore();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+const backTex = backTexture();
+
 /*
  * One shader for every surface of the pendant. The face shows the photograph
  * itself, so at 0° the render is the photo; turning darkens it with the
@@ -45,7 +101,7 @@ const [HX, HY] = data.hole;
  * as it passes the key light. Back and edges are plain polished silver.
  */
 const material = (kind) => new THREE.ShaderMaterial({
-  uniforms: { photo: { value: photo }, kind: { value: kind } },
+  uniforms: { photo: { value: photo }, back: { value: backTex }, kind: { value: kind } },
   vertexShader: `
     varying vec2 vPhoto;
     varying vec3 vN;
@@ -58,6 +114,7 @@ const material = (kind) => new THREE.ShaderMaterial({
     }`,
   fragmentShader: `
     uniform sampler2D photo;
+    uniform sampler2D back;
     uniform float kind; // 0 face, 1 back, 2 edge
     varying vec2 vPhoto;
     varying vec3 vN;
@@ -83,6 +140,11 @@ const material = (kind) => new THREE.ShaderMaterial({
         float band = smoothstep(0.25, 0.0, abs(h - 0.55 + 0.25 * (vPos.x - 600.0) / 300.0));
         float g = mix(0.22, 0.62, h) + 0.18 * band;
         base = vec3(g * 1.02, g, g * 0.96) * (kind > 1.5 ? 0.85 : 1.0);
+        if (kind < 1.5) {
+          // Engraving and brushing on the back: dark oxide in the cuts.
+          float e = texture2D(back, vPhoto).r;
+          base *= mix(0.1, 1.0, e);
+        }
       }
       float shade = mix(0.55, 1.0, pow(ndv, 0.7));
       vec3 col = base * shade + vec3(1.0, 0.98, 0.95) * glint;

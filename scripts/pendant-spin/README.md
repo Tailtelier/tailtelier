@@ -15,7 +15,10 @@ How it's made:
   with a jump ring through the tab. An orthographic camera works in photo
   pixels, so renders register exactly over the photo. The front face samples
   the photo itself, so the 0° frame *is* the photo. Turning darkens it and
-  sweeps a glint across it. The back and edges are polished silver.
+  sweeps a glint across it. The edges are polished silver. The back is
+  engraved the way the studio engraves backs (satin brushing, a small starred
+  heart, the pet's name in a classic serif): "Oscar" by default, or pass
+  `?name=` to the scene.
 - `render.mjs` renders the turn in headless Chromium (2× supersampled).
 - `compose.py` adds the moving shadow (the photo's own shadow, narrowed as
   the pendant turns edge-on) and writes RGBA WebP sprites for the sprite
