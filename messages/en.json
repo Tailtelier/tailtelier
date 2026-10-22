@@ -155,6 +155,16 @@
       "lead": "Choose a piece and a metal, add your photo, and we'll be in touch with a preview.",
       "cta": "Choose a piece",
       "order": "Find an existing order"
+    },
+    "turntable": {
+      "title": "Every angle, finished by hand.",
+      "alt": "A silver bracelet with a round cut-out charm engraved with a dog's portrait and the name Lucas.",
+      "captions": {
+        "front": "Their portrait, engraved on the front.",
+        "edges": "Every edge finished by hand in our Los Angeles studio.",
+        "everyday": "Made to be worn every day."
+      },
+      "note": "3D rendering"
     }
   },
   "faq": {

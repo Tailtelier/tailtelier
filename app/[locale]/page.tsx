@@ -1,5 +1,6 @@
 import { HomeHero } from "@/components/HomeHero";
 import { HomePieces, type HomePiece } from "@/components/HomePieces";
+import { HomeTurntable } from "@/components/HomeTurntable";
 import { HomeHow } from "@/components/HomeHow";
 import { HomeStudio } from "@/components/HomeStudio";
 import { HomeMemorial } from "@/components/HomeMemorial";
@@ -68,6 +69,7 @@ export default async function Home({
         second={photo("/keychains/heart-tyrese-cat-lifestyle.jpg")}
       />
       <HomePieces pieces={pieces} />
+      <HomeTurntable />
       <HomeHow alt={photo("/bracelets/corgi-charm-wrist-silver.jpg").alt} />
       <HomeStudio
         macroAlt={tHome("studio.macroAlt")}

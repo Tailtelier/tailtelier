@@ -41,3 +41,4 @@ next-env.d.ts
 # live mode runtime state; its config.json stays tracked
 .impeccable/live/*
 !.impeccable/live/config.json
+scripts/turntable/three

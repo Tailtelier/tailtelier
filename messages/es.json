@@ -155,6 +155,16 @@
       "lead": "Elige una pieza y un metal, añade tu foto y te escribiremos con una vista previa.",
       "cta": "Elige una pieza",
       "order": "Buscar un pedido"
+    },
+    "turntable": {
+      "title": "Cada ángulo, terminado a mano.",
+      "alt": "Pulsera plateada con un dije redondo calado, grabado con el retrato de un perro y el nombre Lucas.",
+      "captions": {
+        "front": "Su retrato, grabado en el frente.",
+        "edges": "Cada borde terminado a mano en nuestro taller de Los Ángeles.",
+        "everyday": "Hecha para llevarse cada día."
+      },
+      "note": "Render 3D"
     }
   },
   "faq": {
