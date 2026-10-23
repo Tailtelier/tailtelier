@@ -15,11 +15,12 @@ import { useCart } from "@/components/hooks/useCart";
  * not depend on the `:root` custom properties declared in globals.css.
  */
 const token = {
-  bgSoft: "#fffdf9",
-  ink: "#2b2620",
-  inkSoft: "#6b6256",
-  line: "#e6ddcf",
-  hover: "#f4efe6",
+  bgSoft: "#fbf8f4",
+  ink: "#2b2119",
+  inkSoft: "#6f6257",
+  line: "#e9e0d4",
+  hover: "#f1e9de",
+  sans: "var(--font-figtree), system-ui, sans-serif",
 };
 
 // The full desktop bar (logo + 6 links + language switcher + cart) collapses to
@@ -29,16 +30,16 @@ const token = {
 // How early the bar collapses depends on the locale: Spanish labels ("Cómo
 // funciona", "Preguntas frecuentes", "Gestionar pedido") are far longer than
 // English or Chinese, so the inline nav (~1094px) still fits the standard
-// 1140px bar but runs out of room sooner — it would overflow between the
+// 1280px bar but runs out of room sooner — it would overflow between the
 // default 1024px breakpoint and ~1094px. Spanish therefore collapses to the
 // hamburger a touch earlier; the short locales keep the tight default. Keep
 // `collapseAt` >= the locale's measured nav content width and `maxw` >= it too.
 type HeaderLayout = { collapseAt: number; maxw: number };
 
-const DEFAULT_LAYOUT: HeaderLayout = { collapseAt: 1024, maxw: 1140 };
+const DEFAULT_LAYOUT: HeaderLayout = { collapseAt: 1024, maxw: 1280 };
 
 const LOCALE_LAYOUT: Record<string, HeaderLayout> = {
-  es: { collapseAt: 1120, maxw: 1140 },
+  es: { collapseAt: 1120, maxw: 1280 },
 };
 
 // Media query (as an Emotion interpolation) for the collapsed/mobile layout at
@@ -49,9 +50,8 @@ const collapseMq = (p: { $bp: number }) => `@media (max-width: ${p.$bp}px)`;
 // resolved at render time so they follow the active locale.
 const NAV_LINKS = [
   { href: "/shop", key: "shop" },
-  { href: "/#process", key: "howItWorks" },
-  { href: "/#reviews", key: "reviews" },
-  { href: "/#about", key: "about" },
+  { href: "/#how", key: "howItWorks" },
+  { href: "/#studio", key: "about" },
   { href: "/#faq", key: "faq" },
   { href: "/orders", key: "manageOrder" },
 ] as const;
@@ -66,7 +66,8 @@ const HeaderRoot = styled.header<{ $bp: number; $hidden: boolean }>`
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(247, 243, 236, 0.85);
+  font-family: ${token.sans};
+  background: rgba(251, 248, 244, 0.94);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid ${token.line};
 
@@ -87,7 +88,7 @@ const Nav = styled.nav<{ $bp: number; $maxw: number }>`
   width: 100%;
   max-width: ${(p) => p.$maxw}px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 32px;
   display: flex;
   align-items: center;
   gap: 18px;

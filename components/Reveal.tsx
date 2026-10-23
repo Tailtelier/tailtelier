@@ -24,6 +24,26 @@ export const revealStyles = css`
 `;
 
 /**
+ * Photo reveal for the home page: the photo rises a little while its mask
+ * opens upward from the bottom edge. Same `data-reveal` trigger; skipped
+ * entirely with reduced motion.
+ */
+export const photoRevealStyles = css`
+  @media (prefers-reduced-motion: no-preference) {
+    clip-path: inset(22% 0 0 0 round 16px);
+    transform: translateY(48px);
+    transition: clip-path 1.2s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* Open past the edges so a revealed photo's shadow or mat isn't clipped. */
+    &.is-visible {
+      clip-path: inset(-80px -80px -80px -80px round 16px);
+      transform: none;
+    }
+  }
+`;
+
+/**
  * Mounts a single IntersectionObserver that animates any element
  * carrying the `data-reveal` attribute as it scrolls into view.
  *

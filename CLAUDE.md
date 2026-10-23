@@ -82,6 +82,12 @@ non-trivial `npm run build`.
   `checkout.session.completed` persists the order and sends the confirmation
   email (gated on a *new* DB row so retries don't resend).
 
+- **Home page look.** The home page (`app/[locale]/page.tsx`) and the shared
+  chrome (header, footer, announce bar) use a warm-white / sand / espresso
+  palette with Gloock headlines and Figtree text, tokens in `lib/home-theme.ts`
+  and primitives in `components/ui/Home.tsx`. Build new home sections from
+  those; the shop, product and order pages still use the linen/Fraunces tokens.
+
 - **Layout:** `app/` is the App Router (routes + API route handlers under
   `app/api/`). `components/` holds the UI; products are defined statically in
   `lib/products.tsx`. Orders have a customer-facing confirmation conversation
@@ -94,7 +100,7 @@ non-trivial `npm run build`.
     `ProductDetail`, `OrderDetailLayout`). These are the reusable building
     blocks consumed by composite components and pages.
   - `components/` (root) — **composite components**: files that export a React
-    function component composing children and other components (e.g. `Hero`,
+    function component composing children and other components (e.g. `HomeHero`,
     `Header`, `Footer`, `Faq`, `ProductCard`, `OrderConversation`).
   - `components/context/` — React context providers (`CartContext` exposing
     `CartProvider`, `EmotionRegistry`).

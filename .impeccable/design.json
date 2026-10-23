@@ -1,12 +1,192 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-21T20:00:45+00:00",
+  "generatedAt": "2026-10-21T21:04:18+00:00",
   "title": "Design System: Tailtelier",
   "extensions": {
     "colorMeta": {
-      "espresso-ink": {
+      "ink": {
         "role": "primary",
         "displayName": "Espresso Ink",
+        "canonical": "#2b2119",
+        "tonalRamp": [
+          "oklch(15.0% 0.021 60.3)",
+          "oklch(26.4% 0.021 60.3)",
+          "oklch(37.9% 0.021 60.3)",
+          "oklch(49.3% 0.021 60.3)",
+          "oklch(60.7% 0.021 60.3)",
+          "oklch(72.1% 0.021 60.3)",
+          "oklch(83.6% 0.021 60.3)",
+          "oklch(95.0% 0.021 60.3)"
+        ]
+      },
+      "ink-hover": {
+        "role": "primary",
+        "displayName": "Espresso Lift",
+        "canonical": "#3a2d23",
+        "tonalRamp": [
+          "oklch(15.0% 0.026 59.2)",
+          "oklch(26.4% 0.026 59.2)",
+          "oklch(37.9% 0.026 59.2)",
+          "oklch(49.3% 0.026 59.2)",
+          "oklch(60.7% 0.026 59.2)",
+          "oklch(72.1% 0.026 59.2)",
+          "oklch(83.6% 0.026 59.2)",
+          "oklch(95.0% 0.026 59.2)"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Ink Soft",
+        "canonical": "#6f6257",
+        "tonalRamp": [
+          "oklch(15.0% 0.024 62.5)",
+          "oklch(26.4% 0.024 62.5)",
+          "oklch(37.9% 0.024 62.5)",
+          "oklch(49.3% 0.024 62.5)",
+          "oklch(60.7% 0.024 62.5)",
+          "oklch(72.1% 0.024 62.5)",
+          "oklch(83.6% 0.024 62.5)",
+          "oklch(95.0% 0.024 62.5)"
+        ]
+      },
+      "clay": {
+        "role": "secondary",
+        "displayName": "Clay",
+        "canonical": "#8f5a37",
+        "tonalRamp": [
+          "oklch(15.0% 0.086 53.2)",
+          "oklch(26.4% 0.086 53.2)",
+          "oklch(37.9% 0.086 53.2)",
+          "oklch(49.3% 0.086 53.2)",
+          "oklch(60.7% 0.086 53.2)",
+          "oklch(72.1% 0.086 53.2)",
+          "oklch(83.6% 0.086 53.2)",
+          "oklch(95.0% 0.086 53.2)"
+        ]
+      },
+      "warm-white": {
+        "role": "neutral",
+        "displayName": "Warm White",
+        "canonical": "#fbf8f4",
+        "tonalRamp": [
+          "oklch(15.0% 0.006 75.4)",
+          "oklch(26.4% 0.006 75.4)",
+          "oklch(37.9% 0.006 75.4)",
+          "oklch(49.3% 0.006 75.4)",
+          "oklch(60.7% 0.006 75.4)",
+          "oklch(72.1% 0.006 75.4)",
+          "oklch(83.6% 0.006 75.4)",
+          "oklch(95.0% 0.006 75.4)"
+        ]
+      },
+      "sand": {
+        "role": "neutral",
+        "displayName": "Sand",
+        "canonical": "#f1e9de",
+        "tonalRamp": [
+          "oklch(15.0% 0.017 76.1)",
+          "oklch(26.4% 0.017 76.1)",
+          "oklch(37.9% 0.017 76.1)",
+          "oklch(49.3% 0.017 76.1)",
+          "oklch(60.7% 0.017 76.1)",
+          "oklch(72.1% 0.017 76.1)",
+          "oklch(83.6% 0.017 76.1)",
+          "oklch(95.0% 0.017 76.1)"
+        ]
+      },
+      "sand-deep": {
+        "role": "neutral",
+        "displayName": "Deep Sand",
+        "canonical": "#e6d9c8",
+        "tonalRamp": [
+          "oklch(15.0% 0.027 74.7)",
+          "oklch(26.4% 0.027 74.7)",
+          "oklch(37.9% 0.027 74.7)",
+          "oklch(49.3% 0.027 74.7)",
+          "oklch(60.7% 0.027 74.7)",
+          "oklch(72.1% 0.027 74.7)",
+          "oklch(83.6% 0.027 74.7)",
+          "oklch(95.0% 0.027 74.7)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e9e0d4",
+        "tonalRamp": [
+          "oklch(15.0% 0.019 75.3)",
+          "oklch(26.4% 0.019 75.3)",
+          "oklch(37.9% 0.019 75.3)",
+          "oklch(49.3% 0.019 75.3)",
+          "oklch(60.7% 0.019 75.3)",
+          "oklch(72.1% 0.019 75.3)",
+          "oklch(83.6% 0.019 75.3)",
+          "oklch(95.0% 0.019 75.3)"
+        ]
+      },
+      "night": {
+        "role": "neutral",
+        "displayName": "Night",
+        "canonical": "#211a15",
+        "tonalRamp": [
+          "oklch(15.0% 0.015 57.4)",
+          "oklch(26.4% 0.015 57.4)",
+          "oklch(37.9% 0.015 57.4)",
+          "oklch(49.3% 0.015 57.4)",
+          "oklch(60.7% 0.015 57.4)",
+          "oklch(72.1% 0.015 57.4)",
+          "oklch(83.6% 0.015 57.4)",
+          "oklch(95.0% 0.015 57.4)"
+        ]
+      },
+      "night-lift": {
+        "role": "neutral",
+        "displayName": "Night Lift",
+        "canonical": "#2d241d",
+        "tonalRamp": [
+          "oklch(15.0% 0.019 59.8)",
+          "oklch(26.4% 0.019 59.8)",
+          "oklch(37.9% 0.019 59.8)",
+          "oklch(49.3% 0.019 59.8)",
+          "oklch(60.7% 0.019 59.8)",
+          "oklch(72.1% 0.019 59.8)",
+          "oklch(83.6% 0.019 59.8)",
+          "oklch(95.0% 0.019 59.8)"
+        ]
+      },
+      "on-night": {
+        "role": "neutral",
+        "displayName": "On Night",
+        "canonical": "#f4ece2",
+        "tonalRamp": [
+          "oklch(15.0% 0.016 73.7)",
+          "oklch(26.4% 0.016 73.7)",
+          "oklch(37.9% 0.016 73.7)",
+          "oklch(49.3% 0.016 73.7)",
+          "oklch(60.7% 0.016 73.7)",
+          "oklch(72.1% 0.016 73.7)",
+          "oklch(83.6% 0.016 73.7)",
+          "oklch(95.0% 0.016 73.7)"
+        ]
+      },
+      "on-night-soft": {
+        "role": "neutral",
+        "displayName": "On Night Soft",
+        "canonical": "#bfb1a2",
+        "tonalRamp": [
+          "oklch(15.0% 0.026 69.3)",
+          "oklch(26.4% 0.026 69.3)",
+          "oklch(37.9% 0.026 69.3)",
+          "oklch(49.3% 0.026 69.3)",
+          "oklch(60.7% 0.026 69.3)",
+          "oklch(72.1% 0.026 69.3)",
+          "oklch(83.6% 0.026 69.3)",
+          "oklch(95.0% 0.026 69.3)"
+        ]
+      },
+      "legacy-espresso-ink": {
+        "role": "legacy",
+        "displayName": "Legacy Espresso Ink",
         "canonical": "#2b2620",
         "tonalRamp": [
           "oklch(15.0% 0.013 72.3)",
@@ -19,24 +199,9 @@
           "oklch(95.0% 0.013 72.3)"
         ]
       },
-      "espresso-deep": {
-        "role": "primary",
-        "displayName": "Espresso Deep",
-        "canonical": "#1d1914",
-        "tonalRamp": [
-          "oklch(15.0% 0.011 73.3)",
-          "oklch(26.4% 0.011 73.3)",
-          "oklch(37.9% 0.011 73.3)",
-          "oklch(49.3% 0.011 73.3)",
-          "oklch(60.7% 0.011 73.3)",
-          "oklch(72.1% 0.011 73.3)",
-          "oklch(83.6% 0.011 73.3)",
-          "oklch(95.0% 0.011 73.3)"
-        ]
-      },
-      "ink-soft": {
-        "role": "neutral",
-        "displayName": "Ink Soft",
+      "legacy-ink-soft": {
+        "role": "legacy",
+        "displayName": "Legacy Ink Soft",
         "canonical": "#6b6256",
         "tonalRamp": [
           "oklch(15.0% 0.022 75.1)",
@@ -49,9 +214,9 @@
           "oklch(95.0% 0.022 75.1)"
         ]
       },
-      "antique-brass": {
-        "role": "secondary",
-        "displayName": "Antique Brass",
+      "legacy-antique-brass": {
+        "role": "legacy",
+        "displayName": "Legacy Antique Brass",
         "canonical": "#b08d57",
         "tonalRamp": [
           "oklch(15.0% 0.083 77.4)",
@@ -64,9 +229,9 @@
           "oklch(95.0% 0.083 77.4)"
         ]
       },
-      "brass-deep": {
-        "role": "secondary",
-        "displayName": "Brass Deep",
+      "legacy-brass-deep": {
+        "role": "legacy",
+        "displayName": "Legacy Brass Deep",
         "canonical": "#8a6d3f",
         "tonalRamp": [
           "oklch(15.0% 0.073 77.9)",
@@ -79,9 +244,9 @@
           "oklch(95.0% 0.073 77.9)"
         ]
       },
-      "warm-linen": {
-        "role": "neutral",
-        "displayName": "Warm Linen",
+      "legacy-warm-linen": {
+        "role": "legacy",
+        "displayName": "Legacy Warm Linen",
         "canonical": "#f7f3ec",
         "tonalRamp": [
           "oklch(15.0% 0.010 81.8)",
@@ -94,9 +259,9 @@
           "oklch(95.0% 0.010 81.8)"
         ]
       },
-      "linen-soft": {
-        "role": "neutral",
-        "displayName": "Linen Soft",
+      "legacy-linen-soft": {
+        "role": "legacy",
+        "displayName": "Legacy Linen Soft",
         "canonical": "#fffdf9",
         "tonalRamp": [
           "oklch(15.0% 0.006 84.6)",
@@ -109,9 +274,9 @@
           "oklch(95.0% 0.006 84.6)"
         ]
       },
-      "card-white": {
-        "role": "neutral",
-        "displayName": "Card White",
+      "legacy-card-white": {
+        "role": "legacy",
+        "displayName": "Legacy Card White",
         "canonical": "#ffffff",
         "tonalRamp": [
           "oklch(15.0% 0.000 89.9)",
@@ -124,9 +289,9 @@
           "oklch(95.0% 0.000 89.9)"
         ]
       },
-      "linen-line": {
-        "role": "neutral",
-        "displayName": "Linen Line",
+      "legacy-linen-line": {
+        "role": "legacy",
+        "displayName": "Legacy Linen Line",
         "canonical": "#e6ddcf",
         "tonalRamp": [
           "oklch(15.0% 0.021 79.1)",
@@ -139,9 +304,9 @@
           "oklch(95.0% 0.021 79.1)"
         ]
       },
-      "steel": {
-        "role": "neutral",
-        "displayName": "Steel",
+      "legacy-steel": {
+        "role": "legacy",
+        "displayName": "Legacy Steel",
         "canonical": "#9aa2a6",
         "tonalRamp": [
           "oklch(15.0% 0.011 229.0)",
@@ -154,9 +319,9 @@
           "oklch(95.0% 0.011 229.0)"
         ]
       },
-      "danger": {
-        "role": "status",
-        "displayName": "Danger",
+      "legacy-danger": {
+        "role": "legacy",
+        "displayName": "Legacy Danger",
         "canonical": "#b3392f",
         "tonalRamp": [
           "oklch(15.0% 0.160 28.5)",
@@ -169,9 +334,9 @@
           "oklch(95.0% 0.160 28.5)"
         ]
       },
-      "status-pending-bg": {
-        "role": "status",
-        "displayName": "Status Pending Bg",
+      "legacy-status-pending-bg": {
+        "role": "legacy-status",
+        "displayName": "Pending Fill",
         "canonical": "#faf0dc",
         "tonalRamp": [
           "oklch(15.0% 0.028 84.6)",
@@ -184,9 +349,9 @@
           "oklch(95.0% 0.028 84.6)"
         ]
       },
-      "status-pending-line": {
-        "role": "status",
-        "displayName": "Status Pending Line",
+      "legacy-status-pending-line": {
+        "role": "legacy-status",
+        "displayName": "Pending Line",
         "canonical": "#ecd8b4",
         "tonalRamp": [
           "oklch(15.0% 0.052 82.3)",
@@ -199,9 +364,9 @@
           "oklch(95.0% 0.052 82.3)"
         ]
       },
-      "status-confirmed-fg": {
-        "role": "status",
-        "displayName": "Status Confirmed Fg",
+      "legacy-status-confirmed-fg": {
+        "role": "legacy-status",
+        "displayName": "Confirmed Text",
         "canonical": "#2f6b3c",
         "tonalRamp": [
           "oklch(15.0% 0.098 148.6)",
@@ -214,9 +379,9 @@
           "oklch(95.0% 0.098 148.6)"
         ]
       },
-      "status-confirmed-bg": {
-        "role": "status",
-        "displayName": "Status Confirmed Bg",
+      "legacy-status-confirmed-bg": {
+        "role": "legacy-status",
+        "displayName": "Confirmed Fill",
         "canonical": "#e4f1e6",
         "tonalRamp": [
           "oklch(15.0% 0.020 150.1)",
@@ -229,9 +394,9 @@
           "oklch(95.0% 0.020 150.1)"
         ]
       },
-      "status-confirmed-line": {
-        "role": "status",
-        "displayName": "Status Confirmed Line",
+      "legacy-status-confirmed-line": {
+        "role": "legacy-status",
+        "displayName": "Confirmed Line",
         "canonical": "#c4e2c9",
         "tonalRamp": [
           "oklch(15.0% 0.046 150.1)",
@@ -244,9 +409,9 @@
           "oklch(95.0% 0.046 150.1)"
         ]
       },
-      "status-production-fg": {
-        "role": "status",
-        "displayName": "Status Production Fg",
+      "legacy-status-production-fg": {
+        "role": "legacy-status",
+        "displayName": "In Production Text",
         "canonical": "#34508c",
         "tonalRamp": [
           "oklch(15.0% 0.105 263.8)",
@@ -259,9 +424,9 @@
           "oklch(95.0% 0.105 263.8)"
         ]
       },
-      "status-production-bg": {
-        "role": "status",
-        "displayName": "Status Production Bg",
+      "legacy-status-production-bg": {
+        "role": "legacy-status",
+        "displayName": "In Production Fill",
         "canonical": "#eaf0fb",
         "tonalRamp": [
           "oklch(15.0% 0.016 262.8)",
@@ -274,9 +439,9 @@
           "oklch(95.0% 0.016 262.8)"
         ]
       },
-      "status-production-line": {
-        "role": "status",
-        "displayName": "Status Production Line",
+      "legacy-status-production-line": {
+        "role": "legacy-status",
+        "displayName": "In Production Line",
         "canonical": "#cdddf4",
         "tonalRamp": [
           "oklch(15.0% 0.036 257.4)",
@@ -289,9 +454,9 @@
           "oklch(95.0% 0.036 257.4)"
         ]
       },
-      "status-shipped-fg": {
-        "role": "status",
-        "displayName": "Status Shipped Fg",
+      "legacy-status-shipped-fg": {
+        "role": "legacy-status",
+        "displayName": "Shipped Text",
         "canonical": "#553c8b",
         "tonalRamp": [
           "oklch(15.0% 0.126 295.1)",
@@ -304,9 +469,9 @@
           "oklch(95.0% 0.126 295.1)"
         ]
       },
-      "status-shipped-bg": {
-        "role": "status",
-        "displayName": "Status Shipped Bg",
+      "legacy-status-shipped-bg": {
+        "role": "legacy-status",
+        "displayName": "Shipped Fill",
         "canonical": "#ece6f7",
         "tonalRamp": [
           "oklch(15.0% 0.024 301.9)",
@@ -319,9 +484,9 @@
           "oklch(95.0% 0.024 301.9)"
         ]
       },
-      "status-shipped-line": {
-        "role": "status",
-        "displayName": "Status Shipped Line",
+      "legacy-status-shipped-line": {
+        "role": "legacy-status",
+        "displayName": "Shipped Line",
         "canonical": "#d6c9ee",
         "tonalRamp": [
           "oklch(15.0% 0.052 301.3)",
@@ -334,9 +499,9 @@
           "oklch(95.0% 0.052 301.3)"
         ]
       },
-      "status-cancelled-fg": {
-        "role": "status",
-        "displayName": "Status Cancelled Fg",
+      "legacy-status-cancelled-fg": {
+        "role": "legacy-status",
+        "displayName": "Cancelled Text",
         "canonical": "#8b3c3c",
         "tonalRamp": [
           "oklch(15.0% 0.108 22.2)",
@@ -349,9 +514,9 @@
           "oklch(95.0% 0.108 22.2)"
         ]
       },
-      "status-cancelled-bg": {
-        "role": "status",
-        "displayName": "Status Cancelled Bg",
+      "legacy-status-cancelled-bg": {
+        "role": "legacy-status",
+        "displayName": "Cancelled Fill",
         "canonical": "#f7e7e7",
         "tonalRamp": [
           "oklch(15.0% 0.017 17.5)",
@@ -364,9 +529,9 @@
           "oklch(95.0% 0.017 17.5)"
         ]
       },
-      "status-cancelled-line": {
-        "role": "status",
-        "displayName": "Status Cancelled Line",
+      "legacy-status-cancelled-line": {
+        "role": "legacy-status",
+        "displayName": "Cancelled Line",
         "canonical": "#eccaca",
         "tonalRamp": [
           "oklch(15.0% 0.038 17.9)",
@@ -383,213 +548,246 @@
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "The hero headline only."
+        "purpose": "Hero h1 only."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Section headings."
+        "purpose": "Section headings; memorial line runs up to 3.6rem."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Card names, step names, FAQ questions and prices."
+        "purpose": "Piece names on tiles; same face for step numerals and term values."
       },
       "body-lead": {
         "displayName": "Body Lead",
-        "purpose": "The hero's supporting sentence."
+        "purpose": "Sentence under each headline, max 34em."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Paragraphs and secondary copy."
+        "purpose": "Step text and FAQ answers."
+      },
+      "question": {
+        "displayName": "Question",
+        "purpose": "FAQ questions and step titles."
       },
       "button": {
         "displayName": "Button",
-        "purpose": "Every button and chip."
+        "purpose": "Pills and text links."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Small uppercase labels above headings, in Brass Deep."
+        "purpose": "Nav links, prices, facts strip, footer links."
+      },
+      "legacy-display": {
+        "displayName": "Legacy Display (Fraunces)",
+        "purpose": "Headings on shop, product, checkout, order, legal and admin routes."
+      },
+      "legacy-body": {
+        "displayName": "Legacy Body (Inter)",
+        "purpose": "Body text on legacy routes."
       }
     },
     "shadows": [
       {
-        "name": "soft-rest",
+        "name": "lifted-print",
+        "value": "0 24px 48px -24px rgba(43, 33, 25, 0.45)",
+        "purpose": "The single front photograph in the studio pair, with an 8px Sand outline as a mat."
+      },
+      {
+        "name": "legacy-soft-rest",
         "value": "0 8px 24px -16px rgba(43, 38, 32, 0.4)",
-        "purpose": "Review cards, hero badges and primary-button hover."
+        "purpose": "Legacy routes only (--shadow-sm)."
       },
       {
-        "name": "lifted",
+        "name": "legacy-lifted",
         "value": "0 18px 40px -24px rgba(43, 38, 32, 0.45)",
-        "purpose": "Product-card hover, dark quote and newsletter panels, medallion."
-      },
-      {
-        "name": "drawer",
-        "value": "-24px 0 60px -40px rgba(43, 38, 32, 0.6)",
-        "purpose": "The cart drawer."
-      },
-      {
-        "name": "medallion-highlight",
-        "value": "inset 0 2px 6px rgba(255, 255, 255, 0.7)",
-        "purpose": "Inner highlight that makes the medallion disc read as polished metal."
+        "purpose": "Legacy routes only (--shadow)."
       }
     ],
     "motion": [
       {
-        "name": "reveal",
-        "value": "opacity 0.5s ease, transform 0.5s ease; from translateY(18px)",
-        "purpose": "Sections and cards fade up once as they enter the viewport ([data-reveal])."
+        "name": "ease-settle",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "All home motion: rise, reveal, tile zoom, arrow nudge, FAQ cross."
       },
       {
-        "name": "button-lift",
-        "value": "transform 0.15s ease; translateY(-2px)",
-        "purpose": "Button hover."
+        "name": "hero-rise",
+        "value": "0.9s translateY(16px) to 0 with fade",
+        "purpose": "Hero copy entrance."
       },
       {
-        "name": "card-lift",
-        "value": "transform 0.2s ease; translateY(-6px)",
-        "purpose": "Product-card hover."
+        "name": "hero-reveal",
+        "value": "1.2s clip-path inset(8% 0 0 0 round 16px) to inset(0), second photo delayed 0.15s",
+        "purpose": "Hero photographs entrance."
       },
       {
-        "name": "color-shift",
-        "value": "color 0.15s, border-color 0.15s",
-        "purpose": "Links, chips, fields and the upload area."
+        "name": "tile-zoom",
+        "value": "scale(1.04) over 0.9s",
+        "purpose": "Piece tile photograph on hover."
+      },
+      {
+        "name": "header-hide",
+        "value": "translateY(-100%) over 0.3s ease",
+        "purpose": "Header hides on scroll down, returns on scroll up."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation: none / transition: none",
+        "purpose": "Every animation stops under prefers-reduced-motion."
       }
     ],
     "breakpoints": [
       {
-        "name": "xs",
-        "value": "480px"
+        "name": "header-collapse",
+        "value": "1024px (1120px for es)"
       },
       {
-        "name": "sm",
-        "value": "640px"
+        "name": "tablet",
+        "value": "960px"
       },
       {
-        "name": "md",
+        "name": "tablet-alt",
         "value": "900px"
       },
       {
-        "name": "container",
-        "value": "1140px"
+        "name": "mobile",
+        "value": "640px"
+      },
+      {
+        "name": "phone",
+        "value": "560px"
+      },
+      {
+        "name": "small",
+        "value": "480px"
       }
     ]
   },
   "components": [
     {
-      "name": "Primary Button",
+      "name": "Pill Button",
       "kind": "button",
-      "refersTo": "button-primary",
-      "description": "The main action: Create Yours, Start your keepsake, checkout.",
-      "html": "<button class=\"ds-btn-primary\">Create Yours</button>",
-      "css": ".ds-btn-primary { font-family: Inter, system-ui, sans-serif; font-weight: 600; font-size: 0.95rem; padding: 13px 26px; border-radius: 999px; border: 1px solid transparent; background: #2b2620; color: #fffdf9; cursor: pointer; transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease; } .ds-btn-primary:hover { transform: translateY(-2px); background: #1d1914; box-shadow: 0 8px 24px -16px rgba(43, 38, 32, 0.4); } .ds-btn-primary:focus-visible { outline: 2px solid #b08d57; outline-offset: 3px; } .ds-btn-primary:active { transform: translateY(0); }"
+      "refersTo": "button-pill",
+      "description": "The primary action: dark pill with a trailing arrow that nudges right on hover.",
+      "html": "<a class=\"ds-pill\" href=\"#\">Choose a piece <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\"><path d=\"M4 12h15M13 6l6 6-6 6\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>",
+      "css": ".ds-pill{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 28px;border-radius:999px;font-family:'Figtree', system-ui, sans-serif;font-weight:600;font-size:0.98rem;white-space:nowrap;text-decoration:none;border:1px solid transparent;background:#2b2119;color:#f4ece2;transition:background .2s ease} .ds-pill svg{transition:transform .3s cubic-bezier(0.16,1,0.3,1)} .ds-pill:hover{background:#3a2d23} .ds-pill:hover svg{transform:translateX(3px)} .ds-pill:focus-visible{outline:2px solid #8f5a37;outline-offset:3px}"
     },
     {
-      "name": "Ghost Button",
+      "name": "Text Link",
       "kind": "button",
-      "refersTo": "button-ghost",
-      "description": "Secondary action beside a primary one, e.g. See how it works, View all keepsakes.",
-      "html": "<button class=\"ds-btn-ghost\">See how it works</button>",
-      "css": ".ds-btn-ghost { font-family: Inter, system-ui, sans-serif; font-weight: 600; font-size: 0.95rem; padding: 13px 26px; border-radius: 999px; border: 1px solid #e6ddcf; background: transparent; color: #2b2620; cursor: pointer; transition: transform 0.15s ease, border-color 0.2s ease; } .ds-btn-ghost:hover { transform: translateY(-2px); border-color: #2b2620; } .ds-btn-ghost:focus-visible { outline: 2px solid #b08d57; outline-offset: 3px; }"
+      "refersTo": "text-link",
+      "description": "Secondary action beside a pill: underlined, thickens on hover.",
+      "html": "<a class=\"ds-textlink\" href=\"#\">How it works</a>",
+      "css": ".ds-textlink{display:inline-flex;align-items:center;gap:8px;font-family:'Figtree', system-ui, sans-serif;font-weight:600;font-size:0.98rem;color:#2b2119;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px} .ds-textlink:hover{text-decoration-thickness:2px} .ds-textlink:focus-visible{outline:2px solid #8f5a37;outline-offset:3px}"
     },
     {
-      "name": "Metal Chips",
-      "kind": "chip",
-      "refersTo": "metal-chip",
-      "description": "Metal choice on the product page; the selected metal fills with Espresso Ink.",
-      "html": "<div class=\"ds-chips\"><button class=\"ds-chip is-selected\">Stainless steel</button><button class=\"ds-chip\">18k gold-plated</button><button class=\"ds-chip\">Sterling silver</button></div>",
-      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 10px; } .ds-chip { font-family: Inter, system-ui, sans-serif; font-size: 0.92rem; font-weight: 500; padding: 10px 18px; border-radius: 999px; background: #ffffff; border: 1px solid #e6ddcf; color: #2b2620; cursor: pointer; transition: border-color 0.15s, background 0.15s; } .ds-chip:hover { border-color: #b08d57; } .ds-chip:focus-visible { outline: 2px solid #b08d57; outline-offset: 2px; } .ds-chip.is-selected { background: #2b2620; color: #fffdf9; border-color: #2b2620; }"
-    },
-    {
-      "name": "Order Status Pills",
-      "kind": "chip",
-      "refersTo": "status-pill-confirmed",
-      "description": "Order lifecycle on order pages and in the admin portal.",
-      "html": "<div class=\"ds-pills\"><span class=\"ds-pill ds-pending\">Pending confirmation</span><span class=\"ds-pill ds-confirmed\">Confirmed</span><span class=\"ds-pill ds-production\">In production</span><span class=\"ds-pill ds-shipped\">Shipped</span><span class=\"ds-pill ds-cancelled\">Cancelled</span></div>",
-      "css": ".ds-pills { display: flex; flex-wrap: wrap; gap: 8px; } .ds-pill { font-family: Inter, system-ui, sans-serif; display: inline-flex; padding: 8px 16px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.02em; border: 1px solid transparent; white-space: nowrap; } .ds-pending { background: #faf0dc; color: #8a6d3f; border-color: #ecd8b4; } .ds-confirmed { background: #e4f1e6; color: #2f6b3c; border-color: #c4e2c9; } .ds-production { background: #eaf0fb; color: #34508c; border-color: #cdddf4; } .ds-shipped { background: #ece6f7; color: #553c8b; border-color: #d6c9ee; } .ds-cancelled { background: #f7e7e7; color: #8b3c3c; border-color: #eccaca; }"
-    },
-    {
-      "name": "Text Field",
-      "kind": "input",
-      "refersTo": "text-field",
-      "description": "Order lookup and form fields: Linen Soft fill, hairline, brass border on focus.",
-      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Order number</span><input class=\"ds-input\" placeholder=\"e.g. TT-7K3P9QM\"></label>",
-      "css": ".ds-field { display: flex; flex-direction: column; gap: 8px; max-width: 320px; } .ds-field-label { font-family: Inter, system-ui, sans-serif; font-size: 0.82rem; font-weight: 600; color: #6b6256; } .ds-input { font-family: Inter, system-ui, sans-serif; font-size: 0.95rem; padding: 12px 14px; border: 1px solid #e6ddcf; border-radius: 12px; background: #fffdf9; color: #2b2620; transition: border-color 0.15s; } .ds-input::placeholder { color: #6b6256; } .ds-input:focus { outline: none; border-color: #b08d57; }"
-    },
-    {
-      "name": "Product Card",
+      "name": "Piece Tile",
       "kind": "card",
-      "refersTo": "product-card",
-      "description": "A keepsake in the collection: photo, name, tagline, starting price.",
-      "html": "<a class=\"ds-card\" href=\"#\"><div class=\"ds-card-img\"></div><h3 class=\"ds-card-title\">Keychains</h3><p class=\"ds-card-text\">Keep them close, from pocket to door.</p><div class=\"ds-card-meta\"><span class=\"ds-card-price\">from $44</span><span class=\"ds-card-link\">Customize →</span></div></a>",
-      "css": ".ds-card { display: block; width: 260px; text-decoration: none; color: #2b2620; background: #ffffff; border: 1px solid #e6ddcf; border-radius: 18px; padding: 22px; transition: transform 0.2s ease, box-shadow 0.2s ease; } .ds-card:hover { transform: translateY(-6px); box-shadow: 0 18px 40px -24px rgba(43, 38, 32, 0.45); } .ds-card:focus-visible { outline: 2px solid #b08d57; outline-offset: 3px; } .ds-card-img { aspect-ratio: 1; border-radius: 14px; margin-bottom: 18px; background: radial-gradient(circle at 35% 30%, #fffaf2, #ece2d2); } .ds-card-title { font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 1.22rem; line-height: 1.1; margin: 0 0 6px; } .ds-card-text { font-family: Inter, system-ui, sans-serif; font-size: 0.9rem; color: #6b6256; margin: 0 0 16px; } .ds-card-meta { display: flex; justify-content: space-between; align-items: center; } .ds-card-price { font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 1.05rem; } .ds-card-link { font-family: Inter, system-ui, sans-serif; font-size: 0.88rem; font-weight: 600; color: #8a6d3f; }"
+      "refersTo": "piece-tile",
+      "description": "Signature 4:5 photo tile on the Night band with a legibility scrim, Gloock name and Figtree price.",
+      "html": "<div class=\"ds-night\"><a class=\"ds-tile\" href=\"#\"><span class=\"ds-tile-photo\"></span><span class=\"ds-tile-label\"><strong>Necklaces</strong><span>From $89</span></span></a></div>",
+      "css": ".ds-night{background:#211a15;padding:24px} .ds-tile{position:relative;display:block;width:240px;aspect-ratio:4/5;border-radius:16px;overflow:hidden;background:#2d241d;color:#fff;text-decoration:none} .ds-tile-photo{position:absolute;inset:0;background:#c9a47e;transition:transform .9s cubic-bezier(0.16,1,0.3,1)} .ds-tile::after{content:'';position:absolute;inset:45% 0 0 0;background:linear-gradient(to top,rgba(20,14,10,.72),rgba(20,14,10,0))} .ds-tile:hover .ds-tile-photo{transform:scale(1.04)} .ds-tile:focus-visible{outline:2px solid #f4ece2;outline-offset:3px} .ds-tile-label{position:absolute;left:20px;right:20px;bottom:18px;z-index:1;display:flex;align-items:end;justify-content:space-between;gap:12px} .ds-tile-label strong{font-family:'Gloock', Georgia, serif;font-weight:400;font-size:1.5rem;line-height:1.1} .ds-tile-label span{font-family:'Figtree', system-ui, sans-serif;font-size:0.92rem;font-weight:500;opacity:.92}"
     },
     {
-      "name": "Navigation Bar",
-      "kind": "nav",
-      "refersTo": "announce-bar",
-      "description": "Announcement bar above a sticky, translucent linen header.",
-      "html": "<div class=\"ds-nav\"><div class=\"ds-announce\">Free engraving and worldwide shipping on every keepsake</div><nav class=\"ds-header\"><span class=\"ds-logo\">Tailtelier</span><span class=\"ds-links\"><a href=\"#\">Shop</a><a href=\"#\">How It Works</a><a href=\"#\">FAQ</a></span><a class=\"ds-nav-cta\" href=\"#\">Create Yours</a></nav></div>",
-      "css": ".ds-nav { width: 100%; } .ds-announce { font-family: Inter, system-ui, sans-serif; background: #2b2620; color: #f7f3ec; text-align: center; font-size: 0.8rem; letter-spacing: 0.06em; padding: 9px 16px; } .ds-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 72px; padding: 0 24px; background: rgba(247, 243, 236, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid #e6ddcf; } .ds-logo { font-family: Fraunces, Georgia, serif; font-size: 1.5rem; color: #2b2620; } .ds-links { display: flex; gap: 28px; } .ds-links a { font-family: Inter, system-ui, sans-serif; font-size: 0.92rem; color: #6b6256; text-decoration: none; transition: color 0.15s; } .ds-links a:hover { color: #2b2620; } .ds-nav-cta { font-family: Inter, system-ui, sans-serif; font-weight: 600; font-size: 0.95rem; padding: 11px 22px; border-radius: 999px; background: #2b2620; color: #fffdf9; text-decoration: none; } .ds-nav-cta:hover { background: #1d1914; }"
-    },
-    {
-      "name": "Order Conversation",
+      "name": "Numbered Steps",
       "kind": "custom",
-      "refersTo": "chat-bubble-studio",
-      "description": "The private conversation where the studio shares a preview and the customer approves it.",
-      "html": "<div class=\"ds-chat\"><div class=\"ds-bubble ds-studio\"><span class=\"ds-author\">Tailtelier studio</span><p>Here is the preview of your tag. Shall we engrave it?</p></div><div class=\"ds-bubble ds-customer\"><span class=\"ds-author\">You</span><p>It looks just like her. Yes, please go ahead.</p></div></div>",
-      "css": ".ds-chat { font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 10px; width: 360px; padding: 18px; background: #ffffff; border: 1px solid #e6ddcf; border-radius: 18px; box-shadow: 0 8px 24px -16px rgba(43, 38, 32, 0.4); } .ds-bubble { max-width: 78%; padding: 10px 14px; border-radius: 16px; font-size: 0.95rem; } .ds-bubble p { margin: 0; } .ds-author { display: block; font-size: 0.72rem; font-weight: 600; opacity: 0.7; margin-bottom: 3px; } .ds-studio { align-self: flex-start; background: #f7f3ec; color: #2b2620; border: 1px solid #e6ddcf; border-bottom-left-radius: 4px; } .ds-customer { align-self: flex-end; background: #2b2620; color: #fffdf9; border-bottom-right-radius: 4px; }"
+      "refersTo": "",
+      "description": "A real sequence: Clay Gloock numerals, Figtree titles, hairline rules.",
+      "html": "<ol class=\"ds-steps\"><li><div><h3>Send a photo</h3><p>Any clear photo of your pet.</p></div></li><li><div><h3>See a preview</h3><p>We draw the portrait first.</p></div></li></ol>",
+      "css": ".ds-steps{list-style:none;counter-reset:step;margin:0;padding:0;border-top:1px solid #e9e0d4;max-width:520px;background:#fbf8f4} .ds-steps li{counter-increment:step;display:grid;grid-template-columns:48px 1fr;gap:8px;padding:22px 0;border-bottom:1px solid #e9e0d4} .ds-steps li::before{content:counter(step);font-family:'Gloock', Georgia, serif;font-size:1.5rem;line-height:1.2;color:#8f5a37} .ds-steps h3{margin:0 0 4px;font-family:'Figtree', system-ui, sans-serif;font-weight:600;font-size:1.06rem;color:#2b2119} .ds-steps p{margin:0;font-family:'Figtree', system-ui, sans-serif;font-size:1rem;line-height:1.6;color:#6f6257}"
+    },
+    {
+      "name": "FAQ Accordion",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Native details/summary with a drawn plus that rotates to a cross.",
+      "html": "<div class=\"ds-faq\"><details open><summary>How long does it take?</summary><p>Most pieces ship within two weeks of your approval.</p></details><details><summary>Can I see it first?</summary><p>Yes. Nothing is engraved until you approve a preview.</p></details></div>",
+      "css": ".ds-faq{border-top:1px solid #2b2119;max-width:560px} .ds-faq details{border-bottom:1px solid #e9e0d4} .ds-faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:24px;padding:22px 0;font-family:'Figtree', system-ui, sans-serif;font-weight:600;font-size:1.1rem;line-height:1.35;color:#2b2119;transition:color .2s ease} .ds-faq summary::-webkit-details-marker{display:none} .ds-faq summary:hover{color:#8f5a37} .ds-faq summary:focus-visible{outline:2px solid #2b2119;outline-offset:4px} .ds-faq summary::after{content:'';flex-shrink:0;width:15px;height:15px;background:linear-gradient(currentColor,currentColor) center/15px 1.4px no-repeat,linear-gradient(currentColor,currentColor) center/1.4px 15px no-repeat;transition:transform .4s cubic-bezier(0.16,1,0.3,1)} .ds-faq details[open] summary::after{transform:rotate(45deg)} .ds-faq p{margin:0;padding:0 0 24px;font-family:'Figtree', system-ui, sans-serif;font-size:1.02rem;line-height:1.65;color:#6f6257}"
+    },
+    {
+      "name": "Header",
+      "kind": "nav",
+      "refersTo": "header-bar",
+      "description": "Announcement bar over a sticky translucent 72px header with Ink Soft links.",
+      "html": "<div class=\"ds-announce\">Free engraving &amp; worldwide shipping on every keepsake</div><nav class=\"ds-nav\"><span class=\"ds-logo\">Tailtelier</span><ul><li><a href=\"#\">Shop</a></li><li><a href=\"#\">How It Works</a></li><li><a href=\"#\">FAQ</a></li></ul></nav>",
+      "css": ".ds-announce{background:#211a15;color:#f4ece2;text-align:center;font-family:'Figtree', system-ui, sans-serif;font-size:0.84rem;font-weight:500;letter-spacing:0.02em;padding:10px 16px} .ds-nav{display:flex;align-items:center;gap:18px;height:72px;padding:0 32px;background:rgba(251,248,244,.94);backdrop-filter:blur(12px);border-bottom:1px solid #e9e0d4;font-family:'Figtree', system-ui, sans-serif} .ds-logo{font-family:'Gloock', Georgia, serif;font-size:1.6rem;color:#2b2119} .ds-nav ul{list-style:none;display:flex;gap:22px;margin:0 0 0 auto;padding:0} .ds-nav a{font-size:0.92rem;font-weight:500;color:#6f6257;text-decoration:none;transition:color .15s} .ds-nav a:hover{color:#2b2119} .ds-nav a:focus-visible{outline:2px solid #8f5a37;outline-offset:3px}"
+    },
+    {
+      "name": "Closing Panel",
+      "kind": "card",
+      "refersTo": "close-panel",
+      "description": "Sand panel at 16px radius, copy beside a full-bleed photograph.",
+      "html": "<div class=\"ds-close\"><div class=\"ds-close-copy\"><h2>Start with the photo you love most.</h2><p>Choose a piece and send it over.</p><a class=\"ds-pill\" href=\"#\">Choose a piece <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\"><path d=\"M4 12h15M13 6l6 6-6 6\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a></div><div class=\"ds-close-photo\"></div></div>",
+      "css": ".ds-close{display:grid;grid-template-columns:1fr 1fr;border-radius:16px;overflow:hidden;background:#f1e9de;max-width:900px} .ds-close-copy{display:grid;gap:20px;justify-items:start;align-content:center;padding:56px;color:#2b2119} .ds-close-copy h2{margin:0;font-family:'Gloock', Georgia, serif;font-weight:400;font-size:2.4rem;line-height:1.08;letter-spacing:-0.01em} .ds-close-copy p{margin:0;font-family:'Figtree', system-ui, sans-serif;font-size:1.08rem;line-height:1.65;color:#6f6257} .ds-close-photo{min-height:340px;background:#c9a47e} .ds-close .ds-pill{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 28px;border-radius:999px;font-family:'Figtree', system-ui, sans-serif;font-weight:600;font-size:0.98rem;text-decoration:none;background:#2b2119;color:#f4ece2;transition:background .2s ease} .ds-close .ds-pill:hover{background:#3a2d23} .ds-close .ds-pill:focus-visible{outline:2px solid #8f5a37;outline-offset:3px}"
+    },
+    {
+      "name": "Legacy Order Status Pills",
+      "kind": "chip",
+      "refersTo": "legacy-status-pill-pending",
+      "description": "Legacy: order pages and admin only. Tinted fill, matching hairline, darker text.",
+      "html": "<span class=\"ds-status ds-pending\">Pending</span> <span class=\"ds-status ds-confirmed\">Confirmed</span> <span class=\"ds-status ds-production\">In production</span> <span class=\"ds-status ds-shipped\">Shipped</span> <span class=\"ds-status ds-cancelled\">Cancelled</span>",
+      "css": ".ds-status{display:inline-block;padding:8px 16px;border-radius:999px;font-family:'Inter',system-ui,sans-serif;font-weight:600;font-size:0.82rem;border:1px solid} .ds-pending{background:#faf0dc;color:#8a6d3f;border-color:#ecd8b4} .ds-confirmed{background:#e4f1e6;color:#2f6b3c;border-color:#c4e2c9} .ds-production{background:#eaf0fb;color:#34508c;border-color:#cdddf4} .ds-shipped{background:#ece6f7;color:#553c8b;border-color:#d6c9ee} .ds-cancelled{background:#f7e7e7;color:#8b3c3c;border-color:#eccaca}"
     }
   ],
   "narrative": {
-    "northStar": "The Linen Workbench",
-    "overview": "Tailtelier looks like a craftsperson's bench set out on warm linen: an off-white ground, espresso-brown type in place of black, and small antique-brass details that read like the hardware on a finished piece. The headings are set in Fraunces, a soft, warm serif; everything people read at length or act on is set in Inter. Pages are calm and evenly paced, with generous section spacing inside a 1140px column.\n\nComponents are refined and restrained. Fills are quiet, edges are hairlines, and the only flourish is a gentle lift on hover. The work is meant to be shown by the product photographs, which are shot in warm afternoon light on sand-coloured card and sit naturally on the linen ground. Depth is a soft lift: cards and dark panels rest on warm, diffuse shadows tinted with the espresso ink, and hovering lifts them a little further.\n\nThis file records the current look as a reference. A redesign toward a more luxurious direction is under discussion and would replace it.",
+    "northStar": "The Quiet Showcase",
+    "overview": "Tailtelier is a modern fine-jewellery storefront played straight, at the finish level of the category's best shops but warmer and quieter. The studio's own photographs carry the page: warm-white ground, sand bands, espresso ink in place of black, and one deep night tone that sets the pieces and the memorial passage apart. Headlines are set in Gloock, a high-contrast display serif; everything people read or press is set in Figtree. Pages are spacious, built on a 1280px column, and paced in alternating light, sand and night bands.\n\nComponents are plain and well finished: pill buttons, underlined text links, 16px-radius photo tiles and hairline rules. Surfaces are flat; depth comes from tone changes between bands, plus one lifted photograph in the studio section. There is no costume: no paper textures, no gradients used as material, no props. The only gradient in the system is the legibility scrim under a tile label.\n\n**Scope.** This system currently covers the home page (`/[locale]`) and the shared chrome (announcement bar, header, footer). The shop, product, checkout, order and legal pages and the admin portal still use the older linen, Fraunces and Inter tokens (the `:root` variables in `app/globals.css` and tokens inlined in those components). They are recorded below under the `legacy-` prefix because they are still live on those routes. They are not the direction for new work.",
     "keyCharacteristics": [
-      "Warm linen ground (Warm Linen) with near-white panels (Linen Soft, Card White) separated by Linen Line hairlines.",
-      "Espresso Ink for all primary text and dark fills; Ink Soft for secondary text.",
-      "Antique Brass and Brass Deep reserved for small details: stars, labels, links, focus and hover borders, one button.",
-      "Fraunces for headings, prices and questions; Inter for body, buttons and labels.",
-      "Pill-shaped controls, 18px cards, 28px dark panels, circles for medallions and step numbers.",
-      "Soft, warm, espresso-tinted shadows; hover lifts of 2px (buttons) and 6px (cards)."
+      "Warm White ground, Sand bands, one Night band per story beat that needs contrast.",
+      "Ink for text and the primary pill; Ink Soft for leads and secondary copy; Clay only for small accents.",
+      "Gloock 400 for headlines, numerals and term values; Figtree for body, questions, buttons and navigation.",
+      "16px-radius photo tiles, full-pill buttons, 1px hairlines.",
+      "Flat by default; one lifted photograph.",
+      "Motion is slow and settles (cubic-bezier(0.16, 1, 0.3, 1)); every animation stops under reduced motion."
     ],
     "rules": [
       {
         "name": "The Espresso-Not-Black Rule",
-        "body": "Text and dark fills are Espresso Ink, never pure black; the darkest value in the system is Espresso Deep, used only for hover.",
+        "body": "Text and dark fills are Ink or Night, never pure black. White appears only as text on photographs and as the light pill's hover.",
         "section": "colors"
       },
       {
-        "name": "The Brass Detail Rule",
-        "body": "Brass marks details: a star, a label, a link, a focus border, one button. It never fills a section or a card.",
+        "name": "The Clay Detail Rule",
+        "body": "Clay marks a numeral, a hover or a focus ring. It never fills a button, band or card.",
         "section": "colors"
       },
       {
-        "name": "The Serif Speaks, Sans Explains Rule",
-        "body": "Fraunces is for words that are read as a title or a figure; anything longer than a line, and anything you press, is Inter.",
+        "name": "The Three Grounds Rule",
+        "body": "A section sits on Warm White, Sand or Night. Bands change ground to mark a new story beat; there is no fourth ground colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Serif Names, Sans Explains Rule",
+        "body": "Gloock sets headings, names, numerals and short values; anything read as a sentence and anything pressed is Figtree.",
         "section": "typography"
       },
       {
-        "name": "The Warm Shadow Rule",
-        "body": "Every shadow is tinted with Espresso Ink (rgba 43, 38, 32) and uses a negative spread so it pools under the object; no grey or black shadows.",
-        "section": "elevation"
+        "name": "The One Weight Rule",
+        "body": "Gloock is used at 400 only. Hierarchy comes from size, not weight.",
+        "section": "typography"
       },
       {
-        "name": "The Gentle Lift Rule",
-        "body": "Hover lifts are small and quick: buttons rise 2px in 0.15s, cards rise 6px in 0.2s.",
+        "name": "The One Lift Rule",
+        "body": "One photograph per page may lift; nothing else casts a shadow. Cards, tiles, buttons and panels are flat.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "**Do** take colours from the tokens above; Espresso Ink for text and dark fills, Ink Soft for secondary text, Linen Line for every hairline.",
-      "**Do** keep every control a pill (999px) and every content card at 18px.",
-      "**Do** tint shadows with Espresso Ink and keep hover lifts to 2px for buttons and 6px for cards.",
-      "**Do** set headings, prices and questions in Fraunces 600 and everything else in Inter.",
-      "**Do** keep status colours to order pages and the admin portal."
+      "**Do** take home and chrome colours from `lib/home-theme.ts`: Ink for text, Ink Soft for leads, Clay only for numerals, hovers and focus rings.",
+      "**Do** put each section on Warm White, Sand or Night, and let the change of ground mark the next story beat.",
+      "**Do** let the studio's photographs carry the page: 16px-radius tiles, 4:5 for pieces and portraits.",
+      "**Do** set headings in Gloock 400 and everything read or pressed in Figtree.",
+      "**Do** give every pill and link a visible focus ring (2px Clay, 3px offset; On Night on dark tiles).",
+      "**Do** use the settle ease (cubic-bezier(0.16, 1, 0.3, 1)) and switch every animation off under reduced motion.",
+      "**Do** keep order status colours to order pages and the admin portal."
     ],
     "donts": [
-      "**Don't** use pure black text or grey shadows.",
-      "**Don't** use Antique Brass for text on Warm Linen (2.8:1); use Brass Deep, which reaches 4.8:1 on Linen Soft but only 4.4:1 on Warm Linen, so keep it to large or bold text there.",
-      "**Don't** fill sections or cards with brass.",
-      "**Don't** remove a focus outline without a visible replacement; the current text fields rely on a brass border alone.",
-      "**Don't** add new reds or greys; the cart drawer's #b3261e should become Danger."
+      "**Don't** add ratings, stars, counts, badges or invented reviews; proof is the studio's own photographs.",
+      "**Don't** add paper textures, decorative gradients or props; the only gradient is a legibility scrim on photographs.",
+      "**Don't** add shadows beyond the one lifted print.",
+      "**Don't** use pure black text or a fourth section ground.",
+      "**Don't** put small uppercase labels above headings; uppercase tracked type is limited to footer column titles.",
+      "**Don't** build new surfaces on the `legacy-` tokens, Fraunces or Inter; they describe routes not yet moved to this system."
     ]
   }
 }

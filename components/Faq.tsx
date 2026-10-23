@@ -3,109 +3,87 @@
 import styled from "@emotion/styled";
 import { useTranslations } from "next-intl";
 import { FAQS } from "@/lib/faq";
+import { home } from "@/lib/home-theme";
+import { HomeTitle, HomeWrap } from "@/components/ui/Home";
 
-/**
- * Design tokens, inlined so this component is fully self-contained and does
- * not depend on the `:root` custom properties declared in globals.css. The
- * font stacks reference the next/font CSS variables, which are set on the
- * <html> element by app/layout.tsx (not by global CSS).
- */
-const token = {
-  inkSoft: "#6b6256",
-  line: "#e6ddcf",
-  goldDeep: "#8a6d3f",
-  maxw: "1140px",
-  serif: "var(--font-fraunces), Georgia, serif",
-  sans: "var(--font-inter), system-ui, sans-serif",
-};
-
-const mobile = "@media (max-width: 900px)";
-const small = "@media (max-width: 640px)";
+const tablet = "@media (max-width: 900px)";
 
 const Section = styled.section`
-  padding: 92px 0;
-
-  ${small} {
-    padding: 64px 0;
-  }
+  background: ${home.bg};
+  padding: clamp(80px, 10vw, 128px) 0;
+  scroll-margin-top: 72px;
 `;
 
-const Container = styled.div`
-  width: 100%;
-  max-width: ${token.maxw};
-  margin: 0 auto;
-  padding: 0 24px;
+const Grid = styled.div`
   display: grid;
-  grid-template-columns: 0.8fr 1.2fr;
-  gap: 48px;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 40px clamp(40px, 6vw, 96px);
   align-items: start;
 
-  ${mobile} {
+  ${tablet} {
     grid-template-columns: 1fr;
-    gap: 40px;
   }
-`;
-
-const Head = styled.div`
-  text-align: left;
-  margin: 0 0 36px;
-`;
-
-const Eyebrow = styled.p`
-  font-family: ${token.sans};
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: ${token.goldDeep};
-  margin-bottom: 12px;
-`;
-
-const Title = styled.h2`
-  font-family: ${token.serif};
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-  font-size: clamp(2rem, 3.6vw, 2.75rem);
 `;
 
 const Accordion = styled.div`
+  border-top: 1px solid ${home.ink};
+
   details {
-    border-bottom: 1px solid ${token.line};
-    padding: 6px 0;
+    border-bottom: 1px solid ${home.line};
   }
 
   summary {
     cursor: pointer;
     list-style: none;
-    padding: 18px 0;
-    font-family: ${token.serif};
-    font-size: 1.12rem;
-    font-weight: 500;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 24px;
+    padding: 22px 0;
+    font-family: ${home.sans};
+    font-weight: 600;
+    font-size: clamp(1.05rem, 1.3vw, 1.15rem);
+    line-height: 1.35;
+    color: ${home.ink};
+    transition: color 0.2s ease;
+  }
+
+  summary:hover {
+    color: ${home.clay};
+  }
+
+  summary:focus-visible {
+    outline: 2px solid ${home.ink};
+    outline-offset: 4px;
   }
 
   summary::-webkit-details-marker {
     display: none;
   }
 
+  /* A plus that turns to a cross when open. */
   summary::after {
-    content: "+";
-    font-size: 1.4rem;
-    color: ${token.goldDeep};
-    transition: transform 0.2s;
+    content: "";
+    flex-shrink: 0;
+    width: 15px;
+    height: 15px;
+    background: linear-gradient(currentColor, currentColor) center / 15px 1.4px
+        no-repeat,
+      linear-gradient(currentColor, currentColor) center / 1.4px 15px no-repeat;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   details[open] summary::after {
-    content: "−";
+    transform: rotate(45deg);
   }
 
   p {
-    padding: 0 0 20px;
-    color: ${token.inkSoft};
-    max-width: 560px;
+    padding: 0 0 24px;
+    font-family: ${home.sans};
+    font-size: 1.02rem;
+    line-height: 1.65;
+    color: ${home.inkSoft};
+    max-width: 36em;
   }
 `;
 
@@ -113,20 +91,19 @@ export function Faq() {
   const t = useTranslations("faq");
   return (
     <Section id="faq">
-      <Container>
-        <Head>
-          <Eyebrow>{t("eyebrow")}</Eyebrow>
-          <Title>{t("title")}</Title>
-        </Head>
-        <Accordion>
-          {FAQS.map((item) => (
-            <details key={item.key}>
-              <summary>{t(`items.${item.key}.q`)}</summary>
-              <p>{t(`items.${item.key}.a`)}</p>
-            </details>
-          ))}
-        </Accordion>
-      </Container>
+      <HomeWrap>
+        <Grid>
+          <HomeTitle>{t("title")}</HomeTitle>
+          <Accordion>
+            {FAQS.map((item) => (
+              <details key={item.key}>
+                <summary>{t(`items.${item.key}.q`)}</summary>
+                <p>{t(`items.${item.key}.a`)}</p>
+              </details>
+            ))}
+          </Accordion>
+        </Grid>
+      </HomeWrap>
     </Section>
   );
 }

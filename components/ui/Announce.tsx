@@ -4,14 +4,16 @@ import styled from "@emotion/styled";
 
 /**
  * The site-wide announcement bar pinned to the very top of the layout —
- * formerly the `.announce` utility class in globals.css. Reuses the `--*`
- * design tokens from `:root`.
+ * formerly the `.announce` utility class in globals.css. Colours match the
+ * home page's night tone (`lib/home-theme.ts`).
  */
 export const Announce = styled.div`
-  background: var(--ink);
-  color: var(--bg);
+  background: #211a15;
+  color: #f4ece2;
   text-align: center;
-  font-size: 0.8rem;
-  letter-spacing: 0.06em;
-  padding: 9px 16px;
+  font-family: var(--font-figtree), system-ui, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  padding: 10px 16px;
 `;

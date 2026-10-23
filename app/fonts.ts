@@ -1,4 +1,4 @@
-import { Fraunces, Inter } from "next/font/google";
+import { Figtree, Fraunces, Gloock, Inter } from "next/font/google";
 
 // Shared next/font instances. Both root layouts — the localized storefront
 // (`app/[locale]/layout.tsx`) and the self-contained admin portal
@@ -18,4 +18,20 @@ export const inter = Inter({
   display: "swap",
 });
 
-export const fontVariables = `${fraunces.variable} ${inter.variable}`;
+// The home page: a high-contrast display serif for headlines and a warm,
+// modern sans for everything people read or press.
+export const gloock = Gloock({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-gloock",
+  display: "swap",
+});
+
+export const figtree = Figtree({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-figtree",
+  display: "swap",
+});
+
+export const fontVariables = `${fraunces.variable} ${inter.variable} ${gloock.variable} ${figtree.variable}`;
