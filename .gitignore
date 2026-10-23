@@ -29,6 +29,14 @@ next-env.d.ts
 # taste-skill working files
 .taste-skill/
 
+# scroll-craft working files: its build output and screenshots get very large
+# (a single build with video legs runs to hundreds of MB). The fingerprint
+# registry (scrollcraft/FINGERPRINTS.md) stays tracked.
+scrollcraft/builds/
+scrollcraft/lab/
+# scroll-craft reads KIE_AI_API_KEY from a plain .env; never commit it.
+.env
+
 # impeccable skill: local and runtime files (project config in .impeccable/config.json stays tracked)
 **/skills/impeccable/scripts/bin/
 **/skills/impeccable/scripts/config.json
