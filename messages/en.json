@@ -287,10 +287,23 @@
   "checkout": {
     "eyebrow": "Order confirmed",
     "title": "Thank you ✦",
-    "body": "Your keepsakes are on their way to our studio. We'll email you a proof of each engraving before we begin handcrafting.",
+    "body": "Chat with our designer now, or wait for your proof by email within 2 business days. <strong>We'll start handcrafting only after you approve each design.</strong>",
     "totalCharged": "Total charged:",
     "receiptSuffix": " · Receipt sent to {email}",
-    "viewOrder": "View your order",
+    "viewOrder": "View Order & Chat",
+    "stepperLabel": "Order progress",
+    "steps": {
+      "paid": "Paid",
+      "design": "Design & Chat",
+      "approval": "Your Approval",
+      "production": "Production",
+      "shipping": "Shipping"
+    },
+    "stepState": {
+      "completed": "completed",
+      "current": "current step",
+      "upcoming": "not started"
+    },
     "backToShop": "Back to the shop"
   },
   "orders": {

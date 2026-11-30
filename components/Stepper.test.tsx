@@ -1,0 +1,66 @@
+import { describe, it, expect } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import { Stepper } from "@/components/Stepper";
+
+const steps = [
+  { key: "a", label: "Alpha" },
+  { key: "b", label: "Beta" },
+  { key: "c", label: "Gamma" },
+];
+const stateLabels = {
+  completed: "done",
+  current: "you are here",
+  upcoming: "not yet",
+};
+
+function renderStepper(current: string) {
+  return render(
+    <Stepper
+      steps={steps}
+      current={current}
+      ariaLabel="Progress"
+      stateLabels={stateLabels}
+    />
+  );
+}
+
+describe("Stepper", () => {
+  it("renders every step in order inside a labelled list", () => {
+    renderStepper("b");
+    const list = screen.getByRole("list", { name: "Progress" });
+    const items = within(list).getAllByRole("listitem");
+    expect(items.map((li) => li.textContent)).toEqual([
+      "Alpha, done",
+      "Beta, you are here",
+      "Gamma, not yet",
+    ]);
+  });
+
+  it("derives completed / current / upcoming states from the current key", () => {
+    renderStepper("b");
+    const states = screen
+      .getAllByRole("listitem")
+      .map((li) => li.getAttribute("data-state"));
+    expect(states).toEqual(["completed", "current", "upcoming"]);
+  });
+
+  it("marks only the current step with aria-current=step", () => {
+    renderStepper("c");
+    const current = screen
+      .getAllByRole("listitem")
+      .filter((li) => li.getAttribute("aria-current") === "step");
+    expect(current).toHaveLength(1);
+    expect(current[0]).toHaveTextContent("Gamma");
+  });
+
+  it("treats every step as not reached when current matches nothing", () => {
+    renderStepper("nope");
+    const items = screen.getAllByRole("listitem");
+    expect(items.map((li) => li.getAttribute("data-state"))).toEqual([
+      "upcoming",
+      "upcoming",
+      "upcoming",
+    ]);
+    expect(items.some((li) => li.hasAttribute("aria-current"))).toBe(false);
+  });
+});

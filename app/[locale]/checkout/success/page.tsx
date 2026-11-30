@@ -7,11 +7,15 @@ import { ClearCart } from "@/components/ClearCart";
 import { openOrderFromCheckout } from "@/app/[locale]/orders/actions";
 import { getOrderBySessionId } from "@/lib/db/orders";
 import { env } from "@/lib/env";
+import { Stepper } from "@/components/Stepper";
 import { Section } from "@/components/ui/Section";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { SuccessDetail } from "@/components/ui/SuccessDetail";
 
 export const dynamic = "force-dynamic";
+
+// Stages shown in the confirmation stepper; labels live under checkout.steps.
+const ORDER_STEPS = ["paid", "design", "approval", "production", "shipping"] as const;
 
 async function getSession(sessionId: string | undefined) {
   const secret = env.STRIPE_SECRET_KEY;
@@ -62,7 +66,19 @@ export default async function SuccessPage({
         <CartEmpty className="container">
           <Eyebrow>{t("eyebrow")}</Eyebrow>
           <h1>{t("title")}</h1>
-          <p>{t("body")}</p>
+          <p>
+            {t.rich("body", { strong: (chunks) => <strong>{chunks}</strong> })}
+          </p>
+          <Stepper
+            steps={ORDER_STEPS.map((key) => ({ key, label: t(`steps.${key}`) }))}
+            current="design"
+            ariaLabel={t("stepperLabel")}
+            stateLabels={{
+              completed: t("stepState.completed"),
+              current: t("stepState.current"),
+              upcoming: t("stepState.upcoming"),
+            }}
+          />
           {total && (
             <SuccessDetail>
               {t("totalCharged")} <strong>{total}</strong>
