@@ -124,9 +124,11 @@ it; without `x-vercel-set-bypass-cookie` only the first page gets through and
 its CSS, JS, images, and API calls are all blocked. Do **not** send `x-vercel-protection-bypass` as a header on every request
 (Playwright `extraHTTPHeaders`, a header-injecting extension): the browser
 also attaches it to the cross-origin photo upload to `vercel.com/api/blob`,
-whose CORS preflight doesn't allow that header, so the upload fails. If you
-must use the header, add it only to requests for the preview host (e.g. via
-`page.route`). The photo upload route deliberately registers no Blob
+whose CORS preflight doesn't allow that header, so the upload fails (and the
+secret goes to every other site the browser visits). If you must use the
+header, add it only to requests for the preview hosts: `page.route` in
+Playwright, or a URL filter on the rule in ModHeader/Requestly (e.g. regex
+`^https://tailtelier-.*-tonylin0826s-projects\.vercel\.app/`). The photo upload route deliberately registers no Blob
 upload-completed callback, since Blob's server can't get past protection (see
 `app/api/photo/upload/route.ts`).
 
