@@ -17,6 +17,10 @@ export const ActionRow = styled.div`
   justify-content: center;
   align-items: center;
   flex-wrap: wrap;
+  /* Optical correction: the heading-to-description gap reads ~4px larger than a
+     plain grid gap (the paragraph's line-height adds space above its text), so
+     match it here to keep the stepper-to-buttons spacing visually equal. */
+  margin-top: 4px;
 
   /* A <button> (the "View Order & Chat" form) doesn't inherit the body
      line-height the way an <a> does, which left it a few px shorter than its
