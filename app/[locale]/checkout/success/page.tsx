@@ -41,16 +41,16 @@ export default async function SuccessPage({
       ? `$${(session.amount_total / 100).toFixed(2)}`
       : null;
 
-  // Link to the order page if the webhook has already recorded the order. If
-  // not (a brief race after payment), we simply omit the link. We link by the
-  // short order number — the same friendly reference shown in the email.
-  let orderRef: string | null = null;
+  // Offer the order link if the webhook has already recorded the order. If not
+  // (a brief race after payment), we omit it. The link goes through
+  // /orders/access, which trusts the Stripe session id in this URL as proof of
+  // purchase and lands the customer on the order page without the email gate.
+  let hasOrder = false;
   if (session_id && env.DATABASE_URL) {
     try {
-      const order = await getOrderBySessionId(session_id);
-      orderRef = order?.orderNumber ?? null;
+      hasOrder = !!(await getOrderBySessionId(session_id));
     } catch {
-      orderRef = null;
+      hasOrder = false;
     }
   }
 
@@ -69,14 +69,18 @@ export default async function SuccessPage({
             </SuccessDetail>
           )}
           <ActionRow>
-            {orderRef && (
-              <ButtonLink href={`/orders/${orderRef}`} variant="primary">
+            {hasOrder && (
+              <ButtonLink
+                href={`/orders/access?session_id=${encodeURIComponent(session_id!)}`}
+                prefetch={false}
+                variant="primary"
+              >
                 {t("viewOrder")}
               </ButtonLink>
             )}
             <ButtonLink
               href="/shop"
-              variant={orderRef ? "ghost" : "primary"}
+              variant={hasOrder ? "ghost" : "primary"}
             >
               {t("backToShop")}
             </ButtonLink>
