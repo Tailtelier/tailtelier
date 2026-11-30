@@ -111,6 +111,22 @@ non-trivial `npm run build`.
 build, and DB scripts work in web sessions. It only writes `.env.local` when
 `CLAUDE_CODE_REMOTE=true`, so it never clobbers a local developer's file.
 
+## Testing protected preview deployments
+
+Preview URLs sit behind Vercel Deployment Protection. To drive one from a
+browser (e.g. Playwright), pass the automation bypass **once, as query
+params on the first navigation**:
+`?x-vercel-protection-bypass=<secret>&x-vercel-set-bypass-cookie=true`. That
+sets a cookie scoped to the preview host, and the rest of the session rides on
+it. Do **not** send `x-vercel-protection-bypass` as a header on every request
+(Playwright `extraHTTPHeaders`, a header-injecting extension): the browser
+also attaches it to the cross-origin photo upload to `vercel.com/api/blob`,
+whose CORS preflight doesn't allow that header, so the upload fails. If you
+must use the header, add it only to requests for the preview host (e.g. via
+`page.route`). The photo upload route deliberately registers no Blob
+upload-completed callback, since Blob's server can't get past protection (see
+`app/api/photo/upload/route.ts`).
+
 ## Further docs
 
 - `docs/email.md` — email architecture and the roadmap of remaining emails.
