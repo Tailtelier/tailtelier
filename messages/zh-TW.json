@@ -287,10 +287,23 @@
   "checkout": {
     "eyebrow": "訂單已確認",
     "title": "謝謝您 ✦",
-    "body": "您的紀念品正在前往我們工作室的路上。在開始手工製作前，我們會將每一件雕刻的打樣以電子郵件寄給您。",
+    "body": "立即與我們的設計師聊聊，或在 2 個工作天內等候以電子郵件寄送的打樣。<strong>我們會在您核准每一個設計後，才開始手工製作。</strong>",
     "totalCharged": "已收款總額：",
     "receiptSuffix": " · 收據已寄至 {email}",
-    "viewOrder": "查看您的訂單",
+    "viewOrder": "查看訂單與聊天",
+    "stepperLabel": "訂單進度",
+    "steps": {
+      "paid": "已付款",
+      "design": "設計與聊天",
+      "approval": "您的核准",
+      "production": "製作中",
+      "shipping": "出貨"
+    },
+    "stepState": {
+      "completed": "已完成",
+      "current": "目前步驟",
+      "upcoming": "尚未開始"
+    },
     "backToShop": "返回商店"
   },
   "orderProgress": {
