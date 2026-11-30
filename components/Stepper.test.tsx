@@ -64,3 +64,29 @@ describe("Stepper", () => {
     expect(items.some((li) => li.hasAttribute("aria-current"))).toBe(false);
   });
 });
+
+describe("Stepper pulse", () => {
+  it("pulses the current marker by default", () => {
+    renderStepper("b");
+    expect(screen.getByRole("list", { name: "Progress" })).toHaveAttribute(
+      "data-pulse",
+      "true"
+    );
+  });
+
+  it("can be turned off with pulse={false}", () => {
+    render(
+      <Stepper
+        steps={steps}
+        current="b"
+        ariaLabel="Progress"
+        stateLabels={stateLabels}
+        pulse={false}
+      />
+    );
+    expect(screen.getByRole("list", { name: "Progress" })).toHaveAttribute(
+      "data-pulse",
+      "false"
+    );
+  });
+});

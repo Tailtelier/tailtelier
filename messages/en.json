@@ -295,7 +295,7 @@
     "steps": {
       "paid": "Paid",
       "design": "Design & Chat",
-      "approval": "Your Approval",
+      "designConfirmed": "Design Confirmed",
       "production": "Production",
       "shipping": "Shipping"
     },

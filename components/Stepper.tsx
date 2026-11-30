@@ -1,5 +1,6 @@
 "use client";
 
+import { keyframes } from "@emotion/react";
 import styled from "@emotion/styled";
 
 /**
@@ -17,6 +18,10 @@ import styled from "@emotion/styled";
  * Steps before `current` are completed (solid circle with a check), `current`
  * is highlighted (gold ring + dot, bold label) and the rest are not reached
  * (hollow circle). If `current` matches no step, every step is not reached.
+ *
+ * The current marker gently pulses to show live progress. Pass `pulse={false}`
+ * to turn that off (it is also disabled automatically for visitors who prefer
+ * reduced motion).
  *
  * Accessibility: an ordered list; the current item carries aria-current="step";
  * each item has visually hidden text naming its state. Because that text is
@@ -37,6 +42,8 @@ export type StepperProps = {
   ariaLabel: string;
   /** Screen-reader text appended to each step according to its state. */
   stateLabels: Record<StepState, string>;
+  /** Pulse the current step's marker. Defaults to true. */
+  pulse?: boolean;
   className?: string;
 };
 
@@ -45,12 +52,13 @@ export function Stepper({
   current,
   ariaLabel,
   stateLabels,
+  pulse = true,
   className,
 }: StepperProps) {
   const currentIndex = steps.findIndex((s) => s.key === current);
 
   return (
-    <List aria-label={ariaLabel} className={className}>
+    <List aria-label={ariaLabel} data-pulse={pulse} className={className}>
       {steps.map((step, i) => {
         const state: StepState =
           currentIndex < 0 || i > currentIndex
@@ -83,19 +91,40 @@ export function Stepper({
 }
 
 const MARKER = 26;
+
+// A soft ring that grows out of the current marker and fades. Transform and
+// opacity only, so it stays on the compositor.
+const pulseRing = keyframes`
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70%,
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+`;
 const mobile = "@media (max-width: 640px)";
 
 const List = styled.ol`
   display: flex;
   width: 100%;
   max-width: 720px;
-  margin: 0;
   padding: 0;
   list-style: none;
 
+  /* Room above for the current marker's halo and pulse so it doesn't crowd
+     whatever sits over the horizontal layout. */
+  margin-top: 8px;
+
   ${mobile} {
+    margin-top: 0;
     flex-direction: column;
-    max-width: 320px;
+    /* Shrink to the widest row so the whole column centers in the page, with
+       the markers still aligned in one line. */
+    width: fit-content;
+    max-width: 100%;
   }
 `;
 
@@ -159,6 +188,7 @@ const Marker = styled.span`
   border: 2px solid var(--ink-soft);
   background: transparent;
   color: var(--bg-soft);
+  position: relative;
 
   svg {
     width: 14px;
@@ -184,6 +214,25 @@ const Marker = styled.span`
     height: 10px;
     border-radius: 50%;
     background: var(--gold-deep);
+  }
+
+  /* Pulse ring (opt-out via the list's data-pulse="false"). */
+  [data-pulse="true"] [data-state="current"] > &::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    border: 2px solid var(--gold);
+    box-sizing: border-box;
+    pointer-events: none;
+    animation: ${pulseRing} 2.2s ease-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-pulse="true"] [data-state="current"] > &::before {
+      animation: none;
+      display: none;
+    }
   }
 `;
 

@@ -295,7 +295,7 @@
     "steps": {
       "paid": "已付款",
       "design": "設計與聊天",
-      "approval": "您的核准",
+      "designConfirmed": "設計已確認",
       "production": "製作中",
       "shipping": "出貨"
     },
