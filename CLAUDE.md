@@ -113,12 +113,15 @@ build, and DB scripts work in web sessions. It only writes `.env.local` when
 
 ## Testing protected preview deployments
 
-Preview URLs sit behind Vercel Deployment Protection. To drive one from a
-browser (e.g. Playwright), pass the automation bypass **once, as query
-params on the first navigation**:
+Preview URLs sit behind Vercel Deployment Protection. The project is on the
+Hobby plan, so people outside the Vercel team (collaborators, and agents
+driving a browser) get in with the Protection Bypass for Automation secret.
+Pass it **once, as query params on the first navigation** — this is also the
+link format to share with collaborators:
 `?x-vercel-protection-bypass=<secret>&x-vercel-set-bypass-cookie=true`. That
 sets a cookie scoped to the preview host, and the rest of the session rides on
-it. Do **not** send `x-vercel-protection-bypass` as a header on every request
+it; without `x-vercel-set-bypass-cookie` only the first page gets through and
+its CSS, JS, images, and API calls are all blocked. Do **not** send `x-vercel-protection-bypass` as a header on every request
 (Playwright `extraHTTPHeaders`, a header-injecting extension): the browser
 also attaches it to the cross-origin photo upload to `vercel.com/api/blob`,
 whose CORS preflight doesn't allow that header, so the upload fails. If you
