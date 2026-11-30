@@ -1,9 +1,10 @@
 import Stripe from "stripe";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ActionRow } from "@/components/ui/ActionRow";
-import { ButtonLink } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { CartEmpty } from "@/components/ui/Cart";
 import { ClearCart } from "@/components/ClearCart";
+import { openOrderFromCheckout } from "@/app/[locale]/orders/actions";
 import { getOrderBySessionId } from "@/lib/db/orders";
 import { env } from "@/lib/env";
 import { Section } from "@/components/ui/Section";
@@ -43,7 +44,7 @@ export default async function SuccessPage({
 
   // Offer the order link if the webhook has already recorded the order. If not
   // (a brief race after payment), we omit it. The link goes through
-  // /orders/access, which trusts the Stripe session id in this URL as proof of
+  // a server action (openOrderFromCheckout), which trusts the Stripe session id in this URL as proof of
   // purchase and lands the customer on the order page without the email gate.
   let hasOrder = false;
   if (session_id && env.DATABASE_URL) {
@@ -70,13 +71,13 @@ export default async function SuccessPage({
           )}
           <ActionRow>
             {hasOrder && (
-              <ButtonLink
-                href={`/orders/access?session_id=${encodeURIComponent(session_id!)}`}
-                prefetch={false}
-                variant="primary"
-              >
-                {t("viewOrder")}
-              </ButtonLink>
+              <form action={openOrderFromCheckout}>
+                <input type="hidden" name="session_id" value={session_id} />
+                <input type="hidden" name="locale" value={locale} />
+                <Button type="submit" variant="primary">
+                  {t("viewOrder")}
+                </Button>
+              </form>
             )}
             <ButtonLink
               href="/shop"
