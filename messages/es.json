@@ -287,10 +287,23 @@
   "checkout": {
     "eyebrow": "Pedido confirmado",
     "title": "Gracias ✦",
-    "body": "Tus recuerdos van en camino a nuestro estudio. Te enviaremos por correo una prueba de cada grabado antes de empezar a hacerlo a mano.",
+    "body": "Chatea ahora con nuestra diseñadora o diseñador, o espera tu prueba por correo electrónico en un plazo de 2 días hábiles. <strong>Solo empezaremos a elaborar tu pieza a mano después de que apruebes cada diseño.</strong>",
     "totalCharged": "Total cobrado:",
     "receiptSuffix": " · Recibo enviado a {email}",
-    "viewOrder": "Ver tu pedido",
+    "viewOrder": "Ver pedido y chat",
+    "stepperLabel": "Progreso del pedido",
+    "steps": {
+      "paid": "Pagado",
+      "design": "Diseño y chat",
+      "approval": "Tu aprobación",
+      "production": "Producción",
+      "shipping": "Envío"
+    },
+    "stepState": {
+      "completed": "completado",
+      "current": "paso actual",
+      "upcoming": "aún no iniciado"
+    },
     "backToShop": "Volver a la tienda"
   },
   "orderProgress": {

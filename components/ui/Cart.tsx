@@ -31,4 +31,10 @@ export const CartEmpty = styled.div`
     color: ${token.inkSoft};
     font-size: 1.05rem;
   }
+
+  /* The shorthand padding above overrides the .container side gutters this is
+     composed with, so on phones the content ran edge to edge. Restore them. */
+  @media (max-width: 640px) {
+    padding-inline: 24px;
+  }
 `;

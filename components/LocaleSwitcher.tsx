@@ -252,7 +252,7 @@ function shortCode(locale: Locale) {
 /**
  * Language picker: a flag + code trigger that opens a dropdown of locales.
  * Switches locale in place by re-navigating to the current pathname (which
- * next-intl returns locale-stripped), so it works on dynamic routes like
+ * next-intl returns locale-stripped) plus its query string, so it works on dynamic routes like
  * /shop/[slug] and /orders/[id] without needing the slug/id.
  */
 export function LocaleSwitcher({
@@ -347,8 +347,17 @@ export function LocaleSwitcher({
   function select(next: Locale) {
     setOpen(false);
     if (next === locale) return;
+    // Carry the query string across the switch. `pathname` is locale-stripped
+    // and query-less, so without this pages driven by search params (e.g. the
+    // checkout success page's `?session_id=`) lose their state on a switch.
+    const query: Record<string, string | string[]> = {};
+    new URLSearchParams(window.location.search).forEach((value, key) => {
+      const prev = query[key];
+      query[key] =
+        prev === undefined ? value : Array.isArray(prev) ? [...prev, value] : [prev, value];
+    });
     startTransition(() => {
-      router.replace(pathname, { locale: next });
+      router.replace({ pathname, query }, { locale: next });
     });
   }
 
