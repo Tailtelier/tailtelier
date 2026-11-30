@@ -3,7 +3,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
-import { getOrderByPublicRef } from "@/lib/db/orders";
+import { getOrderByPublicRef, getOrderBySessionId } from "@/lib/db/orders";
 import {
   ORDER_COOKIE,
   ORDER_ACCESS_TTL_MS,
@@ -72,5 +72,38 @@ export async function requestOrderAccess(
   // after the cookie is set and outside any try/catch. Returned so this function
   // has a terminating statement; the value is never actually produced. Link by
   // the canonical order number.
+  return redirect({ href: `/orders/${order.orderNumber}`, locale });
+}
+
+// Backs the "View your order" button on the checkout success page. The Stripe
+// Checkout session id (an unguessable capability only the purchaser holds)
+// stands in for the email gate: we resolve the order from it, set the same
+// access cookie as above, and redirect to the order by its short number. The id
+// travels in the POST body, so it never lands in a new URL. Unknown sessions
+// fall back to the email gate via the /orders lookup page.
+export async function openOrderFromCheckout(formData: FormData): Promise<void> {
+  const localeRaw = String(formData.get("locale") ?? "");
+  const locale = isLocale(localeRaw) ? localeRaw : routing.defaultLocale;
+  const sessionId = String(formData.get("session_id") ?? "");
+
+  const secret = orderAccessSecret();
+  let order = null;
+  if (sessionId && secret) {
+    try {
+      order = await getOrderBySessionId(sessionId);
+    } catch {
+      order = null;
+    }
+  }
+  if (!order || !secret) return redirect({ href: "/orders", locale });
+
+  const token = await createOrderAccess(order.id, secret, Date.now());
+  (await cookies()).set(ORDER_COOKIE, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: await isSecureRequest(),
+    path: "/",
+    maxAge: Math.floor(ORDER_ACCESS_TTL_MS / 1000),
+  });
   return redirect({ href: `/orders/${order.orderNumber}`, locale });
 }
