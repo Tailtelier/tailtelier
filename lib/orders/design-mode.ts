@@ -12,41 +12,41 @@
 // reaches production when staff move it there from the admin portal. Nothing
 // here ever advances an order's status automatically.
 
-export const DESIGN_REVIEW_MODES = ["preview", "skip"] as const;
+export const DESIGN_MODES = ["preview", "skip"] as const;
 
-export type DesignReview = (typeof DESIGN_REVIEW_MODES)[number];
+export type DesignMode = (typeof DESIGN_MODES)[number];
 
 // The default for new carts — and the value assumed for any order recorded
 // before this option existed (those orders all went through design preview).
-export const DEFAULT_DESIGN_REVIEW: DesignReview = "preview";
+export const DEFAULT_DESIGN_MODE: DesignMode = "preview";
 
-export function isDesignReview(value: unknown): value is DesignReview {
+export function isDesignMode(value: unknown): value is DesignMode {
   return (
     typeof value === "string" &&
-    (DESIGN_REVIEW_MODES as readonly string[]).includes(value)
+    (DESIGN_MODES as readonly string[]).includes(value)
   );
 }
 
 // Coerce an untrusted/legacy value (localStorage, Stripe metadata, a DB row
 // written before the column existed) to a known mode, falling back to preview.
-export function toDesignReview(value: unknown): DesignReview {
-  return isDesignReview(value) ? value : DEFAULT_DESIGN_REVIEW;
+export function toDesignMode(value: unknown): DesignMode {
+  return isDesignMode(value) ? value : DEFAULT_DESIGN_MODE;
 }
 
 // Whether the customer is the one who confirms the design on a pending order.
 // False for skip orders: the studio confirms those internally instead.
 export function customerConfirmsDesign(value: unknown): boolean {
-  return toDesignReview(value) === "preview";
+  return toDesignMode(value) === "preview";
 }
 
 // The Checkout Session metadata key the choice travels under, so the webhook
 // can persist it on the order.
-export const DESIGN_REVIEW_METADATA_KEY = "design_review";
+export const DESIGN_MODE_METADATA_KEY = "design_mode";
 
-export function readDesignReviewMetadata(
+export function readDesignModeMetadata(
   metadata: Record<string, string> | null | undefined
-): DesignReview {
-  return toDesignReview(metadata?.[DESIGN_REVIEW_METADATA_KEY]);
+): DesignMode {
+  return toDesignMode(metadata?.[DESIGN_MODE_METADATA_KEY]);
 }
 
 // Checkout also lists the design option as a $0 line in Stripe's order summary,

@@ -7,7 +7,7 @@ import {
   toMessageDto,
 } from "@/lib/db/messages";
 import { canMessage } from "@/lib/orders/status";
-import { customerConfirmsDesign } from "@/lib/orders/design-review";
+import { customerConfirmsDesign } from "@/lib/orders/design-mode";
 import { sendMessageInput } from "@/lib/orders/message-input";
 import { router, publicProcedure } from "../init";
 
@@ -66,7 +66,7 @@ export const ordersRouter = router({
     if (!order) {
       throw new TRPCError({ code: "NOT_FOUND", message: "Order not found." });
     }
-    if (order.status === "pending" && !customerConfirmsDesign(order.designReview)) {
+    if (order.status === "pending" && !customerConfirmsDesign(order.designMode)) {
       throw new TRPCError({
         code: "FORBIDDEN",
         message:

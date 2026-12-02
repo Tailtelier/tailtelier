@@ -1,31 +1,31 @@
 import { describe, it, expect } from "vitest";
 import {
-  DEFAULT_DESIGN_REVIEW,
-  DESIGN_REVIEW_METADATA_KEY,
+  DEFAULT_DESIGN_MODE,
+  DESIGN_MODE_METADATA_KEY,
   customerConfirmsDesign,
   readDesignLineIndex,
-  isDesignReview,
-  readDesignReviewMetadata,
-  toDesignReview,
-} from "@/lib/orders/design-review";
+  isDesignMode,
+  readDesignModeMetadata,
+  toDesignMode,
+} from "@/lib/orders/design-mode";
 
-describe("design-review", () => {
+describe("design-mode", () => {
   it("defaults to design preview", () => {
-    expect(DEFAULT_DESIGN_REVIEW).toBe("preview");
+    expect(DEFAULT_DESIGN_MODE).toBe("preview");
   });
 
   it("recognises only the two modes", () => {
-    expect(isDesignReview("preview")).toBe(true);
-    expect(isDesignReview("skip")).toBe(true);
-    expect(isDesignReview("SKIP")).toBe(false);
-    expect(isDesignReview(null)).toBe(false);
-    expect(isDesignReview(undefined)).toBe(false);
+    expect(isDesignMode("preview")).toBe(true);
+    expect(isDesignMode("skip")).toBe(true);
+    expect(isDesignMode("SKIP")).toBe(false);
+    expect(isDesignMode(null)).toBe(false);
+    expect(isDesignMode(undefined)).toBe(false);
   });
 
   it.each([null, undefined, "", "bogus", 1])(
     "coerces an unknown/legacy value (%s) to preview",
     (v) => {
-      expect(toDesignReview(v)).toBe("preview");
+      expect(toDesignMode(v)).toBe("preview");
     }
   );
 
@@ -38,13 +38,13 @@ describe("design-review", () => {
 
   it("reads the choice back out of Checkout Session metadata", () => {
     expect(
-      readDesignReviewMetadata({ [DESIGN_REVIEW_METADATA_KEY]: "skip" })
+      readDesignModeMetadata({ [DESIGN_MODE_METADATA_KEY]: "skip" })
     ).toBe("skip");
     expect(
-      readDesignReviewMetadata({ [DESIGN_REVIEW_METADATA_KEY]: "preview" })
+      readDesignModeMetadata({ [DESIGN_MODE_METADATA_KEY]: "preview" })
     ).toBe("preview");
-    expect(readDesignReviewMetadata({})).toBe("preview");
-    expect(readDesignReviewMetadata(null)).toBe("preview");
+    expect(readDesignModeMetadata({})).toBe("preview");
+    expect(readDesignModeMetadata(null)).toBe("preview");
   });
 
   it("reads the design summary line index, ignoring junk", () => {

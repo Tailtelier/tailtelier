@@ -30,7 +30,7 @@ import {
   verifyOrderAccess,
 } from "@/lib/orders/access";
 import { safeHttpUrl } from "@/lib/safe-url";
-import { customerConfirmsDesign } from "@/lib/orders/design-review";
+import { customerConfirmsDesign } from "@/lib/orders/design-mode";
 import { Section } from "@/components/ui/Section";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 
@@ -97,7 +97,7 @@ export default async function OrderDetailPage({
 
   // Design-preview orders ask the customer to confirm while pending; orders
   // that skipped design confirmation are confirmed by the studio instead.
-  const customerConfirms = customerConfirmsDesign(order.designReview);
+  const customerConfirms = customerConfirmsDesign(order.designMode);
   const awaitingCustomer = order.status === "pending" && customerConfirms;
   const awaitingStudio = order.status === "pending" && !customerConfirms;
 

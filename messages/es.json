@@ -611,7 +611,7 @@
       ]
     }
   },
-  "designReview": {
+  "designMode": {
     "label": "Tu experiencia de diseño",
     "intro": "Elige cómo quieres que creemos tu pieza.",
     "preview": {

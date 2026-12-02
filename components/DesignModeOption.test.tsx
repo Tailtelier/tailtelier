@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, beforeEach } from "vitest";
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import { renderWithProviders } from "@/lib/test/intl-render";
-import { DesignReviewOption } from "@/components/DesignReviewOption";
+import { DesignModeOption } from "@/components/DesignModeOption";
 import { useCart } from "@/components/hooks/useCart";
 
 // jsdom doesn't implement <dialog>.showModal()/close(); give it the minimal
@@ -22,8 +22,8 @@ beforeEach(() => localStorage.clear());
 // Mirrors the order-level value so tests can assert the product page and the
 // cart share one setting.
 function CartValue() {
-  const { designReview } = useCart();
-  return <output data-testid="value">{designReview}</output>;
+  const { designMode } = useCart();
+  return <output data-testid="value">{designMode}</output>;
 }
 
 const skipRadio = (scope: HTMLElement = document.body) =>
@@ -31,9 +31,9 @@ const skipRadio = (scope: HTMLElement = document.body) =>
 const previewRadio = (scope: HTMLElement = document.body) =>
   within(scope).getByRole("radio", { name: /Design with Us/ });
 
-describe("DesignReviewOption", () => {
+describe("DesignModeOption", () => {
   it("defaults to design preview", () => {
-    renderWithProviders(<DesignReviewOption idPrefix="t" />);
+    renderWithProviders(<DesignModeOption idPrefix="t" />);
     expect(previewRadio()).toBeChecked();
     expect(skipRadio()).not.toBeChecked();
   });
@@ -41,7 +41,7 @@ describe("DesignReviewOption", () => {
   it("on the product page, asks for confirmation before skipping (and confirm applies it)", () => {
     renderWithProviders(
       <>
-        <DesignReviewOption idPrefix="product" confirmSkip />
+        <DesignModeOption idPrefix="product" confirmSkip />
         <CartValue />
       </>
     );
@@ -69,7 +69,7 @@ describe("DesignReviewOption", () => {
   it("cancelling the modal leaves the setting unchanged", () => {
     renderWithProviders(
       <>
-        <DesignReviewOption idPrefix="product" confirmSkip />
+        <DesignModeOption idPrefix="product" confirmSkip />
         <CartValue />
       </>
     );
@@ -88,10 +88,10 @@ describe("DesignReviewOption", () => {
     renderWithProviders(
       <>
         <div data-testid="product">
-          <DesignReviewOption idPrefix="product" confirmSkip />
+          <DesignModeOption idPrefix="product" confirmSkip />
         </div>
         <div data-testid="cart">
-          <DesignReviewOption idPrefix="cart" />
+          <DesignModeOption idPrefix="cart" />
         </div>
       </>
     );
@@ -118,37 +118,37 @@ describe("DesignReviewOption", () => {
     }
     renderWithProviders(
       <>
-        <DesignReviewOption idPrefix="cart" />
+        <DesignModeOption idPrefix="cart" />
         <CartValue />
         <Clear />
       </>
     );
     fireEvent.click(skipRadio());
-    expect(localStorage.getItem("tailtelier-design-review")).toBe("skip");
+    expect(localStorage.getItem("tailtelier-design-mode")).toBe("skip");
 
     act(() => {
       fireEvent.click(screen.getByRole("button", { name: "clear" }));
     });
     expect(screen.getByTestId("value")).toHaveTextContent("preview");
-    expect(localStorage.getItem("tailtelier-design-review")).toBe("preview");
+    expect(localStorage.getItem("tailtelier-design-mode")).toBe("preview");
   });
 
   it("re-hydrates a stored skip choice", () => {
-    localStorage.setItem("tailtelier-design-review", "skip");
+    localStorage.setItem("tailtelier-design-mode", "skip");
     renderWithProviders(<CartValue />);
     expect(screen.getByTestId("value")).toHaveTextContent("skip");
   });
 });
 
-describe("DesignReviewOption — cart summary (compact)", () => {
+describe("DesignModeOption — cart summary (compact)", () => {
   it("shows the product page's choice as a summary, with Edit to change it", () => {
     renderWithProviders(
       <>
         <div data-testid="product">
-          <DesignReviewOption idPrefix="product" confirmSkip />
+          <DesignModeOption idPrefix="product" confirmSkip />
         </div>
         <div data-testid="cart">
-          <DesignReviewOption idPrefix="cart" compact />
+          <DesignModeOption idPrefix="cart" compact />
         </div>
       </>
     );
@@ -181,7 +181,7 @@ describe("DesignReviewOption — cart summary (compact)", () => {
   });
 
   it("folds back without changes when the current option is picked again", () => {
-    renderWithProviders(<DesignReviewOption idPrefix="cart" compact />);
+    renderWithProviders(<DesignModeOption idPrefix="cart" compact />);
     fireEvent.click(
       screen.getByRole("button", { name: "Edit your design experience" })
     );

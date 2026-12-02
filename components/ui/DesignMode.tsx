@@ -4,7 +4,7 @@ import styled from "@emotion/styled";
 
 /**
  * Styling primitives for the order-level design-preview choice
- * (components/DesignReviewOption.tsx) and its confirmation modal. Shared by the
+ * (components/DesignModeOption.tsx) and its confirmation modal. Shared by the
  * product page buy form and the cart drawer so both surfaces look the same.
  * Reuses the `--*` design tokens from `:root`; the selected state mirrors the
  * metal chips in BuyForm.tsx (ink fill/border).

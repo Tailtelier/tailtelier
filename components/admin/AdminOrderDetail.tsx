@@ -800,7 +800,7 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
             <Meta>
               <dt>Design</dt>
               <dd>
-                {order.designReview === "skip"
+                {order.designMode === "skip"
                   ? "Customer skipped design confirmation (no preview sent)"
                   : "Customer requested a design preview"}
               </dd>
@@ -834,7 +834,7 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
             )}
 
             <SectionTitle style={{ marginTop: 24 }}>Status</SectionTitle>
-            {status === "pending" && order.designReview === "skip" && (
+            {status === "pending" && order.designMode === "skip" && (
               <Subtle style={{ marginBottom: 12 }}>
                 The customer skipped design confirmation, so they won&apos;t
                 approve a design. Review the order and mark it confirmed when

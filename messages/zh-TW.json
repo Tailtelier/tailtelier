@@ -611,7 +611,7 @@
       ]
     }
   },
-  "designReview": {
+  "designMode": {
     "label": "你的設計體驗",
     "intro": "選擇你希望我們如何打造你的作品。",
     "preview": {

@@ -8,10 +8,10 @@ import {
   type ReactNode,
 } from "react";
 import {
-  DEFAULT_DESIGN_REVIEW,
-  toDesignReview,
-  type DesignReview,
-} from "@/lib/orders/design-review";
+  DEFAULT_DESIGN_MODE,
+  toDesignMode,
+  type DesignMode,
+} from "@/lib/orders/design-mode";
 
 export type CartItem = {
   id: string; // slug + metal, identifies a unique line
@@ -51,8 +51,8 @@ export type CartContextValue = {
   /** The order-level design-confirmation choice ("preview" or "skip"). It
    *  applies to the whole order — every line in the cart — never to a single
    *  product, so the product page and the cart read and write this one value. */
-  designReview: DesignReview;
-  setDesignReview: (mode: DesignReview) => void;
+  designMode: DesignMode;
+  setDesignMode: (mode: DesignMode) => void;
 };
 
 export const CartContext = createContext<CartContextValue | null>(null);
@@ -60,14 +60,14 @@ export const CartContext = createContext<CartContextValue | null>(null);
 const STORAGE_KEY = "tailtelier-cart";
 // Stored separately from the line items so carts persisted before this setting
 // existed still load unchanged (and default to design preview).
-const DESIGN_REVIEW_KEY = "tailtelier-design-review";
+const DESIGN_MODE_KEY = "tailtelier-design-mode";
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [designReview, setDesignReview] = useState<DesignReview>(
-    DEFAULT_DESIGN_REVIEW
+  const [designMode, setDesignMode] = useState<DesignMode>(
+    DEFAULT_DESIGN_MODE
   );
 
   // Load persisted cart once on mount.
@@ -79,7 +79,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       /* ignore malformed storage */
     }
     try {
-      setDesignReview(toDesignReview(localStorage.getItem(DESIGN_REVIEW_KEY)));
+      setDesignMode(toDesignMode(localStorage.getItem(DESIGN_MODE_KEY)));
     } catch {
       /* storage unavailable — keep the default */
     }
@@ -95,11 +95,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!hydrated) return;
     try {
-      localStorage.setItem(DESIGN_REVIEW_KEY, designReview);
+      localStorage.setItem(DESIGN_MODE_KEY, designMode);
     } catch {
       /* storage unavailable — the choice still applies for this session */
     }
-  }, [designReview, hydrated]);
+  }, [designMode, hydrated]);
 
   const value = useMemo<CartContextValue>(() => {
     const addItem: CartContextValue["addItem"] = (item) => {
@@ -145,12 +145,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
       // order from the default, so a past "skip" never carries over silently.
       clear: () => {
         setItems([]);
-        setDesignReview(DEFAULT_DESIGN_REVIEW);
+        setDesignMode(DEFAULT_DESIGN_MODE);
       },
-      designReview,
-      setDesignReview,
+      designMode,
+      setDesignMode,
     };
-  }, [items, hydrated, drawerOpen, designReview]);
+  }, [items, hydrated, drawerOpen, designMode]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

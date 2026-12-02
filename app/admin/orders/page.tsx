@@ -214,7 +214,7 @@ const columns = [
     cell: ({ row }) =>
       formatMoney(row.original.amountTotal, row.original.currency),
   }),
-  columnHelper.accessor("designReview", {
+  columnHelper.accessor("designMode", {
     header: "Design",
     cell: (info) => (info.getValue() === "skip" ? "Skipped" : "Preview"),
   }),
