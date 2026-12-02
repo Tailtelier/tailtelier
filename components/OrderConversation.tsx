@@ -40,10 +40,14 @@ export function OrderConversation({
   orderId,
   initialStatus,
   initialMessages,
+  customerConfirms = true,
 }: {
   orderId: string;
   initialStatus: string;
   initialMessages: ConversationMessage[];
+  /** False when the customer skipped design confirmation: the confirm prompt
+   *  is hidden and the studio confirms the order internally. */
+  customerConfirms?: boolean;
 }) {
   const t = useTranslations("orderConversation");
   const {
@@ -55,7 +59,12 @@ export function OrderConversation({
     error,
     sendMessage,
     confirm,
-  } = useOrderConversation({ orderId, initialStatus, initialMessages });
+  } = useOrderConversation({
+    orderId,
+    initialStatus,
+    initialMessages,
+    customerConfirms,
+  });
   const [input, setInput] = useState("");
 
   // Pending photo attachment, uploaded in the background as soon as it's chosen

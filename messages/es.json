@@ -323,7 +323,10 @@
     "confirmYourOrder": "Confirma tu pedido",
     "conversation": "Conversación",
     "confirmPrompt": "Conversa con nuestro estudio sobre los detalles del grabado y confirma cuando estés listo.",
-    "conversationPrompt": "Conversa con nuestro estudio sobre tu pedido: te responderemos aquí a medida que avance."
+    "conversationPrompt": "Conversa con nuestro estudio sobre tu pedido: te responderemos aquí a medida que avance.",
+    "skippedPreviewPrompt": "Elegiste omitir la confirmación del diseño, así que no tienes nada que aprobar. Nuestro taller revisará tu pedido antes de fabricarlo; escríbenos aquí cuando quieras.",
+    "designPreviewRequested": "Vista previa del diseño: solicitada",
+    "designPreviewSkipped": "Confirmación del diseño: omitida"
   },
   "orderConversation": {
     "empty": "Aún no hay mensajes. Comparte abajo cualquier nota sobre el grabado, pregunta o foto: nuestro estudio responderá aquí.",
@@ -606,6 +609,45 @@
         "Una pulsera de oro de infinito con dos nombres grabados y corazones.",
         "Una pulsera de oro de infinito con nombre en una muñeca."
       ]
+    }
+  },
+  "designReview": {
+    "label": "Tu experiencia de diseño",
+    "intro": "Elige cómo quieres que creemos tu pieza.",
+    "preview": {
+      "title": "Diseña con nosotros",
+      "description": "Revisa una vista previa de tu diseño, pide ajustes y apruébalo antes de que empecemos a fabricarlo.",
+      "summary": "Revisa y aprueba tus diseños antes de fabricarlos."
+    },
+    "skip": {
+      "title": "Déjalo en nuestras manos",
+      "description": "Confía en nuestro taller para crear y revisar tu diseño, sin vista previa ni proceso de revisiones.",
+      "summary": "Nuestro taller lo diseña y revisa por ti, sin vista previa."
+    },
+    "orderLevelNote": "Esta preferencia se aplica a todo tu pedido.",
+    "cartNote": "Se aplica a todos los artículos de tu pedido.",
+    "edit": "Editar",
+    "editLabel": "Editar tu experiencia de diseño",
+    "modal": {
+      "title": "¿Dejas todo tu pedido en nuestras manos?",
+      "body": "Se aplica a <strong>todas las piezas de tu pedido</strong>. No recibirás vista previa: nuestro taller lo diseña y revisa por ti.",
+      "studioReview": "Puedes cambiarlo en tu carrito antes de pagar.",
+      "cancel": "Volver",
+      "confirm": "Déjalo en nuestras manos"
+    },
+    "checkoutNote": {
+      "preview": "Opción de diseño: Diseña con nosotros — recibirás una vista previa del diseño para comentarla, pedir cambios y aprobarla antes de fabricar tu pedido.",
+      "skip": "Opción de diseño: Déjalo en nuestras manos — confirmación del diseño omitida. Nuestro taller se encarga por completo del diseño; no se ofrece vista previa ni cambios antes de la producción."
+    },
+    "checkoutLine": {
+      "preview": {
+        "name": "Opción de diseño: Diseña con nosotros",
+        "description": "Vista previa del diseño antes de producir"
+      },
+      "skip": {
+        "name": "Opción de diseño: Déjalo en nuestras manos",
+        "description": "Confirmación del diseño omitida"
+      }
     }
   }
 }

@@ -1,0 +1,231 @@
+"use client";
+
+import styled from "@emotion/styled";
+
+/**
+ * Styling primitives for the order-level design-preview choice
+ * (components/DesignReviewOption.tsx) and its confirmation modal. Shared by the
+ * product page buy form and the cart drawer so both surfaces look the same.
+ * Reuses the `--*` design tokens from `:root`; the selected state mirrors the
+ * metal chips in BuyForm.tsx (ink fill/border).
+ */
+
+// The option group: a <fieldset> of two radio cards.
+export const DesignOptions = styled.fieldset`
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+
+  legend {
+    padding: 0;
+    margin-bottom: 10px;
+  }
+`;
+
+// One selectable option: a <label> wrapping a native radio, its title and a
+// one-line explanation. The radio itself is visually hidden but stays
+// focusable, so keyboard and screen-reader users get standard radio behaviour.
+export const DesignOption = styled.label`
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+
+  &:hover {
+    border-color: var(--gold);
+  }
+
+  input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+
+  &:has(input:checked) {
+    border-color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink);
+    background: var(--bg-soft);
+  }
+
+  &:has(input:focus-visible) {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+`;
+
+// The round indicator in the card's first column; filled when checked.
+export const DesignOptionDot = styled.span`
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: var(--line);
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+
+  label:has(input:checked) & {
+    border-color: var(--ink);
+    box-shadow: inset 0 0 0 4px var(--card);
+    background: var(--ink);
+  }
+`;
+
+// The text column beside the radio dot: title and explanation, stacked.
+export const DesignOptionBody = styled.span`
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+`;
+
+
+export const DesignOptionTitle = styled.span`
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+`;
+
+export const DesignOptionText = styled.span`
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+`;
+
+// The small note under the options reminding that the choice is order-wide.
+export const DesignOptionsNote = styled.p`
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+`;
+
+// One line under the heading saying what the choice is about.
+export const DesignOptionsIntro = styled.p`
+  margin-top: -4px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+`;
+
+/**
+ * The confirmation modal, built on the native <dialog> element (opened with
+ * showModal()), which provides the backdrop, focus containment and Escape to
+ * close.
+ */
+export const DesignDialog = styled.dialog`
+  width: min(400px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 24px 24px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+
+  &::backdrop {
+    background: rgba(43, 38, 32, 0.42);
+  }
+
+  h2 {
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1.3;
+    margin-bottom: 10px;
+  }
+
+  p {
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+
+  /* The secondary "you can change this later" line: smaller and quieter. */
+  p + p {
+    margin-top: 8px;
+    font-size: 0.85rem;
+  }
+
+  strong {
+    color: var(--ink);
+  }
+`;
+
+// The dialog's action row: cancel + confirm, stacking on narrow screens.
+export const DesignDialogActions = styled.div`
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+
+  @media (max-width: 360px) {
+    flex-direction: column-reverse;
+
+    button {
+      width: 100%;
+    }
+  }
+`;
+
+
+/**
+ * The cart's compact view: one tinted card showing the order's current choice
+ * (carried over from the product page) with an Edit link that reveals the
+ * full two-card picker.
+ */
+export const DesignSummary = styled.div`
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 4px 12px;
+  align-items: start;
+  margin-top: 10px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--line) 45%, var(--bg));
+
+  > svg {
+    margin-top: 2px;
+    color: var(--ink-soft);
+  }
+`;
+
+// "Edit": a text button styled as an underlined link, top-right of the summary.
+export const DesignSummaryEdit = styled.button`
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--ink);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+`;
+
+// The note under the compact summary.
+export const DesignSummaryNote = styled.p`
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+`;
