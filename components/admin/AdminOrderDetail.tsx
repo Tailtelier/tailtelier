@@ -797,6 +797,14 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
                 <strong>{total}</strong>
               </Total>
             )}
+            <Meta>
+              <dt>Design</dt>
+              <dd>
+                {order.designReview === "skip"
+                  ? "Customer skipped design confirmation (no preview sent)"
+                  : "Customer requested a design preview"}
+              </dd>
+            </Meta>
             {(order.shipping?.name || ship) && (
               <Meta>
                 {order.shipping?.name && (
@@ -826,6 +834,13 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
             )}
 
             <SectionTitle style={{ marginTop: 24 }}>Status</SectionTitle>
+            {status === "pending" && order.designReview === "skip" && (
+              <Subtle style={{ marginBottom: 12 }}>
+                The customer skipped design confirmation, so they won&apos;t
+                approve a design. Review the order and mark it confirmed when
+                the studio has approved it.
+              </Subtle>
+            )}
             {nextStates.includes("shipped") && (
               <TrackingField>
                 <label htmlFor="tracking">Tracking link (optional)</label>

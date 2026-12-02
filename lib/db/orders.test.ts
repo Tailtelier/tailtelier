@@ -99,6 +99,68 @@ beforeEach(() => {
 });
 
 describe("recordOrderFromSession", () => {
+  it("persists a skip order as pending (studio approval still required)", async () => {
+    const session = makeSession({
+      metadata: { design_review: "skip" },
+      line_items: {
+        data: [
+          { description: "Collar tag", quantity: 2, price: { unit_amount: 2100 } },
+          { description: "Necklace", quantity: 1, price: { unit_amount: 8900 } },
+        ],
+      },
+    });
+    const { stripe } = makeStripe(session);
+    await recordOrderFromSession(stripe, "cs_test_123");
+
+    expect(mocks.insertedValues[0]?.designReview).toBe("skip");
+    // Never auto-confirmed or moved toward production.
+    expect(mocks.insertedValues[0]?.status).toBe("pending");
+    expect(mocks.insertedValues[0]?.items).toHaveLength(2);
+  });
+
+  it("persists a design-preview order", async () => {
+    const { stripe } = makeStripe(
+      makeSession({ metadata: { design_review: "preview" } })
+    );
+    await recordOrderFromSession(stripe, "cs_test_123");
+    expect(mocks.insertedValues[0]?.designReview).toBe("preview");
+    expect(mocks.insertedValues[0]?.status).toBe("pending");
+  });
+
+  it("leaves the $0 design-option summary line out of the order's items", async () => {
+    const session = makeSession({
+      metadata: {
+        design_review: "skip",
+        design_line_index: "2",
+        photo_name_1: "luna.jpg",
+      },
+      line_items: {
+        data: [
+          { description: "Collar tag", quantity: 1, price: { unit_amount: 4900 } },
+          { description: "Necklace", quantity: 2, price: { unit_amount: 6900 } },
+          {
+            description: "Design option: Leave It to Us",
+            quantity: 1,
+            price: { unit_amount: 0 },
+          },
+        ],
+      },
+    });
+    const { stripe } = makeStripe(session);
+    await recordOrderFromSession(stripe, "cs_test_123");
+
+    const items = mocks.insertedValues[0]?.items as Array<Record<string, unknown>>;
+    expect(items.map((i) => i.name)).toEqual(["Collar tag", "Necklace"]);
+    // Photo metadata still lines up with the right product.
+    expect(items[1]?.photo).toBe("luna.jpg");
+  });
+
+  it("defaults sessions without the choice (pre-feature checkouts) to preview", async () => {
+    const { stripe } = makeStripe(makeSession());
+    await recordOrderFromSession(stripe, "cs_test_123");
+    expect(mocks.insertedValues[0]?.designReview).toBe("preview");
+  });
+
   it("expands only line_items, never the removed shipping_details field", async () => {
     const { stripe, retrieve } = makeStripe(makeSession());
     await recordOrderFromSession(stripe, "cs_test_123");

@@ -7,6 +7,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import {
+  DEFAULT_DESIGN_REVIEW,
+  toDesignReview,
+  type DesignReview,
+} from "@/lib/orders/design-review";
 
 export type CartItem = {
   id: string; // slug + metal, identifies a unique line
@@ -41,17 +46,29 @@ export type CartContextValue = {
   addItem: (item: Omit<CartItem, "id" | "qty">) => void;
   removeItem: (id: string) => void;
   setQty: (id: string, qty: number) => void;
+  /** Empties the cart and resets the order-level settings to their defaults. */
   clear: () => void;
+  /** The order-level design-confirmation choice ("preview" or "skip"). It
+   *  applies to the whole order — every line in the cart — never to a single
+   *  product, so the product page and the cart read and write this one value. */
+  designReview: DesignReview;
+  setDesignReview: (mode: DesignReview) => void;
 };
 
 export const CartContext = createContext<CartContextValue | null>(null);
 
 const STORAGE_KEY = "tailtelier-cart";
+// Stored separately from the line items so carts persisted before this setting
+// existed still load unchanged (and default to design preview).
+const DESIGN_REVIEW_KEY = "tailtelier-design-review";
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [designReview, setDesignReview] = useState<DesignReview>(
+    DEFAULT_DESIGN_REVIEW
+  );
 
   // Load persisted cart once on mount.
   useEffect(() => {
@@ -61,6 +78,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     } catch {
       /* ignore malformed storage */
     }
+    try {
+      setDesignReview(toDesignReview(localStorage.getItem(DESIGN_REVIEW_KEY)));
+    } catch {
+      /* storage unavailable — keep the default */
+    }
     setHydrated(true);
   }, []);
 
@@ -69,6 +91,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (!hydrated) return;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   }, [items, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(DESIGN_REVIEW_KEY, designReview);
+    } catch {
+      /* storage unavailable — the choice still applies for this session */
+    }
+  }, [designReview, hydrated]);
 
   const value = useMemo<CartContextValue>(() => {
     const addItem: CartContextValue["addItem"] = (item) => {
@@ -110,9 +141,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
             .map((p) => (p.id === id ? { ...p, qty: Math.max(1, qty) } : p))
             .filter((p) => p.qty > 0)
         ),
-      clear: () => setItems([]),
+      // A cleared cart (including after a successful checkout) starts the next
+      // order from the default, so a past "skip" never carries over silently.
+      clear: () => {
+        setItems([]);
+        setDesignReview(DEFAULT_DESIGN_REVIEW);
+      },
+      designReview,
+      setDesignReview,
     };
-  }, [items, hydrated, drawerOpen]);
+  }, [items, hydrated, drawerOpen, designReview]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

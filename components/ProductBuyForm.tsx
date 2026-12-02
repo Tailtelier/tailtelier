@@ -24,6 +24,7 @@ import {
   UploadThumb,
 } from "@/components/ui/BuyForm";
 import { useCart } from "@/components/hooks/useCart";
+import { DesignReviewOption } from "@/components/DesignReviewOption";
 
 // Where uploads land within the Blob store (mirrors PHOTO_PATH_PREFIX in
 // lib/storage.ts; inlined so this client component doesn't pull the server env
@@ -262,6 +263,11 @@ export function ProductBuyForm({
           </UploadDropzone>
         )}
         <UploadHint>{t("hint")}</UploadHint>
+      </BuyField>
+
+      {/* Order-level, not per-product: shares one value with the cart. */}
+      <BuyField>
+        <DesignReviewOption idPrefix={`product-${slug}`} confirmSkip />
       </BuyField>
 
       <BuyCta

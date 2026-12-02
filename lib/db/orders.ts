@@ -8,6 +8,10 @@ import {
   normalizeOrderNumber,
 } from "@/lib/orders/order-number";
 import { readPhotoMetadata } from "@/lib/orders/photo-metadata";
+import {
+  readDesignLineIndex,
+  readDesignReviewMetadata,
+} from "@/lib/orders/design-review";
 import { env } from "@/lib/env";
 import { sendEmail } from "@/lib/email";
 import { OrderConfirmationEmail } from "@/lib/emails/order-confirmation";
@@ -35,14 +39,24 @@ export async function recordOrderFromSession(
     expand: ["line_items"],
   });
 
+  // The $0 "design option" summary line added at checkout isn't a product —
+  // leave it out of the order's items (the choice is stored in designReview).
+  const designLineIndex = readDesignLineIndex(session.metadata);
   const items: OrderItem[] =
-    session.line_items?.data.map((line, i) => ({
-      name: line.description ?? "Item",
-      quantity: line.quantity ?? 1,
-      unitAmount: line.price?.unit_amount ?? 0,
-      // Re-attach the uploaded photo we stashed in session metadata at checkout.
-      ...readPhotoMetadata(session.metadata, i),
-    })) ?? [];
+    session.line_items?.data.flatMap((line, i) =>
+      i === designLineIndex
+        ? []
+        : [
+            {
+              name: line.description ?? "Item",
+              quantity: line.quantity ?? 1,
+              unitAmount: line.price?.unit_amount ?? 0,
+              // Re-attach the uploaded photo we stashed in session metadata at
+              // checkout.
+              ...readPhotoMetadata(session.metadata, i),
+            },
+          ]
+    ) ?? [];
 
   // Shipping address lives under `collected_information.shipping_details` in
   // current Stripe API versions; older versions exposed a top-level
@@ -66,9 +80,14 @@ export async function recordOrderFromSession(
         ? session.payment_intent
         : (session.payment_intent?.id ?? null),
     email: session.customer_details?.email ?? null,
-    // New orders await the customer's confirmation of engraving details before
-    // we begin crafting. The customer confirms via the order page conversation.
+    // New orders start pending. Design-preview orders await the customer's
+    // confirmation (via the order page conversation); skip orders await the
+    // studio's own confirmation instead. Either way, nothing reaches production
+    // until staff move it there.
     status: "pending",
+    // The customer's order-level design-confirmation choice, carried through
+    // Checkout in the session metadata. Missing/unknown → "preview".
+    designReview: readDesignReviewMetadata(session.metadata),
     amountTotal: session.amount_total ?? null,
     currency: session.currency ?? null,
     items,
@@ -200,14 +219,23 @@ export async function getOrderBySessionId(
   return rows[0] ?? null;
 }
 
-// Move a pending order to "confirmed". Guarded so the transition only applies
-// to orders that are still pending — returns the updated order, or null if the
-// order does not exist or was not in the pending state.
+// Customer confirmation: move a pending design-preview order to "confirmed".
+// Guarded so the transition only applies to orders that are still pending AND
+// where the customer chose to confirm the design themselves — a customer can't
+// confirm a "skip" order, whose confirmation belongs to the studio (via the
+// admin status flow). Returns the updated order, or null if the order does not
+// exist, was not pending, or skipped customer design confirmation.
 export async function confirmOrder(id: string): Promise<Order | null> {
   const rows = await getDb()
     .update(orders)
     .set({ status: "confirmed" })
-    .where(and(eq(orders.id, id), eq(orders.status, "pending")))
+    .where(
+      and(
+        eq(orders.id, id),
+        eq(orders.status, "pending"),
+        eq(orders.designReview, "preview")
+      )
+    )
     .returning();
   return rows[0] ?? null;
 }
