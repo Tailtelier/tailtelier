@@ -7,7 +7,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
-import type { DesignReview } from "@/lib/orders/design-review";
+import type { DesignMode } from "@/lib/orders/design-mode";
 
 // A snapshot of a single line in an order. Orders are immutable records of
 // what was bought at the time of purchase, so we store the resolved details
@@ -57,12 +57,12 @@ export const orders = pgTable("orders", {
   items: jsonb("items").$type<OrderItem[]>().notNull().default([]),
   shipping: jsonb("shipping").$type<ShippingDetails>(),
   // The customer's order-level design-confirmation choice (see
-  // lib/orders/design-review.ts): "preview" — they receive a design preview and
+  // lib/orders/design-mode.ts): "preview" — they receive a design preview and
   // confirm it themselves — or "skip" — no preview and no customer approval
   // step. Defaults to "preview" so orders recorded before this column existed
   // keep their original flow. Studio approval is required in both modes.
-  designReview: text("design_review")
-    .$type<DesignReview>()
+  designMode: text("design_mode")
+    .$type<DesignMode>()
     .notNull()
     .default("preview"),
   // Carrier tracking link, set by the studio when the order ships. Optional — an

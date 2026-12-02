@@ -10,8 +10,8 @@ import {
 import { readPhotoMetadata } from "@/lib/orders/photo-metadata";
 import {
   readDesignLineIndex,
-  readDesignReviewMetadata,
-} from "@/lib/orders/design-review";
+  readDesignModeMetadata,
+} from "@/lib/orders/design-mode";
 import { env } from "@/lib/env";
 import { sendEmail } from "@/lib/email";
 import { OrderConfirmationEmail } from "@/lib/emails/order-confirmation";
@@ -40,7 +40,7 @@ export async function recordOrderFromSession(
   });
 
   // The $0 "design option" summary line added at checkout isn't a product —
-  // leave it out of the order's items (the choice is stored in designReview).
+  // leave it out of the order's items (the choice is stored in designMode).
   const designLineIndex = readDesignLineIndex(session.metadata);
   const items: OrderItem[] =
     session.line_items?.data.flatMap((line, i) =>
@@ -87,7 +87,7 @@ export async function recordOrderFromSession(
     status: "pending",
     // The customer's order-level design-confirmation choice, carried through
     // Checkout in the session metadata. Missing/unknown → "preview".
-    designReview: readDesignReviewMetadata(session.metadata),
+    designMode: readDesignModeMetadata(session.metadata),
     amountTotal: session.amount_total ?? null,
     currency: session.currency ?? null,
     items,
@@ -233,7 +233,7 @@ export async function confirmOrder(id: string): Promise<Order | null> {
       and(
         eq(orders.id, id),
         eq(orders.status, "pending"),
-        eq(orders.designReview, "preview")
+        eq(orders.designMode, "preview")
       )
     )
     .returning();

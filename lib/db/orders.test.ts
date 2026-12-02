@@ -101,7 +101,7 @@ beforeEach(() => {
 describe("recordOrderFromSession", () => {
   it("persists a skip order as pending (studio approval still required)", async () => {
     const session = makeSession({
-      metadata: { design_review: "skip" },
+      metadata: { design_mode: "skip" },
       line_items: {
         data: [
           { description: "Collar tag", quantity: 2, price: { unit_amount: 2100 } },
@@ -112,7 +112,7 @@ describe("recordOrderFromSession", () => {
     const { stripe } = makeStripe(session);
     await recordOrderFromSession(stripe, "cs_test_123");
 
-    expect(mocks.insertedValues[0]?.designReview).toBe("skip");
+    expect(mocks.insertedValues[0]?.designMode).toBe("skip");
     // Never auto-confirmed or moved toward production.
     expect(mocks.insertedValues[0]?.status).toBe("pending");
     expect(mocks.insertedValues[0]?.items).toHaveLength(2);
@@ -120,17 +120,17 @@ describe("recordOrderFromSession", () => {
 
   it("persists a design-preview order", async () => {
     const { stripe } = makeStripe(
-      makeSession({ metadata: { design_review: "preview" } })
+      makeSession({ metadata: { design_mode: "preview" } })
     );
     await recordOrderFromSession(stripe, "cs_test_123");
-    expect(mocks.insertedValues[0]?.designReview).toBe("preview");
+    expect(mocks.insertedValues[0]?.designMode).toBe("preview");
     expect(mocks.insertedValues[0]?.status).toBe("pending");
   });
 
   it("leaves the $0 design-option summary line out of the order's items", async () => {
     const session = makeSession({
       metadata: {
-        design_review: "skip",
+        design_mode: "skip",
         design_line_index: "2",
         photo_name_1: "luna.jpg",
       },
@@ -158,7 +158,7 @@ describe("recordOrderFromSession", () => {
   it("defaults sessions without the choice (pre-feature checkouts) to preview", async () => {
     const { stripe } = makeStripe(makeSession());
     await recordOrderFromSession(stripe, "cs_test_123");
-    expect(mocks.insertedValues[0]?.designReview).toBe("preview");
+    expect(mocks.insertedValues[0]?.designMode).toBe("preview");
   });
 
   it("expands only line_items, never the removed shipping_details field", async () => {

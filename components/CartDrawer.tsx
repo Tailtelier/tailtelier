@@ -9,7 +9,7 @@ import styled from "@emotion/styled";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { useCart } from "@/components/hooks/useCart";
 import { useCheckout } from "@/lib/trpc/use-checkout";
-import { DesignReviewOption } from "@/components/DesignReviewOption";
+import { DesignModeOption } from "@/components/DesignModeOption";
 import type { Locale as CheckoutLocale } from "@/i18n/routing";
 
 /**
@@ -300,7 +300,7 @@ export function CartDrawer({
 }) {
   const t = useTranslations("cartDrawer");
   const locale = useLocale();
-  const { items, subtotal, count, setQty, removeItem, clear, designReview } =
+  const { items, subtotal, count, setQty, removeItem, clear, designMode } =
     useCart();
   const { checkout, loading, error } = useCheckout();
   const [mounted, setMounted] = useState(false);
@@ -333,7 +333,7 @@ export function CartDrawer({
         photoUrl: i.photoUrl,
       })),
       // Order-level: one choice for the whole cart.
-      designReview,
+      designMode,
       locale: locale as CheckoutLocale,
     });
     if (url) window.location.href = url; // redirect to Stripe-hosted checkout
@@ -429,7 +429,7 @@ export function CartDrawer({
 
             <Foot>
               <DesignChoice>
-                <DesignReviewOption idPrefix="cart" compact />
+                <DesignModeOption idPrefix="cart" compact />
               </DesignChoice>
               <SummaryRow>
                 <span>{t("subtotal")}</span>

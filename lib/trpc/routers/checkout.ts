@@ -5,12 +5,12 @@ import { getProduct } from "@/lib/products";
 import { env } from "@/lib/env";
 import { buildPhotoMetadata } from "@/lib/orders/photo-metadata";
 import {
-  DEFAULT_DESIGN_REVIEW,
+  DEFAULT_DESIGN_MODE,
   DESIGN_LINE_METADATA_KEY,
-  DESIGN_REVIEW_METADATA_KEY,
-  DESIGN_REVIEW_MODES,
-  type DesignReview,
-} from "@/lib/orders/design-review";
+  DESIGN_MODE_METADATA_KEY,
+  DESIGN_MODES,
+  type DesignMode,
+} from "@/lib/orders/design-mode";
 import { routing, type Locale } from "@/i18n/routing";
 import en from "@/messages/en.json";
 import es from "@/messages/es.json";
@@ -38,8 +38,8 @@ export const checkoutInputSchema = z.object({
   items: z.array(checkoutItemSchema).min(1, "Your cart is empty."),
   // Order-level design-confirmation choice. Optional (defaulting to design
   // preview) so a client that predates the option keeps the original flow.
-  designReview: z.enum(DESIGN_REVIEW_MODES).default(DEFAULT_DESIGN_REVIEW),
-  // The storefront locale, used only to localize the design-review note shown
+  designMode: z.enum(DESIGN_MODES).default(DEFAULT_DESIGN_MODE),
+  // The storefront locale, used only to localize the design-mode note shown
   // on the Stripe Checkout page. Falls back to the default locale.
   locale: z.enum(routing.locales).optional(),
 });
@@ -52,22 +52,22 @@ const CHECKOUT_MESSAGES: Record<Locale, typeof en> = {
 
 // The note shown on Stripe Checkout naming the order's design option (Design
 // with Us / Leave It to Us) and what it means. Exported for unit testing.
-export function designReviewCheckoutNote(
-  mode: DesignReview,
+export function designModeCheckoutNote(
+  mode: DesignMode,
   locale: Locale = routing.defaultLocale
 ): string {
   const messages = CHECKOUT_MESSAGES[locale] ?? en;
-  return messages.designReview.checkoutNote[mode];
+  return messages.designMode.checkoutNote[mode];
 }
 
 // The $0 order-summary line naming the design option, so it shows on the left
 // side of Stripe Checkout next to the products. Exported for unit testing.
-export function designReviewCheckoutLine(
-  mode: DesignReview,
+export function designModeCheckoutLine(
+  mode: DesignMode,
   locale: Locale = routing.defaultLocale
 ): { name: string; description: string } {
   const messages = CHECKOUT_MESSAGES[locale] ?? en;
-  return messages.designReview.checkoutLine[mode];
+  return messages.designMode.checkoutLine[mode];
 }
 
 // Types derived from the schemas — the single source of truth shared by the
@@ -126,7 +126,7 @@ export const checkoutRouter = router({
         price_data: {
           currency: "usd",
           unit_amount: 0,
-          product_data: designReviewCheckoutLine(input.designReview, input.locale),
+          product_data: designModeCheckoutLine(input.designMode, input.locale),
         },
       });
       const designLineIndex = line_items.length - 1;
@@ -139,8 +139,8 @@ export const checkoutRouter = router({
       // Stash each line's uploaded photo (URL + file name) in the session
       // metadata, keyed by line index, so the webhook can re-attach it to the
       // persisted order — Stripe doesn't echo our product_data back structured.
-      const designNote = designReviewCheckoutNote(
-        input.designReview,
+      const designNote = designModeCheckoutNote(
+        input.designMode,
         input.locale
       );
 
@@ -149,7 +149,7 @@ export const checkoutRouter = router({
       // the webhook can leave that line out of the order's items).
       const metadata: Record<string, string> = {
         ...buildPhotoMetadata(input.items, 48),
-        [DESIGN_REVIEW_METADATA_KEY]: input.designReview,
+        [DESIGN_MODE_METADATA_KEY]: input.designMode,
         [DESIGN_LINE_METADATA_KEY]: String(designLineIndex),
       };
 

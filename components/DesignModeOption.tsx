@@ -18,12 +18,12 @@ import {
   DesignSummary,
   DesignSummaryEdit,
   DesignSummaryNote,
-} from "@/components/ui/DesignReview";
+} from "@/components/ui/DesignMode";
 import { useCart } from "@/components/hooks/useCart";
 import {
-  DESIGN_REVIEW_MODES,
-  type DesignReview,
-} from "@/lib/orders/design-review";
+  DESIGN_MODES,
+  type DesignMode,
+} from "@/lib/orders/design-mode";
 
 /**
  * The order-level design choice ("Your design experience"): two radio cards,
@@ -36,7 +36,7 @@ import {
  * the change only takes effect if the customer confirms. Switching back to
  * Design with Us never needs confirming.
  */
-export function DesignReviewOption({
+export function DesignModeOption({
   idPrefix,
   confirmSkip = false,
   compact = false,
@@ -47,8 +47,8 @@ export function DesignReviewOption({
   confirmSkip?: boolean;
   compact?: boolean;
 }) {
-  const t = useTranslations("designReview");
-  const { designReview, setDesignReview } = useCart();
+  const t = useTranslations("designMode");
+  const { designMode, setDesignMode } = useCart();
   const [confirming, setConfirming] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [editing, setEditing] = useState(false);
@@ -73,13 +73,13 @@ export function DesignReviewOption({
     if (!confirming && dialog.open) dialog.close?.();
   }, [confirming]);
 
-  function choose(mode: DesignReview) {
-    if (mode === designReview) return;
+  function choose(mode: DesignMode) {
+    if (mode === designMode) return;
     if (mode === "skip" && confirmSkip) {
       setConfirming(true);
       return;
     }
-    setDesignReview(mode);
+    setDesignMode(mode);
     collapse();
   }
 
@@ -91,23 +91,23 @@ export function DesignReviewOption({
   }
 
   function confirmChange() {
-    setDesignReview("skip");
+    setDesignMode("skip");
     setConfirming(false);
   }
 
-  const name = `${idPrefix}-design-review`;
-  const legendId = `${idPrefix}-design-review-legend`;
-  const titleId = `${idPrefix}-design-review-dialog-title`;
+  const name = `${idPrefix}-design-mode`;
+  const legendId = `${idPrefix}-design-mode-legend`;
+  const titleId = `${idPrefix}-design-mode-dialog-title`;
 
   if (compact && !editing) {
     return (
       <section aria-labelledby={legendId}>
         <BuyLabel id={legendId}>{t("label")}</BuyLabel>
         <DesignSummary>
-          {designReview === "preview" ? <ChatIcon /> : <StudioCheckIcon />}
+          {designMode === "preview" ? <ChatIcon /> : <StudioCheckIcon />}
           <DesignOptionBody>
-            <DesignOptionTitle>{t(`${designReview}.title`)}</DesignOptionTitle>
-            <DesignOptionText>{t(`${designReview}.summary`)}</DesignOptionText>
+            <DesignOptionTitle>{t(`${designMode}.title`)}</DesignOptionTitle>
+            <DesignOptionText>{t(`${designMode}.summary`)}</DesignOptionText>
           </DesignOptionBody>
           <DesignSummaryEdit
             ref={editRef}
@@ -130,17 +130,17 @@ export function DesignReviewOption({
           {t("label")}
         </BuyLabel>
         <DesignOptionsIntro>{t("intro")}</DesignOptionsIntro>
-        {DESIGN_REVIEW_MODES.map((mode) => (
+        {DESIGN_MODES.map((mode) => (
           <DesignOption key={mode} data-mode={mode}>
             <input
               type="radio"
               name={name}
               value={mode}
-              checked={designReview === mode}
+              checked={designMode === mode}
               onChange={() => choose(mode)}
               // Re-picking the current option fires no change event; in the
               // cart it should still fold back to the summary.
-              onClick={() => mode === designReview && collapse()}
+              onClick={() => mode === designMode && collapse()}
             />
             <DesignOptionDot aria-hidden="true" />
             <DesignOptionBody>

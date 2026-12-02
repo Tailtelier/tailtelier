@@ -1,5 +1,5 @@
 {
-  "id": "211895d0-8d95-4950-b09d-767d14e5367e",
+  "id": "b0dc9fa6-b010-4b28-aabd-76597bd6b967",
   "prevId": "2c9bc489-bb40-4fea-a82b-3a47f1bb9ae2",
   "version": "7",
   "dialect": "postgresql",
@@ -158,8 +158,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "design_review": {
-          "name": "design_review",
+        "design_mode": {
+          "name": "design_mode",
           "type": "text",
           "primaryKey": false,
           "notNull": true,

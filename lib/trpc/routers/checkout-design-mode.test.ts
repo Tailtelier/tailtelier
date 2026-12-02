@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 // Exercise checkout.create end to end with Stripe mocked, to assert how the
-// order-level design-review choice reaches the Checkout Session.
+// order-level design-mode choice reaches the Checkout Session.
 const mocks = vi.hoisted(() => ({
   create: vi.fn(),
   env: { STRIPE_SECRET_KEY: "sk_test_123" as string | undefined },
@@ -17,7 +17,7 @@ vi.mock("stripe", () => ({
 import {
   checkoutInputSchema,
   checkoutRouter,
-  designReviewCheckoutNote,
+  designModeCheckoutNote,
 } from "@/lib/trpc/routers/checkout";
 
 const caller = checkoutRouter.createCaller({
@@ -39,25 +39,25 @@ function sessionParams() {
   return mocks.create.mock.calls[0]?.[0];
 }
 
-describe("checkoutInputSchema designReview", () => {
+describe("checkoutInputSchema designMode", () => {
   it("defaults to preview when the client omits it (older clients)", () => {
     const parsed = checkoutInputSchema.parse({ items: [tag] });
-    expect(parsed.designReview).toBe("preview");
+    expect(parsed.designMode).toBe("preview");
   });
 
   it("rejects an unknown mode", () => {
     expect(
-      checkoutInputSchema.safeParse({ items: [tag], designReview: "maybe" })
+      checkoutInputSchema.safeParse({ items: [tag], designMode: "maybe" })
         .success
     ).toBe(false);
   });
 });
 
-describe("checkout.create — design review", () => {
+describe("checkout.create — design mode", () => {
   it("records skip as order-level metadata for a multi-product cart", async () => {
-    await caller.create({ items: twoProducts, designReview: "skip" });
+    await caller.create({ items: twoProducts, designMode: "skip" });
     const params = sessionParams();
-    expect(params.metadata.design_review).toBe("skip");
+    expect(params.metadata.design_mode).toBe("skip");
     // Per-line photo metadata is still carried alongside it.
     expect(params.metadata.photo_url_0).toBe("https://blob.example/a.jpg");
     expect(params.metadata.photo_name_1).toBe("b.jpg");
@@ -67,7 +67,7 @@ describe("checkout.create — design review", () => {
   });
 
   it("lists the design option as a $0 line in Stripe's order summary", async () => {
-    await caller.create({ items: twoProducts, designReview: "skip" });
+    await caller.create({ items: twoProducts, designMode: "skip" });
     const last = sessionParams().line_items.at(-1);
     expect(last.quantity).toBe(1);
     expect(last.price_data.unit_amount).toBe(0);
@@ -84,7 +84,7 @@ describe("checkout.create — design review", () => {
   });
 
   it("names Leave It to Us on the Stripe page, above shipping and by the pay button", async () => {
-    await caller.create({ items: twoProducts, designReview: "skip" });
+    await caller.create({ items: twoProducts, designMode: "skip" });
     const { custom_text } = sessionParams();
     expect(custom_text.shipping_address.message).toMatch(/Leave It to Us/);
     expect(custom_text.shipping_address.message).toMatch(/confirmation skipped/);
@@ -94,7 +94,7 @@ describe("checkout.create — design review", () => {
   it("states on the Stripe page that a design preview is included", async () => {
     await caller.create({ items: [tag] });
     const params = sessionParams();
-    expect(params.metadata.design_review).toBe("preview");
+    expect(params.metadata.design_mode).toBe("preview");
     expect(params.custom_text.shipping_address.message).toMatch(
       /Design with Us/
     );
@@ -102,9 +102,9 @@ describe("checkout.create — design review", () => {
   });
 
   it("localizes the Stripe note", async () => {
-    await caller.create({ items: [tag], designReview: "skip", locale: "zh-TW" });
+    await caller.create({ items: [tag], designMode: "skip", locale: "zh-TW" });
     expect(sessionParams().custom_text.submit.message).toBe(
-      designReviewCheckoutNote("skip", "zh-TW")
+      designModeCheckoutNote("skip", "zh-TW")
     );
     expect(sessionParams().custom_text.submit.message).toMatch(/交給我們/);
     expect(sessionParams().custom_text.shipping_address.message).toMatch(
@@ -118,16 +118,16 @@ describe("checkout.create — design review", () => {
       photo: `p${i}.jpg`,
       photoUrl: `https://blob.example/${i}.jpg`,
     }));
-    await caller.create({ items: many, designReview: "skip" });
+    await caller.create({ items: many, designMode: "skip" });
     const { metadata } = sessionParams();
     expect(Object.keys(metadata).length).toBeLessThanOrEqual(50);
-    expect(metadata.design_review).toBe("skip");
+    expect(metadata.design_mode).toBe("skip");
   });
 
   it("keeps the Stripe note within the 1200-char custom_text limit", () => {
     for (const locale of ["en", "es", "zh-TW"] as const) {
       for (const mode of ["preview", "skip"] as const) {
-        expect(designReviewCheckoutNote(mode, locale).length).toBeLessThan(1200);
+        expect(designModeCheckoutNote(mode, locale).length).toBeLessThan(1200);
       }
     }
   });
