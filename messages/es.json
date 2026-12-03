@@ -641,12 +641,12 @@
     },
     "checkoutLine": {
       "preview": {
-        "name": "Tu diseño: Diseña con nosotros",
-        "description": "Te mostraremos una vista previa del diseño para que la apruebes antes de fabricarlo."
+        "name": "Incluido: Diseña con nosotros",
+        "description": "Primero ves una vista previa del diseño y luego la apruebas."
       },
       "skip": {
-        "name": "Tu diseño: Déjalo en nuestras manos",
-        "description": "Nuestro taller lo diseña y revisa por ti, sin necesidad de vista previa."
+        "name": "Incluido: Déjalo en nuestras manos",
+        "description": "Nuestro taller lo diseña y revisa por ti."
       }
     }
   }
