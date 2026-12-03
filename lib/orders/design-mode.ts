@@ -6,11 +6,11 @@
 //  - "preview": the customer receives a design preview, can discuss and request
 //    changes in the order conversation, and confirms the design themselves.
 //  - "skip":    no design preview, no pre-production discussion/revision round,
-//    and no customer approval step.
+//    and no customer approval step — so the order is recorded straight away as
+//    "confirmed" instead of "pending".
 //
 // Either way the studio's own (internal) review is unchanged: an order only
-// reaches production when staff move it there from the admin portal. Nothing
-// here ever advances an order's status automatically.
+// reaches production when staff move it there from the admin portal.
 
 export const DESIGN_MODES = ["preview", "skip"] as const;
 

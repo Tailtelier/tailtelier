@@ -99,7 +99,7 @@ beforeEach(() => {
 });
 
 describe("recordOrderFromSession", () => {
-  it("persists a skip order as pending (studio approval still required)", async () => {
+  it("persists a skip order as confirmed (no customer confirmation step)", async () => {
     const session = makeSession({
       metadata: { design_mode: "skip" },
       line_items: {
@@ -113,8 +113,9 @@ describe("recordOrderFromSession", () => {
     await recordOrderFromSession(stripe, "cs_test_123");
 
     expect(mocks.insertedValues[0]?.designMode).toBe("skip");
-    // Never auto-confirmed or moved toward production.
-    expect(mocks.insertedValues[0]?.status).toBe("pending");
+    // Skips the customer step, but never jumps to production: only staff move
+    // a confirmed order to in_production.
+    expect(mocks.insertedValues[0]?.status).toBe("confirmed");
     expect(mocks.insertedValues[0]?.items).toHaveLength(2);
   });
 
@@ -159,6 +160,7 @@ describe("recordOrderFromSession", () => {
     const { stripe } = makeStripe(makeSession());
     await recordOrderFromSession(stripe, "cs_test_123");
     expect(mocks.insertedValues[0]?.designMode).toBe("preview");
+    expect(mocks.insertedValues[0]?.status).toBe("pending");
   });
 
   it("expands only line_items, never the removed shipping_details field", async () => {

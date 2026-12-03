@@ -42,6 +42,7 @@ export async function recordOrderFromSession(
   // The $0 "design option" summary line added at checkout isn't a product —
   // leave it out of the order's items (the choice is stored in designMode).
   const designLineIndex = readDesignLineIndex(session.metadata);
+  const designMode = readDesignModeMetadata(session.metadata);
   const items: OrderItem[] =
     session.line_items?.data.flatMap((line, i) =>
       i === designLineIndex
@@ -80,14 +81,15 @@ export async function recordOrderFromSession(
         ? session.payment_intent
         : (session.payment_intent?.id ?? null),
     email: session.customer_details?.email ?? null,
-    // New orders start pending. Design-preview orders await the customer's
-    // confirmation (via the order page conversation); skip orders await the
-    // studio's own confirmation instead. Either way, nothing reaches production
-    // until staff move it there.
-    status: "pending",
+    // Design-preview orders start pending, awaiting the customer's design
+    // confirmation (via the order page conversation). Skip orders have no
+    // customer confirmation step, so they start confirmed. Either way, only
+    // staff move an order on to in_production — nothing reaches production
+    // without the studio's approval.
+    status: designMode === "skip" ? "confirmed" : "pending",
     // The customer's order-level design-confirmation choice, carried through
     // Checkout in the session metadata. Missing/unknown → "preview".
-    designMode: readDesignModeMetadata(session.metadata),
+    designMode,
     amountTotal: session.amount_total ?? null,
     currency: session.currency ?? null,
     items,
