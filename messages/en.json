@@ -641,12 +641,12 @@
     },
     "checkoutLine": {
       "preview": {
-        "name": "Design option: Design with Us",
-        "description": "Design preview before production"
+        "name": "Your design: Design with Us",
+        "description": "We'll share a design preview for your approval before we start crafting."
       },
       "skip": {
-        "name": "Design option: Leave It to Us",
-        "description": "Design confirmation skipped"
+        "name": "Your design: Leave It to Us",
+        "description": "Our studio designs and reviews it for you — no preview needed."
       }
     }
   }
