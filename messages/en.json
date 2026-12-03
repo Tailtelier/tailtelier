@@ -287,7 +287,7 @@
   "checkout": {
     "eyebrow": "Order confirmed",
     "title": "Thank you ✦",
-    "body": "Got a tag shape or little detail in mind? Chat with us now. Still deciding? Your first proof arrives by email within 2 business days. <strong>We only start crafting once you approve each design.</strong>",
+    "body": "Got a tag shape or little detail in mind? Chat with us now. <line>Still deciding? Your first proof arrives by email within 2 business days.</line> <strong>We only start crafting once you approve each design.</strong>",
     "totalCharged": "Total charged:",
     "receiptSuffix": " · Receipt sent to {email}",
     "viewOrder": "View Order & Chat",
