@@ -17,6 +17,7 @@ vi.mock("stripe", () => ({
 import {
   checkoutInputSchema,
   checkoutRouter,
+  designModeCheckoutImages,
   designModeCheckoutNote,
 } from "@/lib/trpc/routers/checkout";
 
@@ -72,15 +73,15 @@ describe("checkout.create — design mode", () => {
     expect(last.quantity).toBe(1);
     expect(last.price_data.unit_amount).toBe(0);
     expect(last.price_data.product_data).toEqual({
-      name: "Your design: Leave It to Us",
-      description: "Our studio designs and reviews it for you — no preview needed.",
+      name: "Included: Leave It to Us",
+      description: "Our studio designs and reviews it for you.",
     });
   });
 
   it("names Design with Us in the summary line, localized", async () => {
     await caller.create({ items: [tag], locale: "zh-TW" });
     const last = sessionParams().line_items.at(-1);
-    expect(last.price_data.product_data.name).toBe("你的設計：與我們一起設計");
+    expect(last.price_data.product_data.name).toBe("已包含：與我們一起設計");
   });
 
   it("names Leave It to Us on the Stripe page, above shipping and by the pay button", async () => {
@@ -130,5 +131,25 @@ describe("checkout.create — design mode", () => {
         expect(designModeCheckoutNote(mode, locale).length).toBeLessThan(1200);
       }
     }
+  });
+
+  it("adds the design icon to the summary line on a public https origin", async () => {
+    const live = checkoutRouter.createCaller({
+      headers: new Headers({ origin: "https://tailtelier.com" }),
+    });
+    await live.create({ items: [tag], designMode: "skip" });
+    expect(sessionParams().line_items.at(-1).price_data.product_data.images).toEqual([
+      "https://tailtelier.com/checkout/leave-it-to-us.png",
+    ]);
+  });
+
+  it("leaves the icon off where Stripe can't fetch it (localhost, http)", () => {
+    expect(designModeCheckoutImages("preview", "http://localhost:4321")).toBeUndefined();
+    expect(designModeCheckoutImages("preview", "https://localhost:4321")).toBeUndefined();
+    expect(designModeCheckoutImages("preview", "http://example.com")).toBeUndefined();
+    expect(designModeCheckoutImages("preview", "not a url")).toBeUndefined();
+    expect(designModeCheckoutImages("preview", "https://preview.vercel.app")).toEqual([
+      "https://preview.vercel.app/checkout/design-with-us.png",
+    ]);
   });
 });
