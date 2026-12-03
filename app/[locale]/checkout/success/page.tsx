@@ -10,8 +10,7 @@ import { env } from "@/lib/env";
 import { Stepper } from "@/components/Stepper";
 import { Section } from "@/components/ui/Section";
 import { Eyebrow } from "@/components/ui/Eyebrow";
-import { SuccessDetail } from "@/components/ui/SuccessDetail";
-import { SuccessLead } from "@/components/ui/SuccessLead";
+import { SuccessDetail, SuccessLead } from "@/components/ui/Success";
 
 export const dynamic = "force-dynamic";
 
