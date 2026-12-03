@@ -16,7 +16,7 @@ import { SuccessLead } from "@/components/ui/SuccessLead";
 export const dynamic = "force-dynamic";
 
 // Stages shown in the confirmation stepper; labels live under checkout.steps.
-const ORDER_STEPS = ["paid", "design", "designConfirmed", "production", "shipping"] as const;
+const ORDER_STEPS = ["paid", "design", "designConfirmed", "production", "shipping", "delivered"] as const;
 
 async function getSession(sessionId: string | undefined) {
   const secret = env.STRIPE_SECRET_KEY;

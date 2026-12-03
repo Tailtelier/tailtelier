@@ -287,17 +287,18 @@
   "checkout": {
     "eyebrow": "Pedido confirmado",
     "title": "Gracias ✦",
-    "body": "Chatea ahora con nuestra diseñadora o diseñador, o espera tu prueba por correo electrónico en un plazo de 2 días hábiles. <strong>Solo empezaremos a elaborar tu pieza a mano después de que apruebes cada diseño.</strong>",
+    "body": "¿Tienes en mente una forma para la placa o algún detalle especial? Escríbenos ahora por el chat. ¿Aún lo estás pensando? Tu primera propuesta de diseño llegará por correo electrónico en un plazo de 2 días hábiles. <strong>Solo empezamos a elaborar tu pieza cuando apruebes cada diseño.</strong>",
     "totalCharged": "Total cobrado:",
     "receiptSuffix": " · Recibo enviado a {email}",
-    "viewOrder": "Ver pedido y chat",
+    "viewOrder": "Ver pedido y chatear",
     "stepperLabel": "Progreso del pedido",
     "steps": {
       "paid": "Pagado",
       "design": "Diseño y chat",
       "designConfirmed": "Diseño confirmado",
       "production": "Producción",
-      "shipping": "Envío"
+      "shipping": "Envío",
+      "delivered": "Entregado"
     },
     "stepState": {
       "completed": "completado",
