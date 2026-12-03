@@ -70,28 +70,6 @@ export function designModeCheckoutLine(
   return messages.designMode.checkoutLine[mode];
 }
 
-// The small icon beside that line (the same glyph as the cart summary), served
-// from public/checkout/. Stripe fetches line-item images itself, so only a
-// public https origin works; on localhost the line simply shows no icon.
-const DESIGN_LINE_ICONS: Record<DesignMode, string> = {
-  preview: "/checkout/design-with-us.png",
-  skip: "/checkout/leave-it-to-us.png",
-};
-
-export function designModeCheckoutImages(
-  mode: DesignMode,
-  origin: string
-): string[] | undefined {
-  let url: URL;
-  try {
-    url = new URL(DESIGN_LINE_ICONS[mode], origin);
-  } catch {
-    return undefined;
-  }
-  const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
-  return url.protocol === "https:" && !local ? [url.toString()] : undefined;
-}
-
 // Types derived from the schemas — the single source of truth shared by the
 // router and any caller that wants to construct a request.
 export type CheckoutItem = z.infer<typeof checkoutItemSchema>;
@@ -140,11 +118,6 @@ export const checkoutRouter = router({
         });
       }
 
-      const origin =
-        ctx.headers.get("origin") ??
-        env.NEXT_PUBLIC_SITE_URL ??
-        "http://localhost:4321";
-
       // The order-level design option, listed last as a $0 line so it appears
       // in Stripe's order summary without changing the total. Kept after the
       // products so their indexes (used for photo metadata) are unchanged.
@@ -153,13 +126,15 @@ export const checkoutRouter = router({
         price_data: {
           currency: "usd",
           unit_amount: 0,
-          product_data: {
-            ...designModeCheckoutLine(input.designMode, input.locale),
-            images: designModeCheckoutImages(input.designMode, origin),
-          },
+          product_data: designModeCheckoutLine(input.designMode, input.locale),
         },
       });
       const designLineIndex = line_items.length - 1;
+
+      const origin =
+        ctx.headers.get("origin") ??
+        env.NEXT_PUBLIC_SITE_URL ??
+        "http://localhost:4321";
 
       // Stash each line's uploaded photo (URL + file name) in the session
       // metadata, keyed by line index, so the webhook can re-attach it to the
