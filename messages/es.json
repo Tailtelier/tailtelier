@@ -287,7 +287,7 @@
   "checkout": {
     "eyebrow": "Pedido confirmado",
     "title": "Gracias ✦",
-    "body": "¿Tienes en mente una forma para la placa o algún detalle especial? Escríbenos ahora por el chat. ¿Aún lo estás pensando? Tu primera propuesta de diseño llegará por correo electrónico en un plazo de 2 días hábiles. <strong>Solo empezamos a elaborar tu pieza cuando apruebes cada diseño.</strong>",
+    "body": "¿Tienes en mente una forma para la placa o algún detalle especial? Escríbenos ahora por el chat. <line>¿Aún lo estás pensando? Tu primera propuesta de diseño llegará por correo electrónico en un plazo de 2 días hábiles.</line> <strong>Solo empezamos a elaborar tu pieza cuando apruebes cada diseño.</strong>",
     "totalCharged": "Total cobrado:",
     "receiptSuffix": " · Recibo enviado a {email}",
     "viewOrder": "Ver pedido y chatear",

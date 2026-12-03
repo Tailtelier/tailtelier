@@ -68,7 +68,10 @@ export default async function SuccessPage({
           <Eyebrow>{t("eyebrow")}</Eyebrow>
           <h1>{t("title")}</h1>
           <SuccessLead>
-            {t.rich("body", { strong: (chunks) => <strong>{chunks}</strong> })}
+            {t.rich("body", {
+              line: (chunks) => <span>{chunks}</span>,
+              strong: (chunks) => <strong>{chunks}</strong>,
+            })}
           </SuccessLead>
           <Stepper
             steps={ORDER_STEPS.map((key) => ({ key, label: t(`steps.${key}`) }))}
