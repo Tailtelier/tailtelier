@@ -834,11 +834,11 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
             )}
 
             <SectionTitle style={{ marginTop: 24 }}>Status</SectionTitle>
-            {status === "pending" && order.designMode === "skip" && (
+            {status === "confirmed" && order.designMode === "skip" && (
               <Subtle style={{ marginBottom: 12 }}>
-                The customer skipped design confirmation, so they won&apos;t
-                approve a design. Review the order and mark it confirmed when
-                the studio has approved it.
+                The customer skipped design confirmation, so this order started
+                as confirmed. Review the design and move it to In production
+                when the studio has approved it.
               </Subtle>
             )}
             {nextStates.includes("shipped") && (
