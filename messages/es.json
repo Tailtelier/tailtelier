@@ -641,12 +641,12 @@
     },
     "checkoutLine": {
       "preview": {
-        "name": "Opción de diseño: Diseña con nosotros",
-        "description": "Vista previa del diseño antes de producir"
+        "name": "Tu diseño: Diseña con nosotros",
+        "description": "Te mostraremos una vista previa del diseño para que la apruebes antes de fabricarlo."
       },
       "skip": {
-        "name": "Opción de diseño: Déjalo en nuestras manos",
-        "description": "Confirmación del diseño omitida"
+        "name": "Tu diseño: Déjalo en nuestras manos",
+        "description": "Nuestro taller lo diseña y revisa por ti, sin necesidad de vista previa."
       }
     }
   }

@@ -72,15 +72,15 @@ describe("checkout.create — design mode", () => {
     expect(last.quantity).toBe(1);
     expect(last.price_data.unit_amount).toBe(0);
     expect(last.price_data.product_data).toEqual({
-      name: "Design option: Leave It to Us",
-      description: "Design confirmation skipped",
+      name: "Your design: Leave It to Us",
+      description: "Our studio designs and reviews it for you — no preview needed.",
     });
   });
 
   it("names Design with Us in the summary line, localized", async () => {
     await caller.create({ items: [tag], locale: "zh-TW" });
     const last = sessionParams().line_items.at(-1);
-    expect(last.price_data.product_data.name).toBe("設計方式：與我們一起設計");
+    expect(last.price_data.product_data.name).toBe("你的設計：與我們一起設計");
   });
 
   it("names Leave It to Us on the Stripe page, above shipping and by the pay button", async () => {
