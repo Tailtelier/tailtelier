@@ -3,7 +3,7 @@
 import styled from "@emotion/styled";
 
 /*
- * Text styles for the checkout success ("Order confirmed") page.
+ * Typography for the "Order confirmed" page shown after a successful checkout.
  */
 
 /**
