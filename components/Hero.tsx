@@ -255,8 +255,12 @@ export function Hero() {
             <Eyebrow>{t("eyebrow")}</Eyebrow>
             <Title>
               {t("titleLine1")}
-              <br />
-              {t("titleLine2")}
+              {t("titleLine2") && (
+                <>
+                  <br />
+                  {t("titleLine2")}
+                </>
+              )}
             </Title>
             <Lead>{t("lead")}</Lead>
             <Actions>
