@@ -260,7 +260,7 @@
     "addToCart": "加入購物車 — ${price}"
   },
   "orderStatus": {
-    "pending": "待確認",
+    "pending": "設計與聊天",
     "confirmed": "已確認",
     "in_production": "製作中",
     "shipped": "已出貨",

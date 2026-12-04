@@ -260,9 +260,9 @@
     "addToCart": "Add to cart — ${price}"
   },
   "orderStatus": {
-    "pending": "Pending confirmation",
+    "pending": "Design & Chat",
     "confirmed": "Confirmed",
-    "in_production": "In production",
+    "in_production": "Production",
     "shipped": "Shipped",
     "delivered": "Delivered",
     "cancelled": "Cancelled"

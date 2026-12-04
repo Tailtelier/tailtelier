@@ -6,7 +6,7 @@ import { OrderStatusBadge } from "@/components/OrderStatusBadge";
 describe("OrderStatusBadge", () => {
   it("labels the pending state and exposes its variant", () => {
     renderWithProviders(<OrderStatusBadge status="pending" />);
-    const badge = screen.getByText("Pending confirmation");
+    const badge = screen.getByText("Design & Chat");
     expect(badge).toHaveAttribute("data-status", "pending");
   });
 
@@ -17,7 +17,7 @@ describe("OrderStatusBadge", () => {
   });
 
   it.each([
-    ["in_production", "In production"],
+    ["in_production", "Production"],
     ["shipped", "Shipped"],
     ["delivered", "Delivered"],
     ["cancelled", "Cancelled"],
