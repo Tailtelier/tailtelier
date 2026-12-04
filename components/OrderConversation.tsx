@@ -102,6 +102,25 @@ export function OrderConversation({
     promise: Promise<string | null>;
   } | null>(null);
 
+  // Open the thread at its newest message: the log is height-capped, so a long
+  // conversation would otherwise start at the oldest one. Photos grow the log
+  // as they load, so re-pin to the bottom as each one settles.
+  useEffect(() => {
+    const log = logRef.current;
+    if (!log) return;
+    const scrollToBottom = () => {
+      log.scrollTop = log.scrollHeight;
+    };
+    scrollToBottom();
+    const pending = Array.from(log.querySelectorAll("img")).filter(
+      (img) => !img.complete,
+    );
+    pending.forEach((img) => img.addEventListener("load", scrollToBottom));
+    return () => {
+      pending.forEach((img) => img.removeEventListener("load", scrollToBottom));
+    };
+  }, []);
+
   // Keep the latest message in view when a new one arrives. We scroll the chat
   // log container itself (never `scrollIntoView`, which would scroll the whole
   // page) and only on an actual new message — the 3s poll hands back a fresh

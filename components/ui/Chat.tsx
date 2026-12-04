@@ -118,13 +118,13 @@ export const ChatLog = styled.div`
   display: flex;
   flex-direction: column;
   gap: 12px;
-  min-height: 400px;
-  max-height: min(560px, 65vh);
+  min-height: 280px;
+  max-height: min(360px, 55vh);
   overflow-y: auto;
   padding-right: 4px;
 
   ${mobile} {
-    min-height: 300px;
+    min-height: 240px;
   }
 `;
 
