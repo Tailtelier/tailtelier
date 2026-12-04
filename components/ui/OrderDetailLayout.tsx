@@ -53,7 +53,7 @@ export const OrderMeta = styled.p`
 
 export const OrderGrid = styled.div`
   display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
+  grid-template-columns: 0.75fr 1.25fr;
   gap: 32px;
   align-items: start;
 

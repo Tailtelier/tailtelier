@@ -320,7 +320,7 @@
     "viewFullSize": "Ver en tamaño completo",
     "total": "Total",
     "shippingTo": "Envío a {name}",
-    "confirmYourOrder": "Confirma tu pedido",
+    "confirmYourDesign": "Confirma tu diseño",
     "conversation": "Conversación",
     "confirmPrompt": "Conversa con nuestro estudio sobre los detalles del grabado y confirma cuando estés listo.",
     "conversationPrompt": "Conversa con nuestro estudio sobre tu pedido: te responderemos aquí a medida que avance."
@@ -339,9 +339,10 @@
     "attachPhoto": "Adjuntar una foto",
     "messagePlaceholder": "Escribe un mensaje…",
     "messageLabel": "Mensaje",
+    "replyNotice": "No es un chat en vivo: te responderemos lo antes posible.",
     "send": "Enviar",
-    "confirmPrompt": "¿Conforme con los detalles? Confirma para empezar a crearlo.",
-    "confirmOrder": "Confirmar pedido",
+    "confirmPrompt": "¿Te gusta el diseño? Confirma para empezar a crearlo.",
+    "confirmOrder": "Confirmar diseño",
     "confirming": "Confirmando…",
     "closed": "Conversación cerrada: este pedido está completo. Gracias por elegir nuestro estudio."
   },

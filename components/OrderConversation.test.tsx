@@ -39,7 +39,7 @@ describe("OrderConversation", () => {
     renderWith({ canMessage: true, canConfirm: true });
     expect(screen.getByLabelText("Message")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Confirm order" })
+      screen.getByRole("button", { name: "Confirm design" })
     ).toBeInTheDocument();
   });
 
@@ -47,7 +47,7 @@ describe("OrderConversation", () => {
     renderWith({ canMessage: true, canConfirm: false });
     expect(screen.getByLabelText("Message")).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Confirm order" })
+      screen.queryByRole("button", { name: "Confirm design" })
     ).not.toBeInTheDocument();
   });
 
@@ -55,6 +55,29 @@ describe("OrderConversation", () => {
     renderWith({ canMessage: false, canConfirm: false });
     expect(screen.queryByLabelText("Message")).not.toBeInTheDocument();
     expect(screen.getByText(/Conversation closed/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Not a live chat/i)).not.toBeInTheDocument();
+  });
+
+  it("shows the not-real-time notice while the thread is open", () => {
+    renderWith({ canMessage: true });
+    expect(screen.getByText(/Not a live chat/i)).toBeInTheDocument();
+  });
+
+  it("renders the title and description inside the panel", () => {
+    hook.value = { ...baseHook };
+    renderWithProviders(
+      <OrderConversation
+        orderId="o1"
+        initialStatus="pending"
+        initialMessages={[]}
+        title="Confirm your design"
+        description="Chat with our studio."
+      />
+    );
+    expect(
+      screen.getByRole("heading", { name: "Confirm your design" })
+    ).toBeInTheDocument();
+    expect(screen.getByText("Chat with our studio.")).toBeInTheDocument();
   });
 
   it("renders messages with the right authorship label", () => {

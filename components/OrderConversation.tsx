@@ -6,6 +6,10 @@ import { Button } from "@/components/ui/Button";
 import {
   Chat,
   ChatAttach,
+  ChatBody,
+  ChatFooter,
+  ChatHeader,
+  ChatNotice,
   ChatAttachInput,
   ChatAuthor,
   ChatBubble,
@@ -28,6 +32,23 @@ import {
 import { uploadPhoto } from "@/lib/storage-client";
 import { PaperclipIcon } from "@/components/PaperclipIcon";
 
+function ClockIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </svg>
+  );
+}
+
 export type { ConversationMessage };
 
 // Where conversation attachments land within the Blob store. A folder of its
@@ -40,10 +61,16 @@ export function OrderConversation({
   orderId,
   initialStatus,
   initialMessages,
+  title,
+  description,
 }: {
   orderId: string;
   initialStatus: string;
   initialMessages: ConversationMessage[];
+  /** Panel heading, rendered inside the card above the messages. */
+  title?: React.ReactNode;
+  /** Lead copy under the heading. */
+  description?: React.ReactNode;
 }) {
   const t = useTranslations("orderConversation");
   const {
@@ -189,104 +216,121 @@ export function OrderConversation({
 
   return (
     <Chat>
-      <ChatLog role="log" aria-live="polite" ref={logRef}>
-        {messages.length === 0 ? (
-          <ChatEmpty>{t("empty")}</ChatEmpty>
-        ) : (
-          messages.map((m) => (
-            <ChatBubble key={m.id} sender={m.sender}>
-              <ChatAuthor>
-                {m.sender === "studio"
-                  ? t("studioAuthor")
-                  : t("customerAuthor")}
-              </ChatAuthor>
-              {m.body && <p>{m.body}</p>}
-              {m.photoUrl && (
-                <ChatImageLink
-                  href={m.photoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={t("viewFullSize")}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={m.photoUrl} alt={m.photo ?? t("sharedPhotoAlt")} />
-                </ChatImageLink>
-              )}
-            </ChatBubble>
-          ))
-        )}
-      </ChatLog>
-
-      {error && <ChatError>{error}</ChatError>}
-
-      {canMessage ? (
-        <>
-          <ChatComposer>
-            {file && previewUrl && (
-              <ChatPending>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={previewUrl} alt={t("previewAlt", { name: file.name })} />
-                <ChatPendingMeta>
-                  <strong>{file.name}</strong>
-                  {uploadState === "uploading" && <span>{t("uploading")}</span>}
-                  {uploadState === "done" && (
-                    <span data-state="done">{t("readyToSend")}</span>
-                  )}
-                  {uploadState === "error" && (
-                    <span data-state="error">{t("uploadFailed")}</span>
-                  )}
-                </ChatPendingMeta>
-                <ChatPendingRemove type="button" onClick={clearPhoto}>
-                  {t("remove")}
-                </ChatPendingRemove>
-              </ChatPending>
-            )}
-            <ChatInput onSubmit={handleSend}>
-              <ChatAttachInput
-                id="conversation-photo"
-                type="file"
-                accept="image/*"
-                onChange={handleFileChange}
-                disabled={sending}
-              />
-              <ChatAttach
-                htmlFor="conversation-photo"
-                aria-disabled={sending}
-                title={t("attachPhoto")}
-                aria-label={t("attachPhoto")}
-              >
-                <PaperclipIcon />
-              </ChatAttach>
-              <input
-                type="text"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder={t("messagePlaceholder")}
-                aria-label={t("messageLabel")}
-                disabled={sending}
-              />
-              <Button type="submit" variant="ghost" disabled={!canSend}>
-                {t("send")}
-              </Button>
-            </ChatInput>
-          </ChatComposer>
-          {canConfirm && (
-            <ChatConfirm>
-              <p>{t("confirmPrompt")}</p>
-              <Button
-                type="button"
-                variant="primary"
-                onClick={confirm}
-                disabled={confirming}
-              >
-                {confirming ? t("confirming") : t("confirmOrder")}
-              </Button>
-            </ChatConfirm>
-          )}
-        </>
-      ) : (
-        <ChatClosed>{t("closed")}</ChatClosed>
+      {(title || description) && (
+        <ChatHeader>
+          {title && <h2>{title}</h2>}
+          {description && <p>{description}</p>}
+        </ChatHeader>
       )}
+
+      <ChatBody>
+        {canMessage && (
+          <ChatNotice>
+            <ClockIcon />
+            {t("replyNotice")}
+          </ChatNotice>
+        )}
+        <ChatLog role="log" aria-live="polite" ref={logRef}>
+          {messages.length === 0 ? (
+            <ChatEmpty>{t("empty")}</ChatEmpty>
+          ) : (
+            messages.map((m) => (
+              <ChatBubble key={m.id} sender={m.sender}>
+                <ChatAuthor>
+                  {m.sender === "studio"
+                    ? t("studioAuthor")
+                    : t("customerAuthor")}
+                </ChatAuthor>
+                {m.body && <p>{m.body}</p>}
+                {m.photoUrl && (
+                  <ChatImageLink
+                    href={m.photoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={t("viewFullSize")}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={m.photoUrl} alt={m.photo ?? t("sharedPhotoAlt")} />
+                  </ChatImageLink>
+                )}
+              </ChatBubble>
+            ))
+          )}
+        </ChatLog>
+      </ChatBody>
+
+      <ChatFooter>
+        {error && <ChatError>{error}</ChatError>}
+
+        {canMessage ? (
+          <>
+            <ChatComposer>
+              {file && previewUrl && (
+                <ChatPending>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={previewUrl} alt={t("previewAlt", { name: file.name })} />
+                  <ChatPendingMeta>
+                    <strong>{file.name}</strong>
+                    {uploadState === "uploading" && <span>{t("uploading")}</span>}
+                    {uploadState === "done" && (
+                      <span data-state="done">{t("readyToSend")}</span>
+                    )}
+                    {uploadState === "error" && (
+                      <span data-state="error">{t("uploadFailed")}</span>
+                    )}
+                  </ChatPendingMeta>
+                  <ChatPendingRemove type="button" onClick={clearPhoto}>
+                    {t("remove")}
+                  </ChatPendingRemove>
+                </ChatPending>
+              )}
+              <ChatInput onSubmit={handleSend}>
+                <ChatAttachInput
+                  id="conversation-photo"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileChange}
+                  disabled={sending}
+                />
+                <ChatAttach
+                  htmlFor="conversation-photo"
+                  aria-disabled={sending}
+                  title={t("attachPhoto")}
+                  aria-label={t("attachPhoto")}
+                >
+                  <PaperclipIcon />
+                </ChatAttach>
+                <input
+                  type="text"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder={t("messagePlaceholder")}
+                  aria-label={t("messageLabel")}
+                  disabled={sending}
+                />
+                <Button type="submit" variant="ghost" disabled={!canSend}>
+                  {t("send")}
+                </Button>
+              </ChatInput>
+            </ChatComposer>
+            {canConfirm && (
+              <ChatConfirm>
+                <p>{t("confirmPrompt")}</p>
+                <Button
+                  type="button"
+                  variant="primary"
+                  onClick={confirm}
+                  disabled={confirming}
+                >
+                  {confirming ? t("confirming") : t("confirmOrder")}
+                </Button>
+              </ChatConfirm>
+            )}
+          </>
+        ) : (
+          <ChatClosed>{t("closed")}</ChatClosed>
+        )}
+      </ChatFooter>
     </Chat>
   );
 }

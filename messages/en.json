@@ -320,7 +320,7 @@
     "viewFullSize": "View full size",
     "total": "Total",
     "shippingTo": "Shipping to {name}",
-    "confirmYourOrder": "Confirm your order",
+    "confirmYourDesign": "Confirm your design",
     "conversation": "Conversation",
     "confirmPrompt": "Chat with our studio about engraving details, then confirm when you're ready.",
     "conversationPrompt": "Chat with our studio about your order — we'll reply here as it progresses."
@@ -339,9 +339,10 @@
     "attachPhoto": "Attach a photo",
     "messagePlaceholder": "Write a message…",
     "messageLabel": "Message",
+    "replyNotice": "Not a live chat — we'll get back to you as soon as possible.",
     "send": "Send",
-    "confirmPrompt": "Happy with the details? Confirm to start crafting.",
-    "confirmOrder": "Confirm order",
+    "confirmPrompt": "Happy with the design? Confirm to start crafting.",
+    "confirmOrder": "Confirm design",
     "confirming": "Confirming…",
     "closed": "Conversation closed — this order is complete. Thank you for choosing our studio."
   },

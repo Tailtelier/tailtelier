@@ -174,23 +174,21 @@ export default async function OrderDetailPage({
               )}
             </OrderSummary>
 
-            <div>
-              <OrderSectionTitle>
-                {order.status === "pending"
-                  ? t("orders.confirmYourOrder")
-                  : t("orders.conversation")}
-              </OrderSectionTitle>
-              <OrderMeta>
-                {order.status === "pending"
+            <OrderConversation
+              orderId={order.id}
+              initialStatus={order.status}
+              initialMessages={initialMessages}
+              title={
+                order.status === "pending"
+                  ? t("orders.confirmYourDesign")
+                  : t("orders.conversation")
+              }
+              description={
+                order.status === "pending"
                   ? t("orders.confirmPrompt")
-                  : t("orders.conversationPrompt")}
-              </OrderMeta>
-              <OrderConversation
-                orderId={order.id}
-                initialStatus={order.status}
-                initialMessages={initialMessages}
-              />
-            </div>
+                  : t("orders.conversationPrompt")
+              }
+            />
           </OrderGrid>
         </OrderPage>
       </Section>
