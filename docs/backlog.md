@@ -15,5 +15,3 @@ Ideas and pending changes recorded for later. Nothing here is implemented yet.
   in the page's own local state, and write them into `CartContext` only when
   **Add to cart** is pressed. The cart's **Edit** keeps modifying the cart item
   directly.
-- **Don't keep "skip" when the cart is empty.** For example, when the cart has
-  no items, always show and use the preview.
