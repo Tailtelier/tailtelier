@@ -66,21 +66,14 @@ describe("OrderConversation", () => {
     expect(screen.getByText(/Not a live chat/i)).toBeInTheDocument();
   });
 
-  it("renders the title and description inside the panel", () => {
-    hook.value = { ...baseHook };
-    renderWithProviders(
-      <OrderConversation
-        orderId="o1"
-        initialStatus="pending"
-        initialMessages={[]}
-        title="Confirm your design"
-        description="Chat with our studio."
-      />
-    );
+  it("renders the heading and lead inside the panel", () => {
+    renderWith({ canConfirm: true });
     expect(
       screen.getByRole("heading", { name: "Confirm your design" })
     ).toBeInTheDocument();
-    expect(screen.getByText("Chat with our studio.")).toBeInTheDocument();
+    expect(
+      screen.getByText(/Chat with our studio about engraving details/)
+    ).toBeInTheDocument();
   });
 
   it("renders messages with the right authorship label", () => {
@@ -133,14 +126,7 @@ describe("OrderConversation", () => {
   });
 
   it("switches the heading as the design is confirmed and made", () => {
-    const props = {
-      orderId: "o1",
-      initialStatus: "pending",
-      initialMessages: [],
-      title: "Conversation",
-      confirmTitle: "Confirm your design",
-      confirmedTitle: "Your piece is in our crafting queue",
-    };
+    const props = { orderId: "o1", initialStatus: "pending", initialMessages: [] };
     hook.value = { ...baseHook, canConfirm: true };
     const { rerender } = render(<OrderConversation {...props} />, {
       wrapper: IntlCartWrapper,

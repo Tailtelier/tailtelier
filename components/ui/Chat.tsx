@@ -1,6 +1,7 @@
 "use client";
 
 import styled from "@emotion/styled";
+import { mobile } from "@/components/ui/styles";
 
 /**
  * Conversation/chat UI primitives, extracted from the former `.chat-*` rules in
@@ -31,7 +32,6 @@ const token = {
   goldTintLine: "#ecd8b4",
 };
 
-const mobile = "@media (max-width: 640px)";
 // Horizontal padding shared by the panel's header, body and footer bands.
 const gutter = "22px";
 

@@ -62,28 +62,10 @@ export function OrderConversation({
   orderId,
   initialStatus,
   initialMessages,
-  title,
-  description,
-  confirmTitle,
-  confirmDescription,
-  confirmedTitle,
-  confirmedDescription,
 }: {
   orderId: string;
   initialStatus: string;
   initialMessages: ConversationMessage[];
-  /** Panel heading, rendered inside the card above the messages. */
-  title?: React.ReactNode;
-  /** Lead copy under the heading. */
-  description?: React.ReactNode;
-  /** Heading and lead used instead while the design can still be confirmed,
-   *  so the panel switches back once the customer confirms. */
-  confirmTitle?: React.ReactNode;
-  confirmDescription?: React.ReactNode;
-  /** Heading and lead once the design is confirmed and the order is waiting
-   *  for production. */
-  confirmedTitle?: React.ReactNode;
-  confirmedDescription?: React.ReactNode;
 }) {
   const t = useTranslations("orderConversation");
   const {
@@ -98,15 +80,13 @@ export function OrderConversation({
     confirm,
   } = useOrderConversation({ orderId, initialStatus, initialMessages });
   const [input, setInput] = useState("");
-  const stage = canConfirm ? "confirm" : status === "confirmed" ? "confirmed" : "other";
-  const heading =
-    (stage === "confirm" && confirmTitle) ||
-    (stage === "confirmed" && confirmedTitle) ||
-    title;
-  const lead =
-    (stage === "confirm" && confirmDescription) ||
-    (stage === "confirmed" && confirmedDescription) ||
-    description;
+  // The panel heading follows the order's stage: an invitation to confirm the
+  // design, a thank-you once it's confirmed, then a plain conversation title.
+  const headingStage = canConfirm
+    ? "confirm"
+    : status === "confirmed"
+      ? "confirmed"
+      : "default";
 
   // Share status changes with the page's progress steppers. A change that
   // follows the customer's own "Confirm design" click is revealed (scrolled
@@ -270,12 +250,10 @@ export function OrderConversation({
 
   return (
     <Chat>
-      {(heading || lead) && (
-        <ChatHeader>
-          {heading && <h2>{heading}</h2>}
-          {lead && <p>{lead}</p>}
-        </ChatHeader>
-      )}
+      <ChatHeader>
+        <h2>{t(`heading.${headingStage}.title`)}</h2>
+        <p>{t(`heading.${headingStage}.lead`)}</p>
+      </ChatHeader>
 
       <ChatBody>
         {canMessage && (

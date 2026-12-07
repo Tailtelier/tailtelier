@@ -333,8 +333,6 @@
     "yourOrder": "Tu pedido",
     "placed": "Realizado {date}",
     "summary": "Resumen",
-    "confirmedTitle": "Tu pieza ya está en nuestra lista de creación",
-    "confirmedPrompt": "¡Gracias por confirmar! Te iremos contando por aquí cómo va tomando forma.",
     "details": "Detalles",
     "hideDetails": "Ocultar",
     "itemCount": "{count, plural, one {# artículo} other {# artículos}}",
@@ -343,13 +341,23 @@
     "uploadedPhotoAltFallback": "Tu foto subida",
     "viewFullSize": "Ver en tamaño completo",
     "total": "Total",
-    "shippingTo": "Envío a {name}",
-    "confirmYourDesign": "Confirma tu diseño",
-    "conversation": "Conversación",
-    "confirmPrompt": "Conversa con nuestro estudio sobre los detalles del grabado y confirma cuando estés listo.",
-    "conversationPrompt": "Conversa con nuestro estudio sobre tu pedido: te responderemos aquí a medida que avance."
+    "shippingTo": "Envío a {name}"
   },
   "orderConversation": {
+    "heading": {
+      "confirm": {
+        "title": "Confirma tu diseño",
+        "lead": "Conversa con nuestro estudio sobre los detalles del grabado y confirma cuando estés listo."
+      },
+      "confirmed": {
+        "title": "Tu pieza ya está en nuestra lista de creación",
+        "lead": "¡Gracias por confirmar! Te iremos contando por aquí cómo va tomando forma."
+      },
+      "default": {
+        "title": "Conversación",
+        "lead": "Conversa con nuestro estudio sobre tu pedido: te responderemos aquí a medida que avance."
+      }
+    },
     "empty": "Aún no hay mensajes. Comparte abajo cualquier nota sobre el grabado, pregunta o foto: nuestro estudio responderá aquí.",
     "studioAuthor": "Estudio Tailtelier",
     "customerAuthor": "Tú",

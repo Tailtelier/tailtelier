@@ -2,34 +2,50 @@
 
 import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
+import type { OrderItem } from "@/lib/db/schema";
+import { safeHttpUrl } from "@/lib/safe-url";
 import {
   OrderFoldAction,
   OrderFoldBody,
+  OrderFoldPrice,
   OrderFoldRow,
   OrderFoldText,
   OrderFoldThumb,
 } from "@/components/ui/OrderDetailLayout";
 
+type FoldItem = Pick<OrderItem, "name" | "metal" | "quantity" | "photoUrl">;
+
 // The order Summary's contents, foldable on phones: a single row (photo, item,
-// price and a "Details" toggle) with the rest of the summary opening below it.
-// On wider screens the row is hidden and `children` always show.
+// price and a "Details" toggle) with the rest of the summary (`children`)
+// opening below it. On wider screens the row is hidden and `children` always
+// show.
+//
+// A single item is named in the row ("Pet Portrait Pendant", "Sterling silver
+// × 1 · 129.00 USD"); several are counted ("2 items", "258.00 USD").
 export function OrderSummaryFold({
-  thumbUrl,
-  title,
-  subtitle,
-  hasDetails,
+  items,
+  total,
+  hasMoreDetails,
   children,
 }: {
-  thumbUrl?: string | null;
-  title: string;
-  subtitle?: string | null;
-  /** False when the row already says everything — then it isn't a toggle. */
-  hasDetails: boolean;
+  items: readonly FoldItem[];
+  /** The formatted order total, shown once in the row. */
+  total: string | null;
+  /** Whether `children` hold anything beyond the items (shipping, tracking). */
+  hasMoreDetails: boolean;
   children: React.ReactNode;
 }) {
   const t = useTranslations("orders");
   const [open, setOpen] = useState(false);
   const bodyId = useId();
+
+  const single = items.length === 1 ? items[0] : undefined;
+  const thumbUrl = safeHttpUrl(items[0]?.photoUrl);
+  const title = single ? single.name : t("itemCount", { count: items.length });
+  const detail = single ? `${single.metal ? `${single.metal} ` : ""}× ${single.quantity}` : null;
+  // With one item the row says it all, unless there's a photo, shipping or
+  // tracking to open up.
+  const hasDetails = !single || !!thumbUrl || hasMoreDetails;
 
   const content = (
     <>
@@ -39,7 +55,13 @@ export function OrderSummaryFold({
       </OrderFoldThumb>
       <OrderFoldText>
         <strong>{title}</strong>
-        {subtitle && <span>{subtitle}</span>}
+        {(detail || total) && (
+          <span>
+            {detail}
+            {detail && total && " · "}
+            {total && <OrderFoldPrice>{total}</OrderFoldPrice>}
+          </span>
+        )}
       </OrderFoldText>
     </>
   );

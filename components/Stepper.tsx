@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { keyframes } from "@emotion/react";
 import styled from "@emotion/styled";
+import { mobile, visuallyHidden } from "@/components/ui/styles";
 
 /**
  * A generic progress stepper. It knows nothing about any particular flow: the
@@ -189,7 +190,6 @@ const pulseRing = keyframes`
     opacity: 0;
   }
 `;
-const mobile = "@media (max-width: 640px)";
 
 // --- Advance animation ------------------------------------------------------
 // Timeline per step k of a forward move (k = 0 is the step just finished):
@@ -531,26 +531,10 @@ const Label = styled.span`
 
   /* Compact: labels are for screen readers only. */
   [data-variant="compact"] > li > & {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
+    ${visuallyHidden}
   }
 `;
 
 const Hidden = styled.span`
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+  ${visuallyHidden}
 `;

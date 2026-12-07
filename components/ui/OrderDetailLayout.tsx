@@ -1,6 +1,7 @@
 "use client";
 
 import styled from "@emotion/styled";
+import { mobile, visuallyHidden } from "@/components/ui/styles";
 
 /**
  * Layout primitives for the order detail page (app/orders/[id]/page.tsx).
@@ -27,9 +28,6 @@ const token = {
 };
 
 const tablet = "@media (max-width: 900px)";
-// Phones get a slimmer header and Summary card so the conversation starts
-// closer to the top of the screen.
-const mobile = "@media (max-width: 640px)";
 
 // Page container — narrower than the global `.container` to keep the order
 // summary and conversation comfortably readable.
@@ -147,13 +145,7 @@ export const OrderSectionTitle = styled.h2`
   /* On phones the compact Summary card speaks for itself: keep the heading
      for screen readers only. */
   ${mobile} {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
+    ${visuallyHidden}
   }
 `;
 
@@ -350,6 +342,12 @@ export const OrderFoldText = styled.span`
     font-size: 0.8rem;
     color: ${token.inkSoft};
   }
+`;
+
+// The total in the fold row's second line; kept whole so "129.00 USD" never
+// splits across lines.
+export const OrderFoldPrice = styled.span`
+  white-space: nowrap;
 `;
 
 export const OrderFoldAction = styled.span`

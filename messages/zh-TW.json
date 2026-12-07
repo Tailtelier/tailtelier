@@ -333,8 +333,6 @@
     "yourOrder": "您的訂單",
     "placed": "下單於 {date}",
     "summary": "摘要",
-    "confirmedTitle": "您的作品已排入我們的製作行程",
-    "confirmedPrompt": "感謝您的確認！作品成形的過程中，我們會在這裡與您分享進度。",
     "details": "詳細資料",
     "hideDetails": "收起",
     "itemCount": "{count} 件商品",
@@ -343,13 +341,23 @@
     "uploadedPhotoAltFallback": "您已上傳的照片",
     "viewFullSize": "查看原圖",
     "total": "總計",
-    "shippingTo": "運送至 {name}",
-    "confirmYourDesign": "確認您的設計",
-    "conversation": "對話",
-    "confirmPrompt": "與我們的工作室討論雕刻細節，準備好後即可確認。",
-    "conversationPrompt": "與我們的工作室討論您的訂單——隨著進度，我們會在此回覆您。"
+    "shippingTo": "運送至 {name}"
   },
   "orderConversation": {
+    "heading": {
+      "confirm": {
+        "title": "確認您的設計",
+        "lead": "與我們的工作室討論雕刻細節，準備好後即可確認。"
+      },
+      "confirmed": {
+        "title": "您的作品已排入我們的製作行程",
+        "lead": "感謝您的確認！作品成形的過程中，我們會在這裡與您分享進度。"
+      },
+      "default": {
+        "title": "對話",
+        "lead": "與我們的工作室討論您的訂單——隨著進度，我們會在此回覆您。"
+      }
+    },
     "empty": "目前還沒有訊息。在下方分享任何雕刻備註、問題或照片——我們的工作室會在此回覆。",
     "studioAuthor": "Tailtelier 工作室",
     "customerAuthor": "您",

@@ -111,28 +111,10 @@ export default async function OrderDetailPage({
       })
     : null;
 
-  // Phone fold row: a single item is shown in full; several are counted.
-  const firstItem = order.items[0];
+  // A single item's photo, linked from the phone fold (its item line, which
+  // carries the full-size link on wider screens, is folded away there).
   const singleItem = order.items.length === 1;
-  const firstPhoto = firstItem ? safeHttpUrl(firstItem.photoUrl) : null;
-  const foldTitle =
-    singleItem && firstItem
-      ? firstItem.name
-      : t("orders.itemCount", { count: order.items.length });
-  const foldSubtitle =
-    singleItem && firstItem
-      ? [
-          `${firstItem.metal ? `${firstItem.metal} ` : ""}× ${firstItem.quantity}`,
-          total?.replace(" ", "\u00a0"),
-        ]
-          .filter(Boolean)
-          .join(" · ")
-      : total?.replace(" ", "\u00a0");
-  const foldHasDetails =
-    !singleItem ||
-    !!firstPhoto ||
-    !!order.shipping?.name ||
-    !!order.trackingUrl;
+  const singlePhoto = singleItem ? safeHttpUrl(order.items[0]?.photoUrl) : null;
   const onProgressPath = !!orderProgressStep(order.status);
 
   return (
@@ -170,10 +152,9 @@ export default async function OrderDetailPage({
               <OrderSummary>
                 <OrderSectionTitle>{t("orders.summary")}</OrderSectionTitle>
                 <OrderSummaryFold
-                  thumbUrl={firstPhoto}
-                  title={foldTitle}
-                  subtitle={foldSubtitle}
-                  hasDetails={foldHasDetails}
+                  items={order.items}
+                  total={total}
+                  hasMoreDetails={!!order.shipping?.name || !!order.trackingUrl}
                 >
                   <OrderItems data-single={singleItem}>
                     {order.items.map((item, i) => {
@@ -224,9 +205,9 @@ export default async function OrderDetailPage({
                       {t("orders.shippingTo", { name: order.shipping.name })}
                     </OrderShip>
                   )}
-                  {singleItem && firstPhoto && (
+                  {singlePhoto && (
                     <OrderFoldPhotoLink
-                      href={firstPhoto}
+                      href={singlePhoto}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
@@ -251,13 +232,7 @@ export default async function OrderDetailPage({
                 orderId={order.id}
                 initialStatus={order.status}
                 initialMessages={initialMessages}
-                title={t("orders.conversation")}
-              description={t("orders.conversationPrompt")}
-              confirmTitle={t("orders.confirmYourDesign")}
-              confirmDescription={t("orders.confirmPrompt")}
-              confirmedTitle={t("orders.confirmedTitle")}
-              confirmedDescription={t("orders.confirmedPrompt")}
-            />
+              />
             </OrderGrid>
           </OrderStatusProvider>
         </OrderPage>

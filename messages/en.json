@@ -333,8 +333,6 @@
     "yourOrder": "Your order",
     "placed": "Placed {date}",
     "summary": "Summary",
-    "confirmedTitle": "Your piece is in our crafting queue",
-    "confirmedPrompt": "Thank you for confirming! We'll keep you posted here as it takes shape.",
     "details": "Details",
     "hideDetails": "Hide",
     "itemCount": "{count, plural, one {# item} other {# items}}",
@@ -343,13 +341,23 @@
     "uploadedPhotoAltFallback": "Your uploaded photo",
     "viewFullSize": "View full size",
     "total": "Total",
-    "shippingTo": "Shipping to {name}",
-    "confirmYourDesign": "Confirm your design",
-    "conversation": "Conversation",
-    "confirmPrompt": "Chat with our studio about engraving details, then confirm when you're ready.",
-    "conversationPrompt": "Chat with our studio about your order — we'll reply here as it progresses."
+    "shippingTo": "Shipping to {name}"
   },
   "orderConversation": {
+    "heading": {
+      "confirm": {
+        "title": "Confirm your design",
+        "lead": "Chat with our studio about engraving details, then confirm when you're ready."
+      },
+      "confirmed": {
+        "title": "Your piece is in our crafting queue",
+        "lead": "Thank you for confirming! We'll keep you posted here as it takes shape."
+      },
+      "default": {
+        "title": "Conversation",
+        "lead": "Chat with our studio about your order — we'll reply here as it progresses."
+      }
+    },
     "empty": "No messages yet. Share any engraving notes, questions, or a photo below — our studio will reply here.",
     "studioAuthor": "Tailtelier studio",
     "customerAuthor": "You",
