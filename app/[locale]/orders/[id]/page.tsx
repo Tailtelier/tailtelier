@@ -7,11 +7,14 @@ import {
   type ConversationMessage,
 } from "@/components/OrderConversation";
 import { OrderStatusBadge } from "@/components/OrderStatusBadge";
+import { OrderProgress } from "@/components/OrderProgress";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { TrackShipmentButton } from "@/components/TrackShipmentButton";
 import {
   OrderGrid,
   OrderHeader,
+  OrderHeaderBadgeMobile,
+  OrderHeaderProgress,
   OrderItems,
   OrderItemMain,
   OrderItemThumb,
@@ -30,6 +33,7 @@ import {
   verifyOrderAccess,
 } from "@/lib/orders/access";
 import { safeHttpUrl } from "@/lib/safe-url";
+import { orderProgressStep } from "@/lib/orders/status";
 import { Section } from "@/components/ui/Section";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 
@@ -119,7 +123,18 @@ export default async function OrderDetailPage({
               <h1>{t("orders.yourOrder")}</h1>
               {placed && <OrderMeta>{t("orders.placed", { date: placed })}</OrderMeta>}
             </div>
-            <OrderStatusBadge status={order.status} />
+            {orderProgressStep(order.status) ? (
+              <>
+                <OrderHeaderProgress>
+                  <OrderProgress status={order.status} />
+                </OrderHeaderProgress>
+                <OrderHeaderBadgeMobile>
+                  <OrderStatusBadge status={order.status} />
+                </OrderHeaderBadgeMobile>
+              </>
+            ) : (
+              <OrderStatusBadge status={order.status} />
+            )}
           </OrderHeader>
 
           <OrderGrid>

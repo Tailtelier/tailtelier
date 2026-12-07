@@ -40,7 +40,7 @@ export const OrderPage = styled.div`
 
 export const OrderHeader = styled.header`
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 20px;
   flex-wrap: wrap;
@@ -49,6 +49,30 @@ export const OrderHeader = styled.header`
   ${mobile} {
     gap: 14px;
     margin: 4px 0 20px;
+  }
+`;
+
+// Slot for the progress stepper beside the page title. It takes the remaining
+// width (wrapping under the title on tablets) and is hidden on phones, where
+// the status badge stands in until the compact stepper lands.
+export const OrderHeaderProgress = styled.div`
+  flex: 1 1 420px;
+  max-width: 600px;
+  display: flex;
+  justify-content: flex-end;
+
+  ${mobile} {
+    display: none;
+  }
+`;
+
+// Status badge shown only on phones — the counterpart of OrderHeaderProgress
+// for orders that have a stepper.
+export const OrderHeaderBadgeMobile = styled.div`
+  display: none;
+
+  ${mobile} {
+    display: block;
   }
 `;
 

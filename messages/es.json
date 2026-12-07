@@ -293,6 +293,22 @@
     "viewOrder": "Ver tu pedido",
     "backToShop": "Volver a la tienda"
   },
+  "orderProgress": {
+    "label": "Progreso del pedido",
+    "steps": {
+      "paid": "Pagado",
+      "design": "Diseño y chat",
+      "designConfirmed": "Diseño confirmado",
+      "production": "Producción",
+      "shipping": "Envío",
+      "delivered": "Entregado"
+    },
+    "state": {
+      "completed": "completado",
+      "current": "paso actual",
+      "upcoming": "aún no iniciado"
+    }
+  },
   "orders": {
     "breadcrumbAriaLabel": "Ruta de navegación",
     "breadcrumbManage": "Gestionar pedido",

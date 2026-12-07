@@ -293,6 +293,22 @@
     "viewOrder": "View your order",
     "backToShop": "Back to the shop"
   },
+  "orderProgress": {
+    "label": "Order progress",
+    "steps": {
+      "paid": "Paid",
+      "design": "Design & Chat",
+      "designConfirmed": "Design Confirmed",
+      "production": "Production",
+      "shipping": "Shipping",
+      "delivered": "Delivered"
+    },
+    "state": {
+      "completed": "completed",
+      "current": "current step",
+      "upcoming": "not started"
+    }
+  },
   "orders": {
     "breadcrumbAriaLabel": "Breadcrumb",
     "breadcrumbManage": "Manage order",

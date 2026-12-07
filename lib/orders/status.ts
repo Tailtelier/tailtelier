@@ -44,6 +44,35 @@ const TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   cancelled: [],
 };
 
+// The customer-facing progress stepper's stages, in order. "paid" has no
+// status of its own: every order that exists has been paid for, so it is
+// always complete. Cancelled orders aren't on this path (see orderProgressStep).
+export const ORDER_PROGRESS_STEPS = [
+  "paid",
+  "design",
+  "designConfirmed",
+  "production",
+  "shipping",
+  "delivered",
+] as const;
+
+export type OrderProgressStep = (typeof ORDER_PROGRESS_STEPS)[number];
+
+const PROGRESS_STEP_BY_STATUS: Partial<Record<OrderStatus, OrderProgressStep>> = {
+  pending: "design",
+  confirmed: "designConfirmed",
+  in_production: "production",
+  shipped: "shipping",
+  delivered: "delivered",
+};
+
+// The stepper stage an order is currently at, or null when the order isn't on
+// the normal path (cancelled, or an unrecognised legacy status) — callers then
+// show the plain status badge instead.
+export function orderProgressStep(status: string): OrderProgressStep | null {
+  return isOrderStatus(status) ? (PROGRESS_STEP_BY_STATUS[status] ?? null) : null;
+}
+
 export function isOrderStatus(value: string): value is OrderStatus {
   return (ORDER_STATUSES as readonly string[]).includes(value);
 }

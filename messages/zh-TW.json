@@ -293,6 +293,22 @@
     "viewOrder": "查看您的訂單",
     "backToShop": "返回商店"
   },
+  "orderProgress": {
+    "label": "訂單進度",
+    "steps": {
+      "paid": "已付款",
+      "design": "設計與聊天",
+      "designConfirmed": "設計已確認",
+      "production": "製作中",
+      "shipping": "出貨",
+      "delivered": "已送達"
+    },
+    "state": {
+      "completed": "已完成",
+      "current": "目前步驟",
+      "upcoming": "尚未開始"
+    }
+  },
   "orders": {
     "breadcrumbAriaLabel": "麵包屑導覽",
     "breadcrumbManage": "管理訂單",
