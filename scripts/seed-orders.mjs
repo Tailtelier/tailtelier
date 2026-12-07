@@ -42,7 +42,7 @@ const orders = [
     amountTotal: 13800,
     currency: "usd",
     items: [
-      { name: "Necklaces", metal: "18k gold-plated", quantity: 1, unitAmount: 6900 },
+      { name: "Necklaces", metal: "Golden brass", quantity: 1, unitAmount: 6900 },
       { name: "Keychains", metal: "Stainless steel", quantity: 1, unitAmount: 4400 },
       { name: "Pet Collar Tags", metal: "Stainless steel", quantity: 1, unitAmount: 2500 },
     ],
@@ -66,7 +66,7 @@ const orders = [
     amountTotal: 11800,
     currency: "usd",
     items: [
-      { name: "Bracelets", metal: "18k gold-plated", quantity: 2, unitAmount: 5900 },
+      { name: "Bracelets", metal: "Golden brass", quantity: 2, unitAmount: 5900 },
     ],
     shipping: {
       name: "Sofia Romano",
@@ -110,7 +110,7 @@ const orders = [
     amountTotal: 8800,
     currency: "usd",
     items: [
-      { name: "Keychains", metal: "18k gold-plated", quantity: 2, unitAmount: 4400 },
+      { name: "Keychains", metal: "Golden brass", quantity: 2, unitAmount: 4400 },
     ],
     shipping: {
       name: "Hana Kim",
@@ -177,7 +177,7 @@ const conversations = {
   cs_test_seed_0005: {
     at: "2026-06-23T16:45:00Z",
     messages: [
-      { sender: "studio", min: 0, body: "Hi Hana! We've received your order for two 18k gold-plated keychains. Which photo(s) would you like engraved, and should we add any names? Reply here and we'll prepare your proof." },
+      { sender: "studio", min: 0, body: "Hi Hana! We've received your order for two golden brass keychains. Which photo(s) would you like engraved, and should we add any names? Reply here and we'll prepare your proof." },
     ],
   },
 };

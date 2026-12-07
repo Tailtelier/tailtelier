@@ -36,7 +36,7 @@ export const products: Product[] = [
       "Split-ring included, fits any collar",
       "Ø 30mm — sized for cats to large dogs",
     ],
-    metals: ["Stainless steel", "18k gold-plated", "Sterling silver"],
+    metals: ["Stainless steel", "Golden brass", "Sterling silver"],
     images: [
       {
         src: "/collar-tags/peanut-disc-brown-collar.jpg",
@@ -82,7 +82,7 @@ export const products: Product[] = [
       "Optional name engraving",
       "Gift-boxed and ready to give",
     ],
-    metals: ["Stainless steel", "18k gold-plated"],
+    metals: ["Stainless steel", "Golden brass"],
     images: [
       {
         src: "/keychains/beagle-luna-front-back.jpg",
@@ -90,7 +90,7 @@ export const products: Product[] = [
       },
       {
         src: "/keychains/shepherd-steel-gold-lifestyle.jpg",
-        alt: "Stainless steel and gold-plated photo keychains of a German shepherd puppy, held beside the real puppy.",
+        alt: "Stainless steel and golden brass photo keychains of a German shepherd puppy, held beside the real puppy.",
       },
       {
         src: "/keychains/cat-any-pet-lifestyle.jpg",
@@ -168,7 +168,7 @@ export const products: Product[] = [
       "Hypoallergenic, tarnish-resistant",
       "Optional engraved message on the reverse",
     ],
-    metals: ["Stainless steel", "18k gold-plated", "Sterling silver"],
+    metals: ["Stainless steel", "Golden brass", "Sterling silver"],
     images: [
       {
         src: "/necklaces/silhouette-dog-silver-studio.jpg",
@@ -180,11 +180,11 @@ export const products: Product[] = [
       },
       {
         src: "/necklaces/heart-jax-materials.jpg",
-        alt: 'A heart pendant engraved with a pit bull portrait and the name "Jax", shown in sterling silver and gold-plated.',
+        alt: 'A heart pendant engraved with a pit bull portrait and the name "Jax", shown in sterling silver and golden brass.',
       },
       {
         src: "/necklaces/heart-outline-dog-materials.jpg",
-        alt: "A heart-outline cut-out pendant with a dog portrait, shown in sterling silver and gold-plated.",
+        alt: "A heart-outline cut-out pendant with a dog portrait, shown in sterling silver and golden brass.",
       },
       {
         src: "/necklaces/back-ozzy-macro.jpg",
@@ -234,7 +234,7 @@ export const products: Product[] = [
       "Comfortable, everyday-wear finish",
       "Optional name or date engraving",
     ],
-    metals: ["Stainless steel", "18k gold-plated"],
+    metals: ["Stainless steel", "Golden brass"],
     images: [
       {
         src: "/bracelets/circle-lucas-silver-studio.jpg",
@@ -242,7 +242,7 @@ export const products: Product[] = [
       },
       {
         src: "/bracelets/retriever-charm-wrist-gold.jpg",
-        alt: "A gold-plated bracelet with a contour-cut golden retriever-portrait charm, worn on a wrist beside the original photo.",
+        alt: "A golden brass bracelet with a contour-cut golden retriever-portrait charm, worn on a wrist beside the original photo.",
       },
       {
         src: "/bracelets/corgi-charm-wrist-silver.jpg",

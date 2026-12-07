@@ -190,7 +190,7 @@
       },
       "metals": {
         "q": "¿Qué metales ofrecen?",
-        "a": "Nuestros recuerdos están disponibles en acero inoxidable sólido, acero chapado en oro de 18k y plata de ley. Todos son hipoalergénicos y hechos para durar."
+        "a": "Nuestros recuerdos están disponibles en acero inoxidable sólido, latón dorado y plata de ley. Todos son hipoalergénicos y hechos para durar."
       },
       "leadtime": {
         "q": "¿Cuánto tarda?",
@@ -504,7 +504,7 @@
       ],
       "metals": [
         "Acero inoxidable",
-        "Chapado en oro de 18k",
+        "Latón dorado",
         "Plata de ley"
       ],
       "alts": [
@@ -530,11 +530,11 @@
       ],
       "metals": [
         "Acero inoxidable",
-        "Chapado en oro de 18k"
+        "Latón dorado"
       ],
       "alts": [
         "Un llavero de beagle con corte de contorno mostrado por delante y por detrás: el retrato grabado y el reverso con un corazón y el nombre \"Luna\".",
-        "Llaveros con foto en acero inoxidable y chapado en oro de un cachorro de pastor alemán, sostenidos junto al cachorro real.",
+        "Llaveros con foto en acero inoxidable y latón dorado de un cachorro de pastor alemán, sostenidos junto al cachorro real.",
         "Un llavero con corte de contorno grabado con el retrato de un gato atigrado, sostenido junto al gato sobre una cama.",
         "Primer plano macro del grabado fotográfico texturizado del llavero.",
         "Tres tamaños de llavero, uno junto a otro — Estándar, Grande y Realista — cada uno grabado con el mismo retrato de perro.",
@@ -565,14 +565,14 @@
       ],
       "metals": [
         "Acero inoxidable",
-        "Chapado en oro de 18k",
+        "Latón dorado",
         "Plata de ley"
       ],
       "alts": [
         "Un colgante de plata de ley con corte de contorno grabado con el retrato de un perro, en una cadena tipo caja.",
         "Un colgante redondo calado de husky grabado \"Muffin — I love you\", mostrado en acero inoxidable y latón.",
-        "Un colgante de corazón grabado con el retrato de un pit bull y el nombre \"Jax\", mostrado en plata de ley y chapado en oro.",
-        "Un colgante calado con silueta de corazón y retrato de perro, mostrado en plata de ley y chapado en oro.",
+        "Un colgante de corazón grabado con el retrato de un pit bull y el nombre \"Jax\", mostrado en plata de ley y latón dorado.",
+        "Un colgante calado con silueta de corazón y retrato de perro, mostrado en plata de ley y latón dorado.",
         "Primer plano macro del reverso de un colgante grabado con un corazón y el nombre \"Ozzy\", sobre lino.",
         "Un colgante redondo calado de husky en plata grabado \"Muffin — I love you\", en una cadena.",
         "Un colgante de corazón en plata grabado con el retrato de un perro y el nombre \"Bonnie\".",
@@ -596,11 +596,11 @@
       ],
       "metals": [
         "Acero inoxidable",
-        "Chapado en oro de 18k"
+        "Latón dorado"
       ],
       "alts": [
         "Una pulsera de plata con dije redondo calado grabado \"Lucas — My best boy\" con el retrato de un perro.",
-        "Una pulsera chapada en oro con un dije de retrato de golden retriever con corte de contorno, en una muñeca junto a la foto original.",
+        "Una pulsera de latón dorado con un dije de retrato de golden retriever con corte de contorno, en una muñeca junto a la foto original.",
         "Una pulsera de plata de ley con un dije de retrato de corgi con corte de contorno, en una muñeca junto a la foto original.",
         "Una pulsera de oro con dije redondo calado grabado \"Best Friends Forever\" con un corgi y el nombre \"Biscuit\".",
         "Una pulsera de oro de infinito con dos nombres grabados y corazones.",
