@@ -90,3 +90,29 @@ describe("Stepper pulse", () => {
     );
   });
 });
+
+describe("Stepper variant", () => {
+  it("uses the default variant unless told otherwise", () => {
+    renderStepper("b");
+    expect(screen.getByRole("list", { name: "Progress" })).toHaveAttribute(
+      "data-variant",
+      "default"
+    );
+  });
+
+  it("keeps labels and state text available in the compact variant", () => {
+    render(
+      <Stepper
+        steps={steps}
+        current="b"
+        ariaLabel="Progress"
+        stateLabels={stateLabels}
+        variant="compact"
+      />
+    );
+    const list = screen.getByRole("list", { name: "Progress" });
+    expect(list).toHaveAttribute("data-variant", "compact");
+    const current = within(list).getByRole("listitem", { current: "step" });
+    expect(current).toHaveTextContent("Beta, you are here");
+  });
+});

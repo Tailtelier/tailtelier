@@ -29,10 +29,14 @@ import styled from "@emotion/styled";
  * the stepper owning any strings.
  *
  * Layout: horizontal by default, vertical at the storefront's 640px mobile
- * breakpoint. Reuses the `--*` design tokens from `:root`.
+ * breakpoint. `variant="compact"` is a slim, always-horizontal row of small
+ * dots with the labels kept only for screen readers — for tight spots such as
+ * a phone summary card, where the caller shows the current step's name
+ * itself. Reuses the `--*` design tokens from `:root`.
  */
 export type StepperStep = { key: string; label: string };
 export type StepState = "completed" | "current" | "upcoming";
+export type StepperVariant = "default" | "compact";
 
 export type StepperProps = {
   steps: readonly StepperStep[];
@@ -44,6 +48,8 @@ export type StepperProps = {
   stateLabels: Record<StepState, string>;
   /** Pulse the current step's marker. Defaults to true. */
   pulse?: boolean;
+  /** "compact": small dots, always horizontal, labels screen-reader only. */
+  variant?: StepperVariant;
   className?: string;
 };
 
@@ -53,12 +59,18 @@ export function Stepper({
   ariaLabel,
   stateLabels,
   pulse = true,
+  variant = "default",
   className,
 }: StepperProps) {
   const currentIndex = steps.findIndex((s) => s.key === current);
 
   return (
-    <List aria-label={ariaLabel} data-pulse={pulse} className={className}>
+    <List
+      aria-label={ariaLabel}
+      data-pulse={pulse}
+      data-variant={variant}
+      className={className}
+    >
       {steps.map((step, i) => {
         const state: StepState =
           currentIndex < 0 || i > currentIndex
@@ -91,6 +103,8 @@ export function Stepper({
 }
 
 const MARKER = 26;
+// Marker size in the compact variant.
+const DOT = 18;
 
 // A soft ring that grows out of the current marker and fades. Transform and
 // opacity only, so it stays on the compositor.
@@ -118,13 +132,19 @@ const List = styled.ol`
      whatever sits over the horizontal layout. */
   margin-top: 8px;
 
+  &[data-variant="compact"] {
+    margin-top: 4px;
+  }
+
   ${mobile} {
-    margin-top: 0;
-    flex-direction: column;
-    /* Shrink to the widest row so the whole column centers in the page, with
-       the markers still aligned in one line. */
-    width: fit-content;
-    max-width: 100%;
+    &[data-variant="default"] {
+      margin-top: 0;
+      flex-direction: column;
+      /* Shrink to the widest row so the whole column centers in the page,
+         with the markers still aligned in one line. */
+      width: fit-content;
+      max-width: 100%;
+    }
   }
 `;
 
@@ -154,18 +174,37 @@ const Item = styled.li`
     background: var(--ink);
   }
 
-  ${mobile} {
-    flex-direction: row;
+  /* Compact: dots sit at the start of each item and the connector runs to the
+     next dot, so the row spans edge to edge (last item is just its dot). */
+  [data-variant="compact"] > & {
+    gap: 0;
     align-items: flex-start;
-    gap: 14px;
-    text-align: left;
-    min-height: 52px;
+  }
 
-    &:last-child {
+  [data-variant="compact"] > &:last-child {
+    flex: none;
+  }
+
+  [data-variant="compact"] > &:not(:last-child)::after {
+    top: ${DOT / 2 - 1}px;
+    left: ${DOT + 4}px;
+    right: 4px;
+  }
+
+  ${mobile} {
+    [data-variant="default"] > & {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 14px;
+      text-align: left;
+      min-height: 52px;
+    }
+
+    [data-variant="default"] > &:last-child {
       min-height: 0;
     }
 
-    &:not(:last-child)::after {
+    [data-variant="default"] > &:not(:last-child)::after {
       top: ${MARKER + 6}px;
       bottom: 6px;
       left: ${MARKER / 2 - 1}px;
@@ -216,6 +255,26 @@ const Marker = styled.span`
     background: var(--gold-deep);
   }
 
+  /* Compact: smaller dot, check and halo. */
+  [data-variant="compact"] > li > & {
+    width: ${DOT}px;
+    height: ${DOT}px;
+
+    svg {
+      width: 10px;
+      height: 10px;
+    }
+  }
+
+  [data-variant="compact"] > [data-state="current"] > & {
+    box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.28);
+  }
+
+  [data-variant="compact"] > [data-state="current"] > &::after {
+    width: 6px;
+    height: 6px;
+  }
+
   /* Pulse ring (opt-out via the list's data-pulse="false"). */
   [data-pulse="true"] [data-state="current"] > &::before {
     content: "";
@@ -250,6 +309,19 @@ const Label = styled.span`
 
   [data-state="completed"] > & {
     color: var(--ink);
+  }
+
+  /* Compact: labels are for screen readers only. */
+  [data-variant="compact"] > li > & {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 `;
 

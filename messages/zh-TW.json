@@ -295,6 +295,7 @@
   },
   "orderProgress": {
     "label": "訂單進度",
+    "stepOf": "第 {current} 步，共 {total} 步",
     "steps": {
       "paid": "已付款",
       "design": "設計與聊天",

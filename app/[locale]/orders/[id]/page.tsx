@@ -13,7 +13,6 @@ import { TrackShipmentButton } from "@/components/TrackShipmentButton";
 import {
   OrderGrid,
   OrderHeader,
-  OrderHeaderBadgeMobile,
   OrderHeaderProgress,
   OrderItems,
   OrderItemMain,
@@ -23,6 +22,7 @@ import {
   OrderSectionTitle,
   OrderShip,
   OrderSummary,
+  OrderSummaryProgress,
   OrderTotal,
 } from "@/components/ui/OrderDetailLayout";
 import { getOrderByPublicRef } from "@/lib/db/orders";
@@ -124,14 +124,9 @@ export default async function OrderDetailPage({
               {placed && <OrderMeta>{t("orders.placed", { date: placed })}</OrderMeta>}
             </div>
             {orderProgressStep(order.status) ? (
-              <>
-                <OrderHeaderProgress>
-                  <OrderProgress status={order.status} />
-                </OrderHeaderProgress>
-                <OrderHeaderBadgeMobile>
-                  <OrderStatusBadge status={order.status} />
-                </OrderHeaderBadgeMobile>
-              </>
+              <OrderHeaderProgress>
+                <OrderProgress status={order.status} />
+              </OrderHeaderProgress>
             ) : (
               <OrderStatusBadge status={order.status} />
             )}
@@ -186,6 +181,11 @@ export default async function OrderDetailPage({
                   url={order.trackingUrl}
                   style={{ marginTop: 16 }}
                 />
+              )}
+              {orderProgressStep(order.status) && (
+                <OrderSummaryProgress>
+                  <OrderProgress status={order.status} variant="compact" />
+                </OrderSummaryProgress>
               )}
             </OrderSummary>
 

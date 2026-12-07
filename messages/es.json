@@ -295,6 +295,7 @@
   },
   "orderProgress": {
     "label": "Progreso del pedido",
+    "stepOf": "Paso {current} de {total}",
     "steps": {
       "paid": "Pagado",
       "design": "Diseño y chat",

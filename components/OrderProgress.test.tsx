@@ -30,4 +30,18 @@ describe("OrderProgress", () => {
     const { container } = renderWithProviders(<OrderProgress status="cancelled" />);
     expect(container).toBeEmptyDOMElement();
   });
+
+  it("adds a current-step caption in the compact variant", () => {
+    renderWithProviders(<OrderProgress status="pending" variant="compact" />);
+    expect(screen.getByRole("list", { name: "Order progress" })).toHaveAttribute(
+      "data-variant",
+      "compact"
+    );
+    expect(screen.getByText("Step 2 of 6", { exact: false })).toBeInTheDocument();
+  });
+
+  it("has no caption in the default variant", () => {
+    renderWithProviders(<OrderProgress status="pending" />);
+    expect(screen.queryByText("Step 2 of 6", { exact: false })).not.toBeInTheDocument();
+  });
 });

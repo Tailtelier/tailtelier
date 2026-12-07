@@ -54,7 +54,7 @@ export const OrderHeader = styled.header`
 
 // Slot for the progress stepper beside the page title. It takes the remaining
 // width (wrapping under the title on tablets) and is hidden on phones, where
-// the status badge stands in until the compact stepper lands.
+// the compact stepper inside the Summary card (OrderSummaryProgress) takes over.
 export const OrderHeaderProgress = styled.div`
   flex: 1 1 420px;
   max-width: 600px;
@@ -66,13 +66,32 @@ export const OrderHeaderProgress = styled.div`
   }
 `;
 
-// Status badge shown only on phones — the counterpart of OrderHeaderProgress
-// for orders that have a stepper.
-export const OrderHeaderBadgeMobile = styled.div`
+// Phone-only slot at the foot of the Summary card holding the compact stepper
+// and its "current step" caption — the counterpart of OrderHeaderProgress.
+export const OrderSummaryProgress = styled.div`
   display: none;
 
   ${mobile} {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid ${token.line};
+  }
+`;
+
+// "Design & Chat · Step 2 of 6" under the compact stepper.
+export const OrderProgressCaption = styled.p`
+  font-size: 0.85rem;
+  color: ${token.ink};
+
+  strong {
+    font-weight: 600;
+  }
+
+  span {
+    color: ${token.inkSoft};
   }
 `;
 
