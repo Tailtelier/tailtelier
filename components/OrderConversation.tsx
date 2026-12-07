@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
+import { useOrderStatus } from "@/components/context/OrderStatusContext";
 import {
   Chat,
   ChatAttach,
@@ -63,6 +64,8 @@ export function OrderConversation({
   initialMessages,
   title,
   description,
+  confirmTitle,
+  confirmDescription,
 }: {
   orderId: string;
   initialStatus: string;
@@ -71,9 +74,14 @@ export function OrderConversation({
   title?: React.ReactNode;
   /** Lead copy under the heading. */
   description?: React.ReactNode;
+  /** Heading and lead used instead while the design can still be confirmed,
+   *  so the panel switches back once the customer confirms. */
+  confirmTitle?: React.ReactNode;
+  confirmDescription?: React.ReactNode;
 }) {
   const t = useTranslations("orderConversation");
   const {
+    status,
     messages,
     canMessage,
     canConfirm,
@@ -84,6 +92,20 @@ export function OrderConversation({
     confirm,
   } = useOrderConversation({ orderId, initialStatus, initialMessages });
   const [input, setInput] = useState("");
+  const heading = canConfirm && confirmTitle ? confirmTitle : title;
+  const lead = canConfirm && confirmDescription ? confirmDescription : description;
+
+  // Share status changes with the page's progress steppers. A change that
+  // follows the customer's own "Confirm design" click is revealed (scrolled
+  // into view) so they see the stepper move on.
+  const sharedStatus = useOrderStatus();
+  const confirmedHere = useRef(false);
+  const setSharedStatus = sharedStatus?.setStatus;
+  useEffect(() => {
+    if (!setSharedStatus) return;
+    setSharedStatus(status, { reveal: confirmedHere.current });
+    confirmedHere.current = false;
+  }, [status, setSharedStatus]);
 
   // Pending photo attachment, uploaded in the background as soon as it's chosen
   // so it's ready by the time the message is sent.
@@ -235,10 +257,10 @@ export function OrderConversation({
 
   return (
     <Chat>
-      {(title || description) && (
+      {(heading || lead) && (
         <ChatHeader>
-          {title && <h2>{title}</h2>}
-          {description && <p>{description}</p>}
+          {heading && <h2>{heading}</h2>}
+          {lead && <p>{lead}</p>}
         </ChatHeader>
       )}
 
@@ -338,7 +360,10 @@ export function OrderConversation({
                 <Button
                   type="button"
                   variant="primary"
-                  onClick={confirm}
+                  onClick={() => {
+                    confirmedHere.current = true;
+                    void confirm();
+                  }}
                   disabled={confirming}
                 >
                   {confirming ? t("confirming") : t("confirmOrder")}

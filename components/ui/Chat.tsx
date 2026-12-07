@@ -120,19 +120,21 @@ export const ChatNotice = styled.p`
   }
 `;
 
-// Scrollable message list. Tall enough that the conversation is the focal
-// point of the page, capped to the viewport so the composer stays reachable.
+// Scrollable message list at a fixed height: it never grows with the
+// conversation (older messages scroll), and is capped to the viewport so the
+// composer stays reachable on short screens.
 export const ChatLog = styled.div`
   display: flex;
   flex-direction: column;
   gap: 12px;
-  min-height: 280px;
-  max-height: min(360px, 55vh);
+  height: min(360px, 55vh);
+  flex: none;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding-right: 4px;
 
   ${mobile} {
-    min-height: 240px;
+    height: min(320px, 50vh);
   }
 `;
 

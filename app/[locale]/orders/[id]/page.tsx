@@ -6,11 +6,13 @@ import {
   OrderConversation,
   type ConversationMessage,
 } from "@/components/OrderConversation";
-import { OrderStatusBadge } from "@/components/OrderStatusBadge";
+import { OrderSummaryFold } from "@/components/OrderSummaryFold";
+import { OrderStatusProvider } from "@/components/context/OrderStatusContext";
 import { OrderProgress } from "@/components/OrderProgress";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { TrackShipmentButton } from "@/components/TrackShipmentButton";
 import {
+  OrderFoldPhotoLink,
   OrderGrid,
   OrderHeader,
   OrderHeaderProgress,
@@ -107,104 +109,151 @@ export default async function OrderDetailPage({
       })
     : null;
 
+  // Phone fold row: a single item is shown in full; several are counted.
+  const firstItem = order.items[0];
+  const singleItem = order.items.length === 1;
+  const firstPhoto = firstItem ? safeHttpUrl(firstItem.photoUrl) : null;
+  const foldTitle =
+    singleItem && firstItem
+      ? firstItem.name
+      : t("orders.itemCount", { count: order.items.length });
+  const foldSubtitle =
+    singleItem && firstItem
+      ? [
+          `${firstItem.metal ? `${firstItem.metal} ` : ""}× ${firstItem.quantity}`,
+          total?.replace(" ", "\u00a0"),
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : total?.replace(" ", "\u00a0");
+  const foldHasDetails =
+    !singleItem ||
+    !!firstPhoto ||
+    !!order.shipping?.name ||
+    !!order.trackingUrl;
+  const onProgressPath = !!orderProgressStep(order.status);
+
   return (
     <main>
       <Section>
         <OrderPage>
-          <Breadcrumb aria-label={t("orders.breadcrumbAriaLabel")}>
-            <Link href="/shop">{t("common.shop")}</Link>
-            <span>/</span>
-            <span>{t("orders.breadcrumbYourOrder")}</span>
-          </Breadcrumb>
+          <OrderStatusProvider initialStatus={order.status}>
+            <Breadcrumb aria-label={t("orders.breadcrumbAriaLabel")}>
+              <Link href="/shop">{t("common.shop")}</Link>
+              <span>/</span>
+              <span>{t("orders.breadcrumbYourOrder")}</span>
+            </Breadcrumb>
 
-          <OrderHeader>
-            <div>
-              <Eyebrow>{t("orders.orderNumber", { id: order.orderNumber })}</Eyebrow>
-              <h1>{t("orders.yourOrder")}</h1>
-              {placed && <OrderMeta>{t("orders.placed", { date: placed })}</OrderMeta>}
-            </div>
-            {orderProgressStep(order.status) ? (
-              <OrderHeaderProgress>
-                <OrderProgress status={order.status} />
-              </OrderHeaderProgress>
-            ) : (
-              <OrderStatusBadge status={order.status} />
-            )}
-          </OrderHeader>
+            <OrderHeader>
+              <div>
+                <Eyebrow>
+                  {t("orders.orderNumber", { id: order.orderNumber })}
+                </Eyebrow>
+                <h1>{t("orders.yourOrder")}</h1>
+                {placed && (
+                  <OrderMeta>{t("orders.placed", { date: placed })}</OrderMeta>
+                )}
+                {order.status === "cancelled" && (
+                  <OrderMeta>{t("orders.cancelledNotice")}</OrderMeta>
+                )}
+              </div>
+              {onProgressPath && (
+                <OrderHeaderProgress>
+                  <OrderProgress status={order.status} />
+                </OrderHeaderProgress>
+              )}
+            </OrderHeader>
 
-          <OrderGrid>
-            <OrderSummary>
-              <OrderSectionTitle>{t("orders.summary")}</OrderSectionTitle>
-              <OrderItems>
-                {order.items.map((item, i) => {
-                  const photoUrl = safeHttpUrl(item.photoUrl);
-                  return (
-                  <li key={i}>
-                    <OrderItemMain>
-                      {photoUrl && (
-                        <OrderItemThumb
-                          href={photoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          title={t("orders.viewFullSize")}
-                        >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={photoUrl}
-                            alt={item.photo ?? t("orders.uploadedPhotoAltFallback")}
-                          />
-                        </OrderItemThumb>
-                      )}
-                      <span>
-                        {item.name}
-                        {item.metal ? ` · ${item.metal}` : ""} × {item.quantity}
-                      </span>
-                    </OrderItemMain>
-                    <span>{formatMoney(item.unitAmount, order.currency)}</span>
-                  </li>
-                  );
-                })}
-              </OrderItems>
-              {total && (
-                <OrderTotal>
-                  <span>{t("orders.total")}</span>
-                  <strong>{total}</strong>
-                </OrderTotal>
-              )}
-              {order.shipping?.name && (
-                <OrderShip>
-                  {t("orders.shippingTo", { name: order.shipping.name })}
-                </OrderShip>
-              )}
-              {order.trackingUrl && (
-                <TrackShipmentButton
-                  url={order.trackingUrl}
-                  style={{ marginTop: 16 }}
-                />
-              )}
-              {orderProgressStep(order.status) && (
-                <OrderSummaryProgress>
-                  <OrderProgress status={order.status} variant="compact" />
-                </OrderSummaryProgress>
-              )}
-            </OrderSummary>
+            <OrderGrid>
+              <OrderSummary>
+                <OrderSectionTitle>{t("orders.summary")}</OrderSectionTitle>
+                <OrderSummaryFold
+                  thumbUrl={firstPhoto}
+                  title={foldTitle}
+                  subtitle={foldSubtitle}
+                  hasDetails={foldHasDetails}
+                >
+                  <OrderItems data-single={singleItem}>
+                    {order.items.map((item, i) => {
+                      const photoUrl = safeHttpUrl(item.photoUrl);
+                      return (
+                        <li key={i}>
+                          <OrderItemMain>
+                            {photoUrl && (
+                              <OrderItemThumb
+                                href={photoUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title={t("orders.viewFullSize")}
+                              >
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                  src={photoUrl}
+                                  alt={
+                                    item.photo ??
+                                    t("orders.uploadedPhotoAltFallback")
+                                  }
+                                />
+                              </OrderItemThumb>
+                            )}
+                            <span>
+                              {item.name}
+                              {item.metal ? ` · ${item.metal}` : ""} ×{" "}
+                              {item.quantity}
+                            </span>
+                          </OrderItemMain>
+                          <span>
+                            {formatMoney(item.unitAmount, order.currency)}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </OrderItems>
+                  {total && (
+                    <OrderTotal>
+                      <span>{t("orders.total")}</span>
+                      <strong>{total}</strong>
+                    </OrderTotal>
+                  )}
+                  {order.shipping?.name && (
+                    <OrderShip>
+                      {t("orders.shippingTo", { name: order.shipping.name })}
+                    </OrderShip>
+                  )}
+                  {singleItem && firstPhoto && (
+                    <OrderFoldPhotoLink
+                      href={firstPhoto}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t("orders.viewPhoto")}
+                    </OrderFoldPhotoLink>
+                  )}
+                  {order.trackingUrl && (
+                    <TrackShipmentButton
+                      url={order.trackingUrl}
+                      style={{ marginTop: 16 }}
+                    />
+                  )}
+                </OrderSummaryFold>
+                {onProgressPath && (
+                  <OrderSummaryProgress>
+                    <OrderProgress status={order.status} variant="compact" />
+                  </OrderSummaryProgress>
+                )}
+              </OrderSummary>
 
-            <OrderConversation
-              orderId={order.id}
-              initialStatus={order.status}
-              initialMessages={initialMessages}
-              title={
-                order.status === "pending"
-                  ? t("orders.confirmYourDesign")
-                  : t("orders.conversation")
-              }
-              description={
-                order.status === "pending"
-                  ? t("orders.confirmPrompt")
-                  : t("orders.conversationPrompt")
-              }
+              <OrderConversation
+                orderId={order.id}
+                initialStatus={order.status}
+                initialMessages={initialMessages}
+                title={t("orders.conversation")}
+              description={t("orders.conversationPrompt")}
+              confirmTitle={t("orders.confirmYourDesign")}
+              confirmDescription={t("orders.confirmPrompt")}
             />
-          </OrderGrid>
+            </OrderGrid>
+          </OrderStatusProvider>
         </OrderPage>
       </Section>
     </main>

@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { screen } from "@testing-library/react";
-import { renderWithProviders } from "@/lib/test/intl-render";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { IntlCartWrapper, renderWithProviders } from "@/lib/test/intl-render";
 import { OrderConversation } from "@/components/OrderConversation";
+import { OrderProgress } from "@/components/OrderProgress";
+import { OrderStatusProvider } from "@/components/context/OrderStatusContext";
 
 // The component delegates all behaviour to useOrderConversation; mock the hook
 // so we can assert how each state renders without a server or timers.
@@ -11,6 +13,7 @@ vi.mock("@/lib/trpc/use-order-conversation", () => ({
 }));
 
 const baseHook = {
+  status: "pending",
   messages: [] as { id: string; sender: string; body: string }[],
   canMessage: true,
   canConfirm: true,
@@ -102,5 +105,49 @@ describe("OrderConversation", () => {
   it("shows the empty-state prompt when there are no messages", () => {
     renderWith({ messages: [] });
     expect(screen.getByText(/No messages yet/i)).toBeInTheDocument();
+  });
+
+  it("moves the page's stepper on when the design is confirmed", () => {
+    const confirm = vi.fn();
+    hook.value = { ...baseHook, confirm };
+    const page = () => (
+      <OrderStatusProvider initialStatus="pending">
+        <OrderProgress status="pending" />
+        <OrderConversation orderId="o1" initialStatus="pending" initialMessages={[]} />
+      </OrderStatusProvider>
+    );
+    const { rerender } = render(page(), { wrapper: IntlCartWrapper });
+    expect(screen.getByRole("listitem", { current: "step" })).toHaveTextContent(
+      "Design & Chat"
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Confirm design" }));
+    expect(confirm).toHaveBeenCalled();
+
+    // The hook reports the confirmed status; the stepper follows.
+    hook.value = { ...baseHook, status: "confirmed", canConfirm: false, confirm };
+    rerender(page());
+    expect(screen.getByRole("listitem", { current: "step" })).toHaveTextContent(
+      "Design Confirmed"
+    );
+  });
+
+  it("uses the confirm heading only while the design can be confirmed", () => {
+    const props = {
+      orderId: "o1",
+      initialStatus: "pending",
+      initialMessages: [],
+      title: "Conversation",
+      confirmTitle: "Confirm your design",
+    };
+    hook.value = { ...baseHook, canConfirm: true };
+    const { rerender } = render(<OrderConversation {...props} />, {
+      wrapper: IntlCartWrapper,
+    });
+    expect(screen.getByRole("heading", { name: "Confirm your design" })).toBeInTheDocument();
+
+    hook.value = { ...baseHook, status: "confirmed", canConfirm: false };
+    rerender(<OrderConversation {...props} />);
+    expect(screen.getByRole("heading", { name: "Conversation" })).toBeInTheDocument();
   });
 });

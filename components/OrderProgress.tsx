@@ -1,14 +1,18 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
+import { useOrderStatus } from "@/components/context/OrderStatusContext";
 import { Stepper, type StepperVariant } from "@/components/Stepper";
 import { OrderProgressCaption } from "@/components/ui/OrderDetailLayout";
 import { ORDER_PROGRESS_STEPS, orderProgressStep } from "@/lib/orders/status";
 
 // The order's lifecycle as a progress stepper (Paid → … → Delivered), driven by
 // the order status. Renders nothing for orders that aren't on the normal path
-// (cancelled or an unrecognised status) — the caller shows the status badge
-// for those instead.
+// (cancelled or an unrecognised status).
+//
+// Inside an OrderStatusProvider it follows the live status (so confirming the
+// design moves it on, animated), falling back to the `status` prop otherwise.
 //
 // `variant="compact"` (phones) shows small dots without labels, followed by a
 // caption naming the current step ("Design & Chat · Step 2 of 6").
@@ -22,11 +26,27 @@ export function OrderProgress({
   className?: string;
 }) {
   const t = useTranslations("orderProgress");
-  const current = orderProgressStep(status);
+  const shared = useOrderStatus();
+  const current = orderProgressStep(shared?.status ?? status);
+
+  // After the customer's own confirm, bring this stepper into view (if it's the
+  // one showing at this screen size) so they see it advance.
+  const listRef = useRef<HTMLOListElement>(null);
+  const revealCount = shared?.revealCount ?? 0;
+  useEffect(() => {
+    const el = listRef.current;
+    if (!revealCount || !el || el.getClientRects().length === 0) return;
+    const { top, bottom } = el.getBoundingClientRect();
+    if (top >= 0 && bottom <= window.innerHeight) return;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+  }, [revealCount]);
+
   if (!current) return null;
 
   const stepper = (
     <Stepper
+      ref={listRef}
       className={className}
       variant={variant}
       steps={ORDER_PROGRESS_STEPS.map((key) => ({ key, label: t(`steps.${key}`) }))}

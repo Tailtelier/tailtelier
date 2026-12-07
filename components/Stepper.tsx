@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { keyframes } from "@emotion/react";
 import styled from "@emotion/styled";
 
@@ -22,6 +23,11 @@ import styled from "@emotion/styled";
  * The current marker gently pulses to show live progress. Pass `pulse={false}`
  * to turn that off (it is also disabled automatically for visitors who prefer
  * reduced motion).
+ *
+ * When `current` moves forward while mounted, the change is animated: each step
+ * just finished pops and draws its check, its connector fills, then the new
+ * current step pops in. The animation waits until the list is on screen, and
+ * is skipped for visitors who prefer reduced motion.
  *
  * Accessibility: an ordered list; the current item carries aria-current="step";
  * each item has visually hidden text naming its state. Because that text is
@@ -51,6 +57,7 @@ export type StepperProps = {
   /** "compact": small dots, always horizontal, labels screen-reader only. */
   variant?: StepperVariant;
   className?: string;
+  ref?: React.Ref<HTMLOListElement>;
 };
 
 export function Stepper({
@@ -61,14 +68,57 @@ export function Stepper({
   pulse = true,
   variant = "default",
   className,
+  ref,
 }: StepperProps) {
   const currentIndex = steps.findIndex((s) => s.key === current);
 
+  // Remember where the stepper was so a forward move can be animated. Adjusted
+  // during render (not in an effect) so the first paint of the new state
+  // already carries the animation's starting frame.
+  const [prevIndex, setPrevIndex] = useState(currentIndex);
+  const [advanceFrom, setAdvanceFrom] = useState<number | null>(null);
+  if (currentIndex !== prevIndex) {
+    setPrevIndex(currentIndex);
+    setAdvanceFrom(prevIndex >= 0 && currentIndex > prevIndex ? prevIndex : null);
+  }
+
+  // Hold the animation (paused on its first frame) until the list is visible.
+  const listRef = useRef<HTMLOListElement | null>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = listRef.current;
+    if (advanceFrom === null || !el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return;
+    }
+    setVisible(false);
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setVisible(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.6 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [advanceFrom, currentIndex]);
+
+  const setRefs = (el: HTMLOListElement | null) => {
+    listRef.current = el;
+    if (typeof ref === "function") ref(el);
+    else if (ref) (ref as React.RefObject<HTMLOListElement | null>).current = el;
+  };
+
   return (
     <List
+      ref={setRefs}
       aria-label={ariaLabel}
       data-pulse={pulse}
       data-variant={variant}
+      data-play={advanceFrom === null || visible}
       className={className}
     >
       {steps.map((step, i) => {
@@ -78,16 +128,29 @@ export function Stepper({
             : i === currentIndex
               ? "current"
               : "completed";
+        // Part of a forward move: the steps just finished, then the new current.
+        const advancing = advanceFrom !== null && i >= advanceFrom && i <= currentIndex;
         return (
           <Item
             key={step.key}
             data-state={state}
+            data-advance={advancing ? state : undefined}
+            style={
+              advancing
+                ? ({ "--advance-step": i - advanceFrom } as React.CSSProperties)
+                : undefined
+            }
             aria-current={state === "current" ? "step" : undefined}
           >
             <Marker aria-hidden="true">
               {state === "completed" && (
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2">
-                  <path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
+                  <path
+                    d="M5 12.5l4.5 4.5L19 7.5"
+                    pathLength={1}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
               )}
             </Marker>
@@ -120,6 +183,77 @@ const pulseRing = keyframes`
   }
 `;
 const mobile = "@media (max-width: 640px)";
+
+// --- Advance animation ------------------------------------------------------
+// Timeline per step k of a forward move (k = 0 is the step just finished):
+// its marker pops and draws its check, its connector fills, then the next step
+// takes over. The new current marker lands last.
+const STEP_MS = 450;
+// Short lead-in so the move starts after the list has settled into view.
+const LEAD_MS = 300;
+const delay = (extra: number) =>
+  `calc(var(--advance-step, 0) * ${STEP_MS}ms + ${LEAD_MS + extra}ms)`;
+const noMotion = "@media (prefers-reduced-motion: reduce)";
+
+const popIn = keyframes`
+  0% {
+    transform: scale(0.7);
+  }
+  55% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+`;
+const arrive = keyframes`
+  0% {
+    transform: scale(0.55);
+    opacity: 0.4;
+  }
+  60% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+`;
+const drawCheck = keyframes`
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+`;
+const burst = keyframes`
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+`;
+const fillAcross = keyframes`
+  from {
+    background-size: 0% 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+`;
+const fillDown = keyframes`
+  from {
+    background-size: 100% 0%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+`;
 
 const List = styled.ol`
   display: flex;
@@ -172,6 +306,30 @@ const Item = styled.li`
 
   &[data-state="completed"]:not(:last-child)::after {
     background: var(--ink);
+  }
+
+  /* Advance: the finished step's connector fills in ink over the hairline. */
+  &[data-advance="completed"]:not(:last-child)::after {
+    background: linear-gradient(var(--ink), var(--ink)) no-repeat left top / 100% 100%,
+      var(--line);
+    animation: ${fillAcross} 420ms ease-in-out both;
+    animation-delay: ${delay(200)};
+  }
+
+  ${mobile} {
+    [data-variant="default"] > &[data-advance="completed"]:not(:last-child)::after {
+      animation-name: ${fillDown};
+    }
+  }
+
+  [data-play="false"] > &::after {
+    animation-play-state: paused;
+  }
+
+  ${noMotion} {
+    &[data-advance]::after {
+      animation: none;
+    }
   }
 
   /* Compact: dots sit at the start of each item and the connector runs to the
@@ -273,6 +431,54 @@ const Marker = styled.span`
   [data-variant="compact"] > [data-state="current"] > &::after {
     width: 6px;
     height: 6px;
+  }
+
+  /* Advance: the finished step pops, flashes a gold ring and draws its check;
+     the new current step lands after the connector has filled. */
+  [data-advance="completed"] > & {
+    animation: ${popIn} 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: ${delay(0)};
+  }
+
+  [data-advance="completed"] > & path {
+    stroke-dasharray: 1;
+    animation: ${drawCheck} 380ms ease-out both;
+    animation-delay: ${delay(120)};
+  }
+
+  [data-advance="completed"] > &::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    border: 2px solid var(--gold);
+    box-sizing: border-box;
+    pointer-events: none;
+    animation: ${burst} 800ms ease-out both;
+    animation-delay: ${delay(60)};
+  }
+
+  [data-advance="current"] > & {
+    animation: ${arrive} 560ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: ${delay(200)};
+  }
+
+  [data-play="false"] [data-advance] > &,
+  [data-play="false"] [data-advance] > & path,
+  [data-play="false"] [data-advance] > &::before {
+    animation-play-state: paused;
+  }
+
+  ${noMotion} {
+    [data-advance] > &,
+    [data-advance] > & path,
+    [data-advance="completed"] > &::before {
+      animation: none;
+    }
+
+    [data-advance="completed"] > &::before {
+      display: none;
+    }
   }
 
   /* Pulse ring (opt-out via the list's data-pulse="false"). */

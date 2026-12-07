@@ -22,6 +22,8 @@ const token = {
   shadowSm: "0 8px 24px -16px rgba(43, 38, 32, 0.4)",
   radius: "18px",
   serif: "var(--font-fraunces), Georgia, serif",
+  gold: "#b08d57",
+  goldDeep: "#8a6d3f",
 };
 
 const tablet = "@media (max-width: 900px)";
@@ -157,6 +159,14 @@ export const OrderSectionTitle = styled.h2`
 
 export const OrderItems = styled.ul`
   list-style: none;
+
+  /* On phones a single item is already shown in the fold row above. */
+  ${mobile} {
+    &[data-single="true"] {
+      display: none;
+    }
+  }
+
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -229,10 +239,9 @@ export const OrderTotal = styled.p`
   font-family: ${token.serif};
   font-size: 1.1rem;
 
+  /* On phones the total lives in the fold row, so it isn't shown twice. */
   ${mobile} {
-    margin-top: 12px;
-    padding-top: 12px;
-    font-size: 1rem;
+    display: none;
   }
 `;
 
@@ -242,7 +251,122 @@ export const OrderShip = styled.p`
   margin-top: 12px;
 
   ${mobile} {
-    font-size: 0.82rem;
-    margin-top: 6px;
+    font-size: 0.85rem;
+    margin-top: 0;
+  }
+`;
+
+// --- Phone fold -----------------------------------------------------------
+// On phones the Summary card collapses into one row (photo, item, total and a
+// "Details" toggle); the rest of the summary opens below it. On wider screens
+// the row is hidden and the details are always shown.
+
+export const OrderFoldRow = styled.button`
+  display: none;
+
+  ${mobile} {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:is(div) {
+      cursor: default;
+    }
+
+    &:focus-visible {
+      outline: 2px solid ${token.gold};
+      outline-offset: 4px;
+      border-radius: 10px;
+    }
+  }
+`;
+
+export const OrderFoldThumb = styled.span`
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid ${token.line};
+  background: ${token.bg};
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+`;
+
+export const OrderFoldText = styled.span`
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+
+  strong {
+    font-size: 0.92rem;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  span {
+    font-size: 0.8rem;
+    color: ${token.inkSoft};
+  }
+`;
+
+export const OrderFoldAction = styled.span`
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: ${token.goldDeep};
+
+  svg {
+    transition: transform 0.2s ease;
+  }
+
+  &[data-open="true"] svg {
+    transform: rotate(180deg);
+  }
+`;
+
+export const OrderFoldBody = styled.div`
+  ${mobile} {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid ${token.line};
+
+    &[data-open="false"] {
+      display: none;
+    }
+  }
+`;
+
+// "View your photo" link — phones only, for single-item orders whose item
+// line (with its thumbnail link) is folded into the row above.
+export const OrderFoldPhotoLink = styled.a`
+  display: none;
+
+  ${mobile} {
+    display: inline;
+    font-size: 0.85rem;
+    color: ${token.goldDeep};
   }
 `;

@@ -116,3 +116,29 @@ describe("Stepper variant", () => {
     expect(current).toHaveTextContent("Beta, you are here");
   });
 });
+
+describe("Stepper advance", () => {
+  it("marks the steps involved when current moves forward", () => {
+    const props = { steps, ariaLabel: "Progress", stateLabels };
+    const { rerender } = render(<Stepper {...props} current="a" />);
+    const list = screen.getByRole("list", { name: "Progress" });
+    expect(list.querySelector("[data-advance]")).toBeNull();
+
+    rerender(<Stepper {...props} current="b" />);
+    const items = within(list).getAllByRole("listitem");
+    expect(items[0]).toHaveAttribute("data-advance", "completed");
+    expect(items[1]).toHaveAttribute("data-advance", "current");
+    expect(items[2]).not.toHaveAttribute("data-advance");
+    // No IntersectionObserver in jsdom: plays straight away.
+    expect(list).toHaveAttribute("data-play", "true");
+  });
+
+  it("does not animate a move backwards", () => {
+    const props = { steps, ariaLabel: "Progress", stateLabels };
+    const { rerender } = render(<Stepper {...props} current="c" />);
+    rerender(<Stepper {...props} current="a" />);
+    expect(
+      screen.getByRole("list", { name: "Progress" }).querySelector("[data-advance]")
+    ).toBeNull();
+  });
+});
