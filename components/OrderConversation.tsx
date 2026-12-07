@@ -66,6 +66,8 @@ export function OrderConversation({
   description,
   confirmTitle,
   confirmDescription,
+  confirmedTitle,
+  confirmedDescription,
 }: {
   orderId: string;
   initialStatus: string;
@@ -78,6 +80,10 @@ export function OrderConversation({
    *  so the panel switches back once the customer confirms. */
   confirmTitle?: React.ReactNode;
   confirmDescription?: React.ReactNode;
+  /** Heading and lead once the design is confirmed and the order is waiting
+   *  for production. */
+  confirmedTitle?: React.ReactNode;
+  confirmedDescription?: React.ReactNode;
 }) {
   const t = useTranslations("orderConversation");
   const {
@@ -92,8 +98,15 @@ export function OrderConversation({
     confirm,
   } = useOrderConversation({ orderId, initialStatus, initialMessages });
   const [input, setInput] = useState("");
-  const heading = canConfirm && confirmTitle ? confirmTitle : title;
-  const lead = canConfirm && confirmDescription ? confirmDescription : description;
+  const stage = canConfirm ? "confirm" : status === "confirmed" ? "confirmed" : "other";
+  const heading =
+    (stage === "confirm" && confirmTitle) ||
+    (stage === "confirmed" && confirmedTitle) ||
+    title;
+  const lead =
+    (stage === "confirm" && confirmDescription) ||
+    (stage === "confirmed" && confirmedDescription) ||
+    description;
 
   // Share status changes with the page's progress steppers. A change that
   // follows the customer's own "Confirm design" click is revealed (scrolled

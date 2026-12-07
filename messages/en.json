@@ -333,6 +333,8 @@
     "yourOrder": "Your order",
     "placed": "Placed {date}",
     "summary": "Summary",
+    "confirmedTitle": "Your piece is in our crafting queue",
+    "confirmedPrompt": "Thank you for confirming! We'll keep you posted here as it takes shape.",
     "details": "Details",
     "hideDetails": "Hide",
     "itemCount": "{count, plural, one {# item} other {# items}}",

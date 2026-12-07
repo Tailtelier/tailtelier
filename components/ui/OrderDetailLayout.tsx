@@ -159,6 +159,9 @@ export const OrderSectionTitle = styled.h2`
 
 export const OrderItems = styled.ul`
   list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 
   /* On phones a single item is already shown in the fold row above. */
   ${mobile} {
@@ -166,37 +169,60 @@ export const OrderItems = styled.ul`
       display: none;
     }
   }
-
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-
-  li {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    font-size: 0.95rem;
-  }
-
-  ${mobile} li {
-    align-items: center;
-    font-size: 0.88rem;
-  }
-
-  /* Keep the price on one line next to the item. */
-  li > span:last-child {
-    white-space: nowrap;
-  }
 `;
 
-// The left side of an order line — the uploaded photo thumbnail (when present)
-// next to the item description — so the price stays right-aligned via the li's
-// space-between.
+// An order line: the uploaded photo thumbnail (when present) beside a text
+// column of name, options and price.
 export const OrderItemMain = styled.div`
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
+`;
+
+// Name / options / price stacked in one column at matched sizes, so a long
+// name can wrap without a price beside it competing for the line.
+export const OrderItemText = styled.span`
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  line-height: 1.35;
+
+  strong {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  span {
+    font-size: 0.85rem;
+    color: ${token.inkSoft};
+  }
+
+  ${mobile} {
+    strong {
+      font-size: 0.88rem;
+    }
+
+    span {
+      font-size: 0.8rem;
+    }
+  }
+`;
+
+export const OrderItemPrice = styled.span`
+  && {
+    margin-top: 4px;
+    font-size: 0.9rem;
+    color: ${token.ink};
+    white-space: nowrap;
+  }
+
+  ${mobile} {
+    && {
+      font-size: 0.82rem;
+    }
+  }
 `;
 
 // Thumbnail of the customer's uploaded photo, sized large enough to actually

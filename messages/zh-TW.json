@@ -333,6 +333,8 @@
     "yourOrder": "您的訂單",
     "placed": "下單於 {date}",
     "summary": "摘要",
+    "confirmedTitle": "您的作品已排入我們的製作行程",
+    "confirmedPrompt": "感謝您的確認！作品成形的過程中，我們會在這裡與您分享進度。",
     "details": "詳細資料",
     "hideDetails": "收起",
     "itemCount": "{count} 件商品",

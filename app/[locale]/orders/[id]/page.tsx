@@ -18,6 +18,8 @@ import {
   OrderHeaderProgress,
   OrderItems,
   OrderItemMain,
+  OrderItemPrice,
+  OrderItemText,
   OrderItemThumb,
   OrderMeta,
   OrderPage,
@@ -196,15 +198,17 @@ export default async function OrderDetailPage({
                                 />
                               </OrderItemThumb>
                             )}
-                            <span>
-                              {item.name}
-                              {item.metal ? ` · ${item.metal}` : ""} ×{" "}
-                              {item.quantity}
-                            </span>
+                            <OrderItemText>
+                              <strong>{item.name}</strong>
+                              <span>
+                                {item.metal ? `${item.metal} ` : ""}×{" "}
+                                {item.quantity}
+                              </span>
+                              <OrderItemPrice>
+                                {formatMoney(item.unitAmount, order.currency)}
+                              </OrderItemPrice>
+                            </OrderItemText>
                           </OrderItemMain>
-                          <span>
-                            {formatMoney(item.unitAmount, order.currency)}
-                          </span>
                         </li>
                       );
                     })}
@@ -251,6 +255,8 @@ export default async function OrderDetailPage({
               description={t("orders.conversationPrompt")}
               confirmTitle={t("orders.confirmYourDesign")}
               confirmDescription={t("orders.confirmPrompt")}
+              confirmedTitle={t("orders.confirmedTitle")}
+              confirmedDescription={t("orders.confirmedPrompt")}
             />
             </OrderGrid>
           </OrderStatusProvider>

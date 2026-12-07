@@ -5,7 +5,11 @@ import { useTranslations } from "next-intl";
 import { useOrderStatus } from "@/components/context/OrderStatusContext";
 import { Stepper, type StepperVariant } from "@/components/Stepper";
 import { OrderProgressCaption } from "@/components/ui/OrderDetailLayout";
-import { ORDER_PROGRESS_STEPS, orderProgressStep } from "@/lib/orders/status";
+import {
+  ORDER_PROGRESS_STEPS,
+  isMilestoneStep,
+  orderProgressStep,
+} from "@/lib/orders/status";
 
 // The order's lifecycle as a progress stepper (Paid → … → Delivered), driven by
 // the order status. Renders nothing for orders that aren't on the normal path
@@ -57,8 +61,10 @@ export function OrderProgress({
         current: t("state.current"),
         upcoming: t("state.upcoming"),
       }}
-      // A delivered order is finished: nothing left to show as "in progress".
-      pulse={current !== "delivered"}
+      // A reached milestone (Design Confirmed, Delivered) is ticked and still:
+      // nothing is "in progress" until the studio moves the order on.
+      currentDone={isMilestoneStep(current)}
+      pulse={!isMilestoneStep(current)}
     />
   );
 

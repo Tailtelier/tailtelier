@@ -132,13 +132,14 @@ describe("OrderConversation", () => {
     );
   });
 
-  it("uses the confirm heading only while the design can be confirmed", () => {
+  it("switches the heading as the design is confirmed and made", () => {
     const props = {
       orderId: "o1",
       initialStatus: "pending",
       initialMessages: [],
       title: "Conversation",
       confirmTitle: "Confirm your design",
+      confirmedTitle: "Your piece is in our crafting queue",
     };
     hook.value = { ...baseHook, canConfirm: true };
     const { rerender } = render(<OrderConversation {...props} />, {
@@ -147,6 +148,12 @@ describe("OrderConversation", () => {
     expect(screen.getByRole("heading", { name: "Confirm your design" })).toBeInTheDocument();
 
     hook.value = { ...baseHook, status: "confirmed", canConfirm: false };
+    rerender(<OrderConversation {...props} />);
+    expect(
+      screen.getByRole("heading", { name: "Your piece is in our crafting queue" })
+    ).toBeInTheDocument();
+
+    hook.value = { ...baseHook, status: "in_production", canConfirm: false };
     rerender(<OrderConversation {...props} />);
     expect(screen.getByRole("heading", { name: "Conversation" })).toBeInTheDocument();
   });

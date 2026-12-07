@@ -54,6 +54,10 @@ export type StepperProps = {
   stateLabels: Record<StepState, string>;
   /** Pulse the current step's marker. Defaults to true. */
   pulse?: boolean;
+  /** The current step is a milestone already reached (e.g. "Design
+   *  Confirmed"): show it ticked like a completed step, still marked as the
+   *  current one for screen readers, with the line onward not yet filled. */
+  currentDone?: boolean;
   /** "compact": small dots, always horizontal, labels screen-reader only. */
   variant?: StepperVariant;
   className?: string;
@@ -66,6 +70,7 @@ export function Stepper({
   ariaLabel,
   stateLabels,
   pulse = true,
+  currentDone = false,
   variant = "default",
   className,
   ref,
@@ -122,12 +127,13 @@ export function Stepper({
       className={className}
     >
       {steps.map((step, i) => {
+        const isCurrent = currentIndex >= 0 && i === currentIndex;
         const state: StepState =
           currentIndex < 0 || i > currentIndex
             ? "upcoming"
-            : i === currentIndex
-              ? "current"
-              : "completed";
+            : i < currentIndex || currentDone
+              ? "completed"
+              : "current";
         // Part of a forward move: the steps just finished, then the new current.
         const advancing = advanceFrom !== null && i >= advanceFrom && i <= currentIndex;
         return (
@@ -140,7 +146,8 @@ export function Stepper({
                 ? ({ "--advance-step": i - advanceFrom } as React.CSSProperties)
                 : undefined
             }
-            aria-current={state === "current" ? "step" : undefined}
+            data-edge={isCurrent && currentDone ? true : undefined}
+            aria-current={isCurrent ? "step" : undefined}
           >
             <Marker aria-hidden="true">
               {state === "completed" && (
@@ -188,7 +195,7 @@ const mobile = "@media (max-width: 640px)";
 // Timeline per step k of a forward move (k = 0 is the step just finished):
 // its marker pops and draws its check, its connector fills, then the next step
 // takes over. The new current marker lands last.
-const STEP_MS = 450;
+const STEP_MS = 600;
 // Short lead-in so the move starts after the list has settled into view.
 const LEAD_MS = 300;
 const delay = (extra: number) =>
@@ -304,12 +311,13 @@ const Item = styled.li`
     background: var(--line);
   }
 
-  &[data-state="completed"]:not(:last-child)::after {
+  /* A ticked current step (data-edge) is reached, but the way onward isn't. */
+  &[data-state="completed"]:not(:last-child):not([data-edge])::after {
     background: var(--ink);
   }
 
   /* Advance: the finished step's connector fills in ink over the hairline. */
-  &[data-advance="completed"]:not(:last-child)::after {
+  &[data-advance="completed"]:not(:last-child):not([data-edge])::after {
     background: linear-gradient(var(--ink), var(--ink)) no-repeat left top / 100% 100%,
       var(--line);
     animation: ${fillAcross} 420ms ease-in-out both;
@@ -317,7 +325,7 @@ const Item = styled.li`
   }
 
   ${mobile} {
-    [data-variant="default"] > &[data-advance="completed"]:not(:last-child)::after {
+    [data-variant="default"] > &[data-advance="completed"]:not(:last-child):not([data-edge])::after {
       animation-name: ${fillDown};
     }
   }
@@ -515,6 +523,10 @@ const Label = styled.span`
 
   [data-state="completed"] > & {
     color: var(--ink);
+  }
+
+  [data-edge] > & {
+    font-weight: 700;
   }
 
   /* Compact: labels are for screen readers only. */

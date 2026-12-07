@@ -142,3 +142,37 @@ describe("Stepper advance", () => {
     ).toBeNull();
   });
 });
+
+describe("Stepper currentDone", () => {
+  it("ticks the current step but leaves the next one untouched", () => {
+    render(
+      <Stepper
+        steps={steps}
+        current="b"
+        currentDone
+        ariaLabel="Progress"
+        stateLabels={stateLabels}
+      />
+    );
+    const items = within(screen.getByRole("list", { name: "Progress" })).getAllByRole(
+      "listitem"
+    );
+    expect(items[1]).toHaveAttribute("data-state", "completed");
+    expect(items[1]).toHaveAttribute("aria-current", "step");
+    expect(items[1]).toHaveAttribute("data-edge", "true");
+    expect(items[1]).toHaveTextContent("Beta, done");
+    expect(items[2]).toHaveAttribute("data-state", "upcoming");
+  });
+
+  it("animates both ticks when moving onto a reached milestone", () => {
+    const props = { steps, ariaLabel: "Progress", stateLabels };
+    const { rerender } = render(<Stepper {...props} current="a" />);
+    rerender(<Stepper {...props} current="b" currentDone />);
+    const items = within(screen.getByRole("list", { name: "Progress" })).getAllByRole(
+      "listitem"
+    );
+    expect(items[0]).toHaveAttribute("data-advance", "completed");
+    expect(items[1]).toHaveAttribute("data-advance", "completed");
+    expect(items[2]).not.toHaveAttribute("data-advance");
+  });
+});

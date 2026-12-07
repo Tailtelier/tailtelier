@@ -333,6 +333,8 @@
     "yourOrder": "Tu pedido",
     "placed": "Realizado {date}",
     "summary": "Resumen",
+    "confirmedTitle": "Tu pieza ya está en nuestra lista de creación",
+    "confirmedPrompt": "¡Gracias por confirmar! Te iremos contando por aquí cómo va tomando forma.",
     "details": "Detalles",
     "hideDetails": "Ocultar",
     "itemCount": "{count, plural, one {# artículo} other {# artículos}}",

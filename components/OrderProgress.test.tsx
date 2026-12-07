@@ -44,4 +44,13 @@ describe("OrderProgress", () => {
     renderWithProviders(<OrderProgress status="pending" />);
     expect(screen.queryByText("Step 2 of 6", { exact: false })).not.toBeInTheDocument();
   });
+
+  it("shows a confirmed design as a ticked, still milestone", () => {
+    renderWithProviders(<OrderProgress status="confirmed" />);
+    const list = screen.getByRole("list", { name: "Order progress" });
+    const current = within(list).getByRole("listitem", { current: "step" });
+    expect(current).toHaveTextContent("Design Confirmed");
+    expect(current).toHaveAttribute("data-state", "completed");
+    expect(list).toHaveAttribute("data-pulse", "false");
+  });
 });
