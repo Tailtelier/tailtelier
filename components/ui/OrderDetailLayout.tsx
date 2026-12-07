@@ -25,6 +25,9 @@ const token = {
 };
 
 const tablet = "@media (max-width: 900px)";
+// Phones get a slimmer header and Summary card so the conversation starts
+// closer to the top of the screen.
+const mobile = "@media (max-width: 640px)";
 
 // Page container — narrower than the global `.container` to keep the order
 // summary and conversation comfortably readable.
@@ -42,6 +45,11 @@ export const OrderHeader = styled.header`
   gap: 20px;
   flex-wrap: wrap;
   margin: 12px 0 32px;
+
+  ${mobile} {
+    gap: 14px;
+    margin: 4px 0 20px;
+  }
 `;
 
 export const OrderMeta = styled.p`
@@ -62,6 +70,10 @@ export const OrderGrid = styled.div`
     gap: 40px;
   }
 
+  ${mobile} {
+    gap: 20px;
+  }
+
   /* Grid items default to min-width: auto and won't shrink below their
      content's intrinsic width — the conversation column's composer row would
      otherwise force the whole page wider than a phone viewport. */
@@ -76,12 +88,28 @@ export const OrderSummary = styled.div`
   border-radius: ${token.radius};
   padding: 24px;
   box-shadow: ${token.shadowSm};
+
+  ${mobile} {
+    padding: 16px;
+  }
 `;
 
 // Shared section heading for the summary and conversation panels.
 export const OrderSectionTitle = styled.h2`
   font-size: 1.3rem;
   margin-bottom: 14px;
+
+  /* On phones the compact Summary card speaks for itself: keep the heading
+     for screen readers only. */
+  ${mobile} {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
 `;
 
 export const OrderItems = styled.ul`
@@ -95,6 +123,16 @@ export const OrderItems = styled.ul`
     justify-content: space-between;
     gap: 12px;
     font-size: 0.95rem;
+  }
+
+  ${mobile} li {
+    align-items: center;
+    font-size: 0.88rem;
+  }
+
+  /* Keep the price on one line next to the item. */
+  li > span:last-child {
+    white-space: nowrap;
   }
 `;
 
@@ -121,6 +159,11 @@ export const OrderItemThumb = styled.a`
   border: 1px solid ${token.line};
   transition: opacity 0.15s, border-color 0.15s;
 
+  ${mobile} {
+    width: 56px;
+    height: 56px;
+  }
+
   &:hover {
     opacity: 0.9;
     border-color: ${token.ink};
@@ -142,10 +185,21 @@ export const OrderTotal = styled.p`
   border-top: 1px solid ${token.line};
   font-family: ${token.serif};
   font-size: 1.1rem;
+
+  ${mobile} {
+    margin-top: 12px;
+    padding-top: 12px;
+    font-size: 1rem;
+  }
 `;
 
 export const OrderShip = styled.p`
   color: ${token.inkSoft};
   font-size: 0.9rem;
   margin-top: 12px;
+
+  ${mobile} {
+    font-size: 0.82rem;
+    margin-top: 6px;
+  }
 `;

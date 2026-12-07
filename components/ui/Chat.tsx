@@ -103,12 +103,20 @@ export const ChatNotice = styled.p`
     color: ${token.goldDeep};
   }
 
+  /* Plain centered text on phones, with the icon inline at the start so a
+     wrapped second line stays centered under the first. */
   ${mobile} {
+    display: block;
     align-self: stretch;
-    justify-content: center;
     padding: 0;
     border: none;
     background: none;
+
+    svg {
+      display: inline-block;
+      vertical-align: -2px;
+      margin-right: 6px;
+    }
   }
 `;
 
