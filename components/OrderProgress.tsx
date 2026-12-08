@@ -33,17 +33,18 @@ export function OrderProgress({
   const shared = useOrderStatus();
   const current = orderProgressStep(shared?.status ?? status);
 
-  // After the customer's own confirm, bring this stepper into view (if it's the
-  // one showing at this screen size) so they see it advance.
+  // After the customer's own confirm, glide the page back to the top, where
+  // they first landed, so they see the stepper advance (its animation waits
+  // until it's on screen). Only the stepper showing at this screen size acts,
+  // so the desktop and phone steppers don't both scroll.
   const listRef = useRef<HTMLOListElement>(null);
   const revealCount = shared?.revealCount ?? 0;
   useEffect(() => {
     const el = listRef.current;
     if (!revealCount || !el || el.getClientRects().length === 0) return;
-    const { top, bottom } = el.getBoundingClientRect();
-    if (top >= 0 && bottom <= window.innerHeight) return;
+    if (window.scrollY === 0) return;
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   }, [revealCount]);
 
   if (!current) return null;

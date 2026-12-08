@@ -9,7 +9,8 @@ import { createContext, useCallback, useContext, useMemo, useState } from "react
 type OrderStatusValue = {
   status: string;
   /** Bumped when a status change should be brought into view (the customer's
-   *  own confirm), so the stepper can scroll to show its animation. */
+   *  own confirm), so the page can scroll back to the top to show the
+   *  stepper's animation. */
   revealCount: number;
   setStatus: (status: string, options?: { reveal?: boolean }) => void;
 };

@@ -89,8 +89,8 @@ export function OrderConversation({
       : "default";
 
   // Share status changes with the page's progress steppers. A change that
-  // follows the customer's own "Confirm design" click is revealed (scrolled
-  // into view) so they see the stepper move on.
+  // follows the customer's own "Confirm design" click is revealed (the page
+  // scrolls back to the top) so they see the stepper move on.
   const sharedStatus = useOrderStatus();
   const confirmedHere = useRef(false);
   const setSharedStatus = sharedStatus?.setStatus;
