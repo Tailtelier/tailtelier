@@ -26,7 +26,9 @@ type UseOrderConversation = {
   /** True while the conversation is open (order not delivered/cancelled) —
    *  messages can be sent and the live poll runs. */
   canMessage: boolean;
-  /** True while the order is pending — the customer can still confirm it. */
+  /** True while the order is pending and the customer chose design preview —
+   *  the customer can still confirm it. Always false for orders that skipped
+   *  customer design confirmation (the studio confirms those). */
   canConfirm: boolean;
   sending: boolean;
   confirming: boolean;
@@ -50,10 +52,14 @@ export function useOrderConversation({
   orderId,
   initialStatus,
   initialMessages,
+  customerConfirms = true,
 }: {
   orderId: string;
   initialStatus: string;
   initialMessages: ConversationMessage[];
+  /** Whether this order asks the customer to confirm the design (design
+   *  preview mode). Defaults to true, the original flow. */
+  customerConfirms?: boolean;
 }): UseOrderConversation {
   const [messages, setMessages] = useState<ConversationMessage[]>(
     initialMessages
@@ -66,7 +72,8 @@ export function useOrderConversation({
   // The thread is open for messaging until the order reaches a terminal state;
   // confirming is only offered while the order is still pending.
   const canMessage = statusCanMessage(status);
-  const canConfirm = status === "pending";
+  // Skip-design-confirmation orders never offer the customer confirm step.
+  const canConfirm = customerConfirms && status === "pending";
 
   // Pull the latest status and messages. Errors are swallowed: this runs on a
   // poll, so the next tick simply retries.

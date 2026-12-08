@@ -323,7 +323,10 @@
     "confirmYourOrder": "Confirm your order",
     "conversation": "Conversation",
     "confirmPrompt": "Chat with our studio about engraving details, then confirm when you're ready.",
-    "conversationPrompt": "Chat with our studio about your order — we'll reply here as it progresses."
+    "conversationPrompt": "Chat with our studio about your order — we'll reply here as it progresses.",
+    "skippedPreviewPrompt": "You chose to skip design confirmation, so there's nothing for you to approve. Our studio will review your order before crafting — message us here anytime.",
+    "designPreviewRequested": "Design preview: requested",
+    "designPreviewSkipped": "Design confirmation: skipped"
   },
   "orderConversation": {
     "empty": "No messages yet. Share any engraving notes, questions, or a photo below — our studio will reply here.",
@@ -606,6 +609,45 @@
         "A gold infinity bracelet with two engraved names and hearts.",
         "A gold infinity name bracelet worn on a wrist."
       ]
+    }
+  },
+  "designMode": {
+    "label": "Your design experience",
+    "intro": "Choose how you'd like us to create your piece.",
+    "preview": {
+      "title": "Design with Us",
+      "description": "Preview your design, request refinements, and approve it before we begin crafting.",
+      "summary": "Preview and approve your designs before crafting."
+    },
+    "skip": {
+      "title": "Leave It to Us",
+      "description": "Trust our studio to create and review your design, without a preview or revision process.",
+      "summary": "Our studio designs and reviews it for you — no preview step."
+    },
+    "orderLevelNote": "This preference applies to your entire order.",
+    "cartNote": "Applies to all items in your order.",
+    "edit": "Edit",
+    "editLabel": "Edit your design experience",
+    "modal": {
+      "title": "Leave it to us for your whole order?",
+      "body": "This applies to <strong>every piece in your order</strong>. You won't get a design preview — our studio designs and reviews it for you.",
+      "studioReview": "You can change this in your cart before checkout.",
+      "cancel": "Go back",
+      "confirm": "Leave it to us"
+    },
+    "checkoutNote": {
+      "preview": "Design option: Design with Us — you'll receive a design preview to discuss, revise and approve before we craft your order.",
+      "skip": "Design option: Leave It to Us — design confirmation skipped. Our studio takes full charge of the design; no design preview or revisions are offered before production."
+    },
+    "checkoutLine": {
+      "preview": {
+        "name": "Design option: Design with Us",
+        "description": "Design preview before production"
+      },
+      "skip": {
+        "name": "Design option: Leave It to Us",
+        "description": "Design confirmation skipped"
+      }
     }
   }
 }

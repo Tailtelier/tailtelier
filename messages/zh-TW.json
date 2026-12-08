@@ -323,7 +323,10 @@
     "confirmYourOrder": "確認您的訂單",
     "conversation": "對話",
     "confirmPrompt": "與我們的工作室討論雕刻細節，準備好後即可確認。",
-    "conversationPrompt": "與我們的工作室討論您的訂單——隨著進度，我們會在此回覆您。"
+    "conversationPrompt": "與我們的工作室討論您的訂單——隨著進度，我們會在此回覆您。",
+    "skippedPreviewPrompt": "你已選擇跳過設計確認，因此無需確認任何設計。工作室會在製作前審核你的訂單，有任何問題都可以在這裡留言。",
+    "designPreviewRequested": "設計預覽：已選擇",
+    "designPreviewSkipped": "設計確認：已跳過"
   },
   "orderConversation": {
     "empty": "目前還沒有訊息。在下方分享任何雕刻備註、問題或照片——我們的工作室會在此回覆。",
@@ -606,6 +609,45 @@
         "一條金色無限符號手鍊，刻有兩個名字與愛心。",
         "一條金色無限符號名字手鍊，戴在手腕上。"
       ]
+    }
+  },
+  "designMode": {
+    "label": "你的設計體驗",
+    "intro": "選擇你希望我們如何打造你的作品。",
+    "preview": {
+      "title": "與我們一起設計",
+      "description": "預覽你的設計、提出調整，並在我們開始製作前確認設計。",
+      "summary": "製作前預覽並確認你的設計。"
+    },
+    "skip": {
+      "title": "交給我們",
+      "description": "交由工作室全權設計並審核，不提供設計預覽及修改流程。",
+      "summary": "由工作室為你設計並審核，無需預覽。"
+    },
+    "orderLevelNote": "此偏好設定套用於整筆訂單。",
+    "cartNote": "套用於訂單中的所有商品。",
+    "edit": "編輯",
+    "editLabel": "編輯你的設計體驗",
+    "modal": {
+      "title": "整筆訂單都交給我們？",
+      "body": "這會套用到<strong>訂單中的所有商品</strong>。你不會收到設計預覽，由工作室為你設計並審核。",
+      "studioReview": "結帳前仍可在購物車中更改。",
+      "cancel": "返回",
+      "confirm": "交給我們"
+    },
+    "checkoutNote": {
+      "preview": "設計方式：與我們一起設計 — 製作前你會收到設計預覽，可與工作室討論、提出修改並確認設計。",
+      "skip": "設計方式：交給我們 — 已跳過設計確認。由工作室全權負責設計，製作前不提供設計預覽及修改服務。"
+    },
+    "checkoutLine": {
+      "preview": {
+        "name": "設計方式：與我們一起設計",
+        "description": "製作前提供設計預覽"
+      },
+      "skip": {
+        "name": "設計方式：交給我們",
+        "description": "已跳過設計確認"
+      }
     }
   }
 }

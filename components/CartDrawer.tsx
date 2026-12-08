@@ -2,13 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import styled from "@emotion/styled";
 
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { useCart } from "@/components/hooks/useCart";
 import { useCheckout } from "@/lib/trpc/use-checkout";
+import { DesignModeOption } from "@/components/DesignModeOption";
+import type { Locale as CheckoutLocale } from "@/i18n/routing";
 
 /**
  * Slide-out cart drawer opened from the header cart button (see
@@ -233,6 +235,10 @@ const Foot = styled.footer`
   padding: 20px 22px calc(20px + env(safe-area-inset-bottom));
 `;
 
+const DesignChoice = styled.div`
+  margin-bottom: 18px;
+`;
+
 const SummaryRow = styled.div`
   display: flex;
   justify-content: space-between;
@@ -293,7 +299,9 @@ export function CartDrawer({
   onClose: () => void;
 }) {
   const t = useTranslations("cartDrawer");
-  const { items, subtotal, count, setQty, removeItem, clear } = useCart();
+  const locale = useLocale();
+  const { items, subtotal, count, setQty, removeItem, clear, designMode } =
+    useCart();
   const { checkout, loading, error } = useCheckout();
   const [mounted, setMounted] = useState(false);
 
@@ -324,6 +332,9 @@ export function CartDrawer({
         photo: i.photo,
         photoUrl: i.photoUrl,
       })),
+      // Order-level: one choice for the whole cart.
+      designMode,
+      locale: locale as CheckoutLocale,
     });
     if (url) window.location.href = url; // redirect to Stripe-hosted checkout
   }
@@ -417,6 +428,9 @@ export function CartDrawer({
             </Body>
 
             <Foot>
+              <DesignChoice>
+                <DesignModeOption idPrefix="cart" compact />
+              </DesignChoice>
               <SummaryRow>
                 <span>{t("subtotal")}</span>
                 <strong>${subtotal}</strong>

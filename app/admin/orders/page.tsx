@@ -214,6 +214,10 @@ const columns = [
     cell: ({ row }) =>
       formatMoney(row.original.amountTotal, row.original.currency),
   }),
+  columnHelper.accessor("designMode", {
+    header: "Design",
+    cell: (info) => (info.getValue() === "skip" ? "Skipped" : "Preview"),
+  }),
   columnHelper.accessor("status", {
     header: "Status",
     cell: (info) => <OrderStatusBadge status={info.getValue()} />,

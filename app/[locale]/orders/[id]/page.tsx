@@ -30,6 +30,7 @@ import {
   verifyOrderAccess,
 } from "@/lib/orders/access";
 import { safeHttpUrl } from "@/lib/safe-url";
+import { customerConfirmsDesign } from "@/lib/orders/design-mode";
 import { Section } from "@/components/ui/Section";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 
@@ -93,6 +94,12 @@ export default async function OrderDetailPage({
 
   const messages = await getMessagesForOrder(order.id);
   const initialMessages: ConversationMessage[] = messages.map(toMessageDto);
+
+  // Design-preview orders wait for the customer to confirm while pending;
+  // orders that skipped design confirmation are confirmed by the studio.
+  const customerConfirms = customerConfirmsDesign(order.designMode);
+  const awaitingCustomer = order.status === "pending" && customerConfirms;
+  const awaitingStudio = order.status === "pending" && !customerConfirms;
 
   const total = formatMoney(order.amountTotal, order.currency);
   const placed = order.createdAt
@@ -161,6 +168,11 @@ export default async function OrderDetailPage({
                   <strong>{total}</strong>
                 </OrderTotal>
               )}
+              <OrderShip>
+                {customerConfirms
+                  ? t("orders.designPreviewRequested")
+                  : t("orders.designPreviewSkipped")}
+              </OrderShip>
               {order.shipping?.name && (
                 <OrderShip>
                   {t("orders.shippingTo", { name: order.shipping.name })}
@@ -176,19 +188,22 @@ export default async function OrderDetailPage({
 
             <div>
               <OrderSectionTitle>
-                {order.status === "pending"
+                {awaitingCustomer
                   ? t("orders.confirmYourOrder")
                   : t("orders.conversation")}
               </OrderSectionTitle>
               <OrderMeta>
-                {order.status === "pending"
+                {awaitingCustomer
                   ? t("orders.confirmPrompt")
-                  : t("orders.conversationPrompt")}
+                  : awaitingStudio
+                    ? t("orders.skippedPreviewPrompt")
+                    : t("orders.conversationPrompt")}
               </OrderMeta>
               <OrderConversation
                 orderId={order.id}
                 initialStatus={order.status}
                 initialMessages={initialMessages}
+                customerConfirms={customerConfirms}
               />
             </div>
           </OrderGrid>

@@ -41,6 +41,19 @@ describe("useOrderConversation — gating", () => {
     expect(result.current.canConfirm).toBe(true);
   });
 
+  it("hides the customer confirm on a pending order that skipped design confirmation", () => {
+    const { result } = renderHook(() =>
+      useOrderConversation({
+        ...base,
+        initialStatus: "pending",
+        customerConfirms: false,
+      })
+    );
+    // Messaging stays open; only the customer approval step is skipped.
+    expect(result.current.canMessage).toBe(true);
+    expect(result.current.canConfirm).toBe(false);
+  });
+
   it("keeps messaging open but hides confirm once confirmed", () => {
     const { result } = renderHook(() =>
       useOrderConversation({ ...base, initialStatus: "confirmed" })
