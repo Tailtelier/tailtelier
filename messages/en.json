@@ -190,7 +190,7 @@
       },
       "metals": {
         "q": "What metals do you offer?",
-        "a": "Our keepsakes come in solid stainless steel, 18k gold-plated steel, and sterling silver. All are hypoallergenic and made to last."
+        "a": "Our keepsakes come in solid stainless steel and golden brass. All are hypoallergenic and made to last."
       },
       "leadtime": {
         "q": "How long does it take?",
@@ -507,8 +507,7 @@
       ],
       "metals": [
         "Stainless steel",
-        "18k gold-plated",
-        "Sterling silver"
+        "Golden brass"
       ],
       "alts": [
         "A round engraved collar tag with a spaniel portrait and the name \"Peanut\", clipped securely to a dog's brown leather collar.",
@@ -533,11 +532,11 @@
       ],
       "metals": [
         "Stainless steel",
-        "18k gold-plated"
+        "Golden brass"
       ],
       "alts": [
         "A contour-cut beagle keychain shown front and back — the engraved portrait and the reverse with a heart and the name \"Luna\".",
-        "Stainless steel and gold-plated photo keychains of a German shepherd puppy, held beside the real puppy.",
+        "Stainless steel and golden brass photo keychains of a German shepherd puppy, held beside the real puppy.",
         "A contour-cut keychain engraved with a tabby cat's portrait, held beside the cat on a bed.",
         "Macro close-up of the keychain's textured photo engraving.",
         "Three keychain sizes side by side — Standard, Large, and Life-Like — each engraved with the same dog portrait.",
@@ -568,14 +567,13 @@
       ],
       "metals": [
         "Stainless steel",
-        "18k gold-plated",
-        "Sterling silver"
+        "Golden brass"
       ],
       "alts": [
         "A sterling silver contour-cut pendant engraved with a dog portrait, on a box chain.",
         "A round cut-out husky pendant engraved \"Muffin — I love you\", shown in stainless steel and brass.",
-        "A heart pendant engraved with a pit bull portrait and the name \"Jax\", shown in sterling silver and gold-plated.",
-        "A heart-outline cut-out pendant with a dog portrait, shown in sterling silver and gold-plated.",
+        "A heart pendant engraved with a pit bull portrait and the name \"Jax\", shown in stainless steel and golden brass.",
+        "A heart-outline cut-out pendant with a dog portrait, shown in stainless steel and golden brass.",
         "Macro close-up of a pendant's reverse engraved with a heart and the name \"Ozzy\", resting on linen.",
         "A silver round cut-out husky pendant engraved \"Muffin — I love you\", on a chain.",
         "A silver heart pendant engraved with a dog portrait and the name \"Bonnie\".",
@@ -599,11 +597,11 @@
       ],
       "metals": [
         "Stainless steel",
-        "18k gold-plated"
+        "Golden brass"
       ],
       "alts": [
         "A silver round cut-out charm bracelet engraved \"Lucas — My best boy\" with a dog portrait.",
-        "A gold-plated bracelet with a contour-cut golden retriever-portrait charm, worn on a wrist beside the original photo.",
+        "A golden brass bracelet with a contour-cut golden retriever-portrait charm, worn on a wrist beside the original photo.",
         "A sterling silver bracelet with a contour-cut corgi-portrait charm, worn on a wrist beside the original photo.",
         "A gold round cut-out charm bracelet engraved \"Best Friends Forever\" with a corgi and the name \"Biscuit\".",
         "A gold infinity bracelet with two engraved names and hearts.",

@@ -42,7 +42,7 @@ const orders = [
     amountTotal: 13800,
     currency: "usd",
     items: [
-      { name: "Necklaces", metal: "18k gold-plated", quantity: 1, unitAmount: 6900 },
+      { name: "Necklaces", metal: "Golden brass", quantity: 1, unitAmount: 6900 },
       { name: "Keychains", metal: "Stainless steel", quantity: 1, unitAmount: 4400 },
       { name: "Pet Collar Tags", metal: "Stainless steel", quantity: 1, unitAmount: 2500 },
     ],
@@ -66,7 +66,7 @@ const orders = [
     amountTotal: 11800,
     currency: "usd",
     items: [
-      { name: "Bracelets", metal: "18k gold-plated", quantity: 2, unitAmount: 5900 },
+      { name: "Bracelets", metal: "Golden brass", quantity: 2, unitAmount: 5900 },
     ],
     shipping: {
       name: "Sofia Romano",
@@ -88,7 +88,7 @@ const orders = [
     amountTotal: 6900,
     currency: "gbp",
     items: [
-      { name: "Necklaces", metal: "Sterling silver", quantity: 1, unitAmount: 6900 },
+      { name: "Necklaces", metal: "Stainless steel", quantity: 1, unitAmount: 6900 },
     ],
     shipping: {
       name: "Oliver Bennett",
@@ -110,7 +110,7 @@ const orders = [
     amountTotal: 8800,
     currency: "usd",
     items: [
-      { name: "Keychains", metal: "18k gold-plated", quantity: 2, unitAmount: 4400 },
+      { name: "Keychains", metal: "Golden brass", quantity: 2, unitAmount: 4400 },
     ],
     shipping: {
       name: "Hana Kim",
@@ -132,7 +132,7 @@ const orders = [
     amountTotal: 4900,
     currency: "usd",
     items: [
-      { name: "Pet Collar Tags", metal: "Sterling silver", quantity: 1, unitAmount: 4900 },
+      { name: "Pet Collar Tags", metal: "Stainless steel", quantity: 1, unitAmount: 4900 },
     ],
     shipping: null,
   },
@@ -167,7 +167,7 @@ const conversations = {
   cs_test_seed_0004: {
     at: "2026-06-19T11:15:00Z",
     messages: [
-      { sender: "studio", min: 0, body: "Hello Oliver! Thanks for ordering a sterling silver necklace. Could you confirm which photo you'd like us to engrave?" },
+      { sender: "studio", min: 0, body: "Hello Oliver! Thanks for ordering a stainless steel necklace. Could you confirm which photo you'd like us to engrave?" },
       { sender: "customer", min: 64, body: "Please use the portrait of Luna I uploaded. No message on the reverse, thanks." },
       { sender: "studio", min: 180, body: "Lovely. Sharing a proof of Luna's portrait now — happy to confirm whenever you're ready." },
       { sender: "customer", min: 220, body: "Looks perfect, please go ahead!" },
@@ -177,7 +177,7 @@ const conversations = {
   cs_test_seed_0005: {
     at: "2026-06-23T16:45:00Z",
     messages: [
-      { sender: "studio", min: 0, body: "Hi Hana! We've received your order for two 18k gold-plated keychains. Which photo(s) would you like engraved, and should we add any names? Reply here and we'll prepare your proof." },
+      { sender: "studio", min: 0, body: "Hi Hana! We've received your order for two golden brass keychains. Which photo(s) would you like engraved, and should we add any names? Reply here and we'll prepare your proof." },
     ],
   },
 };
