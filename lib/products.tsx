@@ -36,7 +36,7 @@ export const products: Product[] = [
       "Split-ring included, fits any collar",
       "Ø 30mm — sized for cats to large dogs",
     ],
-    metals: ["Stainless steel", "Golden brass", "Sterling silver"],
+    metals: ["Stainless steel", "Golden brass"],
     images: [
       {
         src: "/collar-tags/peanut-disc-brown-collar.jpg",
@@ -168,7 +168,7 @@ export const products: Product[] = [
       "Hypoallergenic, tarnish-resistant",
       "Optional engraved message on the reverse",
     ],
-    metals: ["Stainless steel", "Golden brass", "Sterling silver"],
+    metals: ["Stainless steel", "Golden brass"],
     images: [
       {
         src: "/necklaces/silhouette-dog-silver-studio.jpg",

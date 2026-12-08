@@ -34,7 +34,7 @@ Every piece is engraved and finished in Tailtelier's own studio in Los Angeles, 
 ## Capabilities and Constraints
 
 - Pieces and starting prices in the current catalog: collar tags from $49, keychains from $44, necklaces from $69, bracelets from $59 (`lib/products.tsx`).
-- Metals per the current FAQ and catalog: stainless steel, golden brass and sterling silver (the gold-tone option is brass, matching the studio photos).
+- Metals per the current FAQ and catalog: stainless steel and golden brass; sterling silver is no longer offered (the gold-tone option is brass, matching the studio photos).
 - Policies stated in the current copy, to confirm before launch: free engraving, free worldwide shipping, production in 5–7 business days, and a 30-day remake-or-refund promise.
 - Stripe, the database and email are each optional; the site runs and the marketing pages work with none of them configured (see `CLAUDE.md`).
 - Orders are immutable snapshots of what was bought; webhook retries must not create duplicate orders or resend emails.

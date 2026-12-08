@@ -190,7 +190,7 @@
       },
       "metals": {
         "q": "¿Qué metales ofrecen?",
-        "a": "Nuestros recuerdos están disponibles en acero inoxidable sólido, latón dorado y plata de ley. Todos son hipoalergénicos y hechos para durar."
+        "a": "Nuestros recuerdos están disponibles en acero inoxidable sólido y latón dorado. Todos son hipoalergénicos y hechos para durar."
       },
       "leadtime": {
         "q": "¿Cuánto tarda?",
@@ -504,8 +504,7 @@
       ],
       "metals": [
         "Acero inoxidable",
-        "Latón dorado",
-        "Plata de ley"
+        "Latón dorado"
       ],
       "alts": [
         "Una placa redonda grabada para collar con el retrato de un spaniel y el nombre \"Peanut\", enganchada de forma segura al collar de cuero marrón de un perro.",
@@ -565,8 +564,7 @@
       ],
       "metals": [
         "Acero inoxidable",
-        "Latón dorado",
-        "Plata de ley"
+        "Latón dorado"
       ],
       "alts": [
         "Un colgante de plata de ley con corte de contorno grabado con el retrato de un perro, en una cadena tipo caja.",

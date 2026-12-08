@@ -88,7 +88,7 @@ const orders = [
     amountTotal: 6900,
     currency: "gbp",
     items: [
-      { name: "Necklaces", metal: "Sterling silver", quantity: 1, unitAmount: 6900 },
+      { name: "Necklaces", metal: "Stainless steel", quantity: 1, unitAmount: 6900 },
     ],
     shipping: {
       name: "Oliver Bennett",
@@ -132,7 +132,7 @@ const orders = [
     amountTotal: 4900,
     currency: "usd",
     items: [
-      { name: "Pet Collar Tags", metal: "Sterling silver", quantity: 1, unitAmount: 4900 },
+      { name: "Pet Collar Tags", metal: "Stainless steel", quantity: 1, unitAmount: 4900 },
     ],
     shipping: null,
   },
@@ -167,7 +167,7 @@ const conversations = {
   cs_test_seed_0004: {
     at: "2026-06-19T11:15:00Z",
     messages: [
-      { sender: "studio", min: 0, body: "Hello Oliver! Thanks for ordering a sterling silver necklace. Could you confirm which photo you'd like us to engrave?" },
+      { sender: "studio", min: 0, body: "Hello Oliver! Thanks for ordering a stainless steel necklace. Could you confirm which photo you'd like us to engrave?" },
       { sender: "customer", min: 64, body: "Please use the portrait of Luna I uploaded. No message on the reverse, thanks." },
       { sender: "studio", min: 180, body: "Lovely. Sharing a proof of Luna's portrait now — happy to confirm whenever you're ready." },
       { sender: "customer", min: 220, body: "Looks perfect, please go ahead!" },

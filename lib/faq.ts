@@ -21,7 +21,7 @@ export const FAQS: FaqItem[] = [
   {
     key: "metals",
     q: "What metals do you offer?",
-    a: "Our keepsakes come in solid stainless steel, golden brass, and sterling silver. All are hypoallergenic and made to last.",
+    a: "Our keepsakes come in solid stainless steel and golden brass. All are hypoallergenic and made to last.",
   },
   {
     key: "leadtime",

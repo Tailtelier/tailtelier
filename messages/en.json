@@ -190,7 +190,7 @@
       },
       "metals": {
         "q": "What metals do you offer?",
-        "a": "Our keepsakes come in solid stainless steel, golden brass, and sterling silver. All are hypoallergenic and made to last."
+        "a": "Our keepsakes come in solid stainless steel and golden brass. All are hypoallergenic and made to last."
       },
       "leadtime": {
         "q": "How long does it take?",
@@ -504,8 +504,7 @@
       ],
       "metals": [
         "Stainless steel",
-        "Golden brass",
-        "Sterling silver"
+        "Golden brass"
       ],
       "alts": [
         "A round engraved collar tag with a spaniel portrait and the name \"Peanut\", clipped securely to a dog's brown leather collar.",
@@ -565,8 +564,7 @@
       ],
       "metals": [
         "Stainless steel",
-        "Golden brass",
-        "Sterling silver"
+        "Golden brass"
       ],
       "alts": [
         "A sterling silver contour-cut pendant engraved with a dog portrait, on a box chain.",
