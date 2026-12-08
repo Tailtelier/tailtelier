@@ -12,8 +12,13 @@ import {
 } from "@/lib/orders/status";
 
 // The order's lifecycle as a progress stepper (Paid → … → Delivered), driven by
-// the order status. Renders nothing for orders that aren't on the normal path
-// (cancelled or an unrecognised status).
+// the order status. Renders nothing for an unrecognised status.
+//
+// TODO (separate ticket): cancelled orders should be shown by the stepper too.
+// For now `orderProgressStep` returns null for "cancelled", so this also
+// renders nothing for them, and the order page shows a plain "This order has
+// been cancelled." line instead. Both the stepper UI (how a cancelled order
+// looks) and this mapping need updating in that ticket.
 //
 // Inside an OrderStatusProvider it follows the live status (so confirming the
 // design moves it on, animated), falling back to the `status` prop otherwise.

@@ -66,9 +66,6 @@ const PROGRESS_STEP_BY_STATUS: Partial<Record<OrderStatus, OrderProgressStep>> =
   delivered: "delivered",
 };
 
-// The stepper stage an order is currently at, or null when the order isn't on
-// the normal path (cancelled, or an unrecognised legacy status) — callers then
-// show the plain status badge instead.
 // Steps that are a finished milestone once reached, rather than a stage still
 // in progress: the stepper shows them ticked instead of as the live step.
 const MILESTONE_STEPS: ReadonlySet<OrderProgressStep> = new Set(["designConfirmed", "delivered"]);
@@ -77,6 +74,9 @@ export function isMilestoneStep(step: OrderProgressStep): boolean {
   return MILESTONE_STEPS.has(step);
 }
 
+// The stepper stage an order is currently at, or null when the order isn't on
+// the normal path (cancelled, or an unrecognised legacy status) — callers then
+// show no stepper.
 export function orderProgressStep(status: string): OrderProgressStep | null {
   return isOrderStatus(status) ? (PROGRESS_STEP_BY_STATUS[status] ?? null) : null;
 }
