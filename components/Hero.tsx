@@ -70,7 +70,10 @@ const Grid = styled.div`
   display: grid;
   grid-template-columns: 1fr;
   align-items: center;
-  min-height: 480px;
+  /* Tall enough to hold the longest locale's copy, so the section — and
+     therefore the cover-scaled background photo — is the same height in
+     every language instead of shrinking with shorter (e.g. CJK) copy. */
+  min-height: 640px;
 
   ${mobile} {
     min-height: 86vh;
