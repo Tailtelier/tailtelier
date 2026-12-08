@@ -16,8 +16,8 @@ const eslintConfig = [
       ".next/**",
       "node_modules/**",
       "next-env.d.ts",
-      // Vendored Claude Code skills/agents/hooks — third-party tooling, not app code.
-      ".claude/**",
+      // Vendored third-party Claude Code skills — not app code.
+      ".claude/skills/**",
     ],
   },
 ];
