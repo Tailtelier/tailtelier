@@ -95,8 +95,8 @@ export default async function OrderDetailPage({
   const messages = await getMessagesForOrder(order.id);
   const initialMessages: ConversationMessage[] = messages.map(toMessageDto);
 
-  // Design preview orders ask the customer to confirm while pending; orders
-  // that skipped design confirmation are confirmed by the studio instead.
+  // Design-preview orders wait for the customer to confirm while pending;
+  // orders that skipped design confirmation are confirmed by the studio.
   const customerConfirms = customerConfirmsDesign(order.designMode);
   const awaitingCustomer = order.status === "pending" && customerConfirms;
   const awaitingStudio = order.status === "pending" && !customerConfirms;
