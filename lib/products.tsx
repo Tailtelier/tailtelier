@@ -180,11 +180,11 @@ export const products: Product[] = [
       },
       {
         src: "/necklaces/heart-jax-materials.jpg",
-        alt: 'A heart pendant engraved with a pit bull portrait and the name "Jax", shown in sterling silver and golden brass.',
+        alt: 'A heart pendant engraved with a pit bull portrait and the name "Jax", shown in stainless steel and golden brass.',
       },
       {
         src: "/necklaces/heart-outline-dog-materials.jpg",
-        alt: "A heart-outline cut-out pendant with a dog portrait, shown in sterling silver and golden brass.",
+        alt: "A heart-outline cut-out pendant with a dog portrait, shown in stainless steel and golden brass.",
       },
       {
         src: "/necklaces/back-ozzy-macro.jpg",
