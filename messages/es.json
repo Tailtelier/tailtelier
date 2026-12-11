@@ -190,7 +190,7 @@
       },
       "metals": {
         "q": "¿Qué metales ofrecen?",
-        "a": "Nuestros recuerdos están disponibles en acero inoxidable sólido, acero chapado en oro de 18k y plata de ley. Todos son hipoalergénicos y hechos para durar."
+        "a": "Nuestros recuerdos están disponibles en acero inoxidable sólido y latón dorado. Todos son hipoalergénicos y hechos para durar."
       },
       "leadtime": {
         "q": "¿Cuánto tarda?",
@@ -341,7 +341,9 @@
     "uploadedPhotoAltFallback": "Tu foto subida",
     "viewFullSize": "Ver en tamaño completo",
     "total": "Total",
-    "shippingTo": "Envío a {name}"
+    "shippingTo": "Envío a {name}",
+    "designPreviewRequested": "Vista previa del diseño: solicitada",
+    "designPreviewSkipped": "Confirmación del diseño: omitida"
   },
   "orderConversation": {
     "heading": {
@@ -352,6 +354,10 @@
       "confirmed": {
         "title": "Tu pieza ya está en nuestra lista de creación",
         "lead": "¡Gracias por confirmar! Te iremos contando por aquí cómo va tomando forma."
+      },
+      "skipped": {
+        "title": "Conversación",
+        "lead": "Elegiste omitir la confirmación del diseño, así que no tienes nada que aprobar. Nuestro taller revisará tu pedido antes de fabricarlo; escríbenos aquí cuando quieras."
       },
       "default": {
         "title": "Conversación",
@@ -537,8 +543,7 @@
       ],
       "metals": [
         "Acero inoxidable",
-        "Chapado en oro de 18k",
-        "Plata de ley"
+        "Latón dorado"
       ],
       "alts": [
         "Una placa redonda grabada para collar con el retrato de un spaniel y el nombre \"Peanut\", enganchada de forma segura al collar de cuero marrón de un perro.",
@@ -563,11 +568,11 @@
       ],
       "metals": [
         "Acero inoxidable",
-        "Chapado en oro de 18k"
+        "Latón dorado"
       ],
       "alts": [
         "Un llavero de beagle con corte de contorno mostrado por delante y por detrás: el retrato grabado y el reverso con un corazón y el nombre \"Luna\".",
-        "Llaveros con foto en acero inoxidable y chapado en oro de un cachorro de pastor alemán, sostenidos junto al cachorro real.",
+        "Llaveros con foto en acero inoxidable y latón dorado de un cachorro de pastor alemán, sostenidos junto al cachorro real.",
         "Un llavero con corte de contorno grabado con el retrato de un gato atigrado, sostenido junto al gato sobre una cama.",
         "Primer plano macro del grabado fotográfico texturizado del llavero.",
         "Tres tamaños de llavero, uno junto a otro — Estándar, Grande y Realista — cada uno grabado con el mismo retrato de perro.",
@@ -598,14 +603,13 @@
       ],
       "metals": [
         "Acero inoxidable",
-        "Chapado en oro de 18k",
-        "Plata de ley"
+        "Latón dorado"
       ],
       "alts": [
         "Un colgante de plata de ley con corte de contorno grabado con el retrato de un perro, en una cadena tipo caja.",
         "Un colgante redondo calado de husky grabado \"Muffin — I love you\", mostrado en acero inoxidable y latón.",
-        "Un colgante de corazón grabado con el retrato de un pit bull y el nombre \"Jax\", mostrado en plata de ley y chapado en oro.",
-        "Un colgante calado con silueta de corazón y retrato de perro, mostrado en plata de ley y chapado en oro.",
+        "Un colgante de corazón grabado con el retrato de un pit bull y el nombre \"Jax\", mostrado en acero inoxidable y latón dorado.",
+        "Un colgante calado con silueta de corazón y retrato de perro, mostrado en acero inoxidable y latón dorado.",
         "Primer plano macro del reverso de un colgante grabado con un corazón y el nombre \"Ozzy\", sobre lino.",
         "Un colgante redondo calado de husky en plata grabado \"Muffin — I love you\", en una cadena.",
         "Un colgante de corazón en plata grabado con el retrato de un perro y el nombre \"Bonnie\".",
@@ -629,16 +633,55 @@
       ],
       "metals": [
         "Acero inoxidable",
-        "Chapado en oro de 18k"
+        "Latón dorado"
       ],
       "alts": [
         "Una pulsera de plata con dije redondo calado grabado \"Lucas — My best boy\" con el retrato de un perro.",
-        "Una pulsera chapada en oro con un dije de retrato de golden retriever con corte de contorno, en una muñeca junto a la foto original.",
+        "Una pulsera de latón dorado con un dije de retrato de golden retriever con corte de contorno, en una muñeca junto a la foto original.",
         "Una pulsera de plata de ley con un dije de retrato de corgi con corte de contorno, en una muñeca junto a la foto original.",
         "Una pulsera de oro con dije redondo calado grabado \"Best Friends Forever\" con un corgi y el nombre \"Biscuit\".",
         "Una pulsera de oro de infinito con dos nombres grabados y corazones.",
         "Una pulsera de oro de infinito con nombre en una muñeca."
       ]
+    }
+  },
+  "designMode": {
+    "label": "Tu experiencia de diseño",
+    "intro": "Elige cómo quieres que creemos tu pieza.",
+    "preview": {
+      "title": "Diseña con nosotros",
+      "description": "Revisa una vista previa de tu diseño, pide ajustes y apruébalo antes de que empecemos a fabricarlo.",
+      "summary": "Revisa y aprueba tus diseños antes de fabricarlos."
+    },
+    "skip": {
+      "title": "Déjalo en nuestras manos",
+      "description": "Confía en nuestro taller para crear y revisar tu diseño, sin vista previa ni proceso de revisiones.",
+      "summary": "Nuestro taller lo diseña y revisa por ti, sin vista previa."
+    },
+    "orderLevelNote": "Esta preferencia se aplica a todo tu pedido.",
+    "cartNote": "Se aplica a todos los artículos de tu pedido.",
+    "edit": "Editar",
+    "editLabel": "Editar tu experiencia de diseño",
+    "modal": {
+      "title": "¿Dejas todo tu pedido en nuestras manos?",
+      "body": "Se aplica a <strong>todas las piezas de tu pedido</strong>. No recibirás vista previa: nuestro taller lo diseña y revisa por ti.",
+      "studioReview": "Puedes cambiarlo en tu carrito antes de pagar.",
+      "cancel": "Volver",
+      "confirm": "Déjalo en nuestras manos"
+    },
+    "checkoutNote": {
+      "preview": "Opción de diseño: Diseña con nosotros — recibirás una vista previa del diseño para comentarla, pedir cambios y aprobarla antes de fabricar tu pedido.",
+      "skip": "Opción de diseño: Déjalo en nuestras manos — confirmación del diseño omitida. Nuestro taller se encarga por completo del diseño; no se ofrece vista previa ni cambios antes de la producción."
+    },
+    "checkoutLine": {
+      "preview": {
+        "name": "Opción de diseño: Diseña con nosotros",
+        "description": "Vista previa del diseño antes de producir"
+      },
+      "skip": {
+        "name": "Opción de diseño: Déjalo en nuestras manos",
+        "description": "Confirmación del diseño omitida"
+      }
     }
   }
 }

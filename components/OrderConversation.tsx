@@ -62,10 +62,14 @@ export function OrderConversation({
   orderId,
   initialStatus,
   initialMessages,
+  customerConfirms = true,
 }: {
   orderId: string;
   initialStatus: string;
   initialMessages: ConversationMessage[];
+  /** False when the customer skipped design confirmation: the confirm prompt
+   *  is hidden and the studio confirms the order internally. */
+  customerConfirms?: boolean;
 }) {
   const t = useTranslations("orderConversation");
   const {
@@ -78,15 +82,24 @@ export function OrderConversation({
     error,
     sendMessage,
     confirm,
-  } = useOrderConversation({ orderId, initialStatus, initialMessages });
+  } = useOrderConversation({
+    orderId,
+    initialStatus,
+    initialMessages,
+    customerConfirms,
+  });
   const [input, setInput] = useState("");
   // The panel heading follows the order's stage: an invitation to confirm the
   // design, a thank-you once it's confirmed, then a plain conversation title.
+  // Orders that skipped design confirmation never confirm anything, so until
+  // production starts they get a note that there's nothing to approve.
   const headingStage = canConfirm
     ? "confirm"
-    : status === "confirmed"
-      ? "confirmed"
-      : "default";
+    : !customerConfirms && (status === "pending" || status === "confirmed")
+      ? "skipped"
+      : status === "confirmed"
+        ? "confirmed"
+        : "default";
 
   // Share status changes with the page's progress steppers. A change that
   // follows the customer's own "Confirm design" click is revealed (the page

@@ -43,6 +43,13 @@
       "when": 1782711620162,
       "tag": "0005_colossal_paladin",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796196392697,
+      "tag": "0006_previous_machine_man",
+      "breakpoints": true
     }
   ]
 }

@@ -143,4 +143,25 @@ describe("OrderConversation", () => {
     rerender(<OrderConversation {...props} />);
     expect(screen.getByRole("heading", { name: "Conversation" })).toBeInTheDocument();
   });
+
+  it("tells skip orders there's nothing to approve until production", () => {
+    const props = {
+      orderId: "o1",
+      initialStatus: "confirmed",
+      initialMessages: [],
+      customerConfirms: false,
+    };
+    hook.value = { ...baseHook, status: "confirmed", canConfirm: false };
+    const { rerender } = render(<OrderConversation {...props} />, {
+      wrapper: IntlCartWrapper,
+    });
+    expect(screen.getByText(/nothing for you to approve/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Your piece is in our crafting queue" })
+    ).not.toBeInTheDocument();
+
+    hook.value = { ...baseHook, status: "in_production", canConfirm: false };
+    rerender(<OrderConversation {...props} />);
+    expect(screen.queryByText(/nothing for you to approve/)).not.toBeInTheDocument();
+  });
 });

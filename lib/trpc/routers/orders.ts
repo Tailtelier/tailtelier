@@ -7,6 +7,7 @@ import {
   toMessageDto,
 } from "@/lib/db/messages";
 import { canMessage } from "@/lib/orders/status";
+import { customerConfirmsDesign } from "@/lib/orders/design-mode";
 import { sendMessageInput } from "@/lib/orders/message-input";
 import { router, publicProcedure } from "../init";
 
@@ -59,10 +60,18 @@ export const ordersRouter = router({
     if (confirmed) {
       return { status: confirmed.status };
     }
-    // The guard didn't match: either the order is missing or it wasn't pending.
+    // The guard didn't match: the order is missing, it wasn't pending, or the
+    // customer skipped design confirmation (the studio confirms those).
     const order = await getOrderById(input.id);
     if (!order) {
       throw new TRPCError({ code: "NOT_FOUND", message: "Order not found." });
+    }
+    if (order.status === "pending" && !customerConfirmsDesign(order.designMode)) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message:
+          "This order skipped design confirmation — our studio will review it before production.",
+      });
     }
     return { status: order.status };
   }),

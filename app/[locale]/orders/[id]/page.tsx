@@ -38,6 +38,7 @@ import {
 } from "@/lib/orders/access";
 import { safeHttpUrl } from "@/lib/safe-url";
 import { orderProgressStep } from "@/lib/orders/status";
+import { customerConfirmsDesign } from "@/lib/orders/design-mode";
 import { Section } from "@/components/ui/Section";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 
@@ -102,6 +103,10 @@ export default async function OrderDetailPage({
   const messages = await getMessagesForOrder(order.id);
   const initialMessages: ConversationMessage[] = messages.map(toMessageDto);
 
+  // Design-preview orders wait for the customer to confirm while pending;
+  // orders that skipped design confirmation are confirmed by the studio.
+  const customerConfirms = customerConfirmsDesign(order.designMode);
+
   const total = formatMoney(order.amountTotal, order.currency);
   const placed = order.createdAt
     ? new Date(order.createdAt).toLocaleDateString(undefined, {
@@ -154,7 +159,9 @@ export default async function OrderDetailPage({
                 <OrderSummaryFold
                   items={order.items}
                   total={total}
-                  hasMoreDetails={!!order.shipping?.name || !!order.trackingUrl}
+                  // The design-preview line below is always shown, so there
+                  // is always something behind the Details toggle.
+                  hasMoreDetails
                 >
                   <OrderItems data-single={singleItem}>
                     {order.items.map((item, i) => {
@@ -200,6 +207,11 @@ export default async function OrderDetailPage({
                       <strong>{total}</strong>
                     </OrderTotal>
                   )}
+                  <OrderShip>
+                    {customerConfirms
+                      ? t("orders.designPreviewRequested")
+                      : t("orders.designPreviewSkipped")}
+                  </OrderShip>
                   {order.shipping?.name && (
                     <OrderShip>
                       {t("orders.shippingTo", { name: order.shipping.name })}
@@ -232,6 +244,7 @@ export default async function OrderDetailPage({
                 orderId={order.id}
                 initialStatus={order.status}
                 initialMessages={initialMessages}
+                customerConfirms={customerConfirms}
               />
             </OrderGrid>
           </OrderStatusProvider>

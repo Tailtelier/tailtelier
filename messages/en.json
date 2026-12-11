@@ -190,7 +190,7 @@
       },
       "metals": {
         "q": "What metals do you offer?",
-        "a": "Our keepsakes come in solid stainless steel, 18k gold-plated steel, and sterling silver. All are hypoallergenic and made to last."
+        "a": "Our keepsakes come in solid stainless steel and golden brass. All are hypoallergenic and made to last."
       },
       "leadtime": {
         "q": "How long does it take?",
@@ -341,7 +341,9 @@
     "uploadedPhotoAltFallback": "Your uploaded photo",
     "viewFullSize": "View full size",
     "total": "Total",
-    "shippingTo": "Shipping to {name}"
+    "shippingTo": "Shipping to {name}",
+    "designPreviewRequested": "Design preview: requested",
+    "designPreviewSkipped": "Design confirmation: skipped"
   },
   "orderConversation": {
     "heading": {
@@ -352,6 +354,10 @@
       "confirmed": {
         "title": "Your piece is in our crafting queue",
         "lead": "Thank you for confirming! We'll keep you posted here as it takes shape."
+      },
+      "skipped": {
+        "title": "Conversation",
+        "lead": "You chose to skip design confirmation, so there's nothing for you to approve. Our studio will review your order before crafting — message us here anytime."
       },
       "default": {
         "title": "Conversation",
@@ -537,8 +543,7 @@
       ],
       "metals": [
         "Stainless steel",
-        "18k gold-plated",
-        "Sterling silver"
+        "Golden brass"
       ],
       "alts": [
         "A round engraved collar tag with a spaniel portrait and the name \"Peanut\", clipped securely to a dog's brown leather collar.",
@@ -563,11 +568,11 @@
       ],
       "metals": [
         "Stainless steel",
-        "18k gold-plated"
+        "Golden brass"
       ],
       "alts": [
         "A contour-cut beagle keychain shown front and back — the engraved portrait and the reverse with a heart and the name \"Luna\".",
-        "Stainless steel and gold-plated photo keychains of a German shepherd puppy, held beside the real puppy.",
+        "Stainless steel and golden brass photo keychains of a German shepherd puppy, held beside the real puppy.",
         "A contour-cut keychain engraved with a tabby cat's portrait, held beside the cat on a bed.",
         "Macro close-up of the keychain's textured photo engraving.",
         "Three keychain sizes side by side — Standard, Large, and Life-Like — each engraved with the same dog portrait.",
@@ -598,14 +603,13 @@
       ],
       "metals": [
         "Stainless steel",
-        "18k gold-plated",
-        "Sterling silver"
+        "Golden brass"
       ],
       "alts": [
         "A sterling silver contour-cut pendant engraved with a dog portrait, on a box chain.",
         "A round cut-out husky pendant engraved \"Muffin — I love you\", shown in stainless steel and brass.",
-        "A heart pendant engraved with a pit bull portrait and the name \"Jax\", shown in sterling silver and gold-plated.",
-        "A heart-outline cut-out pendant with a dog portrait, shown in sterling silver and gold-plated.",
+        "A heart pendant engraved with a pit bull portrait and the name \"Jax\", shown in stainless steel and golden brass.",
+        "A heart-outline cut-out pendant with a dog portrait, shown in stainless steel and golden brass.",
         "Macro close-up of a pendant's reverse engraved with a heart and the name \"Ozzy\", resting on linen.",
         "A silver round cut-out husky pendant engraved \"Muffin — I love you\", on a chain.",
         "A silver heart pendant engraved with a dog portrait and the name \"Bonnie\".",
@@ -629,16 +633,55 @@
       ],
       "metals": [
         "Stainless steel",
-        "18k gold-plated"
+        "Golden brass"
       ],
       "alts": [
         "A silver round cut-out charm bracelet engraved \"Lucas — My best boy\" with a dog portrait.",
-        "A gold-plated bracelet with a contour-cut golden retriever-portrait charm, worn on a wrist beside the original photo.",
+        "A golden brass bracelet with a contour-cut golden retriever-portrait charm, worn on a wrist beside the original photo.",
         "A sterling silver bracelet with a contour-cut corgi-portrait charm, worn on a wrist beside the original photo.",
         "A gold round cut-out charm bracelet engraved \"Best Friends Forever\" with a corgi and the name \"Biscuit\".",
         "A gold infinity bracelet with two engraved names and hearts.",
         "A gold infinity name bracelet worn on a wrist."
       ]
+    }
+  },
+  "designMode": {
+    "label": "Your design experience",
+    "intro": "Choose how you'd like us to create your piece.",
+    "preview": {
+      "title": "Design with Us",
+      "description": "Preview your design, request refinements, and approve it before we begin crafting.",
+      "summary": "Preview and approve your designs before crafting."
+    },
+    "skip": {
+      "title": "Leave It to Us",
+      "description": "Trust our studio to create and review your design, without a preview or revision process.",
+      "summary": "Our studio designs and reviews it for you — no preview step."
+    },
+    "orderLevelNote": "This preference applies to your entire order.",
+    "cartNote": "Applies to all items in your order.",
+    "edit": "Edit",
+    "editLabel": "Edit your design experience",
+    "modal": {
+      "title": "Leave it to us for your whole order?",
+      "body": "This applies to <strong>every piece in your order</strong>. You won't get a design preview — our studio designs and reviews it for you.",
+      "studioReview": "You can change this in your cart before checkout.",
+      "cancel": "Go back",
+      "confirm": "Leave it to us"
+    },
+    "checkoutNote": {
+      "preview": "Design option: Design with Us — you'll receive a design preview to discuss, revise and approve before we craft your order.",
+      "skip": "Design option: Leave It to Us — design confirmation skipped. Our studio takes full charge of the design; no design preview or revisions are offered before production."
+    },
+    "checkoutLine": {
+      "preview": {
+        "name": "Design option: Design with Us",
+        "description": "Design preview before production"
+      },
+      "skip": {
+        "name": "Design option: Leave It to Us",
+        "description": "Design confirmation skipped"
+      }
     }
   }
 }

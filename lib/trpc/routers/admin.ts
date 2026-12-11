@@ -20,6 +20,7 @@ import {
   canTransition,
 } from "@/lib/orders/status";
 import { sendMessageInput } from "@/lib/orders/message-input";
+import { toDesignMode } from "@/lib/orders/design-mode";
 import { env } from "@/lib/env";
 import { sendEmail, isEmailConfigured } from "@/lib/email";
 import { OrderConfirmationEmail } from "@/lib/emails/order-confirmation";
@@ -59,6 +60,10 @@ function toAdminOrderDto(o: Awaited<ReturnType<typeof getOrderById>>) {
     currency: o.currency,
     items: o.items,
     shipping: o.shipping,
+    // The customer's order-level design-confirmation choice ("preview" or
+    // "skip"). Informational for the studio: staff approval is required to
+    // move any order forward regardless of the choice.
+    designMode: toDesignMode(o.designMode),
     trackingUrl: o.trackingUrl,
     // Whether a refund can be issued on cancellation: there's a Stripe payment
     // intent to refund against. Exposed so the admin UI can show/enable the

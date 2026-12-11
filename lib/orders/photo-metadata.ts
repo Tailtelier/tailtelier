@@ -32,7 +32,12 @@ const nameKey = (i: number) => `photo_name_${i}`;
  * ceiling, are dropped rather than risking a rejected session — the photo is a
  * best-effort attachment, never a reason checkout fails.
  */
-export function buildPhotoMetadata(items: ItemPhoto[]): Record<string, string> {
+export function buildPhotoMetadata(
+  items: ItemPhoto[],
+  // Callers that add their own metadata keys pass a lower ceiling so the
+  // combined record stays within Stripe's 50-key limit.
+  maxKeys: number = MAX_KEYS
+): Record<string, string> {
   const out: Record<string, string> = {};
   items.forEach((item, i) => {
     if (item.photoUrl && item.photoUrl.length <= MAX_VALUE_LEN) {
@@ -45,9 +50,9 @@ export function buildPhotoMetadata(items: ItemPhoto[]): Record<string, string> {
 
   // Enforce the key ceiling deterministically (lowest line indexes win).
   const keys = Object.keys(out);
-  if (keys.length <= MAX_KEYS) return out;
+  if (keys.length <= maxKeys) return out;
   const trimmed: Record<string, string> = {};
-  for (const key of keys.sort().slice(0, MAX_KEYS)) trimmed[key] = out[key];
+  for (const key of keys.sort().slice(0, maxKeys)) trimmed[key] = out[key];
   return trimmed;
 }
 
