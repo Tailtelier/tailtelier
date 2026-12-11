@@ -288,23 +288,10 @@
     "eyebrow": "Order confirmed",
     "title": "Thank you ✦",
     "body": "Got a tag shape or little detail in mind? Chat with us now. <line>Still deciding? Your first proof arrives by email within 2 business days.</line> <strong>We only start crafting once you approve each design.</strong>",
+    "bodySkip": "You've left the design to us, so there's no preview to wait for and nothing to approve. <line>Our studio will design and review each piece before we begin crafting.</line> <strong>Have a question or a detail to share? Chat with us anytime.</strong>",
     "totalCharged": "Total charged:",
     "receiptSuffix": " · Receipt sent to {email}",
     "viewOrder": "View Order & Chat",
-    "stepperLabel": "Order progress",
-    "steps": {
-      "paid": "Paid",
-      "design": "Design & Chat",
-      "designConfirmed": "Design Confirmed",
-      "production": "Production",
-      "shipping": "Shipping",
-      "delivered": "Delivered"
-    },
-    "stepState": {
-      "completed": "completed",
-      "current": "current step",
-      "upcoming": "not started"
-    },
     "backToShop": "Back to the shop"
   },
   "orderProgress": {
