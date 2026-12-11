@@ -7,15 +7,13 @@ import { ClearCart } from "@/components/ClearCart";
 import { openOrderFromCheckout } from "@/app/[locale]/orders/actions";
 import { getOrderBySessionId } from "@/lib/db/orders";
 import { env } from "@/lib/env";
-import { Stepper } from "@/components/Stepper";
+import { readDesignModeMetadata, toDesignMode } from "@/lib/orders/design-mode";
+import { OrderProgress } from "@/components/OrderProgress";
 import { Section } from "@/components/ui/Section";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { SuccessDetail, SuccessLead } from "@/components/ui/Success";
 
 export const dynamic = "force-dynamic";
-
-// Stages shown in the confirmation stepper; labels live under checkout.steps.
-const ORDER_STEPS = ["paid", "design", "designConfirmed", "production", "shipping", "delivered"] as const;
 
 async function getSession(sessionId: string | undefined) {
   const secret = env.STRIPE_SECRET_KEY;
@@ -50,14 +48,22 @@ export default async function SuccessPage({
   // (a brief race after payment), we omit it. The link goes through
   // a server action (openOrderFromCheckout), which trusts the Stripe session id in this URL as proof of
   // purchase and lands the customer on the order page without the email gate.
-  let hasOrder = false;
+  let order: Awaited<ReturnType<typeof getOrderBySessionId>> = null;
   if (session_id && env.DATABASE_URL) {
     try {
-      hasOrder = !!(await getOrderBySessionId(session_id));
+      order = await getOrderBySessionId(session_id);
     } catch {
-      hasOrder = false;
+      order = null;
     }
   }
+  const hasOrder = !!order;
+
+  // The design choice travels in the Stripe session, so it's known even before
+  // the webhook has saved the order; the saved order is the fallback.
+  const designMode = session
+    ? readDesignModeMetadata(session.metadata)
+    : toDesignMode(order?.designMode);
+  const skipped = designMode === "skip";
 
   return (
     <main>
@@ -67,21 +73,14 @@ export default async function SuccessPage({
           <Eyebrow>{t("eyebrow")}</Eyebrow>
           <h1>{t("title")}</h1>
           <SuccessLead>
-            {t.rich("body", {
+            {t.rich(skipped ? "bodySkip" : "body", {
               line: (chunks) => <span>{chunks}</span>,
               strong: (chunks) => <strong>{chunks}</strong>,
             })}
           </SuccessLead>
-          <Stepper
-            steps={ORDER_STEPS.map((key) => ({ key, label: t(`steps.${key}`) }))}
-            current="design"
-            ariaLabel={t("stepperLabel")}
-            stateLabels={{
-              completed: t("stepState.completed"),
-              current: t("stepState.current"),
-              upcoming: t("stepState.upcoming"),
-            }}
-          />
+          {/* A new order starts "pending" (design preview) or, when the customer
+              left the design to the studio, already "confirmed". */}
+          <OrderProgress status={skipped ? "confirmed" : "pending"} />
           {total && (
             <SuccessDetail>
               {t("totalCharged")} <strong>{total}</strong>

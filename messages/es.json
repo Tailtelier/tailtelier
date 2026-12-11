@@ -288,23 +288,10 @@
     "eyebrow": "Pedido confirmado",
     "title": "Gracias ✦",
     "body": "¿Tienes en mente una forma para la placa o algún detalle especial? Escríbenos ahora por el chat. <line>¿Aún lo estás pensando? Tu primera propuesta de diseño llegará por correo electrónico en un plazo de 2 días hábiles.</line> <strong>Solo empezamos a elaborar tu pieza cuando apruebes cada diseño.</strong>",
+    "bodySkip": "Dejaste el diseño en nuestras manos, así que no hay vista previa que esperar ni nada que aprobar. <line>Nuestro taller diseñará y revisará cada pieza antes de empezar a fabricarla.</line> <strong>¿Tienes una pregunta o un detalle que compartir? Escríbenos cuando quieras.</strong>",
     "totalCharged": "Total cobrado:",
     "receiptSuffix": " · Recibo enviado a {email}",
     "viewOrder": "Ver pedido y chatear",
-    "stepperLabel": "Progreso del pedido",
-    "steps": {
-      "paid": "Pagado",
-      "design": "Diseño y chat",
-      "designConfirmed": "Diseño confirmado",
-      "production": "Producción",
-      "shipping": "Envío",
-      "delivered": "Entregado"
-    },
-    "stepState": {
-      "completed": "completado",
-      "current": "paso actual",
-      "upcoming": "aún no iniciado"
-    },
     "backToShop": "Volver a la tienda"
   },
   "orderProgress": {
