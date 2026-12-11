@@ -6,20 +6,27 @@ import {
   OrderConversation,
   type ConversationMessage,
 } from "@/components/OrderConversation";
-import { OrderStatusBadge } from "@/components/OrderStatusBadge";
+import { OrderSummaryFold } from "@/components/OrderSummaryFold";
+import { OrderStatusProvider } from "@/components/context/OrderStatusContext";
+import { OrderProgress } from "@/components/OrderProgress";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { TrackShipmentButton } from "@/components/TrackShipmentButton";
 import {
+  OrderFoldPhotoLink,
   OrderGrid,
   OrderHeader,
+  OrderHeaderProgress,
   OrderItems,
   OrderItemMain,
+  OrderItemPrice,
+  OrderItemText,
   OrderItemThumb,
   OrderMeta,
   OrderPage,
   OrderSectionTitle,
   OrderShip,
   OrderSummary,
+  OrderSummaryProgress,
   OrderTotal,
 } from "@/components/ui/OrderDetailLayout";
 import { getOrderByPublicRef } from "@/lib/db/orders";
@@ -30,6 +37,7 @@ import {
   verifyOrderAccess,
 } from "@/lib/orders/access";
 import { safeHttpUrl } from "@/lib/safe-url";
+import { orderProgressStep } from "@/lib/orders/status";
 import { customerConfirmsDesign } from "@/lib/orders/design-mode";
 import { Section } from "@/components/ui/Section";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
@@ -98,8 +106,6 @@ export default async function OrderDetailPage({
   // Design-preview orders wait for the customer to confirm while pending;
   // orders that skipped design confirmation are confirmed by the studio.
   const customerConfirms = customerConfirmsDesign(order.designMode);
-  const awaitingCustomer = order.status === "pending" && customerConfirms;
-  const awaitingStudio = order.status === "pending" && !customerConfirms;
 
   const total = formatMoney(order.amountTotal, order.currency);
   const placed = order.createdAt
@@ -110,103 +116,138 @@ export default async function OrderDetailPage({
       })
     : null;
 
+  // A single item's photo, linked from the phone fold (its item line, which
+  // carries the full-size link on wider screens, is folded away there).
+  const singleItem = order.items.length === 1;
+  const singlePhoto = singleItem ? safeHttpUrl(order.items[0]?.photoUrl) : null;
+  const onProgressPath = !!orderProgressStep(order.status);
+
   return (
     <main>
       <Section>
         <OrderPage>
-          <Breadcrumb aria-label={t("orders.breadcrumbAriaLabel")}>
-            <Link href="/shop">{t("common.shop")}</Link>
-            <span>/</span>
-            <span>{t("orders.breadcrumbYourOrder")}</span>
-          </Breadcrumb>
+          <OrderStatusProvider initialStatus={order.status}>
+            <Breadcrumb aria-label={t("orders.breadcrumbAriaLabel")}>
+              <Link href="/shop">{t("common.shop")}</Link>
+              <span>/</span>
+              <span>{t("orders.breadcrumbYourOrder")}</span>
+            </Breadcrumb>
 
-          <OrderHeader>
-            <div>
-              <Eyebrow>{t("orders.orderNumber", { id: order.orderNumber })}</Eyebrow>
-              <h1>{t("orders.yourOrder")}</h1>
-              {placed && <OrderMeta>{t("orders.placed", { date: placed })}</OrderMeta>}
-            </div>
-            <OrderStatusBadge status={order.status} />
-          </OrderHeader>
+            <OrderHeader>
+              <div>
+                <Eyebrow>
+                  {t("orders.orderNumber", { id: order.orderNumber })}
+                </Eyebrow>
+                <h1>{t("orders.yourOrder")}</h1>
+                {placed && (
+                  <OrderMeta>{t("orders.placed", { date: placed })}</OrderMeta>
+                )}
+                {order.status === "cancelled" && (
+                  <OrderMeta>{t("orders.cancelledNotice")}</OrderMeta>
+                )}
+              </div>
+              {onProgressPath && (
+                <OrderHeaderProgress>
+                  <OrderProgress status={order.status} />
+                </OrderHeaderProgress>
+              )}
+            </OrderHeader>
 
-          <OrderGrid>
-            <OrderSummary>
-              <OrderSectionTitle>{t("orders.summary")}</OrderSectionTitle>
-              <OrderItems>
-                {order.items.map((item, i) => {
-                  const photoUrl = safeHttpUrl(item.photoUrl);
-                  return (
-                  <li key={i}>
-                    <OrderItemMain>
-                      {photoUrl && (
-                        <OrderItemThumb
-                          href={photoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          title={t("orders.viewFullSize")}
-                        >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={photoUrl}
-                            alt={item.photo ?? t("orders.uploadedPhotoAltFallback")}
-                          />
-                        </OrderItemThumb>
-                      )}
-                      <span>
-                        {item.name}
-                        {item.metal ? ` · ${item.metal}` : ""} × {item.quantity}
-                      </span>
-                    </OrderItemMain>
-                    <span>{formatMoney(item.unitAmount, order.currency)}</span>
-                  </li>
-                  );
-                })}
-              </OrderItems>
-              {total && (
-                <OrderTotal>
-                  <span>{t("orders.total")}</span>
-                  <strong>{total}</strong>
-                </OrderTotal>
-              )}
-              <OrderShip>
-                {customerConfirms
-                  ? t("orders.designPreviewRequested")
-                  : t("orders.designPreviewSkipped")}
-              </OrderShip>
-              {order.shipping?.name && (
-                <OrderShip>
-                  {t("orders.shippingTo", { name: order.shipping.name })}
-                </OrderShip>
-              )}
-              {order.trackingUrl && (
-                <TrackShipmentButton
-                  url={order.trackingUrl}
-                  style={{ marginTop: 16 }}
-                />
-              )}
-            </OrderSummary>
+            <OrderGrid>
+              <OrderSummary>
+                <OrderSectionTitle>{t("orders.summary")}</OrderSectionTitle>
+                <OrderSummaryFold
+                  items={order.items}
+                  total={total}
+                  // The design-preview line below is always shown, so there
+                  // is always something behind the Details toggle.
+                  hasMoreDetails
+                >
+                  <OrderItems data-single={singleItem}>
+                    {order.items.map((item, i) => {
+                      const photoUrl = safeHttpUrl(item.photoUrl);
+                      return (
+                        <li key={i}>
+                          <OrderItemMain>
+                            {photoUrl && (
+                              <OrderItemThumb
+                                href={photoUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title={t("orders.viewFullSize")}
+                              >
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                  src={photoUrl}
+                                  alt={
+                                    item.photo ??
+                                    t("orders.uploadedPhotoAltFallback")
+                                  }
+                                />
+                              </OrderItemThumb>
+                            )}
+                            <OrderItemText>
+                              <strong>{item.name}</strong>
+                              <span>
+                                {item.metal ? `${item.metal} ` : ""}×{" "}
+                                {item.quantity}
+                              </span>
+                              <OrderItemPrice>
+                                {formatMoney(item.unitAmount, order.currency)}
+                              </OrderItemPrice>
+                            </OrderItemText>
+                          </OrderItemMain>
+                        </li>
+                      );
+                    })}
+                  </OrderItems>
+                  {total && (
+                    <OrderTotal>
+                      <span>{t("orders.total")}</span>
+                      <strong>{total}</strong>
+                    </OrderTotal>
+                  )}
+                  <OrderShip>
+                    {customerConfirms
+                      ? t("orders.designPreviewRequested")
+                      : t("orders.designPreviewSkipped")}
+                  </OrderShip>
+                  {order.shipping?.name && (
+                    <OrderShip>
+                      {t("orders.shippingTo", { name: order.shipping.name })}
+                    </OrderShip>
+                  )}
+                  {singlePhoto && (
+                    <OrderFoldPhotoLink
+                      href={singlePhoto}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t("orders.viewPhoto")}
+                    </OrderFoldPhotoLink>
+                  )}
+                  {order.trackingUrl && (
+                    <TrackShipmentButton
+                      url={order.trackingUrl}
+                      style={{ marginTop: 16 }}
+                    />
+                  )}
+                </OrderSummaryFold>
+                {onProgressPath && (
+                  <OrderSummaryProgress>
+                    <OrderProgress status={order.status} variant="compact" />
+                  </OrderSummaryProgress>
+                )}
+              </OrderSummary>
 
-            <div>
-              <OrderSectionTitle>
-                {awaitingCustomer
-                  ? t("orders.confirmYourOrder")
-                  : t("orders.conversation")}
-              </OrderSectionTitle>
-              <OrderMeta>
-                {awaitingCustomer
-                  ? t("orders.confirmPrompt")
-                  : awaitingStudio
-                    ? t("orders.skippedPreviewPrompt")
-                    : t("orders.conversationPrompt")}
-              </OrderMeta>
               <OrderConversation
                 orderId={order.id}
                 initialStatus={order.status}
                 initialMessages={initialMessages}
                 customerConfirms={customerConfirms}
               />
-            </div>
-          </OrderGrid>
+            </OrderGrid>
+          </OrderStatusProvider>
         </OrderPage>
       </Section>
     </main>

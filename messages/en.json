@@ -260,9 +260,9 @@
     "addToCart": "Add to cart — ${price}"
   },
   "orderStatus": {
-    "pending": "Pending confirmation",
+    "pending": "Design & Chat",
     "confirmed": "Confirmed",
-    "in_production": "In production",
+    "in_production": "Production",
     "shipped": "Shipped",
     "delivered": "Delivered",
     "cancelled": "Cancelled"
@@ -293,6 +293,23 @@
     "viewOrder": "View your order",
     "backToShop": "Back to the shop"
   },
+  "orderProgress": {
+    "label": "Order progress",
+    "stepOf": "Step {current} of {total}",
+    "steps": {
+      "paid": "Paid",
+      "design": "Design & Chat",
+      "designConfirmed": "Design Confirmed",
+      "production": "Production",
+      "shipping": "Shipping",
+      "delivered": "Delivered"
+    },
+    "state": {
+      "completed": "completed",
+      "current": "current step",
+      "upcoming": "not started"
+    }
+  },
   "orders": {
     "breadcrumbAriaLabel": "Breadcrumb",
     "breadcrumbManage": "Manage order",
@@ -316,19 +333,37 @@
     "yourOrder": "Your order",
     "placed": "Placed {date}",
     "summary": "Summary",
+    "details": "Details",
+    "hideDetails": "Hide",
+    "itemCount": "{count, plural, one {# item} other {# items}}",
+    "viewPhoto": "View your photo",
+    "cancelledNotice": "This order has been cancelled.",
     "uploadedPhotoAltFallback": "Your uploaded photo",
     "viewFullSize": "View full size",
     "total": "Total",
     "shippingTo": "Shipping to {name}",
-    "confirmYourOrder": "Confirm your order",
-    "conversation": "Conversation",
-    "confirmPrompt": "Chat with our studio about engraving details, then confirm when you're ready.",
-    "conversationPrompt": "Chat with our studio about your order — we'll reply here as it progresses.",
-    "skippedPreviewPrompt": "You chose to skip design confirmation, so there's nothing for you to approve. Our studio will review your order before crafting — message us here anytime.",
     "designPreviewRequested": "Design preview: requested",
     "designPreviewSkipped": "Design confirmation: skipped"
   },
   "orderConversation": {
+    "heading": {
+      "confirm": {
+        "title": "Confirm your design",
+        "lead": "Chat with our studio about engraving details, then confirm when you're ready."
+      },
+      "confirmed": {
+        "title": "Your piece is in our crafting queue",
+        "lead": "Thank you for confirming! We'll keep you posted here as it takes shape."
+      },
+      "skipped": {
+        "title": "Conversation",
+        "lead": "You chose to skip design confirmation, so there's nothing for you to approve. Our studio will review your order before crafting — message us here anytime."
+      },
+      "default": {
+        "title": "Conversation",
+        "lead": "Chat with our studio about your order — we'll reply here as it progresses."
+      }
+    },
     "empty": "No messages yet. Share any engraving notes, questions, or a photo below — our studio will reply here.",
     "studioAuthor": "Tailtelier studio",
     "customerAuthor": "You",
@@ -342,9 +377,10 @@
     "attachPhoto": "Attach a photo",
     "messagePlaceholder": "Write a message…",
     "messageLabel": "Message",
+    "replyNotice": "Not a live chat — we'll get back to you as soon as possible.",
     "send": "Send",
-    "confirmPrompt": "Happy with the details? Confirm to start crafting.",
-    "confirmOrder": "Confirm order",
+    "confirmPrompt": "Happy with the design? Confirm to start crafting.",
+    "confirmOrder": "Confirm design",
     "confirming": "Confirming…",
     "closed": "Conversation closed — this order is complete. Thank you for choosing our studio."
   },

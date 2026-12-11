@@ -6,6 +6,7 @@ import {
   canTransition,
   isOrderStatus,
   isTerminalStatus,
+  orderProgressStep,
   orderStatusLabel,
 } from "@/lib/orders/status";
 
@@ -106,4 +107,23 @@ describe("canTransition", () => {
   it("rejects an unknown target status", () => {
     expect(canTransition("pending", "refunded")).toBe(false);
   });
+});
+
+describe("orderProgressStep", () => {
+  it.each([
+    ["pending", "design"],
+    ["confirmed", "designConfirmed"],
+    ["in_production", "production"],
+    ["shipped", "shipping"],
+    ["delivered", "delivered"],
+  ])("maps %s to the %s step", (status, step) => {
+    expect(orderProgressStep(status)).toBe(step);
+  });
+
+  it.each(["cancelled", "refunded", ""])(
+    "has no step for an off-path status (%s)",
+    (status) => {
+      expect(orderProgressStep(status)).toBeNull();
+    }
+  );
 });

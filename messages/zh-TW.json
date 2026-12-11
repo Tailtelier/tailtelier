@@ -260,7 +260,7 @@
     "addToCart": "加入購物車 — ${price}"
   },
   "orderStatus": {
-    "pending": "待確認",
+    "pending": "設計與聊天",
     "confirmed": "已確認",
     "in_production": "製作中",
     "shipped": "已出貨",
@@ -293,6 +293,23 @@
     "viewOrder": "查看您的訂單",
     "backToShop": "返回商店"
   },
+  "orderProgress": {
+    "label": "訂單進度",
+    "stepOf": "第 {current} 步，共 {total} 步",
+    "steps": {
+      "paid": "已付款",
+      "design": "設計與聊天",
+      "designConfirmed": "設計已確認",
+      "production": "製作中",
+      "shipping": "出貨",
+      "delivered": "已送達"
+    },
+    "state": {
+      "completed": "已完成",
+      "current": "目前步驟",
+      "upcoming": "尚未開始"
+    }
+  },
   "orders": {
     "breadcrumbAriaLabel": "麵包屑導覽",
     "breadcrumbManage": "管理訂單",
@@ -316,19 +333,37 @@
     "yourOrder": "您的訂單",
     "placed": "下單於 {date}",
     "summary": "摘要",
+    "details": "詳細資料",
+    "hideDetails": "收起",
+    "itemCount": "{count} 件商品",
+    "viewPhoto": "查看您的照片",
+    "cancelledNotice": "此訂單已取消。",
     "uploadedPhotoAltFallback": "您已上傳的照片",
     "viewFullSize": "查看原圖",
     "total": "總計",
     "shippingTo": "運送至 {name}",
-    "confirmYourOrder": "確認您的訂單",
-    "conversation": "對話",
-    "confirmPrompt": "與我們的工作室討論雕刻細節，準備好後即可確認。",
-    "conversationPrompt": "與我們的工作室討論您的訂單——隨著進度，我們會在此回覆您。",
-    "skippedPreviewPrompt": "你已選擇跳過設計確認，因此無需確認任何設計。工作室會在製作前審核你的訂單，有任何問題都可以在這裡留言。",
     "designPreviewRequested": "設計預覽：已選擇",
     "designPreviewSkipped": "設計確認：已跳過"
   },
   "orderConversation": {
+    "heading": {
+      "confirm": {
+        "title": "確認您的設計",
+        "lead": "與我們的工作室討論雕刻細節，準備好後即可確認。"
+      },
+      "confirmed": {
+        "title": "您的作品已排入我們的製作行程",
+        "lead": "感謝您的確認！作品成形的過程中，我們會在這裡與您分享進度。"
+      },
+      "skipped": {
+        "title": "對話",
+        "lead": "你已選擇跳過設計確認，因此無需確認任何設計。工作室會在製作前審核你的訂單，有任何問題都可以在這裡留言。"
+      },
+      "default": {
+        "title": "對話",
+        "lead": "與我們的工作室討論您的訂單——隨著進度，我們會在此回覆您。"
+      }
+    },
     "empty": "目前還沒有訊息。在下方分享任何雕刻備註、問題或照片——我們的工作室會在此回覆。",
     "studioAuthor": "Tailtelier 工作室",
     "customerAuthor": "您",
@@ -342,9 +377,10 @@
     "attachPhoto": "附加照片",
     "messagePlaceholder": "寫下訊息…",
     "messageLabel": "訊息",
+    "replyNotice": "此對話非即時回覆——我們會盡快回覆您。",
     "send": "傳送",
-    "confirmPrompt": "對細節滿意了嗎？確認後即可開始製作。",
-    "confirmOrder": "確認訂單",
+    "confirmPrompt": "對設計滿意了嗎？確認後即可開始製作。",
+    "confirmOrder": "確認設計",
     "confirming": "確認中…",
     "closed": "對話已結束——此訂單已完成。感謝您選擇我們的工作室。"
   },

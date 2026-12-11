@@ -1,6 +1,7 @@
 "use client";
 
 import styled from "@emotion/styled";
+import { mobile } from "@/components/ui/styles";
 
 /**
  * Conversation/chat UI primitives, extracted from the former `.chat-*` rules in
@@ -25,31 +26,130 @@ const token = {
   radius: "18px",
   sans: "var(--font-inter), system-ui, sans-serif",
   danger: "#b3392f",
+  serif: "var(--font-fraunces), Georgia, serif",
+  goldDeep: "#8a6d3f",
+  goldTint: "#faf0dc",
+  goldTintLine: "#ecd8b4",
 };
+
+// Horizontal padding shared by the panel's header, body and footer bands.
+const gutter = "22px";
 
 export type ChatSender = "customer" | "studio";
 
-// Outer panel wrapping the whole conversation.
+// Outer panel wrapping the whole conversation: a header band (title + lead),
+// the scrollable body, and a footer band (composer + confirm).
 export const Chat = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 14px;
   background: ${token.card};
   border: 1px solid ${token.line};
   border-radius: ${token.radius};
-  padding: 18px;
   box-shadow: ${token.shadowSm};
+  overflow: hidden;
 `;
 
-// Scrollable message list.
+// Title and lead copy at the top of the panel, so the heading reads as part of
+// the conversation card rather than floating above it.
+export const ChatHeader = styled.div`
+  padding: 20px ${gutter} 16px;
+  border-bottom: 1px solid ${token.line};
+
+  h2 {
+    font-family: ${token.serif};
+    font-size: 1.3rem;
+    margin-bottom: 4px;
+  }
+
+  p {
+    color: ${token.inkSoft};
+    font-size: 0.9rem;
+  }
+
+  ${mobile} {
+    padding: 18px 18px 14px;
+  }
+`;
+
+// Holds the reply-time notice and the message log.
+export const ChatBody = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px ${gutter};
+
+  ${mobile} {
+    padding: 14px 18px;
+  }
+`;
+
+// "Not a live chat" notice: a centered pill on wider screens, plain small text
+// on phones (where a wrapped pill looks awkward).
+export const ChatNotice = styled.p`
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: center;
+  padding: 4px 12px;
+  border: 1px solid ${token.line};
+  border-radius: 999px;
+  background: ${token.bg};
+  color: ${token.inkSoft};
+  font-size: 0.8rem;
+  text-align: center;
+
+  svg {
+    flex-shrink: 0;
+    color: ${token.goldDeep};
+  }
+
+  /* Plain centered text on phones, with the icon inline at the start so a
+     wrapped second line stays centered under the first. */
+  ${mobile} {
+    display: block;
+    align-self: stretch;
+    padding: 0;
+    border: none;
+    background: none;
+
+    svg {
+      display: inline-block;
+      vertical-align: -2px;
+      margin-right: 6px;
+    }
+  }
+`;
+
+// Scrollable message list at a fixed height: it never grows with the
+// conversation (older messages scroll), and is capped to the viewport so the
+// composer stays reachable on short screens.
 export const ChatLog = styled.div`
   display: flex;
   flex-direction: column;
   gap: 12px;
-  max-height: 380px;
-  min-height: 160px;
+  height: min(360px, 55vh);
+  flex: none;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding-right: 4px;
+
+  ${mobile} {
+    height: min(320px, 50vh);
+  }
+`;
+
+// Bottom band: error, composer, and the confirm bar.
+export const ChatFooter = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px ${gutter} 16px;
+  border-top: 1px solid ${token.line};
+  background: ${token.bgSoft};
+
+  ${mobile} {
+    padding: 12px 18px 16px;
+  }
 `;
 
 export const ChatEmpty = styled.p`
@@ -255,19 +355,35 @@ export const ChatInput = styled.form`
   }
 `;
 
-// "Confirm order" prompt shown above the composer.
+// Compact "Confirm design" bar below the composer: prompt and button on one
+// row, stacked on phones.
 export const ChatConfirm = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-  padding-top: 14px;
-  border-top: 1px solid ${token.line};
+  gap: 12px;
+  padding: 10px 10px 10px 14px;
+  background: ${token.goldTint};
+  border: 1px solid ${token.goldTintLine};
+  border-radius: 12px;
 
   p {
-    color: ${token.inkSoft};
-    font-size: 0.9rem;
+    color: ${token.goldDeep};
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  button {
+    flex-shrink: 0;
+    padding: 10px 20px;
+    font-size: 0.88rem;
+  }
+
+  ${mobile} {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+    padding: 12px;
   }
 `;
 
