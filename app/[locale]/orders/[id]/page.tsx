@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/OrderDetailLayout";
 import { getOrderByPublicRef } from "@/lib/db/orders";
 import { getMessagesForOrder, toMessageDto } from "@/lib/db/messages";
+import { postGreetingOnce } from "@/lib/db/greeting";
 import {
   ORDER_COOKIE,
   orderAccessSecret,
@@ -100,7 +101,13 @@ export default async function OrderDetailPage({
     );
   }
 
-  const messages = await getMessagesForOrder(order.id);
+  let messages = await getMessagesForOrder(order.id);
+  // On the customer's first visit, post the automatic greeting that lists what
+  // we can personalize (once per order — see lib/db/greeting.ts). Re-read so it
+  // lands in its place at the top of the thread in this very first render.
+  if (await postGreetingOnce(order, messages, locale)) {
+    messages = await getMessagesForOrder(order.id);
+  }
   const initialMessages: ConversationMessage[] = messages.map(toMessageDto);
 
   // Design-preview orders wait for the customer to confirm while pending;

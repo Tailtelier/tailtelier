@@ -85,7 +85,11 @@ non-trivial `npm run build`.
 - **Layout:** `app/` is the App Router (routes + API route handlers under
   `app/api/`). `components/` holds the UI; products are defined statically in
   `lib/products.tsx`. Orders have a customer-facing confirmation conversation
-  (`app/orders/[id]`, `components/OrderConversation.tsx`).
+  (`app/orders/[id]`, `components/OrderConversation.tsx`). On the customer's
+  first visit the page posts an automatic studio greeting into the thread, once
+  per order (`lib/db/greeting.ts`, rules in `lib/orders/greeting.ts`); its text
+  is editable per locale at `/admin/settings` (stored in `site_settings`),
+  falling back to `orderConversation.greeting` in `messages/*.json`.
 
 - **Component folder structure.** `components/` is split by kind:
   - `components/ui/` — **styled-only primitives**: files that export only

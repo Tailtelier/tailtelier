@@ -73,8 +73,14 @@ Typical schema-change flow:
 
 ## Layout
 
-- `lib/db/schema.ts` — table definitions (`orders`).
+- `lib/db/schema.ts` — table definitions (`orders`, `order_messages`,
+  `site_settings`).
 - `lib/db/index.ts` — the Neon-backed Drizzle client (`getDb()`).
 - `lib/db/orders.ts` — persists a Checkout Session as an order (idempotent).
+- `lib/db/messages.ts` — the order conversation's messages.
+- `lib/db/greeting.ts` — posts the automatic chat greeting once per order
+  (claimed via `orders.greeting_sent_at`).
+- `lib/db/settings.ts` — studio-editable key/value settings (`site_settings`),
+  e.g. the per-locale chat greeting edited at `/admin/settings`.
 - `lib/db/migrations/` — generated SQL migrations and metadata.
 - `drizzle.config.ts` — drizzle-kit configuration.

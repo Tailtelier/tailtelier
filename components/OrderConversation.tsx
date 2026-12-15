@@ -32,6 +32,7 @@ import {
 } from "@/lib/trpc/use-order-conversation";
 import { uploadPhoto } from "@/lib/storage-client";
 import { PaperclipIcon } from "@/components/PaperclipIcon";
+import { MessageText } from "@/components/MessageText";
 
 function ClockIcon() {
   return (
@@ -136,8 +137,14 @@ export function OrderConversation({
   useEffect(() => {
     const log = logRef.current;
     if (!log) return;
+    // If the newest message is taller than the log (e.g. the greeting on a
+    // small phone), show its start rather than its end so it reads top-down.
     const scrollToBottom = () => {
-      log.scrollTop = log.scrollHeight;
+      const last = log.lastElementChild as HTMLElement | null;
+      log.scrollTop =
+        last && last.offsetHeight > log.clientHeight
+          ? last.offsetTop - log.offsetTop
+          : log.scrollHeight;
     };
     scrollToBottom();
     const pending = Array.from(log.querySelectorAll("img")).filter(
@@ -286,7 +293,7 @@ export function OrderConversation({
                     ? t("studioAuthor")
                     : t("customerAuthor")}
                 </ChatAuthor>
-                {m.body && <p>{m.body}</p>}
+                {m.body && <MessageText body={m.body} />}
                 {m.photoUrl && (
                   <ChatImageLink
                     href={m.photoUrl}

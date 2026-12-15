@@ -134,7 +134,7 @@ export const ChatLog = styled.div`
   padding-right: 4px;
 
   ${mobile} {
-    height: min(320px, 50vh);
+    height: min(360px, 56vh);
   }
 `;
 
@@ -174,6 +174,22 @@ export const ChatBubble = styled("div", {
 
   p {
     margin: 0;
+    /* Keep the line breaks of multi-line messages (e.g. the studio's greeting
+       with its bulleted list of options). */
+    white-space: pre-wrap;
+  }
+
+  p + p {
+    margin-top: 0.5em;
+  }
+
+  /* Phones: the log is narrow, so give bubbles more of its width — a longer
+     studio message (like the greeting) then stays short enough to read
+     without scrolling. */
+  ${mobile} {
+    max-width: 90%;
+    font-size: 0.92rem;
+    line-height: 1.45;
   }
 
   ${({ sender }) =>

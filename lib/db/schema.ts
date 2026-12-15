@@ -75,6 +75,11 @@ export const orders = pgTable("orders", {
   // be skipped (see lib/trpc/routers/admin.ts cancelOrder).
   stripeRefundId: text("stripe_refund_id"),
   refundedAt: timestamp("refunded_at", { withTimezone: true }),
+  // When the automatic chat greeting (see lib/orders/greeting.ts) was claimed
+  // for this order's conversation. Set atomically the first time the customer
+  // opens the order page, so the greeting is posted at most once per order —
+  // refreshing or returning to the page never repeats it. Null until then.
+  greetingSentAt: timestamp("greeting_sent_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
@@ -116,3 +121,16 @@ export const orderMessages = pgTable(
 
 export type OrderMessage = typeof orderMessages.$inferSelect;
 export type NewOrderMessage = typeof orderMessages.$inferInsert;
+
+// Small key/value store for studio-editable site content (e.g. the automatic
+// chat greeting, keyed per locale — see lib/orders/greeting.ts). Lets the team
+// change copy from the admin portal without a code change or deploy.
+export const siteSettings = pgTable("site_settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+export type SiteSetting = typeof siteSettings.$inferSelect;

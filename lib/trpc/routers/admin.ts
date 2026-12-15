@@ -27,6 +27,15 @@ import { OrderConfirmationEmail } from "@/lib/emails/order-confirmation";
 import { OrderShippedEmail } from "@/lib/emails/order-shipped";
 import { OrderInProductionEmail } from "@/lib/emails/order-in-production";
 import { OrderCancelledEmail } from "@/lib/emails/order-cancelled";
+import { getSettings, setSetting } from "@/lib/db/settings";
+import {
+  GREETING_MAX_LENGTH,
+  GREETING_MAX_LINES,
+  defaultGreeting,
+  greetingInput,
+  greetingSettingKey,
+} from "@/lib/orders/greeting";
+import { routing } from "@/i18n/routing";
 import { router, adminProcedure } from "../init";
 
 const orderIdInput = z.object({ id: z.string().min(1) });
@@ -415,4 +424,28 @@ export const adminRouter = router({
       });
       return { message: toMessageDto(message) };
     }),
+
+  // The automatic chat greeting, per storefront locale: the studio's saved text
+  // (empty when none — the built-in default is then used) alongside that
+  // default, so the settings page can show what customers currently receive.
+  getGreetings: adminProcedure.query(async () => {
+    const saved = await getSettings(routing.locales.map(greetingSettingKey));
+    return {
+      maxLength: GREETING_MAX_LENGTH,
+      maxLines: GREETING_MAX_LINES,
+      greetings: routing.locales.map((locale) => ({
+        locale,
+        text: saved[greetingSettingKey(locale)] ?? "",
+        defaultText: defaultGreeting(locale),
+      })),
+    };
+  }),
+
+  // Save a locale's greeting. Applies to conversations greeted from now on
+  // (already-posted greetings are part of their thread and stay as sent). An
+  // empty text resets the locale to the built-in default.
+  setGreeting: adminProcedure.input(greetingInput).mutation(async ({ input }) => {
+    await setSetting(greetingSettingKey(input.locale), input.text);
+    return { locale: input.locale, text: input.text };
+  }),
 });
