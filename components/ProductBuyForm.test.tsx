@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
-import { screen, fireEvent, waitFor } from "@testing-library/react";
+import { describe, it, expect, beforeAll, beforeEach, vi } from "vitest";
+import { screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { renderWithProviders } from "@/lib/test/intl-render";
 import { ProductBuyForm } from "@/components/ProductBuyForm";
 
@@ -11,6 +11,19 @@ vi.mock("@vercel/blob/client", () => ({
 }));
 
 const STORAGE_KEY = "tailtelier-cart";
+const DESIGN_MODE_KEY = "tailtelier-design-mode";
+
+// jsdom doesn't implement <dialog>.showModal()/close().
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.setAttribute("open", "");
+  };
+  HTMLDialogElement.prototype.close = function () {
+    if (!this.hasAttribute("open")) return;
+    this.removeAttribute("open");
+    this.dispatchEvent(new Event("close"));
+  };
+});
 
 function renderForm() {
   return renderWithProviders(
@@ -127,5 +140,94 @@ describe("ProductBuyForm — photo required before add to cart", () => {
       expect(cart[0]).toMatchObject({ slug: "collar-tags", photo: "buddy.png" });
       expect(cart[0].photoUrl).toBeUndefined();
     });
+  });
+});
+
+describe("ProductBuyForm — design experience", () => {
+  const skipRadio = () => screen.getByRole("radio", { name: /Leave It to Us/ });
+  const previewRadio = () =>
+    screen.getByRole("radio", { name: /Design with Us/ });
+  const dialog = () => screen.getByRole("dialog", { hidden: true });
+
+  function seedCart(mode: "preview" | "skip") {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify([
+        {
+          id: "charm-Gold",
+          slug: "charm",
+          name: "Charm",
+          metal: "Gold",
+          price: 59,
+          qty: 1,
+        },
+      ])
+    );
+    localStorage.setItem(DESIGN_MODE_KEY, mode);
+  }
+
+  async function addToCart() {
+    selectPhoto();
+    fireEvent.click(
+      await screen.findByRole("button", { name: /add to cart — \$49/i })
+    );
+    await waitFor(() =>
+      expect(screen.queryByText("buddy.png")).not.toBeInTheDocument()
+    );
+  }
+
+  beforeEach(() => {
+    upload.mockResolvedValue({ url: "https://blob.example/buddy.png" });
+  });
+
+  it("defaults to Design with Us, ignoring a stored Leave It to Us choice", () => {
+    seedCart("skip");
+    renderForm();
+    expect(previewRadio()).toBeChecked();
+    expect(skipRadio()).not.toBeChecked();
+  });
+
+  it("writes the chosen experience to the cart on add, then resets the page", async () => {
+    renderForm();
+    fireEvent.click(skipRadio());
+    fireEvent.click(
+      within(dialog()).getByRole("button", { name: "Leave it to us" })
+    );
+    // Not in the cart until the product is added.
+    expect(localStorage.getItem(DESIGN_MODE_KEY)).toBe("preview");
+
+    await addToCart();
+    expect(localStorage.getItem(DESIGN_MODE_KEY)).toBe("skip");
+    expect(previewRadio()).toBeChecked();
+  });
+
+  it("keeps the cart's Leave It to Us when the default is left untouched", async () => {
+    seedCart("skip");
+    renderForm();
+    await addToCart();
+    expect(localStorage.getItem(DESIGN_MODE_KEY)).toBe("skip");
+  });
+
+  it("switches the cart to Design with Us only after confirming the warning", async () => {
+    seedCart("skip");
+    renderForm();
+    fireEvent.click(previewRadio());
+    expect(dialog()).toHaveAttribute("open");
+    fireEvent.click(
+      within(dialog()).getByRole("button", { name: "Design with Us" })
+    );
+    // Still unchanged until added.
+    expect(localStorage.getItem(DESIGN_MODE_KEY)).toBe("skip");
+
+    await addToCart();
+    expect(localStorage.getItem(DESIGN_MODE_KEY)).toBe("preview");
+  });
+
+  it("starts a new order from the page's default when the cart is empty", async () => {
+    // Items removed one by one can leave a stale choice behind.
+    localStorage.setItem(DESIGN_MODE_KEY, "skip");
+    renderForm();
+    await addToCart();
+    expect(localStorage.getItem(DESIGN_MODE_KEY)).toBe("preview");
   });
 });

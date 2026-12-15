@@ -50,7 +50,8 @@ export type CartContextValue = {
   clear: () => void;
   /** The order-level design-confirmation choice ("preview" or "skip"). It
    *  applies to the whole order — every line in the cart — never to a single
-   *  product, so the product page and the cart read and write this one value. */
+   *  product. Persisted with the cart. Product pages keep their own selection
+   *  (defaulting to "preview") and only write it here when adding to cart. */
   designMode: DesignMode;
   setDesignMode: (mode: DesignMode) => void;
 };

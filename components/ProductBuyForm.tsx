@@ -25,6 +25,10 @@ import {
 } from "@/components/ui/BuyForm";
 import { useCart } from "@/components/hooks/useCart";
 import { DesignModeOption } from "@/components/DesignModeOption";
+import {
+  DEFAULT_DESIGN_MODE,
+  type DesignMode,
+} from "@/lib/orders/design-mode";
 
 // Where uploads land within the Blob store (mirrors PHOTO_PATH_PREFIX in
 // lib/storage.ts; inlined so this client component doesn't pull the server env
@@ -96,8 +100,12 @@ export function ProductBuyForm({
   metals: string[];
 }) {
   const t = useTranslations("productBuyForm");
-  const { addItem } = useCart();
+  const { addItem, items, setDesignMode } = useCart();
   const [metal, setMetal] = useState(metals[0]);
+  // This page's design experience: always starts at Design with Us (never
+  // restored from a previous visit). `null` means the customer hasn't picked
+  // one, so adding to a non-empty cart keeps the cart's existing choice.
+  const [designChoice, setDesignChoice] = useState<DesignMode | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [thumbnail, setThumbnail] = useState<string | null>(null);
@@ -196,11 +204,19 @@ export function ProductBuyForm({
       photoPreview: thumbnail ?? undefined,
       photoUrl: url ?? undefined,
     });
+    // The design experience is order-level and lives in the cart. Apply this
+    // page's choice when the customer actively picked one, or when it starts a
+    // new order (empty cart); otherwise keep what the cart already has.
+    if (designChoice !== null || items.length === 0) {
+      setDesignMode(designChoice ?? DEFAULT_DESIGN_MODE);
+    }
     // Reset the form's transient selections so the next configuration starts
-    // fresh: clear the chosen photo/upload state and return the metal to its
-    // default. The cart line keeps its own snapshot of what was just added.
+    // fresh: clear the chosen photo/upload state and return the metal and the
+    // design experience to their defaults. The cart line keeps its own
+    // snapshot of what was just added.
     clearFile();
     setMetal(metals[0]);
+    setDesignChoice(null);
     setAdded(true);
     setTimeout(() => setAdded(false), 2500);
   }
@@ -265,9 +281,14 @@ export function ProductBuyForm({
         <UploadHint>{t("hint")}</UploadHint>
       </BuyField>
 
-      {/* Order-level, not per-product: shares one value with the cart. */}
+      {/* Order-level, not per-product: written to the cart on add. */}
       <BuyField>
-        <DesignModeOption idPrefix={`product-${slug}`} confirmSkip />
+        <DesignModeOption
+          idPrefix={`product-${slug}`}
+          confirm
+          value={designChoice}
+          onChange={setDesignChoice}
+        />
       </BuyField>
 
       <BuyCta

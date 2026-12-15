@@ -670,6 +670,13 @@
       "cancel": "Volver",
       "confirm": "Déjalo en nuestras manos"
     },
+    "modalPreview": {
+      "title": "¿Cambiar todo tu pedido a Diseña con nosotros?",
+      "body": "Tu carrito está en Déjalo en nuestras manos. Al añadir esta pieza con Diseña con nosotros, <strong>todas las piezas de tu pedido</strong> pasan a tener una vista previa del diseño que revisas y apruebas antes de empezar a crearlas.",
+      "studioReview": "Puedes cambiarlo en tu carrito antes de pagar.",
+      "cancel": "Volver",
+      "confirm": "Diseña con nosotros"
+    },
     "checkoutNote": {
       "preview": "Opción de diseño: Diseña con nosotros — recibirás una vista previa del diseño para comentarla, pedir cambios y aprobarla antes de fabricar tu pedido.",
       "skip": "Opción de diseño: Déjalo en nuestras manos — confirmación del diseño omitida. Nuestro taller se encarga por completo del diseño; no se ofrece vista previa ni cambios antes de la producción."

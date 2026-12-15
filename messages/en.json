@@ -670,6 +670,13 @@
       "cancel": "Go back",
       "confirm": "Leave it to us"
     },
+    "modalPreview": {
+      "title": "Switch your whole order to Design with Us?",
+      "body": "Your cart is set to Leave It to Us. Adding this piece with Design with Us switches <strong>every piece in your order</strong> to a design preview you review and approve before we begin crafting.",
+      "studioReview": "You can change this in your cart before checkout.",
+      "cancel": "Go back",
+      "confirm": "Design with Us"
+    },
     "checkoutNote": {
       "preview": "Design option: Design with Us — you'll receive a design preview to discuss, revise and approve before we craft your order.",
       "skip": "Design option: Leave It to Us — design confirmation skipped. Our studio takes full charge of the design; no design preview or revisions are offered before production."
