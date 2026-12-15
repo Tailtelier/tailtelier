@@ -663,19 +663,19 @@
     "cartNote": "Applies to all items in your order.",
     "edit": "Edit",
     "editLabel": "Edit your design experience",
-    "modal": {
-      "title": "Leave it to us for your whole order?",
-      "body": "This applies to <strong>every piece in your order</strong>. You won't get a design preview — our studio designs and reviews it for you.",
-      "studioReview": "You can change this in your cart before checkout.",
+    "confirmNew": {
+      "title": "Use {mode} for your whole order?",
+      "body": "Your design experience applies to <strong>the entire order</strong>, so every piece you add will use <strong>{mode}</strong>.",
+      "note": "You can change this in your cart before checkout.",
       "cancel": "Go back",
-      "confirm": "Leave it to us"
+      "confirm": "Add to cart"
     },
-    "modalPreview": {
-      "title": "Switch your whole order to Design with Us?",
-      "body": "Your cart is set to Leave It to Us. Adding this piece with Design with Us switches <strong>every piece in your order</strong> to a design preview you review and approve before we begin crafting.",
-      "studioReview": "You can change this in your cart before checkout.",
+    "confirmChange": {
+      "title": "Switch your whole order to {mode}?",
+      "body": "Your cart is set to {cartMode}. Adding this piece will switch <strong>all items in your cart</strong> to {mode}.",
+      "note": "Go back to keep your cart as it is — this piece won't be added.",
       "cancel": "Go back",
-      "confirm": "Design with Us"
+      "confirm": "Switch and add to cart"
     },
     "checkoutNote": {
       "preview": "Design option: Design with Us — you'll receive a design preview to discuss, revise and approve before we craft your order.",

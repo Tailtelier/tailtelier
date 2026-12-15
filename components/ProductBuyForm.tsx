@@ -24,7 +24,11 @@ import {
   UploadThumb,
 } from "@/components/ui/BuyForm";
 import { useCart } from "@/components/hooks/useCart";
-import { DesignModeOption } from "@/components/DesignModeOption";
+import {
+  DesignModeConfirmDialog,
+  DesignModeOption,
+  type DesignModeConfirmation,
+} from "@/components/DesignModeOption";
 import {
   DEFAULT_DESIGN_MODE,
   type DesignMode,
@@ -100,12 +104,31 @@ export function ProductBuyForm({
   metals: string[];
 }) {
   const t = useTranslations("productBuyForm");
-  const { addItem, items, setDesignMode } = useCart();
+  const cart = useCart();
+  const { addItem, items, hydrated, setDesignMode } = cart;
   const [metal, setMetal] = useState(metals[0]);
-  // This page's design experience: always starts at Design with Us (never
-  // restored from a previous visit). `null` means the customer hasn't picked
-  // one, so adding to a non-empty cart keeps the cart's existing choice.
-  const [designChoice, setDesignChoice] = useState<DesignMode | null>(null);
+  // The order's design experience as the product page should show it: Design
+  // with Us for an empty cart (a stale stored choice never carries into a new
+  // order), otherwise the choice saved with the cart's items. `null` until the
+  // cart has loaded from localStorage, so the page doesn't flash the default
+  // before switching to the cart's choice.
+  const cartMode: DesignMode | null = !hydrated
+    ? null
+    : items.length === 0
+      ? DEFAULT_DESIGN_MODE
+      : cart.designMode;
+  // This page's selection. It follows the cart live: whenever the cart's
+  // choice changes (it hydrates, the customer edits it in the cart drawer, or
+  // the cart empties) the page switches to it, even over a local pick. It's
+  // only written to the cart when adding, after any confirmation.
+  const [designChoice, setDesignChoice] = useState<DesignMode | null>(cartMode);
+  useEffect(() => {
+    setDesignChoice(cartMode);
+  }, [cartMode]);
+  // The Add to Cart confirmation awaiting an answer, if any.
+  const [confirming, setConfirming] = useState<DesignModeConfirmation | null>(
+    null
+  );
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [thumbnail, setThumbnail] = useState<string | null>(null);
@@ -181,12 +204,40 @@ export function ProductBuyForm({
     uploadRef.current = null;
   }
 
-  async function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     // A photo is required: the studio can't make the piece without one, so the
     // form can't be added to the cart until one is chosen. The CTA is disabled
     // in this state, but guard here too in case the form is submitted another
-    // way (e.g. Enter in a future field).
+    // way (e.g. Enter in a future field). Until the cart has hydrated we don't
+    // know whether it's empty, so we can't tell which confirmation applies.
+    if (!file || !designChoice || !cartMode) return;
+    // The design experience is order-level, so adding confirms first whenever
+    // it sets the order's choice (empty cart, whichever option is selected)
+    // or changes it (it differs from the cart's). A match adds straight away.
+    if (items.length === 0) {
+      setConfirming({ kind: "new", mode: designChoice });
+    } else if (designChoice !== cartMode) {
+      setConfirming({ kind: "change", mode: designChoice, cartMode });
+    } else {
+      void addToCart(designChoice);
+    }
+  }
+
+  function confirmAdd() {
+    if (!confirming) return;
+    const { mode } = confirming;
+    setConfirming(null);
+    void addToCart(mode);
+  }
+
+  // Cancelling keeps the cart unchanged and adds nothing; the form keeps its
+  // photo, metal and selection so the customer can adjust and try again.
+  function cancelAdd() {
+    setConfirming(null);
+  }
+
+  async function addToCart(mode: DesignMode) {
     if (!file) return;
     // If the upload for the current file is still in flight, wait for it so the
     // cart line carries the stored URL; degrade to filename-only on failure.
@@ -204,19 +255,15 @@ export function ProductBuyForm({
       photoPreview: thumbnail ?? undefined,
       photoUrl: url ?? undefined,
     });
-    // The design experience is order-level and lives in the cart. Apply this
-    // page's choice when the customer actively picked one, or when it starts a
-    // new order (empty cart); otherwise keep what the cart already has.
-    if (designChoice !== null || items.length === 0) {
-      setDesignMode(designChoice ?? DEFAULT_DESIGN_MODE);
-    }
+    // The design experience is order-level and lives in the cart: the
+    // (confirmed) selection becomes the whole order's.
+    setDesignMode(mode);
     // Reset the form's transient selections so the next configuration starts
-    // fresh: clear the chosen photo/upload state and return the metal and the
-    // design experience to their defaults. The cart line keeps its own
-    // snapshot of what was just added.
+    // fresh: clear the chosen photo/upload state and return the metal to its
+    // default. The design experience now matches the cart, so it stays. The
+    // cart line keeps its own snapshot of what was just added.
     clearFile();
     setMetal(metals[0]);
-    setDesignChoice(null);
     setAdded(true);
     setTimeout(() => setAdded(false), 2500);
   }
@@ -285,11 +332,17 @@ export function ProductBuyForm({
       <BuyField>
         <DesignModeOption
           idPrefix={`product-${slug}`}
-          confirm
           value={designChoice}
           onChange={setDesignChoice}
         />
       </BuyField>
+
+      <DesignModeConfirmDialog
+        idPrefix={`product-${slug}`}
+        pending={confirming}
+        onConfirm={confirmAdd}
+        onCancel={cancelAdd}
+      />
 
       <BuyCta
         type="submit"

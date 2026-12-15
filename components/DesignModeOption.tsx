@@ -20,36 +20,25 @@ import {
   DesignSummaryNote,
 } from "@/components/ui/DesignMode";
 import { useCart } from "@/components/hooks/useCart";
-import {
-  DEFAULT_DESIGN_MODE,
-  DESIGN_MODES,
-  type DesignMode,
-} from "@/lib/orders/design-mode";
+import { DESIGN_MODES, type DesignMode } from "@/lib/orders/design-mode";
 
 /**
  * The order-level design choice ("Your design experience"): two radio cards,
- * Design with Us / Leave It to Us.
+ * Design with Us / Leave It to Us. Selecting an option never asks for
+ * confirmation; the product page confirms on Add to Cart instead (see
+ * `DesignModeConfirmDialog` and ProductBuyForm).
  *
  * Two ways to use it:
  *
  *  - **Cart** (no `onChange`): reads and writes the order-level value held by
  *    the cart (CartContext), persisted across visits.
- *  - **Product page** (`value` + `onChange`): a local selection that always
- *    starts at Design with Us and is only written to the cart when the product
- *    is added (see ProductBuyForm). `value` is `null` until the customer
- *    actively picks an option, so an untouched page never overrides the cart.
- *
- * With `confirm` (the product page), changes that affect the whole order are
- * confirmed in a modal first:
- *  - choosing Leave It to Us always asks (it applies to every piece);
- *  - choosing Design with Us asks when the cart already holds items set to
- *    Leave It to Us, since adding this piece would switch the whole order.
- *    Because Design with Us is shown selected by default, clicking it again
- *    counts as choosing it.
+ *  - **Product page** (`value` + `onChange`): a local selection that mirrors
+ *    the cart's value and is only written to the cart when the product is
+ *    added. `value` is `null` until the cart has hydrated, so no option is
+ *    shown selected rather than flashing the default before the cart's choice.
  */
 export function DesignModeOption({
   idPrefix,
-  confirm = false,
   compact = false,
   value,
   onChange,
@@ -57,9 +46,8 @@ export function DesignModeOption({
   /** Unique per instance, so input names/ids don't collide when the product
    *  page and the cart drawer are both mounted. */
   idPrefix: string;
-  confirm?: boolean;
   compact?: boolean;
-  /** Product page only: the local selection, `null` while untouched. */
+  /** Product page only: the local selection, `null` while not yet known. */
   value?: DesignMode | null;
   /** Product page only: makes the selection local instead of the cart's. */
   onChange?: (mode: DesignMode) => void;
@@ -67,13 +55,8 @@ export function DesignModeOption({
   const t = useTranslations("designMode");
   const cart = useCart();
   const local = onChange !== undefined;
-  const designMode: DesignMode = local
-    ? (value ?? DEFAULT_DESIGN_MODE)
-    : cart.designMode;
+  const designMode: DesignMode | null = local ? (value ?? null) : cart.designMode;
   const setDesignMode = onChange ?? cart.setDesignMode;
-  // Which change the modal is confirming, if any.
-  const [confirming, setConfirming] = useState<DesignMode | null>(null);
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const [editing, setEditing] = useState(false);
   const editRef = useRef<HTMLButtonElement>(null);
   const refocusEdit = useRef(false);
@@ -87,47 +70,9 @@ export function DesignModeOption({
     }
   }, [editing]);
 
-  // Drive the native <dialog> from state: showModal() gives us the backdrop,
-  // focus containment and Escape handling.
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (confirming && !dialog.open) dialog.showModal?.();
-    if (!confirming && dialog.open) dialog.close?.();
-  }, [confirming]);
-
-  // Picking Design with Us here would switch items already in the cart away
-  // from Leave It to Us — unless the customer already confirmed that.
-  const overridesCartSkip =
-    local &&
-    value !== "preview" &&
-    cart.items.length > 0 &&
-    cart.designMode === "skip";
-
-  function needsConfirm(mode: DesignMode) {
-    if (!confirm) return false;
-    return mode === "skip" || overridesCartSkip;
-  }
-
   function choose(mode: DesignMode) {
-    if (mode === designMode) return;
-    if (needsConfirm(mode)) {
-      setConfirming(mode);
-      return;
-    }
-    setDesignMode(mode);
+    if (mode !== designMode) setDesignMode(mode);
     collapse();
-  }
-
-  // Re-picking the current option fires no change event. In the cart it folds
-  // back to the summary; on the product page, re-picking the default Design
-  // with Us is still an explicit choice that may need confirming.
-  function repick(mode: DesignMode) {
-    if (compact) return collapse();
-    if (local && mode === "preview" && value !== "preview") {
-      if (needsConfirm(mode)) setConfirming(mode);
-      else setDesignMode(mode);
-    }
   }
 
   // Cart only: fold the picker back to the one-line summary.
@@ -137,25 +82,19 @@ export function DesignModeOption({
     setEditing(false);
   }
 
-  function confirmChange() {
-    if (confirming) setDesignMode(confirming);
-    setConfirming(null);
-  }
-
   const name = `${idPrefix}-design-mode`;
   const legendId = `${idPrefix}-design-mode-legend`;
-  const titleId = `${idPrefix}-design-mode-dialog-title`;
-  const modalKey = confirming === "preview" ? "modalPreview" : "modal";
 
   if (compact && !editing) {
+    const mode = cart.designMode;
     return (
       <section aria-labelledby={legendId}>
         <BuyLabel id={legendId}>{t("label")}</BuyLabel>
         <DesignSummary>
-          {designMode === "preview" ? <ChatIcon /> : <StudioCheckIcon />}
+          {mode === "preview" ? <ChatIcon /> : <StudioCheckIcon />}
           <DesignOptionBody>
-            <DesignOptionTitle>{t(`${designMode}.title`)}</DesignOptionTitle>
-            <DesignOptionText>{t(`${designMode}.summary`)}</DesignOptionText>
+            <DesignOptionTitle>{t(`${mode}.title`)}</DesignOptionTitle>
+            <DesignOptionText>{t(`${mode}.summary`)}</DesignOptionText>
           </DesignOptionBody>
           <DesignSummaryEdit
             ref={editRef}
@@ -172,64 +111,116 @@ export function DesignModeOption({
   }
 
   return (
-    <>
-      <DesignOptions aria-labelledby={legendId}>
-        <BuyLabel as="legend" id={legendId}>
-          {t("label")}
-        </BuyLabel>
-        <DesignOptionsIntro>{t("intro")}</DesignOptionsIntro>
-        {DESIGN_MODES.map((mode) => (
-          <DesignOption key={mode} data-mode={mode}>
-            <input
-              type="radio"
-              name={name}
-              value={mode}
-              checked={designMode === mode}
-              onChange={() => choose(mode)}
-              onClick={() => mode === designMode && repick(mode)}
-            />
-            <DesignOptionDot aria-hidden="true" />
-            <DesignOptionBody>
-              <DesignOptionTitle>{t(`${mode}.title`)}</DesignOptionTitle>
-              <DesignOptionText>{t(`${mode}.description`)}</DesignOptionText>
-            </DesignOptionBody>
-          </DesignOption>
-        ))}
-        <DesignOptionsNote>
-          <InfoIcon />
-          {t("orderLevelNote")}
-        </DesignOptionsNote>
-      </DesignOptions>
+    <DesignOptions aria-labelledby={legendId}>
+      <BuyLabel as="legend" id={legendId}>
+        {t("label")}
+      </BuyLabel>
+      <DesignOptionsIntro>{t("intro")}</DesignOptionsIntro>
+      {DESIGN_MODES.map((mode) => (
+        <DesignOption key={mode} data-mode={mode}>
+          <input
+            type="radio"
+            name={name}
+            value={mode}
+            checked={designMode === mode}
+            onChange={() => choose(mode)}
+            // Re-picking the current option fires no change event; in the
+            // cart it still folds the picker back to the summary.
+            onClick={() => mode === designMode && collapse()}
+          />
+          <DesignOptionDot aria-hidden="true" />
+          <DesignOptionBody>
+            <DesignOptionTitle>{t(`${mode}.title`)}</DesignOptionTitle>
+            <DesignOptionText>{t(`${mode}.description`)}</DesignOptionText>
+          </DesignOptionBody>
+        </DesignOption>
+      ))}
+      <DesignOptionsNote>
+        <InfoIcon />
+        {t("orderLevelNote")}
+      </DesignOptionsNote>
+    </DesignOptions>
+  );
+}
 
-      {confirm && (
-        <DesignDialog
-          ref={dialogRef}
-          aria-labelledby={titleId}
-          // Escape / backdrop-less close paths all land here — treat as cancel.
-          onClose={() => setConfirming(null)}
-        >
-          <h2 id={titleId}>{t(`${modalKey}.title`)}</h2>
-          <p>
-            {t.rich(`${modalKey}.body`, {
-              strong: (c) => <strong>{c}</strong>,
-            })}
-          </p>
-          <p>{t(`${modalKey}.studioReview`)}</p>
-          <DesignDialogActions>
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => setConfirming(null)}
-            >
-              {t(`${modalKey}.cancel`)}
-            </Button>
-            <Button type="button" variant="primary" onClick={confirmChange}>
-              {t(`${modalKey}.confirm`)}
-            </Button>
-          </DesignDialogActions>
-        </DesignDialog>
-      )}
-    </>
+/** An Add to Cart confirmation for the order's design experience. */
+export type DesignModeConfirmation =
+  | { kind: "new"; mode: DesignMode }
+  | { kind: "change"; mode: DesignMode; cartMode: DesignMode };
+
+/**
+ * The Add to Cart confirmation for the order-level design experience, shown
+ * by the product page when adding would set or change the whole order's
+ * choice:
+ *
+ *  - `kind="new"`: the cart is empty, so `mode` becomes the order's design
+ *    experience;
+ *  - `kind="change"`: the cart holds items set to `cartMode`, and adding this
+ *    piece with `mode` switches all of them.
+ *
+ * Confirm adds the item (the caller applies `mode` to the cart); cancel,
+ * Escape included, adds nothing and leaves the cart unchanged.
+ */
+export function DesignModeConfirmDialog({
+  idPrefix,
+  pending,
+  onConfirm,
+  onCancel,
+}: {
+  idPrefix: string;
+  /** What to confirm, or `null` while closed. */
+  pending: DesignModeConfirmation | null;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const t = useTranslations("designMode");
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const open = pending !== null;
+
+  // Drive the native <dialog> from state: showModal() gives us the backdrop,
+  // focus containment and Escape handling.
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal?.();
+    if (!open && dialog.open) dialog.close?.();
+  }, [open]);
+
+  const titleId = `${idPrefix}-design-mode-dialog-title`;
+  const current = pending;
+  const key = current?.kind === "change" ? "confirmChange" : "confirmNew";
+  const args = {
+    mode: current ? t(`${current.mode}.title`) : "",
+    cartMode:
+      current?.kind === "change" ? t(`${current.cartMode}.title`) : "",
+  };
+
+  return (
+    <DesignDialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      // Escape lands here too: treat any close while still pending as cancel.
+      onClose={() => {
+        if (open) onCancel();
+      }}
+    >
+      <h2 id={titleId}>{t(`${key}.title`, args)}</h2>
+      <p>
+        {t.rich(`${key}.body`, {
+          ...args,
+          strong: (c) => <strong>{c}</strong>,
+        })}
+      </p>
+      <p>{t(`${key}.note`)}</p>
+      <DesignDialogActions>
+        <Button type="button" variant="ghost" onClick={onCancel}>
+          {t(`${key}.cancel`)}
+        </Button>
+        <Button type="button" variant="primary" onClick={onConfirm}>
+          {t(`${key}.confirm`)}
+        </Button>
+      </DesignDialogActions>
+    </DesignDialog>
   );
 }
 

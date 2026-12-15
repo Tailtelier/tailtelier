@@ -1,7 +1,9 @@
 import { describe, it, expect, beforeAll, beforeEach, vi } from "vitest";
-import { screen, fireEvent, waitFor, within } from "@testing-library/react";
+import { act, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { renderWithProviders } from "@/lib/test/intl-render";
 import { ProductBuyForm } from "@/components/ProductBuyForm";
+import { DesignModeOption } from "@/components/DesignModeOption";
+import { useCart } from "@/components/hooks/useCart";
 
 // Control the Blob upload from each test: resolve it to assert the "saved"
 // flow, or leave it pending to assert the in-flight (disabled) state.
@@ -25,15 +27,28 @@ beforeAll(() => {
   };
 });
 
-function renderForm() {
+function renderForm(extra?: React.ReactNode) {
   return renderWithProviders(
-    <ProductBuyForm
-      slug="collar-tags"
-      name="Pet Collar Tags"
-      price={49}
-      metals={["Stainless steel", "Gold"]}
-    />
+    <>
+      <div data-testid="product">
+        <ProductBuyForm
+          slug="collar-tags"
+          name="Pet Collar Tags"
+          price={49}
+          metals={["Stainless steel", "Gold"]}
+        />
+      </div>
+      {extra}
+    </>
   );
+}
+
+const dialog = () => screen.getByRole("dialog", { hidden: true });
+
+// The empty-cart Add to Cart confirmation: accept it.
+function confirmAdd() {
+  expect(dialog()).toHaveAttribute("open");
+  fireEvent.click(within(dialog()).getByRole("button", { name: "Add to cart" }));
 }
 
 function selectPhoto() {
@@ -79,6 +94,7 @@ describe("ProductBuyForm — photo required before add to cart", () => {
     expect(cta).toBeEnabled();
 
     fireEvent.click(cta);
+    confirmAdd();
 
     await waitFor(() => {
       const cart = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
@@ -105,6 +121,7 @@ describe("ProductBuyForm — photo required before add to cart", () => {
     selectPhoto();
     const cta = await screen.findByRole("button", { name: /add to cart — \$49/i });
     fireEvent.click(cta);
+    confirmAdd();
 
     // The chosen photo preview clears: the dropzone returns and the file name
     // is gone.
@@ -133,6 +150,7 @@ describe("ProductBuyForm — photo required before add to cart", () => {
     expect(cta).toBeEnabled();
 
     fireEvent.click(cta);
+    confirmAdd();
 
     await waitFor(() => {
       const cart = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
@@ -144,35 +162,56 @@ describe("ProductBuyForm — photo required before add to cart", () => {
 });
 
 describe("ProductBuyForm — design experience", () => {
-  const skipRadio = () => screen.getByRole("radio", { name: /Leave It to Us/ });
-  const previewRadio = () =>
-    screen.getByRole("radio", { name: /Design with Us/ });
-  const dialog = () => screen.getByRole("dialog", { hidden: true });
+  const product = () => screen.getByTestId("product");
+  const skipRadio = (scope: HTMLElement = product()) =>
+    within(scope).getByRole("radio", { name: /Leave It to Us/ });
+  const previewRadio = (scope: HTMLElement = product()) =>
+    within(scope).getByRole("radio", { name: /Design with Us/ });
+  const cartItems = () =>
+    JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]") as { id: string }[];
+  const storedMode = () => localStorage.getItem(DESIGN_MODE_KEY);
 
-  function seedCart(mode: "preview" | "skip") {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify([
-        {
-          id: "charm-Gold",
-          slug: "charm",
-          name: "Charm",
-          metal: "Gold",
-          price: 59,
-          qty: 1,
-        },
-      ])
-    );
+  const line = (slug: string) => ({
+    id: `${slug}-Gold`,
+    slug,
+    name: slug,
+    metal: "Gold",
+    price: 59,
+    qty: 1,
+  });
+
+  function seedCart(mode: "preview" | "skip", slugs = ["charm"]) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(slugs.map(line)));
     localStorage.setItem(DESIGN_MODE_KEY, mode);
   }
 
-  async function addToCart() {
+  // Picks a photo and clicks Add to Cart (without answering any popup).
+  async function clickAdd() {
     selectPhoto();
     fireEvent.click(
       await screen.findByRole("button", { name: /add to cart — \$49/i })
     );
+  }
+
+  // Waits for the add to finish (the form clears its photo on success).
+  async function added() {
     await waitFor(() =>
       expect(screen.queryByText("buddy.png")).not.toBeInTheDocument()
+    );
+  }
+
+  // Cart controls standing in for the cart drawer.
+  function CartControls() {
+    const { items, removeItem } = useCart();
+    return (
+      <div data-testid="cart">
+        <DesignModeOption idPrefix="cart" />
+        {items.map((i) => (
+          <button key={i.id} type="button" onClick={() => removeItem(i.id)}>
+            remove {i.id}
+          </button>
+        ))}
+      </div>
     );
   }
 
@@ -180,54 +219,171 @@ describe("ProductBuyForm — design experience", () => {
     upload.mockResolvedValue({ url: "https://blob.example/buddy.png" });
   });
 
-  it("defaults to Design with Us, ignoring a stored Leave It to Us choice", () => {
-    seedCart("skip");
-    renderForm();
-    expect(previewRadio()).toBeChecked();
-    expect(skipRadio()).not.toBeChecked();
+  describe("default selection", () => {
+    it("defaults to Design with Us when the cart is empty", () => {
+      renderForm();
+      expect(previewRadio()).toBeChecked();
+      expect(skipRadio()).not.toBeChecked();
+    });
+
+    it("ignores a stale stored Leave It to Us when the cart is empty", () => {
+      localStorage.setItem(DESIGN_MODE_KEY, "skip");
+      renderForm();
+      expect(previewRadio()).toBeChecked();
+    });
+
+    it("defaults to the cart's Design Experience when the cart has items", () => {
+      seedCart("skip");
+      renderForm();
+      expect(skipRadio()).toBeChecked();
+      expect(previewRadio()).not.toBeChecked();
+    });
+
+    it("follows the cart live when its Design Experience is edited in the cart", () => {
+      seedCart("preview");
+      renderForm(<CartControls />);
+      const cart = screen.getByTestId("cart");
+
+      fireEvent.click(skipRadio(cart));
+      expect(skipRadio()).toBeChecked();
+
+      fireEvent.click(previewRadio(cart));
+      expect(previewRadio()).toBeChecked();
+    });
   });
 
-  it("writes the chosen experience to the cart on add, then resets the page", async () => {
+  it("switching options shows no popup and leaves the cart alone", () => {
+    seedCart("preview");
     renderForm();
     fireEvent.click(skipRadio());
-    fireEvent.click(
-      within(dialog()).getByRole("button", { name: "Leave it to us" })
-    );
-    // Not in the cart until the product is added.
-    expect(localStorage.getItem(DESIGN_MODE_KEY)).toBe("preview");
-
-    await addToCart();
-    expect(localStorage.getItem(DESIGN_MODE_KEY)).toBe("skip");
-    expect(previewRadio()).toBeChecked();
-  });
-
-  it("keeps the cart's Leave It to Us when the default is left untouched", async () => {
-    seedCart("skip");
-    renderForm();
-    await addToCart();
-    expect(localStorage.getItem(DESIGN_MODE_KEY)).toBe("skip");
-  });
-
-  it("switches the cart to Design with Us only after confirming the warning", async () => {
-    seedCart("skip");
-    renderForm();
     fireEvent.click(previewRadio());
-    expect(dialog()).toHaveAttribute("open");
-    fireEvent.click(
-      within(dialog()).getByRole("button", { name: "Design with Us" })
-    );
-    // Still unchanged until added.
-    expect(localStorage.getItem(DESIGN_MODE_KEY)).toBe("skip");
-
-    await addToCart();
-    expect(localStorage.getItem(DESIGN_MODE_KEY)).toBe("preview");
+    fireEvent.click(skipRadio());
+    expect(skipRadio()).toBeChecked();
+    expect(dialog()).not.toHaveAttribute("open");
+    expect(storedMode()).toBe("preview");
   });
 
-  it("starts a new order from the page's default when the cart is empty", async () => {
-    // Items removed one by one can leave a stale choice behind.
-    localStorage.setItem(DESIGN_MODE_KEY, "skip");
-    renderForm();
-    await addToCart();
-    expect(localStorage.getItem(DESIGN_MODE_KEY)).toBe("preview");
+  describe("empty cart", () => {
+    it("confirms on Add to Cart even for the default Design with Us, then adds", async () => {
+      renderForm();
+      await clickAdd();
+
+      expect(dialog()).toHaveAttribute("open");
+      expect(dialog()).toHaveTextContent(
+        "Use Design with Us for your whole order?"
+      );
+      expect(dialog()).toHaveTextContent(/applies to the entire order/);
+      // Nothing is added until confirmed.
+      expect(cartItems()).toHaveLength(0);
+
+      confirmAdd();
+      await added();
+      expect(cartItems()).toHaveLength(1);
+      expect(storedMode()).toBe("preview");
+      expect(dialog()).not.toHaveAttribute("open");
+    });
+
+    it("confirming Leave It to Us sets it on the cart and adds the item", async () => {
+      renderForm();
+      fireEvent.click(skipRadio());
+      await clickAdd();
+      expect(dialog()).toHaveTextContent(
+        "Use Leave It to Us for your whole order?"
+      );
+      confirmAdd();
+      await added();
+      expect(cartItems()).toHaveLength(1);
+      expect(storedMode()).toBe("skip");
+      expect(skipRadio()).toBeChecked();
+    });
+
+    it("cancel adds nothing", async () => {
+      renderForm();
+      fireEvent.click(skipRadio());
+      await clickAdd();
+      fireEvent.click(within(dialog()).getByRole("button", { name: "Go back" }));
+
+      expect(dialog()).not.toHaveAttribute("open");
+      expect(cartItems()).toHaveLength(0);
+      expect(storedMode()).toBe("preview");
+      // The form keeps the customer's photo and selection to try again.
+      expect(screen.getByText("buddy.png")).toBeInTheDocument();
+      expect(skipRadio()).toBeChecked();
+    });
+  });
+
+  describe("cart has items", () => {
+    it("adds without a popup when the selection matches the cart's", async () => {
+      seedCart("skip");
+      renderForm();
+      await clickAdd();
+      await added();
+      expect(dialog()).not.toHaveAttribute("open");
+      expect(cartItems()).toHaveLength(2);
+      expect(storedMode()).toBe("skip");
+    });
+
+    it("confirming a different selection switches the whole cart and adds the item", async () => {
+      seedCart("skip");
+      renderForm();
+      fireEvent.click(previewRadio());
+      await clickAdd();
+
+      expect(dialog()).toHaveAttribute("open");
+      expect(dialog()).toHaveTextContent(
+        "Switch your whole order to Design with Us?"
+      );
+      expect(dialog()).toHaveTextContent(/all items in your cart/);
+      expect(cartItems()).toHaveLength(1);
+
+      fireEvent.click(
+        within(dialog()).getByRole("button", { name: "Switch and add to cart" })
+      );
+      await added();
+      expect(cartItems()).toHaveLength(2);
+      expect(storedMode()).toBe("preview");
+    });
+
+    it("cancelling a different selection keeps the cart unchanged and adds nothing", async () => {
+      seedCart("preview");
+      renderForm();
+      fireEvent.click(skipRadio());
+      await clickAdd();
+      expect(dialog()).toHaveTextContent(
+        "Switch your whole order to Leave It to Us?"
+      );
+
+      fireEvent.click(within(dialog()).getByRole("button", { name: "Go back" }));
+      expect(dialog()).not.toHaveAttribute("open");
+      expect(cartItems()).toHaveLength(1);
+      expect(storedMode()).toBe("preview");
+    });
+  });
+
+  describe("removing items", () => {
+    it("resets to Design with Us when the last item is removed", () => {
+      seedCart("skip");
+      renderForm(<CartControls />);
+      expect(skipRadio()).toBeChecked();
+
+      act(() => {
+        fireEvent.click(screen.getByRole("button", { name: "remove charm-Gold" }));
+      });
+      expect(cartItems()).toHaveLength(0);
+      expect(storedMode()).toBe("preview");
+      expect(previewRadio()).toBeChecked();
+    });
+
+    it("keeps the cart's Design Experience while other items remain", () => {
+      seedCart("skip", ["charm", "pendant"]);
+      renderForm(<CartControls />);
+
+      act(() => {
+        fireEvent.click(screen.getByRole("button", { name: "remove charm-Gold" }));
+      });
+      expect(cartItems()).toHaveLength(1);
+      expect(storedMode()).toBe("skip");
+      expect(skipRadio()).toBeChecked();
+    });
   });
 });

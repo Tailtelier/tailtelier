@@ -663,19 +663,19 @@
     "cartNote": "Se aplica a todos los artículos de tu pedido.",
     "edit": "Editar",
     "editLabel": "Editar tu experiencia de diseño",
-    "modal": {
-      "title": "¿Dejas todo tu pedido en nuestras manos?",
-      "body": "Se aplica a <strong>todas las piezas de tu pedido</strong>. No recibirás vista previa: nuestro taller lo diseña y revisa por ti.",
-      "studioReview": "Puedes cambiarlo en tu carrito antes de pagar.",
+    "confirmNew": {
+      "title": "¿Usar {mode} en todo tu pedido?",
+      "body": "La experiencia de diseño se aplica a <strong>todo el pedido</strong>, así que cada pieza que añadas usará <strong>{mode}</strong>.",
+      "note": "Puedes cambiarlo en tu carrito antes de pagar.",
       "cancel": "Volver",
-      "confirm": "Déjalo en nuestras manos"
+      "confirm": "Añadir al carrito"
     },
-    "modalPreview": {
-      "title": "¿Cambiar todo tu pedido a Diseña con nosotros?",
-      "body": "Tu carrito está en Déjalo en nuestras manos. Al añadir esta pieza con Diseña con nosotros, <strong>todas las piezas de tu pedido</strong> pasan a tener una vista previa del diseño que revisas y apruebas antes de empezar a crearlas.",
-      "studioReview": "Puedes cambiarlo en tu carrito antes de pagar.",
+    "confirmChange": {
+      "title": "¿Cambiar todo tu pedido a {mode}?",
+      "body": "Tu carrito está en {cartMode}. Al añadir esta pieza, <strong>todos los artículos de tu carrito</strong> pasarán a {mode}.",
+      "note": "Vuelve para dejar tu carrito como está: esta pieza no se añadirá.",
       "cancel": "Volver",
-      "confirm": "Diseña con nosotros"
+      "confirm": "Cambiar y añadir al carrito"
     },
     "checkoutNote": {
       "preview": "Opción de diseño: Diseña con nosotros — recibirás una vista previa del diseño para comentarla, pedir cambios y aprobarla antes de fabricar tu pedido.",

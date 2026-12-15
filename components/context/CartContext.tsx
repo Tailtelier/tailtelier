@@ -50,8 +50,9 @@ export type CartContextValue = {
   clear: () => void;
   /** The order-level design-confirmation choice ("preview" or "skip"). It
    *  applies to the whole order — every line in the cart — never to a single
-   *  product. Persisted with the cart. Product pages keep their own selection
-   *  (defaulting to "preview") and only write it here when adding to cart. */
+   *  product. Persisted with the cart, and reset to the default whenever the
+   *  cart empties (`clear` or removing the last item). Product pages mirror it
+   *  and only write it here, after confirmation, when adding to cart. */
   designMode: DesignMode;
   setDesignMode: (mode: DesignMode) => void;
 };
@@ -135,7 +136,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
       openDrawer: () => setDrawerOpen(true),
       closeDrawer: () => setDrawerOpen(false),
       addItem,
-      removeItem: (id) => setItems((prev) => prev.filter((p) => p.id !== id)),
+      // Removing the last item empties the cart, which (like `clear`) starts
+      // the next order from the default design experience. Removing one item
+      // while others remain leaves the order's choice alone.
+      removeItem: (id) => {
+        const next = items.filter((p) => p.id !== id);
+        setItems(next);
+        if (next.length === 0) setDesignMode(DEFAULT_DESIGN_MODE);
+      },
       setQty: (id, qty) =>
         setItems((prev) =>
           prev
