@@ -7,6 +7,11 @@ import { BuyLabel } from "@/components/ui/BuyForm";
 import {
   DesignDialog,
   DesignDialogActions,
+  DesignDialogClose,
+  DesignDialogFootnote,
+  DesignDialogLead,
+  DesignDialogList,
+  DesignDialogScope,
   DesignOption,
   DesignOptionBody,
   DesignOptionDot,
@@ -182,16 +187,21 @@ export function DesignModeConfirmDialog({
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal?.();
+    if (open && !dialog.open) {
+      dialog.showModal?.();
+      // showModal() focuses the first focusable control (the close button),
+      // which draws a focus ring on it. Start on the title instead, so screen
+      // readers announce it and Tab still reaches every button.
+      dialog.querySelector<HTMLElement>("h2")?.focus();
+    }
     if (!open && dialog.open) dialog.close?.();
   }, [open]);
 
   const titleId = `${idPrefix}-design-mode-dialog-title`;
-  // Each case has its own copy per option, so the popup can say what that
-  // option means for the customer (preview vs. none), not just name it. With
-  // two options, "change to X" implies the cart is on the other one.
-  const key = pending?.kind === "change" ? "confirmChange" : "confirmNew";
   const mode = pending?.mode ?? "preview";
+  const kind = pending?.kind ?? "new";
+  const modeName = t(`${mode}.title`);
+  const strong = (c: React.ReactNode) => <strong>{c}</strong>;
 
   return (
     <DesignDialog
@@ -202,22 +212,92 @@ export function DesignModeConfirmDialog({
         if (open) onCancel();
       }}
     >
-      <h2 id={titleId}>{t(`${key}.${mode}.title`)}</h2>
-      <p>
-        {t.rich(`${key}.${mode}.body`, {
-          strong: (c) => <strong>{c}</strong>,
-        })}
-      </p>
-      <p>{t(`${key}.note`)}</p>
+      <DesignDialogClose
+        type="button"
+        aria-label={t("confirm.close")}
+        onClick={onCancel}
+      >
+        <CloseIcon />
+      </DesignDialogClose>
+      <h2 id={titleId} tabIndex={-1}>
+        {kind === "change"
+          ? t("confirm.change.title", { mode: modeName })
+          : modeName}
+      </h2>
+      <DesignDialogLead>{t(`confirm.lead.${mode}`)}</DesignDialogLead>
+      <DesignDialogList>
+        {(["one", "two"] as const).map((point) => (
+          <li key={point}>
+            <CheckIcon />
+            {t(`confirm.points.${mode}.${point}`)}
+          </li>
+        ))}
+      </DesignDialogList>
+      <DesignDialogScope>
+        <BagIcon />
+        <span>
+          {kind === "change"
+            ? t.rich(`confirm.change.scope.${mode}`, { strong })
+            : t("confirm.new.scope")}
+        </span>
+      </DesignDialogScope>
       <DesignDialogActions>
-        <Button type="button" variant="ghost" onClick={onCancel}>
-          {t(`${key}.cancel`)}
+        <Button type="button" variant="ghost" size="lg" onClick={onCancel}>
+          {t("confirm.cancel")}
         </Button>
-        <Button type="button" variant="primary" onClick={onConfirm}>
-          {t(`${key}.confirm`)}
+        <Button type="button" variant="primary" size="lg" onClick={onConfirm}>
+          {t(`confirm.${kind}.confirm`)}
         </Button>
       </DesignDialogActions>
+      <DesignDialogFootnote>{t(`confirm.${kind}.note`)}</DesignDialogFootnote>
     </DesignDialog>
+  );
+}
+
+function CloseIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M6 6l12 12M18 6L6 18"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M5 12.5l4.5 4.5L19 7.5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+// Shopping bag: the scope is the whole order (the cart).
+function BagIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M5.5 8h13l-1 12h-11l-1-12z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M9 10V7a3 3 0 016 0v3"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
   );
 }
 

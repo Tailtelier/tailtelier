@@ -663,31 +663,37 @@
     "cartNote": "Se aplica a todos los artículos de tu pedido.",
     "edit": "Editar",
     "editLabel": "Editar tu experiencia de diseño",
-    "confirmNew": {
-      "preview": {
-        "title": "¿Diseña con nosotros para todo tu pedido?",
-        "body": "<strong>Verás una vista previa de cada diseño</strong> y podrás pedir cambios antes de que empecemos a fabricarlo. Se aplica a <strong>todos los artículos de tu pedido</strong>."
-      },
-      "skip": {
-        "title": "¿Déjalo en nuestras manos para todo tu pedido?",
-        "body": "Nuestro taller diseña y revisa cada pieza por ti, <strong>sin vista previa ni revisiones</strong>. Se aplica a <strong>todos los artículos de tu pedido</strong>."
-      },
-      "note": "Puedes cambiarlo en tu carrito antes de pagar.",
+    "confirm": {
+      "close": "Cerrar",
       "cancel": "Volver",
-      "confirm": "Añadir al carrito"
-    },
-    "confirmChange": {
-      "preview": {
-        "title": "¿Cambiar todo tu pedido a Diseña con nosotros?",
-        "body": "Tu carrito está en <strong>Déjalo en nuestras manos</strong>. Si continúas, <strong>todos los artículos de tu carrito</strong>, incluidos los que ya añadiste, pasarán a Diseña con nosotros: <strong>verás y aprobarás cada diseño</strong> antes de fabricarlo."
+      "lead": {
+        "preview": "Trabaja con nuestro taller para ver y ajustar cada diseño antes de fabricarlo.",
+        "skip": "Confía en nuestro taller para diseñar y revisar con cuidado cada pieza por ti."
       },
-      "skip": {
-        "title": "¿Cambiar todo tu pedido a Déjalo en nuestras manos?",
-        "body": "Tu carrito está en <strong>Diseña con nosotros</strong>. Si continúas, <strong>todos los artículos de tu carrito</strong>, incluidos los que ya añadiste, pasarán a Déjalo en nuestras manos, <strong>sin vista previa ni revisiones</strong>."
+      "points": {
+        "preview": {
+          "one": "Vista previa de cada diseño antes de fabricarlo",
+          "two": "Pide cambios y aprueba el diseño final"
+        },
+        "skip": {
+          "one": "Diseñado y revisado por nuestro taller",
+          "two": "Sin vista previa ni revisiones"
+        }
       },
-      "note": "Elige «Volver» para mantener tu configuración actual. Este artículo no se añadirá.",
-      "cancel": "Volver",
-      "confirm": "Cambiar y añadir al carrito"
+      "new": {
+        "scope": "Se aplica a todos los artículos de tu pedido.",
+        "note": "Puedes cambiarlo en tu carrito antes de pagar.",
+        "confirm": "Añadir al carrito"
+      },
+      "change": {
+        "title": "Cambiar a {mode}",
+        "scope": {
+          "preview": "<strong>Todos los artículos de tu carrito</strong>, incluidos los que ya añadiste, pasarán de Déjalo en nuestras manos a Diseña con nosotros.",
+          "skip": "<strong>Todos los artículos de tu carrito</strong>, incluidos los que ya añadiste, pasarán de Diseña con nosotros a Déjalo en nuestras manos."
+        },
+        "note": "Elige «Volver» para mantener tu configuración actual. Este artículo no se añadirá.",
+        "confirm": "Cambiar y añadir al carrito"
+      }
     },
     "checkoutNote": {
       "preview": "Opción de diseño: Diseña con nosotros — recibirás una vista previa del diseño para comentarla, pedir cambios y aprobarla antes de fabricar tu pedido.",

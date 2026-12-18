@@ -183,32 +183,66 @@ describe("DesignModeConfirmDialog", () => {
     expect(dialog).not.toHaveAttribute("open");
   });
 
-  it("empty cart: explains what the option means and that it covers the whole order", () => {
+  const heading = (dialog: HTMLElement) =>
+    within(dialog).getByRole("heading", { hidden: true });
+
+  it("empty cart: titles the option, lists what it means and shows the order-wide scope", () => {
     const { dialog, onConfirm } = renderDialog({ kind: "new", mode: "skip" });
     expect(dialog).toHaveAttribute("open");
-    expect(dialog).toHaveTextContent("Leave It to Us for your whole order?");
-    expect(dialog).toHaveTextContent(/no design preview or revisions/);
-    expect(dialog).toHaveTextContent(/every item in your order/);
-    // Key points are emphasised.
-    expect(within(dialog).getByText("no design preview or revisions").tagName).toBe("STRONG");
-    fireEvent.click(within(dialog).getByRole("button", { name: "Add to cart" }));
+    expect(heading(dialog)).toHaveTextContent("Leave It to Us");
+    expect(dialog).toHaveTextContent(
+      "Trust our studio to design and carefully review each piece for you."
+    );
+    const points = within(dialog)
+      .getAllByRole("listitem", { hidden: true })
+      .map((li) => li.textContent);
+    expect(points).toEqual([
+      "Designed and reviewed by our studio",
+      "No design preview or revisions",
+    ]);
+    expect(dialog).toHaveTextContent("Applies to every item in your order.");
+    expect(dialog).toHaveTextContent(
+      "You can still change this in your cart before checkout."
+    );
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Add to cart", hidden: true })
+    );
     expect(onConfirm).toHaveBeenCalledOnce();
   });
 
-  it("differs from the cart: explains the change applies to all items in the cart", () => {
+  it("differs from the cart: says every item in the cart switches, and Go back adds nothing", () => {
     const { dialog, onCancel, onConfirm } = renderDialog({
       kind: "change",
       mode: "preview",
       cartMode: "skip",
     });
     expect(dialog).toHaveAttribute("open");
+    expect(heading(dialog)).toHaveTextContent("Switch to Design with Us");
     expect(dialog).toHaveTextContent(
-      "Switch your whole order to Design with Us?"
+      "Every item in your cart, including ones already added, will switch from Leave It to Us to Design with Us."
     );
-    expect(dialog).toHaveTextContent(/Your cart is set to Leave It to Us/);
-    expect(dialog).toHaveTextContent(/every item in your cart, including ones already added/);
-    expect(dialog).toHaveTextContent(/This item won't be added/);
-    fireEvent.click(within(dialog).getByRole("button", { name: "Go back" }));
+    // The scope is the key point, so it's emphasised.
+    expect(
+      within(dialog).getByText("Every item in your cart").tagName
+    ).toBe("STRONG");
+    expect(dialog).toHaveTextContent(
+      "Go back to keep your current setting. This item won't be added."
+    );
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Go back", hidden: true })
+    );
+    expect(onCancel).toHaveBeenCalledOnce();
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
+
+  it("the close button cancels", () => {
+    const { dialog, onCancel, onConfirm } = renderDialog({
+      kind: "new",
+      mode: "preview",
+    });
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Close", hidden: true })
+    );
     expect(onCancel).toHaveBeenCalledOnce();
     expect(onConfirm).not.toHaveBeenCalled();
   });

@@ -119,15 +119,18 @@ export const DesignOptionsIntro = styled.p`
 `;
 
 /**
- * The confirmation modal, built on the native <dialog> element (opened with
- * showModal()), which provides the backdrop, focus containment and Escape to
- * close.
+ * The Add to Cart confirmation modal, built on the native <dialog> element
+ * (opened with showModal()), which provides the backdrop, focus containment
+ * and Escape to close. Layout, top to bottom: close button, centered title and
+ * lead, divider, checklist of what the option means, a tinted box with the
+ * order-wide scope, the two actions side by side, and a footnote.
  */
 export const DesignDialog = styled.dialog`
-  width: min(400px, calc(100vw - 32px));
+  position: relative;
+  width: min(520px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
   margin: auto;
-  padding: 24px 24px 20px;
+  padding: 32px 28px 22px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--bg-soft);
@@ -140,45 +143,134 @@ export const DesignDialog = styled.dialog`
 
   h2 {
     font-family: var(--serif);
-    font-size: 1.2rem;
+    font-size: 1.35rem;
     font-weight: 600;
     line-height: 1.3;
-    margin-bottom: 10px;
-  }
+    text-align: center;
+    padding: 0 24px;
 
-  p {
-    font-size: 0.95rem;
-    line-height: 1.55;
-    color: var(--ink-soft);
-  }
-
-  /* The secondary "you can change this later" line: smaller and quieter. */
-  p + p {
-    margin-top: 8px;
-    font-size: 0.85rem;
+    /* Focused programmatically on open; no ring on a non-interactive title. */
+    &:focus {
+      outline: none;
+    }
   }
 
   strong {
     color: var(--ink);
   }
+
+  @media (max-width: 480px) {
+    padding: 28px 20px 18px;
+  }
 `;
 
-// The dialog's action row: cancel + confirm, stacking on narrow screens.
-export const DesignDialogActions = styled.div`
+// Top-right ✕; closing this way is a cancel.
+export const DesignDialogClose = styled.button`
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--ink);
+    background: var(--bg);
+  }
+`;
+
+// One line under the title saying what the option is.
+export const DesignDialogLead = styled.p`
+  margin-top: 10px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  text-align: center;
+`;
+
+// What the option means, as a short checklist.
+export const DesignDialogList = styled.ul`
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 0.98rem;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+
+  svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--ink-soft);
+  }
+`;
+
+// The order-wide scope, in a tinted box so it isn't missed.
+export const DesignDialogScope = styled.p`
   display: flex;
-  justify-content: flex-end;
+  align-items: flex-start;
   gap: 10px;
-  margin-top: 20px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--bg);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--ink);
 
-  @media (max-width: 360px) {
-    flex-direction: column-reverse;
+  svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+    color: var(--ink-soft);
+  }
+`;
 
-    button {
-      width: 100%;
+// The action row: cancel + confirm as two equal columns, stacking on narrow
+// screens with the confirm on top.
+export const DesignDialogActions = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 18px;
+
+  button {
+    width: 100%;
+    padding-inline: 14px;
+    white-space: normal;
+  }
+
+  @media (max-width: 400px) {
+    grid-template-columns: 1fr;
+
+    button:last-child {
+      order: -1;
     }
   }
 `;
 
+// The quiet line under the buttons.
+export const DesignDialogFootnote = styled.p`
+  margin-top: 14px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-align: center;
+`;
 
 /**
  * The cart's compact view: one tinted card showing the order's current choice

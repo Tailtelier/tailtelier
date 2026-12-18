@@ -44,6 +44,7 @@ function renderForm(extra?: React.ReactNode) {
 }
 
 const dialog = () => screen.getByRole("dialog", { hidden: true });
+const title = () => within(dialog()).getByRole("heading", { hidden: true });
 
 // The empty-cart Add to Cart confirmation: accept it.
 function confirmAdd() {
@@ -269,11 +270,9 @@ describe("ProductBuyForm — design experience", () => {
       await clickAdd();
 
       expect(dialog()).toHaveAttribute("open");
-      expect(dialog()).toHaveTextContent(
-        "Design with Us for your whole order?"
-      );
-      expect(dialog()).toHaveTextContent(/preview each design/);
-      expect(dialog()).toHaveTextContent(/every item in your order/);
+      expect(title()).toHaveTextContent("Design with Us");
+      expect(dialog()).toHaveTextContent("Preview each design before crafting");
+      expect(dialog()).toHaveTextContent("Applies to every item in your order.");
       // Nothing is added until confirmed.
       expect(cartItems()).toHaveLength(0);
 
@@ -288,9 +287,7 @@ describe("ProductBuyForm — design experience", () => {
       renderForm();
       fireEvent.click(skipRadio());
       await clickAdd();
-      expect(dialog()).toHaveTextContent(
-        "Leave It to Us for your whole order?"
-      );
+      expect(title()).toHaveTextContent("Leave It to Us");
       confirmAdd();
       await added();
       expect(cartItems()).toHaveLength(1);
@@ -331,10 +328,8 @@ describe("ProductBuyForm — design experience", () => {
       await clickAdd();
 
       expect(dialog()).toHaveAttribute("open");
-      expect(dialog()).toHaveTextContent(
-        "Switch your whole order to Design with Us?"
-      );
-      expect(dialog()).toHaveTextContent(/every item in your cart/);
+      expect(title()).toHaveTextContent("Switch to Design with Us");
+      expect(dialog()).toHaveTextContent(/Every item in your cart, including ones already added/);
       expect(cartItems()).toHaveLength(1);
 
       fireEvent.click(
@@ -350,10 +345,8 @@ describe("ProductBuyForm — design experience", () => {
       renderForm();
       fireEvent.click(skipRadio());
       await clickAdd();
-      expect(dialog()).toHaveTextContent(
-        "Switch your whole order to Leave It to Us?"
-      );
-      expect(dialog()).toHaveTextContent(/no design preview or revisions/);
+      expect(title()).toHaveTextContent("Switch to Leave It to Us");
+      expect(dialog()).toHaveTextContent("No design preview or revisions");
 
       fireEvent.click(within(dialog()).getByRole("button", { name: "Go back" }));
       expect(dialog()).not.toHaveAttribute("open");
