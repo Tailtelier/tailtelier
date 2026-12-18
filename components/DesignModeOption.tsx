@@ -187,13 +187,11 @@ export function DesignModeConfirmDialog({
   }, [open]);
 
   const titleId = `${idPrefix}-design-mode-dialog-title`;
-  const current = pending;
-  const key = current?.kind === "change" ? "confirmChange" : "confirmNew";
-  const args = {
-    mode: current ? t(`${current.mode}.title`) : "",
-    cartMode:
-      current?.kind === "change" ? t(`${current.cartMode}.title`) : "",
-  };
+  // Each case has its own copy per option, so the popup can say what that
+  // option means for the customer (preview vs. none), not just name it. With
+  // two options, "change to X" implies the cart is on the other one.
+  const key = pending?.kind === "change" ? "confirmChange" : "confirmNew";
+  const mode = pending?.mode ?? "preview";
 
   return (
     <DesignDialog
@@ -204,10 +202,9 @@ export function DesignModeConfirmDialog({
         if (open) onCancel();
       }}
     >
-      <h2 id={titleId}>{t(`${key}.title`, args)}</h2>
+      <h2 id={titleId}>{t(`${key}.${mode}.title`)}</h2>
       <p>
-        {t.rich(`${key}.body`, {
-          ...args,
+        {t.rich(`${key}.${mode}.body`, {
           strong: (c) => <strong>{c}</strong>,
         })}
       </p>

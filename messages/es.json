@@ -664,16 +664,28 @@
     "edit": "Editar",
     "editLabel": "Editar tu experiencia de diseño",
     "confirmNew": {
-      "title": "¿Usar {mode} en todo tu pedido?",
-      "body": "La experiencia de diseño se aplica a <strong>todo el pedido</strong>, así que cada pieza que añadas usará <strong>{mode}</strong>.",
+      "preview": {
+        "title": "¿Diseña con nosotros para todo tu pedido?",
+        "body": "<strong>Verás una vista previa de cada diseño</strong> y podrás pedir cambios antes de que empecemos a fabricarlo. Se aplica a <strong>todos los artículos de tu pedido</strong>."
+      },
+      "skip": {
+        "title": "¿Déjalo en nuestras manos para todo tu pedido?",
+        "body": "Nuestro taller diseña y revisa cada pieza por ti, <strong>sin vista previa ni revisiones</strong>. Se aplica a <strong>todos los artículos de tu pedido</strong>."
+      },
       "note": "Puedes cambiarlo en tu carrito antes de pagar.",
       "cancel": "Volver",
       "confirm": "Añadir al carrito"
     },
     "confirmChange": {
-      "title": "¿Cambiar todo tu pedido a {mode}?",
-      "body": "Tu carrito está en {cartMode}. Al añadir esta pieza, <strong>todos los artículos de tu carrito</strong> pasarán a {mode}.",
-      "note": "Vuelve para dejar tu carrito como está: esta pieza no se añadirá.",
+      "preview": {
+        "title": "¿Cambiar todo tu pedido a Diseña con nosotros?",
+        "body": "Tu carrito está en <strong>Déjalo en nuestras manos</strong>. Si continúas, <strong>todos los artículos de tu carrito</strong>, incluidos los que ya añadiste, pasarán a Diseña con nosotros: <strong>verás y aprobarás cada diseño</strong> antes de fabricarlo."
+      },
+      "skip": {
+        "title": "¿Cambiar todo tu pedido a Déjalo en nuestras manos?",
+        "body": "Tu carrito está en <strong>Diseña con nosotros</strong>. Si continúas, <strong>todos los artículos de tu carrito</strong>, incluidos los que ya añadiste, pasarán a Déjalo en nuestras manos, <strong>sin vista previa ni revisiones</strong>."
+      },
+      "note": "Elige «Volver» para mantener tu configuración actual. Este artículo no se añadirá.",
       "cancel": "Volver",
       "confirm": "Cambiar y añadir al carrito"
     },

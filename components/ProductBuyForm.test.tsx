@@ -270,9 +270,10 @@ describe("ProductBuyForm — design experience", () => {
 
       expect(dialog()).toHaveAttribute("open");
       expect(dialog()).toHaveTextContent(
-        "Use Design with Us for your whole order?"
+        "Design with Us for your whole order?"
       );
-      expect(dialog()).toHaveTextContent(/applies to the entire order/);
+      expect(dialog()).toHaveTextContent(/preview each design/);
+      expect(dialog()).toHaveTextContent(/every item in your order/);
       // Nothing is added until confirmed.
       expect(cartItems()).toHaveLength(0);
 
@@ -288,7 +289,7 @@ describe("ProductBuyForm — design experience", () => {
       fireEvent.click(skipRadio());
       await clickAdd();
       expect(dialog()).toHaveTextContent(
-        "Use Leave It to Us for your whole order?"
+        "Leave It to Us for your whole order?"
       );
       confirmAdd();
       await added();
@@ -333,7 +334,7 @@ describe("ProductBuyForm — design experience", () => {
       expect(dialog()).toHaveTextContent(
         "Switch your whole order to Design with Us?"
       );
-      expect(dialog()).toHaveTextContent(/all items in your cart/);
+      expect(dialog()).toHaveTextContent(/every item in your cart/);
       expect(cartItems()).toHaveLength(1);
 
       fireEvent.click(
@@ -352,6 +353,7 @@ describe("ProductBuyForm — design experience", () => {
       expect(dialog()).toHaveTextContent(
         "Switch your whole order to Leave It to Us?"
       );
+      expect(dialog()).toHaveTextContent(/no design preview or revisions/);
 
       fireEvent.click(within(dialog()).getByRole("button", { name: "Go back" }));
       expect(dialog()).not.toHaveAttribute("open");

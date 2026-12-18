@@ -183,11 +183,14 @@ describe("DesignModeConfirmDialog", () => {
     expect(dialog).not.toHaveAttribute("open");
   });
 
-  it("empty cart: explains the choice applies to the entire order", () => {
+  it("empty cart: explains what the option means and that it covers the whole order", () => {
     const { dialog, onConfirm } = renderDialog({ kind: "new", mode: "skip" });
     expect(dialog).toHaveAttribute("open");
-    expect(dialog).toHaveTextContent("Use Leave It to Us for your whole order?");
-    expect(dialog).toHaveTextContent(/applies to the entire order/);
+    expect(dialog).toHaveTextContent("Leave It to Us for your whole order?");
+    expect(dialog).toHaveTextContent(/no design preview or revisions/);
+    expect(dialog).toHaveTextContent(/every item in your order/);
+    // Key points are emphasised.
+    expect(within(dialog).getByText("no design preview or revisions").tagName).toBe("STRONG");
     fireEvent.click(within(dialog).getByRole("button", { name: "Add to cart" }));
     expect(onConfirm).toHaveBeenCalledOnce();
   });
@@ -203,7 +206,8 @@ describe("DesignModeConfirmDialog", () => {
       "Switch your whole order to Design with Us?"
     );
     expect(dialog).toHaveTextContent(/Your cart is set to Leave It to Us/);
-    expect(dialog).toHaveTextContent(/switch all items in your cart to Design with Us/);
+    expect(dialog).toHaveTextContent(/every item in your cart, including ones already added/);
+    expect(dialog).toHaveTextContent(/This item won't be added/);
     fireEvent.click(within(dialog).getByRole("button", { name: "Go back" }));
     expect(onCancel).toHaveBeenCalledOnce();
     expect(onConfirm).not.toHaveBeenCalled();
