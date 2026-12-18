@@ -663,12 +663,37 @@
     "cartNote": "Applies to all items in your order.",
     "edit": "Edit",
     "editLabel": "Edit your design experience",
-    "modal": {
-      "title": "Leave it to us for your whole order?",
-      "body": "This applies to <strong>every piece in your order</strong>. You won't get a design preview — our studio designs and reviews it for you.",
-      "studioReview": "You can change this in your cart before checkout.",
+    "confirm": {
+      "close": "Close",
       "cancel": "Go back",
-      "confirm": "Leave it to us"
+      "lead": {
+        "preview": "Work with our studio to preview and refine each design before we craft it.",
+        "skip": "Trust our studio to design and carefully review each piece for you."
+      },
+      "points": {
+        "preview": {
+          "one": "Preview each design before crafting",
+          "two": "Request changes and approve the final design"
+        },
+        "skip": {
+          "one": "Designed and reviewed by our studio",
+          "two": "No design preview or revisions"
+        }
+      },
+      "new": {
+        "scope": "Applies to every item in your order.",
+        "note": "You can still change this in your cart before checkout.",
+        "confirm": "Add to cart"
+      },
+      "change": {
+        "title": "Switch to {mode}",
+        "scope": {
+          "preview": "<strong>Every item in your cart</strong>, including ones already added, will switch from Leave It to Us to Design with Us.",
+          "skip": "<strong>Every item in your cart</strong>, including ones already added, will switch from Design with Us to Leave It to Us."
+        },
+        "note": "Go back to keep your current setting. This item won't be added.",
+        "confirm": "Switch and add to cart"
+      }
     },
     "checkoutNote": {
       "preview": "Design option: Design with Us — you'll receive a design preview to discuss, revise and approve before we craft your order.",

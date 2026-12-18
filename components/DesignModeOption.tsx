@@ -7,6 +7,11 @@ import { BuyLabel } from "@/components/ui/BuyForm";
 import {
   DesignDialog,
   DesignDialogActions,
+  DesignDialogClose,
+  DesignDialogFootnote,
+  DesignDialogLead,
+  DesignDialogList,
+  DesignDialogScope,
   DesignOption,
   DesignOptionBody,
   DesignOptionDot,
@@ -20,37 +25,43 @@ import {
   DesignSummaryNote,
 } from "@/components/ui/DesignMode";
 import { useCart } from "@/components/hooks/useCart";
-import {
-  DESIGN_MODES,
-  type DesignMode,
-} from "@/lib/orders/design-mode";
+import { DESIGN_MODES, type DesignMode } from "@/lib/orders/design-mode";
 
 /**
  * The order-level design choice ("Your design experience"): two radio cards,
- * Design with Us / Leave It to Us. Reads and writes the single value held by
- * the cart (CartContext), so the product page and the cart drawer always show —
- * and change — the same setting.
+ * Design with Us / Leave It to Us. Selecting an option never asks for
+ * confirmation; the product page confirms on Add to Cart instead (see
+ * `DesignModeConfirmDialog` and ProductBuyForm).
  *
- * With `confirmSkip` (the product page), choosing Leave It to Us first opens a
- * modal explaining that it applies to the whole order, not just this product;
- * the change only takes effect if the customer confirms. Switching back to
- * Design with Us never needs confirming.
+ * Two ways to use it:
+ *
+ *  - **Cart** (no `onChange`): reads and writes the order-level value held by
+ *    the cart (CartContext), persisted across visits.
+ *  - **Product page** (`value` + `onChange`): a local selection that mirrors
+ *    the cart's value and is only written to the cart when the product is
+ *    added. `value` is `null` until the cart has hydrated, so no option is
+ *    shown selected rather than flashing the default before the cart's choice.
  */
 export function DesignModeOption({
   idPrefix,
-  confirmSkip = false,
   compact = false,
+  value,
+  onChange,
 }: {
   /** Unique per instance, so input names/ids don't collide when the product
    *  page and the cart drawer are both mounted. */
   idPrefix: string;
-  confirmSkip?: boolean;
   compact?: boolean;
+  /** Product page only: the local selection, `null` while not yet known. */
+  value?: DesignMode | null;
+  /** Product page only: makes the selection local instead of the cart's. */
+  onChange?: (mode: DesignMode) => void;
 }) {
   const t = useTranslations("designMode");
-  const { designMode, setDesignMode } = useCart();
-  const [confirming, setConfirming] = useState(false);
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const cart = useCart();
+  const local = onChange !== undefined;
+  const designMode: DesignMode | null = local ? (value ?? null) : cart.designMode;
+  const setDesignMode = onChange ?? cart.setDesignMode;
   const [editing, setEditing] = useState(false);
   const editRef = useRef<HTMLButtonElement>(null);
   const refocusEdit = useRef(false);
@@ -64,22 +75,8 @@ export function DesignModeOption({
     }
   }, [editing]);
 
-  // Drive the native <dialog> from state: showModal() gives us the backdrop,
-  // focus containment and Escape handling.
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (confirming && !dialog.open) dialog.showModal?.();
-    if (!confirming && dialog.open) dialog.close?.();
-  }, [confirming]);
-
   function choose(mode: DesignMode) {
-    if (mode === designMode) return;
-    if (mode === "skip" && confirmSkip) {
-      setConfirming(true);
-      return;
-    }
-    setDesignMode(mode);
+    if (mode !== designMode) setDesignMode(mode);
     collapse();
   }
 
@@ -90,24 +87,19 @@ export function DesignModeOption({
     setEditing(false);
   }
 
-  function confirmChange() {
-    setDesignMode("skip");
-    setConfirming(false);
-  }
-
   const name = `${idPrefix}-design-mode`;
   const legendId = `${idPrefix}-design-mode-legend`;
-  const titleId = `${idPrefix}-design-mode-dialog-title`;
 
   if (compact && !editing) {
+    const mode = cart.designMode;
     return (
       <section aria-labelledby={legendId}>
         <BuyLabel id={legendId}>{t("label")}</BuyLabel>
         <DesignSummary>
-          {designMode === "preview" ? <ChatIcon /> : <StudioCheckIcon />}
+          {mode === "preview" ? <ChatIcon /> : <StudioCheckIcon />}
           <DesignOptionBody>
-            <DesignOptionTitle>{t(`${designMode}.title`)}</DesignOptionTitle>
-            <DesignOptionText>{t(`${designMode}.summary`)}</DesignOptionText>
+            <DesignOptionTitle>{t(`${mode}.title`)}</DesignOptionTitle>
+            <DesignOptionText>{t(`${mode}.summary`)}</DesignOptionText>
           </DesignOptionBody>
           <DesignSummaryEdit
             ref={editRef}
@@ -124,62 +116,188 @@ export function DesignModeOption({
   }
 
   return (
-    <>
-      <DesignOptions aria-labelledby={legendId}>
-        <BuyLabel as="legend" id={legendId}>
-          {t("label")}
-        </BuyLabel>
-        <DesignOptionsIntro>{t("intro")}</DesignOptionsIntro>
-        {DESIGN_MODES.map((mode) => (
-          <DesignOption key={mode} data-mode={mode}>
-            <input
-              type="radio"
-              name={name}
-              value={mode}
-              checked={designMode === mode}
-              onChange={() => choose(mode)}
-              // Re-picking the current option fires no change event; in the
-              // cart it should still fold back to the summary.
-              onClick={() => mode === designMode && collapse()}
-            />
-            <DesignOptionDot aria-hidden="true" />
-            <DesignOptionBody>
-              <DesignOptionTitle>{t(`${mode}.title`)}</DesignOptionTitle>
-              <DesignOptionText>{t(`${mode}.description`)}</DesignOptionText>
-            </DesignOptionBody>
-          </DesignOption>
-        ))}
-        <DesignOptionsNote>
-          <InfoIcon />
-          {t("orderLevelNote")}
-        </DesignOptionsNote>
-      </DesignOptions>
+    <DesignOptions aria-labelledby={legendId}>
+      <BuyLabel as="legend" id={legendId}>
+        {t("label")}
+      </BuyLabel>
+      <DesignOptionsIntro>{t("intro")}</DesignOptionsIntro>
+      {DESIGN_MODES.map((mode) => (
+        <DesignOption key={mode} data-mode={mode}>
+          <input
+            type="radio"
+            name={name}
+            value={mode}
+            checked={designMode === mode}
+            onChange={() => choose(mode)}
+            // Re-picking the current option fires no change event; in the
+            // cart it still folds the picker back to the summary.
+            onClick={() => mode === designMode && collapse()}
+          />
+          <DesignOptionDot aria-hidden="true" />
+          <DesignOptionBody>
+            <DesignOptionTitle>{t(`${mode}.title`)}</DesignOptionTitle>
+            <DesignOptionText>{t(`${mode}.description`)}</DesignOptionText>
+          </DesignOptionBody>
+        </DesignOption>
+      ))}
+      <DesignOptionsNote>
+        <InfoIcon />
+        {t("orderLevelNote")}
+      </DesignOptionsNote>
+    </DesignOptions>
+  );
+}
 
-      {confirmSkip && (
-        <DesignDialog
-          ref={dialogRef}
-          aria-labelledby={titleId}
-          // Escape / backdrop-less close paths all land here — treat as cancel.
-          onClose={() => setConfirming(false)}
-        >
-          <h2 id={titleId}>{t("modal.title")}</h2>
-          <p>{t.rich("modal.body", { strong: (c) => <strong>{c}</strong> })}</p>
-          <p>{t("modal.studioReview")}</p>
-          <DesignDialogActions>
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => setConfirming(false)}
-            >
-              {t("modal.cancel")}
-            </Button>
-            <Button type="button" variant="primary" onClick={confirmChange}>
-              {t("modal.confirm")}
-            </Button>
-          </DesignDialogActions>
-        </DesignDialog>
-      )}
-    </>
+/** An Add to Cart confirmation for the order's design experience. */
+export type DesignModeConfirmation =
+  | { kind: "new"; mode: DesignMode }
+  | { kind: "change"; mode: DesignMode; cartMode: DesignMode };
+
+/**
+ * The Add to Cart confirmation for the order-level design experience, shown
+ * by the product page when adding would set or change the whole order's
+ * choice:
+ *
+ *  - `kind="new"`: the cart is empty, so `mode` becomes the order's design
+ *    experience;
+ *  - `kind="change"`: the cart holds items set to `cartMode`, and adding this
+ *    piece with `mode` switches all of them.
+ *
+ * Confirm adds the item (the caller applies `mode` to the cart); cancel,
+ * Escape included, adds nothing and leaves the cart unchanged.
+ */
+export function DesignModeConfirmDialog({
+  idPrefix,
+  pending,
+  onConfirm,
+  onCancel,
+}: {
+  idPrefix: string;
+  /** What to confirm, or `null` while closed. */
+  pending: DesignModeConfirmation | null;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const t = useTranslations("designMode");
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const open = pending !== null;
+
+  // Drive the native <dialog> from state: showModal() gives us the backdrop,
+  // focus containment and Escape handling.
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (open && !dialog.open) {
+      dialog.showModal?.();
+      // showModal() focuses the first focusable control (the close button),
+      // which draws a focus ring on it. Start on the title instead, so screen
+      // readers announce it and Tab still reaches every button.
+      dialog.querySelector<HTMLElement>("h2")?.focus();
+    }
+    if (!open && dialog.open) dialog.close?.();
+  }, [open]);
+
+  const titleId = `${idPrefix}-design-mode-dialog-title`;
+  const mode = pending?.mode ?? "preview";
+  const kind = pending?.kind ?? "new";
+  const modeName = t(`${mode}.title`);
+  const strong = (c: React.ReactNode) => <strong>{c}</strong>;
+
+  return (
+    <DesignDialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      // Escape lands here too: treat any close while still pending as cancel.
+      onClose={() => {
+        if (open) onCancel();
+      }}
+    >
+      <DesignDialogClose
+        type="button"
+        aria-label={t("confirm.close")}
+        onClick={onCancel}
+      >
+        <CloseIcon />
+      </DesignDialogClose>
+      <h2 id={titleId} tabIndex={-1}>
+        {kind === "change"
+          ? t("confirm.change.title", { mode: modeName })
+          : modeName}
+      </h2>
+      <DesignDialogLead>{t(`confirm.lead.${mode}`)}</DesignDialogLead>
+      <DesignDialogList>
+        {(["one", "two"] as const).map((point) => (
+          <li key={point}>
+            <CheckIcon />
+            {t(`confirm.points.${mode}.${point}`)}
+          </li>
+        ))}
+      </DesignDialogList>
+      <DesignDialogScope>
+        <BagIcon />
+        <span>
+          {kind === "change"
+            ? t.rich(`confirm.change.scope.${mode}`, { strong })
+            : t("confirm.new.scope")}
+        </span>
+      </DesignDialogScope>
+      <DesignDialogActions>
+        <Button type="button" variant="ghost" size="lg" onClick={onCancel}>
+          {t("confirm.cancel")}
+        </Button>
+        <Button type="button" variant="primary" size="lg" onClick={onConfirm}>
+          {t(`confirm.${kind}.confirm`)}
+        </Button>
+      </DesignDialogActions>
+      <DesignDialogFootnote>{t(`confirm.${kind}.note`)}</DesignDialogFootnote>
+    </DesignDialog>
+  );
+}
+
+function CloseIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M6 6l12 12M18 6L6 18"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M5 12.5l4.5 4.5L19 7.5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+// Shopping bag: the scope is the whole order (the cart).
+function BagIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M5.5 8h13l-1 12h-11l-1-12z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M9 10V7a3 3 0 016 0v3"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
   );
 }
 
