@@ -19,6 +19,15 @@ import {
   canMessage,
   canTransition,
 } from "@/lib/orders/status";
+import {
+  getChatGreetingOverrides,
+  saveChatGreetingOverrides,
+} from "@/lib/db/chat-greeting";
+import {
+  chatGreetingInput,
+  resolveChatGreeting,
+  toChatGreetingOverrides,
+} from "@/lib/orders/chat-greeting";
 import { sendMessageInput } from "@/lib/orders/message-input";
 import { toDesignMode } from "@/lib/orders/design-mode";
 import { env } from "@/lib/env";
@@ -414,5 +423,19 @@ export const adminRouter = router({
         photo: input.photo,
       });
       return { message: toMessageDto(message) };
+    }),
+
+  // The automatic first message in new conversations, per locale.
+  chatGreeting: adminProcedure.query(async () =>
+    resolveChatGreeting(await getChatGreetingOverrides())
+  ),
+
+  // Save the edited greeting. A blank text goes back to that locale's default.
+  updateChatGreeting: adminProcedure
+    .input(chatGreetingInput)
+    .mutation(async ({ input }) => {
+      const overrides = toChatGreetingOverrides(input);
+      await saveChatGreetingOverrides(overrides);
+      return resolveChatGreeting(overrides);
     }),
 });

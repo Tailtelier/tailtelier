@@ -95,6 +95,14 @@ describe("OrderConversation", () => {
     ).toBeInTheDocument();
   });
 
+  it("keeps a message's line breaks and emojis", () => {
+    const body = "Hi! 🐾\n\n🏷️ Tag shape";
+    renderWith({ messages: [{ id: "g", sender: "studio", body }] });
+    const text = screen.getByText(/Tag shape/);
+    expect(text.textContent).toBe(body);
+    expect(text).toHaveStyle({ whiteSpace: "pre-wrap" });
+  });
+
   it("shows the empty-state prompt when there are no messages", () => {
     renderWith({ messages: [] });
     expect(screen.getByText(/No messages yet/i)).toBeInTheDocument();
