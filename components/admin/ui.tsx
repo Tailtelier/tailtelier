@@ -41,6 +41,7 @@ export const Bar = styled.header`
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 16px;
   padding: 16px 24px;
   background: ${token.card};

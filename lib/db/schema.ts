@@ -116,3 +116,14 @@ export const orderMessages = pgTable(
 
 export type OrderMessage = typeof orderMessages.$inferSelect;
 export type NewOrderMessage = typeof orderMessages.$inferInsert;
+
+// Small pieces of site content the team edits from the admin portal, one row
+// per setting. The value's shape belongs to the code that owns the key (e.g.
+// lib/db/chat-greeting.ts).
+export const siteSettings = pgTable("site_settings", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});

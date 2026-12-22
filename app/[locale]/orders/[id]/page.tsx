@@ -30,7 +30,8 @@ import {
   OrderTotal,
 } from "@/components/ui/OrderDetailLayout";
 import { getOrderByPublicRef } from "@/lib/db/orders";
-import { getMessagesForOrder, toMessageDto } from "@/lib/db/messages";
+import { openConversation } from "@/lib/db/chat-greeting";
+import { toMessageDto } from "@/lib/db/messages";
 import {
   ORDER_COOKIE,
   orderAccessSecret,
@@ -100,7 +101,7 @@ export default async function OrderDetailPage({
     );
   }
 
-  const messages = await getMessagesForOrder(order.id);
+  const messages = await openConversation(order, locale);
   const initialMessages: ConversationMessage[] = messages.map(toMessageDto);
 
   // Design-preview orders wait for the customer to confirm while pending;

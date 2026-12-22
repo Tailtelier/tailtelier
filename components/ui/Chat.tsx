@@ -134,7 +134,8 @@ export const ChatLog = styled.div`
   padding-right: 4px;
 
   ${mobile} {
-    height: min(320px, 50vh);
+    /* Tall enough to show the whole automatic greeting without scrolling. */
+    height: min(420px, 64vh);
   }
 `;
 
@@ -168,12 +169,19 @@ export const ChatBubble = styled("div", {
   padding: 10px 14px;
   border-radius: 16px;
   font-size: 0.95rem;
+  line-height: 1.45;
   /* Break long unbroken strings (e.g. a pasted URL) so a message can't push
      its bubble past the chat panel on narrow screens. */
   overflow-wrap: anywhere;
 
+  ${mobile} {
+    max-width: 94%;
+  }
+
+  /* Show line breaks as typed. */
   p {
     margin: 0;
+    white-space: pre-wrap;
   }
 
   ${({ sender }) =>
