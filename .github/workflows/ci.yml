@@ -17,14 +17,17 @@ jobs:
 
       - run: npm ci
 
-      - name: Lint
+      - name: Lint (storefront & admin)
         run: npm run lint
 
-      - name: Typecheck
+      - name: Typecheck (shared, storefront & admin)
         run: npm run typecheck
 
-      - name: Unit tests
+      - name: Unit tests (shared, storefront & admin)
         run: npm test
 
-      - name: Build
-        run: npm run build
+      - name: Build storefront
+        run: npm run build:storefront
+
+      - name: Build admin
+        run: npm run build:admin

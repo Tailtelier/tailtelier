@@ -1,117 +1,101 @@
 # Tailtelier
 
-Next.js 15 (App Router) storefront for custom pet-portrait jewelry. Stripe
-Checkout for payments, Neon Postgres + Drizzle ORM for order persistence, and
-Resend for transactional email. React 19, TypeScript (strict). Component
+npm workspaces monorepo for the Tailtelier storefront and studio admin portal.
+Next.js 15 (App Router), Stripe Checkout/Refunds, Neon Postgres + Drizzle ORM,
+and Resend transactional email. React 19, TypeScript (strict). Component
 styling uses Emotion styled-components (`@emotion/styled`); `app/globals.css`
 holds only design tokens, resets, and base element styles.
 
+## Workspaces
+
+- `apps/storefront` (`@tailtelier/storefront`) — Customer-facing storefront (`tailtelier.com`, dev port `4321`). Localized with `next-intl` (`en`, `es`, `zh-TW`). Contains **no** admin routes, **no** `adminRouter`, and **no** `ADMIN_PASSWORD`.
+- `apps/admin` (`@tailtelier/admin`) — Standalone English-only studio admin portal (`admin.tailtelier.com`, dev port `4322`). Deployed as a separate Vercel project so admin cookies, routes, and credentials are isolated from the public storefront.
+- `packages/shared` (`@tailtelier/shared`) — Shared Drizzle schema/queries/migrations (`src/db/`), order lifecycle & validation rules (`src/orders/`), React Email templates & Resend sender (`src/emails/`), Vercel Blob storage helpers (`src/storage*.ts`), shared base env validators (`src/env.ts`), and locale-agnostic UI primitives (`src/ui/`).
+
 ## Commands
 
-```bash
-npm run dev        # dev server on PORT 4321 (not 3000)
-npm run build      # production build — the closest thing to a full check
-npm run start      # serve the production build on 4321
-npm run typecheck  # tsc --noEmit — run this to verify type-level changes
-npm run lint       # next lint (note: no ESLint config is committed yet)
-npm test           # vitest run — the unit-test suite (one shot)
-npm run test:watch # vitest in watch mode while developing
+Run from the repository root:
 
-# Database (Drizzle). These require .env.local to exist (--env-file).
-npm run db:generate  # generate a migration from schema.ts changes
-npm run db:migrate   # apply migrations
-npm run db:push      # push schema directly (dev convenience)
-npm run db:studio    # Drizzle Studio
+```bash
+npm run dev              # storefront dev server on PORT 4321
+npm run dev:admin        # admin portal dev server on PORT 4322
+npm run build            # production build of both storefront and admin
+npm run build:storefront # production build of apps/storefront
+npm run build:admin      # production build of apps/admin
+npm run start            # serve storefront production build on 4321
+npm run start:admin      # serve admin production build on 4322
+npm run lint             # eslint across storefront and admin
+npm run typecheck        # tsc --noEmit across shared, storefront, and admin
+npm test                 # vitest run across shared, storefront, and admin
+
+# Database (Drizzle). Reads DATABASE_URL from root .env.local.
+npm run db:generate      # generate a migration from packages/shared/src/db/schema.ts
+npm run db:migrate       # apply migrations
+npm run db:migrate:http  # apply migrations over Neon HTTP driver
+npm run db:push          # push schema directly (dev convenience)
+npm run db:seed          # seed sample orders
+npm run db:studio        # Drizzle Studio
 ```
 
 Unit tests run on Vitest (jsdom + React Testing Library), co-located as
-`*.test.ts`/`*.test.tsx` next to the code they cover (config in
-`vitest.config.ts`). The suite covers pure logic (formatting, env/checkout
-validation, product lookup, webhook URL/secret rules), the cart hook
-(`components/hooks/useCart.ts` + `components/context/CartContext.tsx`), and
-presentational components. CI
-(`.github/workflows/ci.yml`) runs `typecheck` + `test` on push/PR. After
-changes, verify with `npm test` and `npm run typecheck`, and for anything
-non-trivial `npm run build`.
+`*.test.ts`/`*.test.tsx` next to the code they cover in each workspace. CI
+(`.github/workflows/ci.yml`) runs `lint`, `typecheck`, `test`, and builds both
+apps on push/PR.
 
 ## Architecture & conventions
 
-- **Path alias:** `@/*` maps to the repo root (e.g. `import { env } from "@/lib/env"`).
+- **Path aliases:** Inside each app (`apps/storefront`, `apps/admin`), `@/*`
+  maps to that app's root. Shared modules are imported from
+  `@tailtelier/shared/<subpath>` (e.g. `@tailtelier/shared/db/orders`,
+  `@tailtelier/shared/orders/status`). Inside `packages/shared/src/`, use
+  relative imports so `drizzle-kit`, Next.js, and Vitest resolve them uniformly.
+
 - **Styling lives in components, not `globals.css`.** Style with Emotion
-  `styled` components (see any file under `components/` and the
-  `EmotionRegistry`). Do **not** add new rules, utility classes, or selectors to
-  `app/globals.css` unless the change is genuinely global: a design token
-  (the `:root` CSS variables), an element-level reset, or a base typography/link
-  default. Anything scoped to a component — layout, colors, spacing, variants —
-  belongs in a `styled` component, reusing the `--*` tokens. Reach for the
-  existing shared utility class (`.container`) and shared styled
-  components (`Button`/`ButtonLink` in `components/ui/Button.tsx`, `Eyebrow` in
-  `components/ui/Eyebrow.tsx`, `Announce` in `components/ui/Announce.tsx`) rather
-  than duplicating them. When in doubt, prefer a styled component over a new
-  global rule.
+  `styled` components (see `apps/storefront/components/` and
+  `apps/admin/components/`). Do **not** add new rules, utility classes, or
+  selectors to `app/globals.css` unless the change is genuinely global: a
+  design token, an element-level reset, or a base typography/link default.
 
-- **Everything degrades gracefully.** Stripe, the database, and email are all
-  *optional*. The app boots and the marketing site works with none of them
-  configured; the corresponding feature is simply skipped. Preserve this — do
-  not introduce hard dependencies on these services at import/boot time.
+- **Everything degrades gracefully.** Stripe, the database, email, and Blob
+  storage are all *optional*. Both apps boot and render cleanly with none of
+  them configured; the corresponding feature is simply skipped.
 
-- **Environment variables go through `lib/env.ts` — never read `process.env`
-  directly** (except the framework-level checks like `NEXT_RUNTIME`). That file
-  is the single source of truth: it validates each var's *format* with Zod when
-  set, treats empty strings as unset, and lists every var explicitly so Next.js
-  can inline `NEXT_PUBLIC_*` into client bundles. Adding a new var means adding
-  it to the schema there (and to `.env.example`).
+- **Environment variables are scoped per app.** Shared base validators live in
+  `packages/shared/src/env.ts`; each app extends them with only its own secrets
+  (`apps/storefront/lib/env.ts` adds `STRIPE_WEBHOOK_SECRET`, never
+  `ADMIN_PASSWORD`; `apps/admin/lib/env.ts` adds `ADMIN_PASSWORD`, never
+  `STRIPE_WEBHOOK_SECRET`). Never read `process.env` directly outside `env.ts`
+  or framework-level checks like `NEXT_RUNTIME`.
 
-- **Database is lazy and optional** (`lib/db/index.ts`). `getDb()` throws only
-  when actually used without `DATABASE_URL`. Schema and types live in
-  `lib/db/schema.ts`; orders are immutable snapshots (resolved line items stored
-  as JSON, not FKs into mutable product data). `stripeSessionId` is unique so
-  webhook retries are idempotent. After editing `schema.ts`, run
-  `npm run db:generate` to create a migration — don't hand-edit migrations.
+- **Database is lazy and optional** (`packages/shared/src/db/index.ts`).
+  `getDb()` throws only when actually used without `DATABASE_URL`. After
+  editing `packages/shared/src/db/schema.ts`, run `npm run db:generate` from
+  the repo root — don't hand-edit migrations.
 
-- **Email is best-effort and non-throwing** (`lib/email.ts`). `sendEmail()`
-  no-ops with a log when `RESEND_API_KEY`/`EMAIL_FROM` are unset and swallows
-  Resend errors so a failed send never breaks the flow that triggered it. Keep
-  this contract: a send must never throw into a request handler. Templates are
-  React Email components in `lib/emails/*.tsx`. See `docs/email.md`.
+- **Email is best-effort and non-throwing** (`packages/shared/src/emails/index.ts`).
+  `sendEmail()` no-ops with a log when `RESEND_API_KEY`/`EMAIL_FROM` are unset
+  and swallows Resend errors so a failed send never breaks the flow that
+  triggered it. Templates live in `packages/shared/src/emails/*.tsx`.
 
-- **Stripe webhook auto-config.** `instrumentation.ts` runs once at server boot
-  (Node runtime only) and idempotently registers the webhook endpoint via
-  `lib/stripe-webhook.ts` when `STRIPE_SECRET_KEY` is set. Webhook events are
-  handled in `app/api/webhooks/stripe/route.ts` → `lib/stripe-webhook.ts`;
-  `checkout.session.completed` persists the order and sends the confirmation
-  email (gated on a *new* DB row so retries don't resend).
+- **Stripe webhook auto-config.** `apps/storefront/instrumentation.ts` runs
+  once at server boot (Node runtime only) and idempotently registers the
+  webhook endpoint when `STRIPE_SECRET_KEY` is set.
 
-- **Layout:** `app/` is the App Router (routes + API route handlers under
-  `app/api/`). `components/` holds the UI; products are defined statically in
-  `lib/products.tsx`. Orders have a customer-facing confirmation conversation
-  (`app/orders/[id]`, `components/OrderConversation.tsx`).
-
-- **Component folder structure.** `components/` is split by kind:
-  - `components/ui/` — **styled-only primitives**: files that export only
-    Emotion `styled` components and no composing React component (e.g.
-    `Button`/`ButtonLink`, `Eyebrow`, `Section`, `Announce`, `Chat`, `BuyForm`,
-    `ProductDetail`, `OrderDetailLayout`). These are the reusable building
-    blocks consumed by composite components and pages.
-  - `components/` (root) — **composite components**: files that export a React
-    function component composing children and other components (e.g. `Hero`,
-    `Header`, `Footer`, `Faq`, `ProductCard`, `OrderConversation`).
-  - `components/context/` — React context providers (`CartContext` exposing
-    `CartProvider`, `EmotionRegistry`).
+- **Storefront component folder structure (`apps/storefront/components/`):**
+  - `components/ui/` — styled-only Emotion primitives.
+  - `components/` (root) — composite React components.
+  - `components/context/` — React context providers (`CartContext`, `OrderStatusContext`).
   - `components/hooks/` — reusable hooks (`useCart`).
-  - `components/admin/` — admin-only UI, self-contained.
-
-  When adding a component, place it by kind: a pure styled primitive goes in
-  `ui/`; anything that renders JSX/composes other components stays at the root.
 
 ## Claude Code on the web
 
-`.claude/hooks/session-start.sh` (a `SessionStart` hook) materializes
-`.env.local` from injected env vars and runs `npm install` so the dev server,
-build, and DB scripts work in web sessions. It only writes `.env.local` when
-`CLAUDE_CODE_REMOTE=true`, so it never clobbers a local developer's file.
+`.claude/hooks/session-start.sh` (a `SessionStart` hook) materializes scoped
+`.env.local` files at the root, `apps/storefront`, and `apps/admin` from
+injected env vars and runs `npm install`. It only writes `.env.local` when
+`CLAUDE_CODE_REMOTE=true`, so it never clobbers a local developer's files.
 
 ## Further docs
 
-- `docs/email.md` — email architecture and the roadmap of remaining emails.
+- `docs/deployment.md` — Vercel monorepo setup (two projects, Root Directories, Ignored Build Steps).
+- `docs/email.md` — email architecture and transactional templates.
 - `docs/database.md` — Neon + Drizzle setup.
