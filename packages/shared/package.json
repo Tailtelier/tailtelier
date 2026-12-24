@@ -1,0 +1,69 @@
+{
+  "name": "@tailtelier/shared",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "exports": {
+    "./env": "./src/env.ts",
+    "./db": "./src/db/index.ts",
+    "./db/schema": "./src/db/schema.ts",
+    "./db/orders": "./src/db/orders.ts",
+    "./db/messages": "./src/db/messages.ts",
+    "./orders/status": "./src/orders/status.ts",
+    "./orders/design-mode": "./src/orders/design-mode.ts",
+    "./orders/carrier": "./src/orders/carrier.ts",
+    "./orders/message-input": "./src/orders/message-input.ts",
+    "./orders/order-number": "./src/orders/order-number.ts",
+    "./orders/photo-metadata": "./src/orders/photo-metadata.ts",
+    "./emails": "./src/emails/index.ts",
+    "./emails/order-confirmation": "./src/emails/order-confirmation.tsx",
+    "./emails/order-in-production": "./src/emails/order-in-production.tsx",
+    "./emails/order-shipped": "./src/emails/order-shipped.tsx",
+    "./emails/order-cancelled": "./src/emails/order-cancelled.tsx",
+    "./storage": "./src/storage.ts",
+    "./storage-client": "./src/storage-client.ts",
+    "./safe-url": "./src/safe-url.ts",
+    "./ui/OrderStatusBadge": "./src/ui/OrderStatusBadge.tsx",
+    "./ui/TrackShipmentButton": "./src/ui/TrackShipmentButton.tsx",
+    "./ui/PaperclipIcon": "./src/ui/PaperclipIcon.tsx",
+    "./ui/EmotionRegistry": "./src/ui/EmotionRegistry.tsx"
+  },
+  "dependencies": {
+    "@emotion/cache": "^11.14.0",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@neondatabase/serverless": "^1.1.0",
+    "@react-email/components": "^1.0.12",
+    "@react-email/render": "2.0.6",
+    "@vercel/blob": "^2.5.0",
+    "drizzle-orm": "^0.45.2",
+    "resend": "^6.14.0",
+    "stripe": "^22.2.3",
+    "zod": "^4.4.3"
+  },
+  "peerDependencies": {
+    "next": "^15.5.19",
+    "react": "19.0.0",
+    "react-dom": "19.0.0"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.5",
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.0.3",
+    "eslint": "^9.39.4",
+    "eslint-config-next": "^15.5.19",
+    "jsdom": "^29.1.1",
+    "typescript": "^5",
+    "vitest": "^4.1.9"
+  }
+}

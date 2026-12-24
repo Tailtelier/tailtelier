@@ -1,7 +1,7 @@
 # Database Setup (Neon + Drizzle)
 
-The storefront uses [Neon](https://neon.tech) (serverless Postgres) with
-[Drizzle ORM](https://orm.drizzle.team). Right now the database stores **orders**:
+The storefront and admin apps share [Neon](https://neon.tech) (serverless Postgres) with
+[Drizzle ORM](https://orm.drizzle.team) via `@tailtelier/shared`. Right now the database stores **orders** and **order_messages**:
 each completed Stripe Checkout Session is persisted by the webhook handler.
 
 The database is **optional** — the app boots and checkout works without it; orders
@@ -24,9 +24,8 @@ just aren't recorded. To enable persistence, set `DATABASE_URL` and create the t
 
 Set `DATABASE_URL` to the Neon connection string.
 
-- **Local dev:** add it to `.env.local` (see `.env.example`).
-- **Deployment:** add `DATABASE_URL` as an environment variable in your host
-  (Vercel: Project → Settings → Environment Variables; or your platform's equivalent).
+- **Local dev:** add it to `.env.local` at the repo root (for `npm run db:*` scripts) and to `apps/storefront/.env.local` / `apps/admin/.env.local`.
+- **Deployment:** add `DATABASE_URL` as an environment variable in each Vercel project (storefront and admin).
 
 ## 3. Create the tables
 
@@ -39,7 +38,7 @@ production either populate `.env.local` with the production URL temporarily or s
 `DATABASE_URL` in your shell and call `drizzle-kit` directly.
 
 ```bash
-# Apply the committed migrations in lib/db/migrations/ (recommended for deploys)
+# Apply the committed migrations in packages/shared/src/db/migrations/ (recommended for deploys)
 npm run db:migrate
 
 # Or, run drizzle-kit directly with an explicit URL (e.g. in CI):
@@ -58,23 +57,24 @@ cold start.
 
 ## Day-to-day commands
 
-| Command              | What it does                                                      |
-| -------------------- | ----------------------------------------------------------------- |
-| `npm run db:generate`| Generate a new SQL migration from changes to `lib/db/schema.ts`.  |
-| `npm run db:migrate` | Apply pending migrations in `lib/db/migrations/`.                 |
-| `npm run db:push`    | Push the schema straight to the DB without a migration (dev only).|
-| `npm run db:studio`  | Open Drizzle Studio to browse data.                               |
+| Command              | What it does                                                                  |
+| -------------------- | ----------------------------------------------------------------------------- |
+| `npm run db:generate`| Generate a new SQL migration from changes to `packages/shared/src/db/schema.ts`. |
+| `npm run db:migrate` | Apply pending migrations in `packages/shared/src/db/migrations/`.             |
+| `npm run db:push`    | Push the schema straight to the DB without a migration (dev only).            |
+| `npm run db:studio`  | Open Drizzle Studio to browse data.                                           |
 
 Typical schema-change flow:
 
-1. Edit `lib/db/schema.ts`.
+1. Edit `packages/shared/src/db/schema.ts`.
 2. `npm run db:generate` to create the migration SQL (commit it).
 3. `npm run db:migrate` to apply it (locally, and in your deploy pipeline).
 
 ## Layout
 
-- `lib/db/schema.ts` — table definitions (`orders`).
-- `lib/db/index.ts` — the Neon-backed Drizzle client (`getDb()`).
-- `lib/db/orders.ts` — persists a Checkout Session as an order (idempotent).
-- `lib/db/migrations/` — generated SQL migrations and metadata.
+- `packages/shared/src/db/schema.ts` — table definitions (`orders`, `order_messages`).
+- `packages/shared/src/db/index.ts` — the Neon-backed Drizzle client (`getDb()`).
+- `packages/shared/src/db/orders.ts` — order queries & idempotent Stripe Checkout persistence.
+- `packages/shared/src/db/messages.ts` — order conversation persistence & DTOs.
+- `packages/shared/src/db/migrations/` — generated SQL migrations and metadata.
 - `drizzle.config.ts` — drizzle-kit configuration.
