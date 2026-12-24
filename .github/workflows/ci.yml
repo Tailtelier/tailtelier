@@ -17,7 +17,7 @@ jobs:
 
       - run: npm ci
 
-      - name: Lint (storefront & admin)
+      - name: Lint (shared, storefront & admin)
         run: npm run lint
 
       - name: Typecheck (shared, storefront & admin)

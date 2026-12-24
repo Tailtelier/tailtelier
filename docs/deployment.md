@@ -9,9 +9,9 @@ Update the existing Vercel project when merging this change:
 1. **Settings → General → Root Directory:** set to `apps/storefront` (keep **Include source files outside of the Root Directory in the Build Step** enabled).
 2. **Settings → Git → Ignored Build Step:** set to:
    ```bash
-   git diff HEAD^ HEAD --quiet -- . ../../packages/shared
+   git diff "${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}" HEAD --quiet -- . ../../packages/shared ../../package.json ../../package-lock.json
    ```
-   Admin-only commits will skip rebuilding the storefront; changes in `apps/storefront` or `packages/shared` trigger a build.
+   Admin-only commits will skip rebuilding the storefront; changes in `apps/storefront`, `packages/shared`, or root `package.json` / `package-lock.json` trigger a build.
 3. **Settings → Environment Variables:**
    - **Remove `ADMIN_PASSWORD`** (the storefront no longer serves `/admin` or accepts admin credentials).
    - Keep `DATABASE_URL`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_SITE_URL`, `RESEND_API_KEY`, `EMAIL_FROM`, and `BLOB_READ_WRITE_TOKEN`.
@@ -25,7 +25,7 @@ Import `Tailtelier/tailtelier` as a **second** Vercel project:
 1. **Settings → General → Root Directory:** set to `apps/admin`.
 2. **Settings → Git → Ignored Build Step:** set to:
    ```bash
-   git diff HEAD^ HEAD --quiet -- . ../../packages/shared
+   git diff "${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}" HEAD --quiet -- . ../../packages/shared ../../package.json ../../package-lock.json
    ```
 3. **Settings → Domains:** bind `admin.tailtelier.com` (or use a protected `.vercel.app` domain).
 4. **Settings → Environment Variables:** configure only admin-needed vars (see `apps/admin/.env.example`):

@@ -8,22 +8,9 @@ import {
   ADMIN_SESSION_TTL_MS,
   createAdminSession,
 } from "@/lib/auth";
+import { safeReturnTo } from "@/lib/return-to";
 
 // Server Actions backing the admin sign-in / sign-out forms.
-
-// Only ever redirect back to a safe internal path on this origin so a crafted
-// `from` cannot turn login into an open redirect or a login loop.
-function safeReturnTo(from: FormDataEntryValue | null): string {
-  if (
-    typeof from === "string" &&
-    from.startsWith("/") &&
-    !from.startsWith("//") &&
-    !from.startsWith("/login")
-  ) {
-    return from;
-  }
-  return "/orders";
-}
 
 // Whether the cookie should carry the Secure flag, inferred from the proxy's
 // forwarded protocol (set in production, absent over plain http in dev).

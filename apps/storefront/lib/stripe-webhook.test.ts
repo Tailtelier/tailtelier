@@ -77,3 +77,22 @@ describe("webhook secret", () => {
     expect(getWebhookSecret()).toBe("whsec_from_env");
   });
 });
+
+describe("ensureWebhookEndpoint", () => {
+  it("returns early without calling Stripe when STRIPE_WEBHOOK_SECRET is already set", async () => {
+    const { ensureWebhookEndpoint } = await load({
+      NEXT_PUBLIC_SITE_URL: "https://tailtelier.com",
+      STRIPE_WEBHOOK_SECRET: "whsec_from_env",
+    });
+    const list = vi.fn();
+    const create = vi.fn();
+    const stripe = {
+      webhookEndpoints: { list, create },
+    } as unknown as Parameters<typeof ensureWebhookEndpoint>[0];
+
+    await ensureWebhookEndpoint(stripe);
+
+    expect(list).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+  });
+});

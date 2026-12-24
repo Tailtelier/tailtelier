@@ -54,6 +54,10 @@ export function getPublicBaseUrl(): string | null {
  *   can verify events in this process.
  */
 export async function ensureWebhookEndpoint(stripe: Stripe): Promise<void> {
+  if (env.STRIPE_WEBHOOK_SECRET) {
+    return;
+  }
+
   const baseUrl = getPublicBaseUrl();
   if (!baseUrl) {
     console.info(

@@ -24,7 +24,7 @@ npm run build:storefront # production build of apps/storefront
 npm run build:admin      # production build of apps/admin
 npm run start            # serve storefront production build on 4321
 npm run start:admin      # serve admin production build on 4322
-npm run lint             # eslint across storefront and admin
+npm run lint             # eslint across shared, storefront, and admin
 npm run typecheck        # tsc --noEmit across shared, storefront, and admin
 npm test                 # vitest run across shared, storefront, and admin
 

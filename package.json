@@ -15,7 +15,7 @@
     "build:admin": "npm run build --workspace=@tailtelier/admin",
     "start": "npm run start --workspace=@tailtelier/storefront",
     "start:admin": "npm run start --workspace=@tailtelier/admin",
-    "lint": "npm run lint --workspace=@tailtelier/storefront && npm run lint --workspace=@tailtelier/admin",
+    "lint": "npm run lint --workspace=@tailtelier/shared && npm run lint --workspace=@tailtelier/storefront && npm run lint --workspace=@tailtelier/admin",
     "typecheck": "npm run typecheck --workspace=@tailtelier/shared && npm run typecheck --workspace=@tailtelier/storefront && npm run typecheck --workspace=@tailtelier/admin",
     "test": "npm test --workspace=@tailtelier/shared && npm test --workspace=@tailtelier/storefront && npm test --workspace=@tailtelier/admin",
     "test:watch": "npm run test:watch --workspace=@tailtelier/storefront",

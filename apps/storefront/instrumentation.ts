@@ -18,6 +18,17 @@ export async function register() {
     return;
   }
 
+  if (env.STRIPE_WEBHOOK_SECRET) {
+    return;
+  }
+
+  if (secret.startsWith("rk_")) {
+    console.info(
+      "[stripe-webhook] Restricted Stripe key (rk_*) configured — skipping webhook auto-config; configure the webhook endpoint and STRIPE_WEBHOOK_SECRET in Stripe Dashboard."
+    );
+    return;
+  }
+
   try {
     const Stripe = (await import("stripe")).default;
     const { ensureWebhookEndpoint } = await import("@/lib/stripe-webhook");
