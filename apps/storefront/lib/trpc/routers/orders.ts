@@ -1,4 +1,3 @@
-import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { confirmOrder, getOrderById } from "@tailtelier/shared/db/orders";
 import {
@@ -9,14 +8,12 @@ import {
 import { canMessage } from "@tailtelier/shared/orders/status";
 import { customerConfirmsDesign } from "@tailtelier/shared/orders/design-mode";
 import { sendMessageInput } from "@tailtelier/shared/orders/message-input";
-import { router, publicProcedure } from "../init";
-
-const orderIdInput = z.object({ id: z.string().min(1) });
+import { router, orderProcedure } from "../init";
 
 export const ordersRouter = router({
   // The order's status alongside its messages. This is what the order page
   // polls to keep the conversation (and the read-only state) live.
-  messages: publicProcedure.input(orderIdInput).query(async ({ input }) => {
+  messages: orderProcedure.query(async ({ input }) => {
     const order = await getOrderById(input.id);
     if (!order) {
       throw new TRPCError({ code: "NOT_FOUND", message: "Order not found." });
@@ -28,7 +25,7 @@ export const ordersRouter = router({
   // Post a new customer message — text, an attached photo, or both. The thread
   // stays open through the order's lifecycle and only closes once the order is
   // delivered or cancelled.
-  sendMessage: publicProcedure
+  sendMessage: orderProcedure
     .input(sendMessageInput)
     .mutation(async ({ input }) => {
       const order = await getOrderById(input.id);
@@ -55,7 +52,7 @@ export const ordersRouter = router({
   // conversation). Idempotent: returns the resulting status, or the current
   // status if the order is no longer pending — matching the client, which
   // treats "already not pending" the same as a successful confirm.
-  confirm: publicProcedure.input(orderIdInput).mutation(async ({ input }) => {
+  confirm: orderProcedure.mutation(async ({ input }) => {
     const confirmed = await confirmOrder(input.id);
     if (confirmed) {
       return { status: confirmed.status };
