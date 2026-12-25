@@ -57,6 +57,12 @@ export type CartContextValue = {
   setDesignMode: (mode: DesignMode) => void;
 };
 
+/** Items and the order-level design mode live in one state object so updates
+ *  that touch both (emptying the cart) are atomic. */
+type CartState = { items: CartItem[]; designMode: DesignMode };
+
+const EMPTY_CART: CartState = { items: [], designMode: DEFAULT_DESIGN_MODE };
+
 export const CartContext = createContext<CartContextValue | null>(null);
 
 const STORAGE_KEY = "tailtelier-cart";
@@ -65,23 +71,24 @@ const STORAGE_KEY = "tailtelier-cart";
 const DESIGN_MODE_KEY = "tailtelier-design-mode";
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>([]);
+  const [{ items, designMode }, setCart] = useState<CartState>(EMPTY_CART);
   const [hydrated, setHydrated] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [designMode, setDesignMode] = useState<DesignMode>(
-    DEFAULT_DESIGN_MODE
-  );
 
   // Load persisted cart once on mount.
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setItems(JSON.parse(raw));
+      if (raw) {
+        const stored: CartItem[] = JSON.parse(raw);
+        setCart((prev) => ({ ...prev, items: stored }));
+      }
     } catch {
       /* ignore malformed storage */
     }
     try {
-      setDesignMode(toDesignMode(localStorage.getItem(DESIGN_MODE_KEY)));
+      const stored = toDesignMode(localStorage.getItem(DESIGN_MODE_KEY));
+      setCart((prev) => ({ ...prev, designMode: stored }));
     } catch {
       /* storage unavailable — keep the default */
     }
@@ -104,6 +111,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [designMode, hydrated]);
 
   const value = useMemo<CartContextValue>(() => {
+    const setItems = (update: (prev: CartItem[]) => CartItem[]) =>
+      setCart((prev) => ({ ...prev, items: update(prev.items) }));
+
     const addItem: CartContextValue["addItem"] = (item) => {
       const id = `${item.slug}-${item.metal}`;
       setItems((prev) => {
@@ -139,11 +149,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
       // Removing the last item empties the cart, which (like `clear`) starts
       // the next order from the default design experience. Removing one item
       // while others remain leaves the order's choice alone.
-      removeItem: (id) => {
-        const next = items.filter((p) => p.id !== id);
-        setItems(next);
-        if (next.length === 0) setDesignMode(DEFAULT_DESIGN_MODE);
-      },
+      removeItem: (id) =>
+        setCart((prev) => {
+          const next = prev.items.filter((p) => p.id !== id);
+          return next.length === 0 ? EMPTY_CART : { ...prev, items: next };
+        }),
       setQty: (id, qty) =>
         setItems((prev) =>
           prev
@@ -152,12 +162,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
         ),
       // A cleared cart (including after a successful checkout) starts the next
       // order from the default, so a past "skip" never carries over silently.
-      clear: () => {
-        setItems([]);
-        setDesignMode(DEFAULT_DESIGN_MODE);
-      },
+      clear: () => setCart(EMPTY_CART),
       designMode,
-      setDesignMode,
+      setDesignMode: (mode) =>
+        setCart((prev) => ({ ...prev, designMode: mode })),
     };
   }, [items, hydrated, drawerOpen, designMode]);
 
