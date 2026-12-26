@@ -9,18 +9,28 @@ import {
   isBlobConfigured,
 } from "@tailtelier/shared/storage";
 import { env } from "@/lib/env";
-import { ADMIN_COOKIE, verifyAdminSession } from "@/lib/auth";
+import { ADMIN_COOKIE, readCookie, verifyAdminSession } from "@/lib/auth";
 
-function readCookie(header: string | null, name: string): string | undefined {
-  if (!header) return undefined;
-  for (const part of header.split(";")) {
-    const eq = part.indexOf("=");
-    if (eq === -1) continue;
-    if (part.slice(0, eq).trim() === name) {
-      return decodeURIComponent(part.slice(eq + 1).trim());
-    }
+// Conversation photos uploaded from the studio admin portal must land directly
+// under `conversation-photos/<filename>` with no nested segments or traversal.
+const ALLOWED_UPLOAD_PATHNAME = /^conversation-photos\/([a-zA-Z0-9._-]+)$/;
+
+// Short-lived upload token window (5 minutes).
+const UPLOAD_TOKEN_TTL_MS = 5 * 60 * 1000;
+
+class UploadAuthError extends Error {
+  constructor(message = "Admin sign-in required.") {
+    super(message);
+    this.name = "UploadAuthError";
   }
-  return undefined;
+}
+
+function isAllowedUploadPathname(pathname: string): boolean {
+  if (typeof pathname !== "string") return false;
+  const match = ALLOWED_UPLOAD_PATHNAME.exec(pathname);
+  if (!match) return false;
+  const filename = match[1];
+  return filename !== "." && filename !== "..";
 }
 
 /**
@@ -37,24 +47,44 @@ export async function POST(request: Request): Promise<NextResponse> {
     );
   }
 
-  const body = (await request.json()) as HandleUploadBody;
+  let body: HandleUploadBody;
+  try {
+    const parsed: unknown = await request.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return NextResponse.json(
+        { error: "Invalid request body." },
+        { status: 400 }
+      );
+    }
+    body = parsed as HandleUploadBody;
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid request body." },
+      { status: 400 }
+    );
+  }
 
   try {
     const result = await handleUpload({
       body,
       request,
-      onBeforeGenerateToken: async () => {
+      onBeforeGenerateToken: async (pathname) => {
         const password = env.ADMIN_PASSWORD;
         const token = readCookie(request.headers.get("cookie"), ADMIN_COOKIE);
         const ok =
           !!password && (await verifyAdminSession(token, password, Date.now()));
         if (!ok) {
-          throw new Error("Admin sign-in required.");
+          throw new UploadAuthError();
+        }
+        if (!isAllowedUploadPathname(pathname)) {
+          throw new Error("Invalid upload pathname.");
         }
         return {
           allowedContentTypes: [...ALLOWED_PHOTO_TYPES],
           maximumSizeInBytes: MAX_PHOTO_BYTES,
           addRandomSuffix: true,
+          allowOverwrite: false,
+          validUntil: Date.now() + UPLOAD_TOKEN_TTL_MS,
         };
       },
       onUploadCompleted: async () => {},
@@ -62,8 +92,10 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     return NextResponse.json(result);
   } catch (err) {
+    if (err instanceof UploadAuthError) {
+      return NextResponse.json({ error: err.message }, { status: 401 });
+    }
     const message = err instanceof Error ? err.message : "Upload failed.";
-    const status = message === "Admin sign-in required." ? 401 : 400;
-    return NextResponse.json({ error: message }, { status });
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 }

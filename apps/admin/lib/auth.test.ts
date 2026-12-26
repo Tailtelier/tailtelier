@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   ADMIN_SESSION_TTL_MS,
   createAdminSession,
+  readCookie,
   verifyAdminSession,
 } from "@/lib/auth";
 
@@ -66,4 +67,50 @@ describe("admin session", () => {
     const b = await createAdminSession(PASSWORD, NOW);
     expect(a).toBe(b);
   });
+});
+
+describe("readCookie", () => {
+  it("returns undefined for null or empty header", () => {
+    expect(readCookie(null, "admin_session")).toBeUndefined();
+    expect(readCookie("", "admin_session")).toBeUndefined();
+  });
+
+  it("returns undefined when the target cookie is absent", () => {
+    expect(readCookie("foo=bar; baz=qux", "admin_session")).toBeUndefined();
+    expect(readCookie("my_admin_session=wrong", "admin_session")).toBeUndefined();
+  });
+
+  it("extracts a cookie among multiple cookies with surrounding whitespace", () => {
+    expect(
+      readCookie(
+        "  foo = bar ;  admin_session = tok.sig ; baz = qux  ",
+        "admin_session"
+      )
+    ).toBe("tok.sig");
+  });
+
+  it("ignores cookie segments without an '=' separator", () => {
+    expect(readCookie("flagonly; admin_session=abc.123", "admin_session")).toBe(
+      "abc.123"
+    );
+  });
+
+  it("decodes URL-encoded cookie values", () => {
+    expect(
+      readCookie("admin_session=hello%20world%2Ftest%2B1", "admin_session")
+    ).toBe("hello world/test+1");
+  });
+
+  it("preserves '=' characters inside the cookie value", () => {
+    expect(readCookie("admin_session=abc=def==123", "admin_session")).toBe(
+      "abc=def==123"
+    );
+  });
+
+  it.each(["admin_session=%ZZ", "admin_session=abc%2", "admin_session=%E0%A4%A"])(
+    "returns undefined for malformed percent-encoding (%s)",
+    (header) => {
+      expect(readCookie(header, "admin_session")).toBeUndefined();
+    }
+  );
 });
