@@ -377,3 +377,137 @@ describe("allowlist and databaseHooks enforcement", () => {
     expect(deriveAuthMethodFromContext(null)).toBeUndefined();
   });
 });
+
+describe("hooks.after TOTP and backup-code session elevation", () => {
+  function makeMockDbForUpdate() {
+    const where = vi.fn().mockResolvedValue(undefined);
+    const set = vi.fn().mockReturnValue({ where });
+    const update = vi.fn().mockReturnValue({ set });
+    return {
+      db: { update } as unknown as ReturnType<typeof makeTestDb>,
+      update,
+      set,
+      where,
+    };
+  }
+
+  function makeConfig() {
+    return parseEnv({
+      DATABASE_URL: "postgresql://user:pass@localhost:5432/tailtelier",
+      BETTER_AUTH_SECRET: VALID_SECRET,
+      BETTER_AUTH_URL: "https://admin.tailtelier.com",
+      ADMIN_ALLOWED_EMAILS: "founder@tailtelier.com",
+      NODE_ENV: "production",
+    });
+  }
+
+  it("elevates an existing password session to authMethod='totp' when /two-factor/verify-totp succeeds", async () => {
+    const { db, update, set, where } = makeMockDbForUpdate();
+    const options = buildAuthOptions({ db, config: makeConfig() });
+    const afterHook = options.hooks?.after;
+    expect(afterHook).toBeDefined();
+
+    await afterHook!({
+      path: "/two-factor/verify-totp",
+      context: {
+        returned: { token: "tok", user: { id: "u1" } },
+        session: { session: { id: "sess_existing" }, user: { id: "u1" } },
+        newSession: null,
+      },
+    } as never);
+
+    expect(update).toHaveBeenCalledWith(sharedSchema.adminSessions);
+    expect(set).toHaveBeenCalledWith(
+      expect.objectContaining({
+        authMethod: "totp",
+        updatedAt: expect.any(Date),
+      })
+    );
+    expect(where).toHaveBeenCalledTimes(1);
+  });
+
+  it("elevates a replaced/new session to authMethod='totp' or 'backup_code' when newSession is present", async () => {
+    const { db, set } = makeMockDbForUpdate();
+    const options = buildAuthOptions({ db, config: makeConfig() });
+    const afterHook = options.hooks?.after;
+
+    await afterHook!({
+      path: "/two-factor/verify-totp",
+      context: {
+        returned: { token: "new_tok", user: { id: "u1" } },
+        session: { session: { id: "sess_old" }, user: { id: "u1" } },
+        newSession: { session: { id: "sess_new" }, user: { id: "u1" } },
+      },
+    } as never);
+
+    expect(set).toHaveBeenLastCalledWith(
+      expect.objectContaining({ authMethod: "totp" })
+    );
+
+    await afterHook!({
+      path: "/two-factor/verify-backup-code",
+      context: {
+        returned: { token: "new_tok", user: { id: "u1" } },
+        session: null,
+        newSession: { session: { id: "sess_backup" }, user: { id: "u1" } },
+      },
+    } as never);
+
+    expect(set).toHaveBeenLastCalledWith(
+      expect.objectContaining({ authMethod: "backup_code" })
+    );
+  });
+
+  it("does NOT elevate session when /two-factor/verify-totp fails with an APIError or Error", async () => {
+    const { APIError } = await import("better-auth/api");
+    const { db, update } = makeMockDbForUpdate();
+    const options = buildAuthOptions({ db, config: makeConfig() });
+    const afterHook = options.hooks?.after;
+
+    await afterHook!({
+      path: "/two-factor/verify-totp",
+      context: {
+        returned: new APIError("UNAUTHORIZED", { message: "Invalid code" }),
+        session: { session: { id: "sess_existing" }, user: { id: "u1" } },
+        newSession: null,
+      },
+    } as never);
+
+    await afterHook!({
+      path: "/two-factor/verify-totp",
+      context: {
+        returned: new Error("Unexpected error"),
+        session: { session: { id: "sess_existing" }, user: { id: "u1" } },
+        newSession: null,
+      },
+    } as never);
+
+    await afterHook!({
+      path: "/two-factor/verify-totp",
+      context: {
+        returned: undefined,
+        session: { session: { id: "sess_existing" }, user: { id: "u1" } },
+        newSession: null,
+      },
+    } as never);
+
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("ignores unrelated endpoints in hooks.after", async () => {
+    const { db, update } = makeMockDbForUpdate();
+    const options = buildAuthOptions({ db, config: makeConfig() });
+    const afterHook = options.hooks?.after;
+
+    await afterHook!({
+      path: "/sign-in/email",
+      context: {
+        returned: { token: "tok", user: { id: "u1" } },
+        session: { session: { id: "sess_1" }, user: { id: "u1" } },
+        newSession: null,
+      },
+    } as never);
+
+    expect(update).not.toHaveBeenCalled();
+  });
+});

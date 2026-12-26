@@ -400,7 +400,9 @@ export function SecuritySettings({
       setTotpNotice(
         "Authenticator app 2FA is active. Save your backup codes in a password manager before leaving this page."
       );
-      router.refresh();
+      if (!mfaRequired) {
+        router.refresh();
+      }
     } catch {
       setTotpError("Could not verify authenticator code.");
     } finally {
@@ -487,7 +489,9 @@ export function SecuritySettings({
       setMfaUnlocked(true);
       setPasskeyNotice("Passkey registered and verified for this session.");
       await loadPasskeys();
-      router.refresh();
+      if (!mfaRequired) {
+        router.refresh();
+      }
     } catch {
       setPasskeyError("Passkey registration failed or is unavailable.");
     } finally {
@@ -624,7 +628,10 @@ export function SecuritySettings({
               MFA is configured for your account. You can now access the studio
               admin portal.
             </p>
-            <Button type="button" onClick={() => router.push(returnTo)}>
+            <Button
+              type="button"
+              onClick={() => window.location.assign(returnTo)}
+            >
               Continue to Orders
             </Button>
           </SuccessBanner>
