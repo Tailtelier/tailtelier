@@ -7,7 +7,7 @@ const pendant = {
   name: "Pet Portrait Pendant",
   metal: "Sterling silver",
   quantity: 1,
-  photoUrl: "https://example.com/biscuit.jpg",
+  photoUrl: "https://store.public.blob.vercel-storage.com/biscuit.jpg",
 };
 
 // The fold row is phone-only (display: none at jsdom's default width), so
@@ -16,13 +16,17 @@ const toggle = () => screen.getByRole("button", { hidden: true });
 
 describe("OrderSummaryFold", () => {
   it("names a single item with its options and the total", () => {
-    renderWithProviders(
+    const { container } = renderWithProviders(
       <OrderSummaryFold items={[pendant]} total="129.00 USD" hasMoreDetails>
         <p>Shipping to Mia</p>
       </OrderSummaryFold>
     );
     expect(toggle()).toHaveTextContent("Pet Portrait Pendant");
     expect(toggle()).toHaveTextContent("Sterling silver × 1 · 129.00 USD");
+    expect(container.querySelector("img")).toHaveAttribute(
+      "src",
+      pendant.photoUrl
+    );
   });
 
   it("counts several items and shows only the total", () => {
@@ -66,5 +70,19 @@ describe("OrderSummaryFold", () => {
     );
     expect(screen.queryByRole("button", { hidden: true })).not.toBeInTheDocument();
     expect(screen.getByText("Pet Portrait Pendant")).toBeInTheDocument();
+  });
+
+  it("drops a thumbnail whose photoUrl is not on a Vercel Blob host", () => {
+    const { container } = renderWithProviders(
+      <OrderSummaryFold
+        items={[{ ...pendant, photoUrl: "https://example.com/tracker.jpg" }]}
+        total="129.00 USD"
+        hasMoreDetails={false}
+      >
+        {null}
+      </OrderSummaryFold>
+    );
+    expect(container.querySelector("img")).toBeNull();
+    expect(screen.queryByRole("button", { hidden: true })).not.toBeInTheDocument();
   });
 });

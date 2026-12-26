@@ -4,6 +4,7 @@ import { TRPCError } from "@trpc/server";
 import { getProduct } from "@/lib/products";
 import { env } from "@/lib/env";
 import { buildPhotoMetadata } from "@tailtelier/shared/orders/photo-metadata";
+import { blobPhotoUrlSchema } from "@tailtelier/shared/orders/photo-url";
 import {
   DEFAULT_DESIGN_MODE,
   DESIGN_LINE_METADATA_KEY,
@@ -27,11 +28,13 @@ export const checkoutItemSchema = z.object({
   qty: z.number().int().min(1).max(99),
   photo: z.string().optional(),
   // Public URL of the uploaded photo in Blob storage, when storage is enabled.
-  // Restricted to http(s): this value is client-supplied and later rendered as
-  // an <a href>/<img src> on both the customer's and the studio admin's order
-  // pages, so a bare `z.url()` (which accepts `javascript:`/`data:` schemes)
-  // would be a stored-XSS sink. Mirrors `trackingUrlSchema` in routers/orders.ts.
-  photoUrl: z.url({ protocol: /^https?$/ }).optional(),
+  // Restricted to HTTPS object URLs on Vercel Blob's public host
+  // (`*.public.blob.vercel-storage.com`): this value is client-supplied and
+  // later rendered as an <a href>/<img src> on both the customer's and the
+  // studio admin's order pages, so rejecting arbitrary origins prevents both
+  // stored XSS (`javascript:`/`data:`) and arbitrary third-party image
+  // embedding / tracking pixels.
+  photoUrl: blobPhotoUrlSchema.optional(),
 });
 
 export const checkoutInputSchema = z.object({

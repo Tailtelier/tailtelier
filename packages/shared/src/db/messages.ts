@@ -5,7 +5,7 @@ import {
   type MessageSender,
   type OrderMessage,
 } from "./schema";
-import { safeHttpUrl } from "../safe-url";
+import { safeBlobPhotoUrl } from "../safe-url";
 
 // All messages for an order's confirmation conversation, oldest first so the
 // client can render them top-to-bottom.
@@ -42,17 +42,17 @@ export async function createMessage(input: {
 // wire shape: exactly what the UI needs, with nullable photo columns narrowed to
 // `undefined` so the optional client fields line up.
 //
-// `photoUrl` is passed through `safeHttpUrl`: it's validated to https at the
-// send edge (sendMessageInput), but rows persisted before that rule — or via
-// any other path — are defended here too, so a non-http(s) scheme can never
-// reach the bubble's `href`/`src`. Mirrors the order-item photo guard on the
-// order page (see lib/safe-url.ts).
+// `photoUrl` is passed through `safeBlobPhotoUrl`: it's restricted to Vercel
+// Blob HTTPS URLs at the send edge (sendMessageInput), but rows persisted
+// before that rule — or via any other path — are defended here too, so neither
+// dangerous schemes nor arbitrary third-party origins can reach the bubble's
+// `href`/`src`. Mirrors the order-item photo guard on the order pages.
 export function toMessageDto(m: OrderMessage) {
   return {
     id: m.id,
     sender: m.sender,
     body: m.body,
-    photoUrl: safeHttpUrl(m.photoUrl) ?? undefined,
+    photoUrl: safeBlobPhotoUrl(m.photoUrl) ?? undefined,
     photo: m.photo ?? undefined,
   };
 }

@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { sendMessageInput } from "./message-input";
+import { messagePhotoUrlSchema, sendMessageInput } from "./message-input";
 
 const id = "order-1";
+const blobUrl = "https://store.public.blob.vercel-storage.com/pet.jpg";
 
 describe("sendMessageInput", () => {
   it("accepts a text-only message and trims the body", () => {
@@ -16,7 +17,7 @@ describe("sendMessageInput", () => {
   it("accepts a photo-only message (empty body)", () => {
     const parsed = sendMessageInput.safeParse({
       id,
-      photoUrl: "https://blob.example/pet.jpg",
+      photoUrl: blobUrl,
       photo: "pet.jpg",
     });
     expect(parsed.success).toBe(true);
@@ -27,7 +28,7 @@ describe("sendMessageInput", () => {
     const parsed = sendMessageInput.safeParse({
       id,
       body: "here he is",
-      photoUrl: "https://blob.example/pet.jpg",
+      photoUrl: blobUrl,
     });
     expect(parsed.success).toBe(true);
   });
@@ -37,19 +38,26 @@ describe("sendMessageInput", () => {
     expect(sendMessageInput.safeParse({ id }).success).toBe(false);
   });
 
-  it("rejects a non-https photo URL", () => {
-    expect(
-      sendMessageInput.safeParse({
-        id,
-        photoUrl: "javascript:alert(1)",
-      }).success
-    ).toBe(false);
-    expect(
-      sendMessageInput.safeParse({
-        id,
-        photoUrl: "http://blob.example/pet.jpg",
-      }).success
-    ).toBe(false);
+  it.each([
+    "javascript:alert(1)",
+    "http://store.public.blob.vercel-storage.com/pet.jpg",
+    "https://example.com/pet.jpg",
+    "https://public.blob.vercel-storage.com/pet.jpg",
+    "https://store.public.blob.vercel-storage.com.evil.com/pet.jpg",
+    "https://evil-public.blob.vercel-storage.com/pet.jpg",
+    "https://a.b.public.blob.vercel-storage.com/pet.jpg",
+    "https://user:pass@store.public.blob.vercel-storage.com/pet.jpg",
+    "https://store.public.blob.vercel-storage.com:8443/pet.jpg",
+    "https://store.public.blob.vercel-storage.com/",
+  ])("rejects a non-Blob or unsafe photo URL (%s)", (photoUrl) => {
+    const result = sendMessageInput.safeParse({ id, photoUrl });
+    expect(result.success).toBe(false);
+
+    const direct = messagePhotoUrlSchema.safeParse(photoUrl);
+    expect(direct.success).toBe(false);
+    if (!direct.success) {
+      expect(direct.error.issues[0]?.message).toBe("Invalid photo URL.");
+    }
   });
 
   it("requires an order id", () => {

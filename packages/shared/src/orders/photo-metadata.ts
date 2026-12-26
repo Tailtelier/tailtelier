@@ -13,6 +13,8 @@
  * each value ≤ 500 chars.
  */
 
+import { safeBlobPhotoUrl } from "../safe-url";
+
 export type ItemPhoto = {
   /** Original uploaded file name, e.g. "buddy.png". */
   photo?: string;
@@ -28,9 +30,10 @@ const nameKey = (i: number) => `photo_name_${i}`;
 
 /**
  * Encode per-line photo info into a flat metadata record keyed by line index.
- * Values that would exceed Stripe's length limit, and any keys past the 50-key
- * ceiling, are dropped rather than risking a rejected session — the photo is a
- * best-effort attachment, never a reason checkout fails.
+ * Non-Blob photo URLs, values that would exceed Stripe's length limit, and any
+ * keys past the 50-key ceiling are dropped rather than risking a rejected
+ * session or persisting untrusted URLs — the photo is a best-effort attachment,
+ * never a reason checkout fails.
  */
 export function buildPhotoMetadata(
   items: ItemPhoto[],
@@ -40,8 +43,9 @@ export function buildPhotoMetadata(
 ): Record<string, string> {
   const out: Record<string, string> = {};
   items.forEach((item, i) => {
-    if (item.photoUrl && item.photoUrl.length <= MAX_VALUE_LEN) {
-      out[urlKey(i)] = item.photoUrl;
+    const url = safeBlobPhotoUrl(item.photoUrl);
+    if (url && url.length <= MAX_VALUE_LEN) {
+      out[urlKey(i)] = url;
     }
     if (item.photo && item.photo.length <= MAX_VALUE_LEN) {
       out[nameKey(i)] = item.photo;
@@ -58,7 +62,8 @@ export function buildPhotoMetadata(
 
 /**
  * Read the photo for a given line index back out of a Checkout Session's
- * metadata. Returns an empty object when nothing was stored for that line.
+ * metadata. Drops non-Blob photo URLs and returns an empty object when nothing
+ * valid was stored for that line.
  */
 export function readPhotoMetadata(
   metadata: Record<string, string> | null | undefined,
@@ -66,7 +71,7 @@ export function readPhotoMetadata(
 ): ItemPhoto {
   if (!metadata) return {};
   const result: ItemPhoto = {};
-  const url = metadata[urlKey(index)];
+  const url = safeBlobPhotoUrl(metadata[urlKey(index)]);
   const name = metadata[nameKey(index)];
   if (url) result.photoUrl = url;
   if (name) result.photo = name;

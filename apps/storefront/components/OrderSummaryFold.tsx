@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { OrderItem } from "@tailtelier/shared/db/schema";
-import { safeHttpUrl } from "@tailtelier/shared/safe-url";
+import { safeBlobPhotoUrl } from "@tailtelier/shared/safe-url";
 import {
   OrderFoldAction,
   OrderFoldBody,
@@ -40,7 +40,7 @@ export function OrderSummaryFold({
   const bodyId = useId();
 
   const single = items.length === 1 ? items[0] : undefined;
-  const thumbUrl = safeHttpUrl(items[0]?.photoUrl);
+  const thumbUrl = safeBlobPhotoUrl(items[0]?.photoUrl);
   const title = single ? single.name : t("itemCount", { count: items.length });
   const detail = single ? `${single.metal ? `${single.metal} ` : ""}× ${single.quantity}` : null;
   // With one item the row says it all, unless there's a photo, shipping or
