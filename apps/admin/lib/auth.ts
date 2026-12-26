@@ -1,99 +1,275 @@
-// Studio admin authentication: a single shared password (env.ADMIN_PASSWORD)
-// gates the portal, and a successful login sets a signed, expiring cookie.
-//
-// The cookie value is `${expiresAt}.${signature}` where the signature is an
-// HMAC-SHA256 of the expiry string keyed by ADMIN_PASSWORD. There is no server
-// session store — possession of a validly signed, unexpired cookie *is* the
-// session. This is deliberately minimal (one studio, one password); it is not a
-// multi-user identity system.
-//
-// Everything here uses only Web Crypto and standard globals so it runs
-// unchanged in the edge middleware and in Node route handlers / tRPC.
+import { betterAuth, type BetterAuthOptions } from "better-auth";
+import { APIError } from "better-auth/api";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { nextCookies } from "better-auth/next-js";
+import { twoFactor } from "better-auth/plugins/two-factor";
+import { passkey } from "@better-auth/passkey";
+import { eq } from "drizzle-orm";
+import { getDb } from "@tailtelier/shared/db";
+import {
+  adminAccounts,
+  adminPasskeys,
+  adminRateLimits,
+  adminSessions,
+  adminTwoFactors,
+  adminUsers,
+  adminVerifications,
+} from "@tailtelier/shared/db/schema";
+import { env, isAdminAuthConfigured, type Env } from "@/lib/env";
+import {
+  ADMIN_RATE_LIMIT_RULES,
+  ADMIN_SESSION_TTL_SECONDS,
+  ADMIN_SESSION_UPDATE_AGE_SECONDS,
+  deriveAuthMethodFromContext,
+  getAdminCookieConfig,
+  isEmailAllowlisted,
+} from "@/lib/auth-config";
 
-export const ADMIN_COOKIE = "admin_session";
+export const ADMIN_AUTH_ISSUER = "Tailtelier Studio Admin";
 
-// Eight hours: long enough for a working session, short enough that a leaked
-// cookie expires on its own.
-export const ADMIN_SESSION_TTL_MS = 8 * 60 * 60 * 1000;
+// Drizzle schema mapping Better Auth's logical model keys to our namespaced
+// `admin_*` Postgres tables in `@tailtelier/shared/db/schema`.
+export const adminAuthDrizzleSchema = {
+  user: adminUsers,
+  session: adminSessions,
+  account: adminAccounts,
+  verification: adminVerifications,
+  twoFactor: adminTwoFactors,
+  passkey: adminPasskeys,
+  rateLimit: adminRateLimits,
+};
 
-const encoder = new TextEncoder();
+type DbInstance = ReturnType<typeof getDb>;
 
-function base64url(bytes: ArrayBuffer): string {
-  const b = new Uint8Array(bytes);
-  let str = "";
-  for (let i = 0; i < b.length; i++) str += String.fromCharCode(b[i]);
-  return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+export function buildAuthOptions(params: {
+  db: DbInstance;
+  config: Env;
+}): BetterAuthOptions {
+  const { db, config } = params;
+  const cookieConfig = getAdminCookieConfig(config);
+  const rpID = config.BETTER_AUTH_URL
+    ? new URL(config.BETTER_AUTH_URL).hostname
+    : undefined;
+
+  const socialProviders: BetterAuthOptions["socialProviders"] =
+    config.GOOGLE_CLIENT_ID && config.GOOGLE_CLIENT_SECRET
+      ? {
+          google: {
+            clientId: config.GOOGLE_CLIENT_ID,
+            clientSecret: config.GOOGLE_CLIENT_SECRET,
+            prompt: "select_account",
+          },
+        }
+      : undefined;
+
+  return {
+    appName: ADMIN_AUTH_ISSUER,
+    secret: config.BETTER_AUTH_SECRET,
+    ...(config.BETTER_AUTH_URL ? { baseURL: config.BETTER_AUTH_URL } : {}),
+    database: drizzleAdapter(db, {
+      provider: "pg",
+      schema: adminAuthDrizzleSchema,
+      // Neon's HTTP driver does not support interactive multi-statement
+      // transactions; Better Auth's Drizzle adapter executes sequentially when
+      // `transaction` is false.
+      transaction: false,
+    }),
+    emailAndPassword: {
+      enabled: true,
+      // Invite-only studio admin portal: public self-registration is disabled.
+      disableSignUp: true,
+      minPasswordLength: 12,
+      maxPasswordLength: 128,
+    },
+    ...(socialProviders ? { socialProviders } : {}),
+    account: {
+      encryptOAuthTokens: true,
+      accountLinking: {
+        enabled: true,
+        trustedProviders: ["google"],
+      },
+    },
+    session: {
+      expiresIn: ADMIN_SESSION_TTL_SECONDS,
+      updateAge: ADMIN_SESSION_UPDATE_AGE_SECONDS,
+      freshAge: ADMIN_SESSION_TTL_SECONDS,
+      // Disable cookie caching so session revocation in Postgres takes effect
+      // immediately across all serverless instances.
+      cookieCache: {
+        enabled: false,
+      },
+      additionalFields: {
+        authMethod: {
+          type: "string",
+          required: false,
+          input: false,
+        },
+      },
+    },
+    rateLimit: {
+      enabled: true,
+      storage: "database",
+      window: 60,
+      max: 60,
+      customRules: ADMIN_RATE_LIMIT_RULES,
+    },
+    advanced: {
+      // Better Auth's `useSecureCookies: true` unconditionally prepends
+      // `__Secure-`, which would collide with `__Host-` (producing
+      // `__Secure-__Host-...`). Instead we manage the `__Host-` prefix and
+      // `Secure` attribute explicitly via `getAdminCookieConfig`.
+      useSecureCookies: false,
+      cookiePrefix: cookieConfig.cookiePrefix,
+      defaultCookieAttributes: cookieConfig.sessionCookieAttributes,
+      cookies: {
+        session_token: {
+          name: cookieConfig.sessionCookieName,
+          attributes: cookieConfig.sessionCookieAttributes,
+        },
+        state: {
+          attributes: cookieConfig.oauthStateCookieAttributes,
+        },
+        oauth_state: {
+          attributes: cookieConfig.oauthStateCookieAttributes,
+        },
+      },
+      ipAddress: {
+        ipAddressHeaders: [
+          "x-vercel-forwarded-for",
+          "x-real-ip",
+          "x-forwarded-for",
+        ],
+      },
+      // On Vercel Preview deployments where `BETTER_AUTH_URL` is omitted,
+      // infer the preview origin from forwarded proxy headers.
+      ...(config.BETTER_AUTH_URL ? {} : { trustedProxyHeaders: true }),
+    },
+    databaseHooks: {
+      user: {
+        create: {
+          before: async (user) => {
+            const normalizedEmail = user.email.trim().toLowerCase();
+            if (
+              !isEmailAllowlisted(normalizedEmail, config.ADMIN_ALLOWED_EMAILS)
+            ) {
+              throw new APIError("FORBIDDEN", {
+                message:
+                  "This email address is not authorized for Tailtelier Studio Admin.",
+              });
+            }
+            return {
+              data: {
+                ...user,
+                email: normalizedEmail,
+              },
+            };
+          },
+        },
+      },
+      session: {
+        create: {
+          before: async (session, context) => {
+            const user = context?.context.internalAdapter
+              ? await context.context.internalAdapter.findUserById(
+                  session.userId
+                )
+              : (
+                  await db
+                    .select({ email: adminUsers.email })
+                    .from(adminUsers)
+                    .where(eq(adminUsers.id, session.userId))
+                    .limit(1)
+                )[0];
+
+            if (!isEmailAllowlisted(user?.email, config.ADMIN_ALLOWED_EMAILS)) {
+              throw new APIError("FORBIDDEN", {
+                message:
+                  "This email address is not authorized for Tailtelier Studio Admin.",
+              });
+            }
+
+            const authMethod = deriveAuthMethodFromContext(context);
+            if (authMethod) {
+              return {
+                data: {
+                  ...session,
+                  authMethod,
+                },
+              };
+            }
+          },
+        },
+      },
+    },
+    plugins: [
+      twoFactor({
+        issuer: ADMIN_AUTH_ISSUER,
+        allowPasswordless: true,
+      }),
+      passkey({
+        rpName: ADMIN_AUTH_ISSUER,
+        ...(rpID ? { rpID } : {}),
+        authenticatorSelection: {
+          residentKey: "preferred",
+          userVerification: "required",
+        },
+        registration: {
+          // Enrolling a passkey requires user verification (`userVerification:
+          // "required"`), so once registration succeeds we elevate the active
+          // session's `authMethod` to `"passkey"` without forcing a re-login.
+          afterVerification: async ({ ctx }) => {
+            const sessionId = ctx.context.session?.session?.id;
+            if (sessionId) {
+              await db
+                .update(adminSessions)
+                .set({ authMethod: "passkey", updatedAt: new Date() })
+                .where(eq(adminSessions.id, sessionId));
+            }
+          },
+        },
+      }),
+      // Must remain the final plugin so Server Actions and route handlers
+      // persist Set-Cookie headers cleanly in Next.js.
+      nextCookies(),
+    ],
+  };
 }
 
-async function hmac(message: string, key: string): Promise<string> {
-  const cryptoKey = await crypto.subtle.importKey(
-    "raw",
-    encoder.encode(key),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"]
+function createAdminAuth() {
+  return betterAuth(
+    buildAuthOptions({
+      db: getDb(),
+      config: env,
+    })
   );
-  const sig = await crypto.subtle.sign("HMAC", cryptoKey, encoder.encode(message));
-  return base64url(sig);
 }
 
-// Length-stable string comparison. Both arguments are signatures of identical
-// length, so this avoids the early-exit timing leak of `===`.
-function timingSafeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let mismatch = 0;
-  for (let i = 0; i < a.length; i++) mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return mismatch === 0;
-}
+export type AdminAuth = ReturnType<typeof createAdminAuth>;
 
-// Mint a session cookie value valid for `ADMIN_SESSION_TTL_MS` from `now`.
-// `now` is passed in (rather than read here) so callers control the clock.
-export async function createAdminSession(
-  password: string,
-  now: number
-): Promise<string> {
-  const expiresAt = now + ADMIN_SESSION_TTL_MS;
-  const signature = await hmac(String(expiresAt), password);
-  return `${expiresAt}.${signature}`;
-}
+let cachedAuth: AdminAuth | null = null;
 
-// Validate a cookie value against the password and current time. Returns true
-// only when the signature matches and the session has not expired.
-export async function verifyAdminSession(
-  token: string | undefined,
-  password: string,
-  now: number
-): Promise<boolean> {
-  if (!token) return false;
-  const dot = token.indexOf(".");
-  if (dot <= 0) return false;
-  const expiresAt = token.slice(0, dot);
-  const signature = token.slice(dot + 1);
-  const expiry = Number(expiresAt);
-  if (!Number.isFinite(expiry) || expiry <= now) return false;
-  const expected = await hmac(expiresAt, password);
-  return timingSafeEqual(signature, expected);
-}
-
-// Parse a single named cookie out of an HTTP `Cookie` header. Returns
-// `undefined` when the header or cookie is absent, or when percent-decoding
-// fails (malformed `%XX` sequences).
-export function readCookie(
-  header: string | null,
-  name: string
-): string | undefined {
-  if (!header) return undefined;
-  for (const part of header.split(";")) {
-    const eq = part.indexOf("=");
-    if (eq === -1) continue;
-    if (part.slice(0, eq).trim() === name) {
-      const raw = part.slice(eq + 1).trim();
-      try {
-        return decodeURIComponent(raw);
-      } catch {
-        return undefined;
-      }
-    }
+/**
+ * Lazily construct the Better Auth instance so `apps/admin` builds and boots
+ * cleanly when `DATABASE_URL` or `BETTER_AUTH_SECRET` are unset.
+ */
+export function getAuthOrNull(): AdminAuth | null {
+  if (!isAdminAuthConfigured(env)) return null;
+  if (!cachedAuth) {
+    cachedAuth = createAdminAuth();
   }
-  return undefined;
+  return cachedAuth;
+}
+
+export function getAuth(): AdminAuth {
+  const instance = getAuthOrNull();
+  if (!instance) {
+    throw new Error(
+      "Admin authentication is not configured (set DATABASE_URL and BETTER_AUTH_SECRET)."
+    );
+  }
+  return instance;
+}
+
+export function resetAuthForTests(): void {
+  cachedAuth = null;
 }

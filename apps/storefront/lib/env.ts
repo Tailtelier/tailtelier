@@ -7,7 +7,7 @@ import {
 
 // Single source of truth for storefront environment variables. Extends the
 // shared service vars with storefront-only secrets (Stripe webhook signing) and
-// deliberately excludes admin-only credentials such as ADMIN_PASSWORD.
+// deliberately excludes admin-only credentials such as BETTER_AUTH_SECRET.
 const schema = z.object({
   ...sharedEnvFields,
   STRIPE_WEBHOOK_SECRET: z.preprocess(

@@ -1,25 +1,31 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { env } from "@/lib/env";
-import { ADMIN_COOKIE, verifyAdminSession } from "@/lib/auth";
+import { env, isAdminAuthConfigured } from "@/lib/env";
+import {
+  getAdminCookieConfig,
+  getAdminSessionCookie,
+} from "@/lib/auth-config";
 
-// Studio admin auth gate. The entire origin is the admin portal, so every
-// non-API, non-static path outside `/login` requires a valid admin session.
-export async function middleware(req: NextRequest) {
+// Edge-safe admin portal gate. Middleware checks only for the presence of the
+// Better Auth session cookie (no database calls on the Edge). Full revocable
+// session verification, allowlist checks, and MFA enforcement run server-side
+// in Server Components (`requireAdminPageSession`), tRPC (`adminProcedure`),
+// and API route handlers (`/api/photo/upload`).
+export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  const password = env.ADMIN_PASSWORD;
 
-  if (!password) {
-    // Admin disabled: the portal does not exist at all.
+  if (!isAdminAuthConfigured(env)) {
+    // Admin auth unconfigured: fail closed so the portal is unreachable.
     return new NextResponse("Not found", { status: 404 });
   }
 
-  if (pathname === "/login") {
+  if (pathname === "/login" || pathname === "/mfa-setup") {
     return NextResponse.next();
   }
 
-  const token = req.cookies.get(ADMIN_COOKIE)?.value;
-  const ok = await verifyAdminSession(token, password, Date.now());
-  if (ok) {
+  const cookieConfig = getAdminCookieConfig(env);
+  const sessionCookie = getAdminSessionCookie(req.cookies, cookieConfig);
+
+  if (sessionCookie) {
     // The portal has no page at the bare root path — send it to the order list.
     if (pathname === "/") {
       return NextResponse.redirect(new URL("/orders", req.url));
@@ -36,7 +42,7 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  // Match all paths except API routes, Next internals, and files with an
-  // extension (e.g. /robots.txt, static assets).
+  // Match all paths except API routes (including `/api/auth/*`, `/api/trpc/*`,
+  // and `/api/photo/upload`), Next internals, and files with an extension.
   matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],
 };

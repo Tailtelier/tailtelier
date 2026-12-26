@@ -8,8 +8,7 @@ import {
   MAX_PHOTO_BYTES,
   isBlobConfigured,
 } from "@tailtelier/shared/storage";
-import { env } from "@/lib/env";
-import { ADMIN_COOKIE, readCookie, verifyAdminSession } from "@/lib/auth";
+import { requireAdminSession } from "@/lib/session";
 
 // Conversation photos uploaded from the studio admin portal must land directly
 // under `conversation-photos/<filename>` with no nested segments or traversal.
@@ -19,9 +18,12 @@ const ALLOWED_UPLOAD_PATHNAME = /^conversation-photos\/([a-zA-Z0-9._-]+)$/;
 const UPLOAD_TOKEN_TTL_MS = 5 * 60 * 1000;
 
 class UploadAuthError extends Error {
-  constructor(message = "Admin sign-in required.") {
+  readonly status: number;
+
+  constructor(message = "Admin sign-in required.", status = 401) {
     super(message);
     this.name = "UploadAuthError";
+    this.status = status;
   }
 }
 
@@ -35,9 +37,10 @@ function isAllowedUploadPathname(pathname: string): boolean {
 
 /**
  * Authenticated token endpoint for client-direct uploads of studio conversation
- * photos (e.g. design proofs) to Vercel Blob. Verifies the admin session before
- * minting an upload token; Vercel's completion webhook skips token generation
- * and is verified internally by `handleUpload`.
+ * photos (e.g. design proofs) to Vercel Blob. Verifies the revocable Better
+ * Auth admin session, allowlist, and MFA completion before minting an upload
+ * token; Vercel's completion webhook skips token generation and is verified
+ * internally by `handleUpload`.
  */
 export async function POST(request: Request): Promise<NextResponse> {
   if (!isBlobConfigured()) {
@@ -69,12 +72,24 @@ export async function POST(request: Request): Promise<NextResponse> {
       body,
       request,
       onBeforeGenerateToken: async (pathname) => {
-        const password = env.ADMIN_PASSWORD;
-        const token = readCookie(request.headers.get("cookie"), ADMIN_COOKIE);
-        const ok =
-          !!password && (await verifyAdminSession(token, password, Date.now()));
-        if (!ok) {
-          throw new UploadAuthError();
+        const auth = await requireAdminSession(request.headers);
+        if (auth.status === "unconfigured") {
+          throw new UploadAuthError(
+            "Admin authentication is not configured.",
+            503
+          );
+        }
+        if (auth.status === "unauthenticated") {
+          throw new UploadAuthError("Admin sign-in required.", 401);
+        }
+        if (auth.status === "forbidden") {
+          throw new UploadAuthError(
+            "Admin access is not authorized for this account.",
+            403
+          );
+        }
+        if (auth.status === "mfa_required") {
+          throw new UploadAuthError("MFA enrollment required.", 403);
         }
         if (!isAllowedUploadPathname(pathname)) {
           throw new Error("Invalid upload pathname.");
@@ -93,7 +108,10 @@ export async function POST(request: Request): Promise<NextResponse> {
     return NextResponse.json(result);
   } catch (err) {
     if (err instanceof UploadAuthError) {
-      return NextResponse.json({ error: err.message }, { status: 401 });
+      return NextResponse.json(
+        { error: err.message },
+        { status: err.status }
+      );
     }
     const message = err instanceof Error ? err.message : "Upload failed.";
     return NextResponse.json({ error: message }, { status: 400 });
