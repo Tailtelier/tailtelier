@@ -3,27 +3,33 @@ import { NextRequest } from "next/server";
 
 const mocks = vi.hoisted(() => ({
   env: {
-    ADMIN_PASSWORD: "super-secret-studio" as string | undefined,
+    DATABASE_URL: "postgresql://user:pass@host/db" as string | undefined,
+    BETTER_AUTH_SECRET: "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6" as
+      | string
+      | undefined,
+    BETTER_AUTH_URL: "https://admin.tailtelier.com" as string | undefined,
+    NODE_ENV: "production" as string | undefined,
   },
 }));
 
-vi.mock("@/lib/env", () => ({ env: mocks.env }));
+vi.mock("@/lib/env", () => ({
+  env: mocks.env,
+  isAdminAuthConfigured: (e = mocks.env) =>
+    Boolean(e.DATABASE_URL && e.BETTER_AUTH_SECRET),
+}));
 
-import { ADMIN_COOKIE, createAdminSession } from "@/lib/auth";
 import {
   ADMIN_NOINDEX_HEADER,
   ADMIN_NO_STORE_HEADER,
 } from "@/lib/security-headers";
 import { middleware } from "@/middleware";
 
-const PASSWORD = "super-secret-studio";
-
-function makeRequest(pathname: string, cookieHeader?: string): NextRequest {
+function makeRequest(pathname: string, cookie?: string): NextRequest {
   const headers = new Headers();
-  if (cookieHeader !== undefined) {
-    headers.set("cookie", cookieHeader);
-  }
-  return new NextRequest(`http://localhost:4322${pathname}`, { headers });
+  if (cookie) headers.set("cookie", cookie);
+  return new NextRequest(`https://admin.tailtelier.com${pathname}`, {
+    headers,
+  });
 }
 
 function expectAdminHeaders(res: Response) {
@@ -32,63 +38,93 @@ function expectAdminHeaders(res: Response) {
 }
 
 beforeEach(() => {
-  mocks.env.ADMIN_PASSWORD = PASSWORD;
+  mocks.env.DATABASE_URL = "postgresql://user:pass@host/db";
+  mocks.env.BETTER_AUTH_SECRET = "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6";
+  mocks.env.BETTER_AUTH_URL = "https://admin.tailtelier.com";
+  mocks.env.NODE_ENV = "production";
 });
 
 describe("admin middleware", () => {
-  it("returns 404 with admin headers when ADMIN_PASSWORD is unset", async () => {
-    mocks.env.ADMIN_PASSWORD = undefined;
-
-    const res = await middleware(makeRequest("/orders"));
-
+  it("returns 404 with admin headers when auth env vars are missing", async () => {
+    mocks.env.BETTER_AUTH_SECRET = undefined;
+    const res = middleware(makeRequest("/orders"));
     expect(res.status).toBe(404);
     expect(await res.text()).toBe("Not found");
     expectAdminHeaders(res);
   });
 
-  it("passes through /login with admin headers", async () => {
-    const res = await middleware(makeRequest("/login"));
+  it("allows /login and /mfa-setup through without a session cookie and with admin headers", () => {
+    const loginRes = middleware(makeRequest("/login"));
+    expect(loginRes.status).toBe(200);
+    expect(loginRes.headers.get("x-middleware-next")).toBe("1");
+    expectAdminHeaders(loginRes);
 
-    expect(res.status).toBe(200);
-    expect(res.headers.get("x-middleware-next")).toBe("1");
-    expectAdminHeaders(res);
+    const mfaRes = middleware(makeRequest("/mfa-setup"));
+    expect(mfaRes.status).toBe(200);
+    expect(mfaRes.headers.get("x-middleware-next")).toBe("1");
+    expectAdminHeaders(mfaRes);
   });
 
-  it("redirects unauthenticated requests to /login with from param and admin headers", async () => {
-    const res = await middleware(makeRequest("/orders"));
-
+  it("redirects unauthenticated page requests to /login with return path and admin headers", () => {
+    const res = middleware(makeRequest("/orders/ord_123"));
     expect(res.status).toBe(307);
     expect(res.headers.get("location")).toBe(
-      "http://localhost:4322/login?from=%2Forders"
+      "https://admin.tailtelier.com/login?from=%2Forders%2Ford_123"
     );
     expectAdminHeaders(res);
-  });
 
-  it("redirects unauthenticated root requests to /login without from param and with admin headers", async () => {
-    const res = await middleware(makeRequest("/"));
-
-    expect(res.status).toBe(307);
-    expect(res.headers.get("location")).toBe("http://localhost:4322/login");
-    expectAdminHeaders(res);
-  });
-
-  it("redirects authenticated root requests to /orders with admin headers", async () => {
-    const token = await createAdminSession(PASSWORD, Date.now());
-    const res = await middleware(makeRequest("/", `${ADMIN_COOKIE}=${token}`));
-
-    expect(res.status).toBe(307);
-    expect(res.headers.get("location")).toBe("http://localhost:4322/orders");
-    expectAdminHeaders(res);
-  });
-
-  it("passes through authenticated /orders requests with admin headers", async () => {
-    const token = await createAdminSession(PASSWORD, Date.now());
-    const res = await middleware(
-      makeRequest("/orders", `${ADMIN_COOKIE}=${token}`)
+    const rootRes = middleware(makeRequest("/"));
+    expect(rootRes.status).toBe(307);
+    expect(rootRes.headers.get("location")).toBe(
+      "https://admin.tailtelier.com/login"
     );
+    expectAdminHeaders(rootRes);
+  });
 
+  it("recognizes the __Host- prefixed session cookie in production and rejects unprefixed or __Secure- cookies", () => {
+    // Plain unprefixed cookie must NOT satisfy production __Host- cookie check.
+    const unprefixed = middleware(
+      makeRequest("/orders", "tailtelier_admin.session_token=tok.sig")
+    );
+    expect(unprefixed.status).toBe(307);
+    expect(unprefixed.headers.get("location")).toContain("/login");
+    expectAdminHeaders(unprefixed);
+
+    // __Secure- variant must also NOT satisfy __Host- cookie check.
+    const securePrefixed = middleware(
+      makeRequest("/orders", "__Secure-tailtelier_admin.session_token=tok.sig")
+    );
+    expect(securePrefixed.status).toBe(307);
+    expect(securePrefixed.headers.get("location")).toContain("/login");
+    expectAdminHeaders(securePrefixed);
+
+    // Properly prefixed __Host- cookie passes through to Server Component guard.
+    const prefixed = middleware(
+      makeRequest("/orders", "__Host-tailtelier_admin.session_token=tok.sig")
+    );
+    expect(prefixed.status).toBe(200);
+    expect(prefixed.headers.get("x-middleware-next")).toBe("1");
+    expectAdminHeaders(prefixed);
+
+    // Authenticated root redirects to /orders.
+    const rootRes = middleware(
+      makeRequest("/", "__Host-tailtelier_admin.session_token=tok.sig")
+    );
+    expect(rootRes.status).toBe(307);
+    expect(rootRes.headers.get("location")).toBe(
+      "https://admin.tailtelier.com/orders"
+    );
+    expectAdminHeaders(rootRes);
+  });
+
+  it("reads the unprefixed session cookie over plain HTTP in local dev with admin headers", () => {
+    mocks.env.BETTER_AUTH_URL = "http://localhost:4322";
+    mocks.env.NODE_ENV = "development";
+
+    const res = middleware(
+      makeRequest("/orders", "tailtelier_admin.session_token=tok.sig")
+    );
     expect(res.status).toBe(200);
-    expect(res.headers.get("x-middleware-next")).toBe("1");
     expectAdminHeaders(res);
   });
 });

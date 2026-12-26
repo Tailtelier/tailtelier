@@ -24,7 +24,10 @@
     "db:migrate:http": "node --env-file=.env.local scripts/migrate.mjs",
     "db:push": "node --env-file=.env.local node_modules/.bin/drizzle-kit push",
     "db:seed": "node --env-file=.env.local scripts/seed-orders.mjs",
-    "db:studio": "node --env-file=.env.local node_modules/.bin/drizzle-kit studio"
+    "db:studio": "node --env-file=.env.local node_modules/.bin/drizzle-kit studio",
+    "admin:user:create": "node scripts/admin-users.mjs create",
+    "admin:user:list": "node scripts/admin-users.mjs list",
+    "admin:user:revoke": "node scripts/admin-users.mjs revoke"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.5",
