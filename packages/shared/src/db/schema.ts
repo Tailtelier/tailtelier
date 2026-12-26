@@ -1,4 +1,6 @@
 import {
+  bigint,
+  boolean,
   index,
   integer,
   jsonb,
@@ -116,3 +118,164 @@ export const orderMessages = pgTable(
 
 export type OrderMessage = typeof orderMessages.$inferSelect;
 export type NewOrderMessage = typeof orderMessages.$inferInsert;
+
+// ---------------------------------------------------------------------------
+// Studio Admin Authentication (Better Auth + TOTP 2FA + WebAuthn Passkeys +
+// database-backed brute-force rate limiting). Namespaced under `admin_*` so
+// studio admin identities stay cleanly separated from any future storefront
+// customer tables.
+// ---------------------------------------------------------------------------
+
+export const adminUsers = pgTable("admin_users", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
+  emailVerified: boolean("email_verified").notNull().default(false),
+  image: text("image"),
+  twoFactorEnabled: boolean("two_factor_enabled").default(false),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+export type AdminUser = typeof adminUsers.$inferSelect;
+export type NewAdminUser = typeof adminUsers.$inferInsert;
+
+export const adminSessions = pgTable(
+  "admin_sessions",
+  {
+    id: text("id").primaryKey(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    token: text("token").notNull().unique(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    ipAddress: text("ip_address"),
+    userAgent: text("user_agent"),
+    // Records how this session was established ("password", "totp",
+    // "backup_code", "passkey", or "google") so the server-side MFA gate can
+    // enforce that password-only sessions never bypass passkey or TOTP MFA.
+    authMethod: text("auth_method"),
+    userId: text("user_id")
+      .notNull()
+      .references(() => adminUsers.id, { onDelete: "cascade" }),
+  },
+  (table) => [index("admin_sessions_user_id_idx").on(table.userId)]
+);
+
+export type AdminSession = typeof adminSessions.$inferSelect;
+export type NewAdminSession = typeof adminSessions.$inferInsert;
+
+export const adminAccounts = pgTable(
+  "admin_accounts",
+  {
+    id: text("id").primaryKey(),
+    accountId: text("account_id").notNull(),
+    providerId: text("provider_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => adminUsers.id, { onDelete: "cascade" }),
+    accessToken: text("access_token"),
+    refreshToken: text("refresh_token"),
+    idToken: text("id_token"),
+    accessTokenExpiresAt: timestamp("access_token_expires_at", {
+      withTimezone: true,
+    }),
+    refreshTokenExpiresAt: timestamp("refresh_token_expires_at", {
+      withTimezone: true,
+    }),
+    scope: text("scope"),
+    password: text("password"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [index("admin_accounts_user_id_idx").on(table.userId)]
+);
+
+export type AdminAccount = typeof adminAccounts.$inferSelect;
+export type NewAdminAccount = typeof adminAccounts.$inferInsert;
+
+export const adminVerifications = pgTable(
+  "admin_verifications",
+  {
+    id: text("id").primaryKey(),
+    identifier: text("identifier").notNull(),
+    value: text("value").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [index("admin_verifications_identifier_idx").on(table.identifier)]
+);
+
+export type AdminVerification = typeof adminVerifications.$inferSelect;
+
+export const adminTwoFactors = pgTable(
+  "admin_two_factors",
+  {
+    id: text("id").primaryKey(),
+    secret: text("secret").notNull(),
+    backupCodes: text("backup_codes").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => adminUsers.id, { onDelete: "cascade" }),
+    verified: boolean("verified").default(true),
+    failedVerificationCount: integer("failed_verification_count").default(0),
+    lockedUntil: timestamp("locked_until", { withTimezone: true }),
+  },
+  (table) => [
+    index("admin_two_factors_user_id_idx").on(table.userId),
+    index("admin_two_factors_secret_idx").on(table.secret),
+  ]
+);
+
+export type AdminTwoFactor = typeof adminTwoFactors.$inferSelect;
+
+export const adminPasskeys = pgTable(
+  "admin_passkeys",
+  {
+    id: text("id").primaryKey(),
+    name: text("name"),
+    publicKey: text("public_key").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => adminUsers.id, { onDelete: "cascade" }),
+    credentialID: text("credential_id").notNull(),
+    counter: integer("counter").notNull(),
+    deviceType: text("device_type").notNull(),
+    backedUp: boolean("backed_up").notNull(),
+    transports: text("transports"),
+    createdAt: timestamp("created_at", { withTimezone: true }),
+    aaguid: text("aaguid"),
+  },
+  (table) => [
+    index("admin_passkeys_user_id_idx").on(table.userId),
+    index("admin_passkeys_credential_id_idx").on(table.credentialID),
+  ]
+);
+
+export type AdminPasskey = typeof adminPasskeys.$inferSelect;
+
+export const adminRateLimits = pgTable("admin_rate_limits", {
+  id: text("id").primaryKey(),
+  key: text("key").notNull().unique(),
+  count: integer("count").notNull(),
+  lastRequest: bigint("last_request", { mode: "number" }).notNull(),
+});
+
+export type AdminRateLimit = typeof adminRateLimits.$inferSelect;
+

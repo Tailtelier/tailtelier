@@ -416,7 +416,13 @@ function formatDate(iso: string) {
   });
 }
 
-export function AdminOrderDetail({ orderId }: { orderId: string }) {
+export function AdminOrderDetail({
+  orderId,
+  userEmail,
+}: {
+  orderId: string;
+  userEmail?: string;
+}) {
   const [order, setOrder] = useState<OrderData | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(true);
@@ -708,7 +714,7 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
   if (notFound) {
     return (
       <>
-        <AdminTopBar />
+        <AdminTopBar userEmail={userEmail} />
         <Container>
           <PageTitle>Order not found</PageTitle>
           <Subtle>
@@ -722,7 +728,7 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
   if (loading || !order) {
     return (
       <>
-        <AdminTopBar />
+        <AdminTopBar userEmail={userEmail} />
         <Container>
           <Subtle>Loading…</Subtle>
         </Container>
@@ -740,7 +746,7 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
 
   return (
     <>
-      <AdminTopBar />
+      <AdminTopBar userEmail={userEmail} />
       <Container>
         <Subtle>
           <Link href="/orders">← Back to orders</Link>

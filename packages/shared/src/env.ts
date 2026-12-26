@@ -3,8 +3,9 @@ import { z } from "zod";
 // Shared environment variable validators used by both the storefront and admin
 // apps (and by the shared DB, email, and storage modules). Each app extends
 // `sharedEnvFields` with only its own app-specific secrets (e.g. storefront
-// adds STRIPE_WEBHOOK_SECRET; admin adds ADMIN_PASSWORD) so neither runtime
-// depends on or expects the other's secrets.
+// adds STRIPE_WEBHOOK_SECRET; admin adds BETTER_AUTH_SECRET and
+// ADMIN_ALLOWED_EMAILS) so neither runtime depends on or expects the other's
+// secrets.
 //
 // Validation policy: every user-facing var is OPTIONAL so apps degrade
 // gracefully when external services aren't configured, while malformed values

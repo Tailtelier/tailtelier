@@ -1,8 +1,7 @@
 import { initTRPC, TRPCError } from "@trpc/server";
 import type { FetchCreateContextFnOptions } from "@trpc/server/adapters/fetch";
 import { ZodError } from "zod";
-import { env } from "@/lib/env";
-import { ADMIN_COOKIE, readCookie, verifyAdminSession } from "@/lib/auth";
+import { requireAdminSession } from "@/lib/session";
 
 export function createContext({ req }: FetchCreateContextFnOptions) {
   return { headers: req.headers };
@@ -27,19 +26,47 @@ const t = initTRPC.context<Context>().create({
 
 export const router = t.router;
 
-// Procedure for studio-only operations. Re-verifies the signed admin session
-// cookie on every tRPC call because `/api/trpc` sits outside the page
+// Procedure for studio-only operations. Verifies the revocable Better Auth
+// session against Postgres, checks `ADMIN_ALLOWED_EMAILS`, and enforces MFA
+// completion on every tRPC call because `/api/trpc` sits outside the page
 // middleware matcher.
 export const adminProcedure = t.procedure.use(async ({ ctx, next }) => {
-  const password = env.ADMIN_PASSWORD;
-  const token = readCookie(ctx.headers.get("cookie"), ADMIN_COOKIE);
-  const ok =
-    !!password && (await verifyAdminSession(token, password, Date.now()));
-  if (!ok) {
+  const auth = await requireAdminSession(ctx.headers);
+
+  if (auth.status === "unconfigured") {
+    throw new TRPCError({
+      code: "PRECONDITION_FAILED",
+      message: "Admin authentication is not configured.",
+    });
+  }
+
+  if (auth.status === "unauthenticated") {
     throw new TRPCError({
       code: "UNAUTHORIZED",
       message: "Admin sign-in required.",
     });
   }
-  return next();
+
+  if (auth.status === "forbidden") {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Admin access is not authorized for this account.",
+    });
+  }
+
+  if (auth.status === "mfa_required") {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "MFA enrollment required.",
+    });
+  }
+
+  return next({
+    ctx: {
+      ...ctx,
+      adminUser: auth.user,
+      adminSession: auth.session,
+      mfaMethod: auth.mfaMethod,
+    },
+  });
 });
