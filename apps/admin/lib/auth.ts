@@ -74,3 +74,26 @@ export async function verifyAdminSession(
   const expected = await hmac(expiresAt, password);
   return timingSafeEqual(signature, expected);
 }
+
+// Parse a single named cookie out of an HTTP `Cookie` header. Returns
+// `undefined` when the header or cookie is absent, or when percent-decoding
+// fails (malformed `%XX` sequences).
+export function readCookie(
+  header: string | null,
+  name: string
+): string | undefined {
+  if (!header) return undefined;
+  for (const part of header.split(";")) {
+    const eq = part.indexOf("=");
+    if (eq === -1) continue;
+    if (part.slice(0, eq).trim() === name) {
+      const raw = part.slice(eq + 1).trim();
+      try {
+        return decodeURIComponent(raw);
+      } catch {
+        return undefined;
+      }
+    }
+  }
+  return undefined;
+}

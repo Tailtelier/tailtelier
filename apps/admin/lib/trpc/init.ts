@@ -2,7 +2,7 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import type { FetchCreateContextFnOptions } from "@trpc/server/adapters/fetch";
 import { ZodError } from "zod";
 import { env } from "@/lib/env";
-import { ADMIN_COOKIE, verifyAdminSession } from "@/lib/auth";
+import { ADMIN_COOKIE, readCookie, verifyAdminSession } from "@/lib/auth";
 
 export function createContext({ req }: FetchCreateContextFnOptions) {
   return { headers: req.headers };
@@ -26,18 +26,6 @@ const t = initTRPC.context<Context>().create({
 });
 
 export const router = t.router;
-
-function readCookie(header: string | null, name: string): string | undefined {
-  if (!header) return undefined;
-  for (const part of header.split(";")) {
-    const eq = part.indexOf("=");
-    if (eq === -1) continue;
-    if (part.slice(0, eq).trim() === name) {
-      return decodeURIComponent(part.slice(eq + 1).trim());
-    }
-  }
-  return undefined;
-}
 
 // Procedure for studio-only operations. Re-verifies the signed admin session
 // cookie on every tRPC call because `/api/trpc` sits outside the page
