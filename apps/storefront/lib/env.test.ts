@@ -37,12 +37,13 @@ describe("parseEnv (storefront)", () => {
     expect(env.DATABASE_URL).toBe("postgresql://user@host/db");
   });
 
-  it("ignores admin-only vars like ADMIN_PASSWORD", () => {
-    const env = parseEnv({ ADMIN_PASSWORD: "short" }) as Record<
-      string,
-      unknown
-    >;
-    expect(env.ADMIN_PASSWORD).toBeUndefined();
+  it("ignores admin-only vars like BETTER_AUTH_SECRET and ADMIN_ALLOWED_EMAILS", () => {
+    const env = parseEnv({
+      BETTER_AUTH_SECRET: "short",
+      ADMIN_ALLOWED_EMAILS: "not-an-email",
+    }) as Record<string, unknown>;
+    expect(env.BETTER_AUTH_SECRET).toBeUndefined();
+    expect(env.ADMIN_ALLOWED_EMAILS).toBeUndefined();
   });
 
   it("accepts a well-formed BLOB_READ_WRITE_TOKEN and leaves it unset when absent", () => {

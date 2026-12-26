@@ -8,8 +8,8 @@ holds only design tokens, resets, and base element styles.
 
 ## Workspaces
 
-- `apps/storefront` (`@tailtelier/storefront`) — Customer-facing storefront (`tailtelier.com`, dev port `4321`). Localized with `next-intl` (`en`, `es`, `zh-TW`). Contains **no** admin routes, **no** `adminRouter`, and **no** `ADMIN_PASSWORD`.
-- `apps/admin` (`@tailtelier/admin`) — Standalone English-only studio admin portal (`admin.tailtelier.com`, dev port `4322`). Deployed as a separate Vercel project so admin cookies, routes, and credentials are isolated from the public storefront.
+- `apps/storefront` (`@tailtelier/storefront`) — Customer-facing storefront (`tailtelier.com`, dev port `4321`). Localized with `next-intl` (`en`, `es`, `zh-TW`). Contains **no** admin routes, **no** `adminRouter`, and **no** admin auth secrets.
+- `apps/admin` (`@tailtelier/admin`) — Standalone English-only studio admin portal (`admin.tailtelier.com`, dev port `4322`). Deployed as a separate Vercel project so admin cookies, routes, and credentials are isolated from the public storefront. Uses invite-only Better Auth on Neon + Drizzle with mandatory MFA (TOTP 2FA + WebAuthn Passkeys) and optional Google OAuth.
 - `packages/shared` (`@tailtelier/shared`) — Shared Drizzle schema/queries/migrations (`src/db/`), order lifecycle & validation rules (`src/orders/`), React Email templates & Resend sender (`src/emails/`), Vercel Blob storage helpers (`src/storage*.ts`), shared base env validators (`src/env.ts`), and locale-agnostic UI primitives (`src/ui/`).
 
 ## Commands
@@ -35,6 +35,11 @@ npm run db:migrate:http  # apply migrations over Neon HTTP driver
 npm run db:push          # push schema directly (dev convenience)
 npm run db:seed          # seed sample orders
 npm run db:studio        # Drizzle Studio
+
+# Admin user management (invite-only studio accounts)
+npm run admin:user:create -- --email you@tailtelier.com [--name "Name"]
+npm run admin:user:list
+npm run admin:user:revoke -- --email you@tailtelier.com
 ```
 
 Unit tests run on Vitest (jsdom + React Testing Library), co-located as
@@ -62,10 +67,11 @@ apps on push/PR.
 
 - **Environment variables are scoped per app.** Shared base validators live in
   `packages/shared/src/env.ts`; each app extends them with only its own secrets
-  (`apps/storefront/lib/env.ts` adds `STRIPE_WEBHOOK_SECRET`, never
-  `ADMIN_PASSWORD`; `apps/admin/lib/env.ts` adds `ADMIN_PASSWORD`, never
-  `STRIPE_WEBHOOK_SECRET`). Never read `process.env` directly outside `env.ts`
-  or framework-level checks like `NEXT_RUNTIME`.
+  (`apps/storefront/lib/env.ts` adds `STRIPE_WEBHOOK_SECRET`, never admin auth
+  secrets; `apps/admin/lib/env.ts` adds `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`,
+  `ADMIN_ALLOWED_EMAILS`, and optional `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`,
+  never `STRIPE_WEBHOOK_SECRET`). Never read `process.env` directly outside
+  `env.ts` or framework-level checks like `NEXT_RUNTIME`.
 
 - **Database is lazy and optional** (`packages/shared/src/db/index.ts`).
   `getDb()` throws only when actually used without `DATABASE_URL`. After
