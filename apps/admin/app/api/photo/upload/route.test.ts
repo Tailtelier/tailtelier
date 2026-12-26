@@ -32,12 +32,21 @@ import {
   ADMIN_SESSION_TTL_MS,
   createAdminSession,
 } from "@/lib/auth";
+import {
+  ADMIN_NOINDEX_HEADER,
+  ADMIN_NO_STORE_HEADER,
+} from "@/lib/security-headers";
 import { POST } from "@/app/api/photo/upload/route";
 
 const PASSWORD = "super-secret-studio";
 const FIVE_MINUTES_MS = 5 * 60 * 1000;
 
 let capturedTokenOptions: TokenOptions | undefined;
+
+function expectAdminHeaders(res: Response) {
+  expect(res.headers.get("X-Robots-Tag")).toBe(ADMIN_NOINDEX_HEADER);
+  expect(res.headers.get("Cache-Control")).toBe(ADMIN_NO_STORE_HEADER);
+}
 
 function generateTokenBody(pathname: string) {
   return {
@@ -116,6 +125,7 @@ describe("POST /api/photo/upload", () => {
     );
 
     expect(res.status).toBe(503);
+    expectAdminHeaders(res);
     expect(await res.json()).toEqual({
       error: "Photo storage is not configured.",
     });
@@ -131,6 +141,7 @@ describe("POST /api/photo/upload", () => {
       );
 
       expect(res.status).toBe(400);
+      expectAdminHeaders(res);
       expect(await res.json()).toEqual({ error: "Invalid request body." });
       expect(mocks.handleUpload).not.toHaveBeenCalled();
     }
@@ -142,6 +153,7 @@ describe("POST /api/photo/upload", () => {
     );
 
     expect(res.status).toBe(401);
+    expectAdminHeaders(res);
     expect(await res.json()).toEqual({ error: "Admin sign-in required." });
     expect(capturedTokenOptions).toBeUndefined();
   });
@@ -241,6 +253,7 @@ describe("POST /api/photo/upload", () => {
     );
 
     expect(res.status).toBe(400);
+    expectAdminHeaders(res);
     expect(await res.json()).toEqual({ error: "Admin sign-in required." });
   });
 
@@ -261,6 +274,7 @@ describe("POST /api/photo/upload", () => {
       );
 
       expect(res.status).toBe(400);
+      expectAdminHeaders(res);
       expect(await res.json()).toEqual({ error: "Invalid upload pathname." });
       expect(capturedTokenOptions).toBeUndefined();
     }
@@ -278,6 +292,7 @@ describe("POST /api/photo/upload", () => {
     const after = Date.now();
 
     expect(res.status).toBe(200);
+    expectAdminHeaders(res);
     expect(await res.json()).toEqual({
       type: "blob.generate-client-token",
       clientToken: "vercel_blob_client_test_token",
@@ -302,6 +317,7 @@ describe("POST /api/photo/upload", () => {
     const res = await POST(makeRequest(uploadCompletedBody()));
 
     expect(res.status).toBe(200);
+    expectAdminHeaders(res);
     expect(await res.json()).toEqual({
       type: "blob.upload-completed",
       response: "ok",
