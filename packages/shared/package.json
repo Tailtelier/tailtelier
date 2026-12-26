@@ -20,6 +20,7 @@
     "./orders/message-input": "./src/orders/message-input.ts",
     "./orders/order-number": "./src/orders/order-number.ts",
     "./orders/photo-metadata": "./src/orders/photo-metadata.ts",
+    "./orders/photo-url": "./src/orders/photo-url.ts",
     "./emails": "./src/emails/index.ts",
     "./emails/order-confirmation": "./src/emails/order-confirmation.tsx",
     "./emails/order-in-production": "./src/emails/order-in-production.tsx",

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { blobPhotoUrlSchema } from "./photo-url";
 
 /**
  * Shared validation for posting a conversation message. Used by both the
@@ -8,14 +9,12 @@ import { z } from "zod";
  * `trackingUrlSchema` in the admin router).
  */
 
-// A photo attachment's public URL. Restricted to https because it is rendered
-// as an <img src> and a link href on both the customer and studio pages — so it
-// can only ever be a web image, never a javascript:/data: payload. Vercel Blob
-// always hands back https URLs.
-export const messagePhotoUrlSchema = z.url({
-  protocol: /^https$/,
-  error: "Invalid photo URL.",
-});
+// A photo attachment's public URL. Restricted to HTTPS object URLs on Vercel
+// Blob's public host (`*.public.blob.vercel-storage.com`) because it is
+// rendered as an <img src> and a link href on both the customer and studio
+// pages — blocking both dangerous schemes (`javascript:`/`data:`) and
+// arbitrary third-party image origins.
+export const messagePhotoUrlSchema = blobPhotoUrlSchema;
 
 // A message must carry text, a photo, or both; a wholly empty message is
 // rejected. The body is trimmed (and may end up empty for a photo-only

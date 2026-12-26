@@ -25,8 +25,9 @@ const caller = checkoutRouter.createCaller({
 });
 
 const tag = { slug: "collar-tags", metal: "Stainless steel", qty: 1 };
+const blobOrigin = "https://store.public.blob.vercel-storage.com";
 const twoProducts = [
-  { ...tag, photo: "a.jpg", photoUrl: "https://blob.example/a.jpg" },
+  { ...tag, photo: "a.jpg", photoUrl: `${blobOrigin}/a.jpg` },
   { slug: "collar-tags", metal: "Brass", qty: 2, photo: "b.jpg" },
 ];
 
@@ -51,6 +52,14 @@ describe("checkoutInputSchema designMode", () => {
         .success
     ).toBe(false);
   });
+
+  it("rejects an item with a non-Blob photoUrl hostname", () => {
+    expect(
+      checkoutInputSchema.safeParse({
+        items: [{ ...tag, photoUrl: "https://evil.example/a.jpg" }],
+      }).success
+    ).toBe(false);
+  });
 });
 
 describe("checkout.create — design mode", () => {
@@ -59,7 +68,7 @@ describe("checkout.create — design mode", () => {
     const params = sessionParams();
     expect(params.metadata.design_mode).toBe("skip");
     // Per-line photo metadata is still carried alongside it.
-    expect(params.metadata.photo_url_0).toBe("https://blob.example/a.jpg");
+    expect(params.metadata.photo_url_0).toBe(`${blobOrigin}/a.jpg`);
     expect(params.metadata.photo_name_1).toBe("b.jpg");
     // Two products plus the $0 design-option line, listed last.
     expect(params.line_items).toHaveLength(3);
@@ -116,7 +125,7 @@ describe("checkout.create — design mode", () => {
     const many = Array.from({ length: 40 }, (_, i) => ({
       ...tag,
       photo: `p${i}.jpg`,
-      photoUrl: `https://blob.example/${i}.jpg`,
+      photoUrl: `${blobOrigin}/${i}.jpg`,
     }));
     await caller.create({ items: many, designMode: "skip" });
     const { metadata } = sessionParams();

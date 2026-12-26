@@ -39,7 +39,7 @@ import {
   orderAccessSecret,
   verifyOrderAccess,
 } from "@/lib/orders/access";
-import { safeHttpUrl } from "@tailtelier/shared/safe-url";
+import { safeBlobPhotoUrl } from "@tailtelier/shared/safe-url";
 import { orderProgressStep } from "@tailtelier/shared/orders/status";
 import { customerConfirmsDesign } from "@tailtelier/shared/orders/design-mode";
 import { Section } from "@/components/ui/Section";
@@ -122,7 +122,9 @@ export default async function OrderDetailPage({
   // A single item's photo, linked from the phone fold (its item line, which
   // carries the full-size link on wider screens, is folded away there).
   const singleItem = order.items.length === 1;
-  const singlePhoto = singleItem ? safeHttpUrl(order.items[0]?.photoUrl) : null;
+  const singlePhoto = singleItem
+    ? safeBlobPhotoUrl(order.items[0]?.photoUrl)
+    : null;
   const onProgressPath = !!orderProgressStep(order.status);
 
   return (
@@ -168,7 +170,7 @@ export default async function OrderDetailPage({
                 >
                   <OrderItems data-single={singleItem}>
                     {order.items.map((item, i) => {
-                      const photoUrl = safeHttpUrl(item.photoUrl);
+                      const photoUrl = safeBlobPhotoUrl(item.photoUrl);
                       return (
                         <li key={i}>
                           <OrderItemMain>

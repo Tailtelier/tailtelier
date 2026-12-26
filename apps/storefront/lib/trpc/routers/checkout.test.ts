@@ -19,7 +19,7 @@ describe("checkoutItemSchema", () => {
     expect(withPhoto.success).toBe(true);
   });
 
-  it("accepts an http(s) photoUrl", () => {
+  it("accepts a Vercel Blob photoUrl", () => {
     expect(
       checkoutItemSchema.safeParse({
         ...validItem,
@@ -28,16 +28,23 @@ describe("checkoutItemSchema", () => {
     ).toBe(true);
   });
 
-  it("rejects a photoUrl with a non-http(s) scheme (XSS guard)", () => {
-    for (const photoUrl of [
-      "javascript:alert(document.cookie)",
-      "data:text/html,<script>alert(1)</script>",
-      "vbscript:msgbox(1)",
-    ]) {
-      expect(
-        checkoutItemSchema.safeParse({ ...validItem, photoUrl }).success
-      ).toBe(false);
-    }
+  it.each([
+    "javascript:alert(document.cookie)",
+    "data:text/html,<script>alert(1)</script>",
+    "vbscript:msgbox(1)",
+    "http://store.public.blob.vercel-storage.com/pet.jpg",
+    "https://example.com/pet.jpg",
+    "https://public.blob.vercel-storage.com/pet.jpg",
+    "https://store.public.blob.vercel-storage.com.evil.com/pet.jpg",
+    "https://evil-public.blob.vercel-storage.com/pet.jpg",
+    "https://a.b.public.blob.vercel-storage.com/pet.jpg",
+    "https://user:pass@store.public.blob.vercel-storage.com/pet.jpg",
+    "https://store.public.blob.vercel-storage.com:8443/pet.jpg",
+    "https://store.public.blob.vercel-storage.com/",
+  ])("rejects a non-Blob or unsafe photoUrl (%s)", (photoUrl) => {
+    expect(
+      checkoutItemSchema.safeParse({ ...validItem, photoUrl }).success
+    ).toBe(false);
   });
 
   it("rejects an empty slug or metal", () => {

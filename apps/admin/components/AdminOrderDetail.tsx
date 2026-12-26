@@ -32,7 +32,7 @@ import {
   canMessage as statusCanMessage,
   type OrderStatus,
 } from "@tailtelier/shared/orders/status";
-import { safeHttpUrl } from "@tailtelier/shared/safe-url";
+import { safeBlobPhotoUrl } from "@tailtelier/shared/safe-url";
 
 type OrderData = NonNullable<
   Awaited<ReturnType<typeof trpc.admin.getOrder.query>>["order"]
@@ -763,7 +763,7 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
             <SectionTitle>Summary</SectionTitle>
             <Items>
               {order.items.map((item, i) => {
-                const photoUrl = safeHttpUrl(item.photoUrl);
+                const photoUrl = safeBlobPhotoUrl(item.photoUrl);
                 return (
                 <li key={i}>
                   <ItemMain>
