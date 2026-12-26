@@ -1,5 +1,5 @@
 import { betterAuth, type BetterAuthOptions } from "better-auth";
-import { APIError } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { twoFactor } from "better-auth/plugins/two-factor";
@@ -200,6 +200,38 @@ export function buildAuthOptions(params: {
           },
         },
       },
+    },
+    hooks: {
+      after: createAuthMiddleware(async (ctx) => {
+        if (
+          ctx.path !== "/two-factor/verify-totp" &&
+          ctx.path !== "/two-factor/verify-backup-code"
+        ) {
+          return;
+        }
+        const returned = ctx.context.returned;
+        if (
+          !returned ||
+          returned instanceof Error ||
+          returned instanceof APIError
+        ) {
+          return;
+        }
+        const sessionId =
+          ctx.context.newSession?.session?.id ??
+          ctx.context.session?.session?.id;
+        if (!sessionId) {
+          return;
+        }
+        const method =
+          ctx.path === "/two-factor/verify-backup-code"
+            ? "backup_code"
+            : "totp";
+        await db
+          .update(adminSessions)
+          .set({ authMethod: method, updatedAt: new Date() })
+          .where(eq(adminSessions.id, sessionId));
+      }),
     },
     plugins: [
       twoFactor({
