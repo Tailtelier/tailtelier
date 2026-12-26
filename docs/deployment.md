@@ -36,4 +36,11 @@ Import `Tailtelier/tailtelier` as a **second** Vercel project:
    - `RESEND_API_KEY`, `EMAIL_FROM`
    - `BLOB_READ_WRITE_TOKEN` (same Blob store as storefront so customer & studio photos resolve)
    - Do **not** set `STRIPE_WEBHOOK_SECRET` on the admin project.
-5. **Recommended hardening (tracked in `TAIL-44`–`TAIL-47`):** enable Deployment Protection (Vercel Authentication on Production) or Cloudflare Access / Vercel WAF rules on `tailtelier-admin`, and split Stripe/Neon/Resend credentials into least-privilege keys per project.
+5. **Settings → Deployment Protection (Edge Access Gate — `TAIL-45`):**
+   - Enable **Vercel Authentication** set to **All Deployments** (Production and Preview) on `tailtelier-admin` (`ssoProtection: { enabled: true, deploymentType: "all" }`). Unauthenticated requests to `admin.tailtelier.com` and preview URLs are blocked at the Vercel edge before reaching Next.js.
+   - **Onboarding studio teammates:** invite operators to the Vercel Pro team with a **free `Viewer` seat** (**Team Settings → Members**) so they can pass the Vercel Authentication edge gate without consuming a paid developer seat.
+6. **Search-Engine & Cache Isolation (`TAIL-45`):**
+   - Every response from `apps/admin` (`/:path*`) sends `X-Robots-Tag: noindex, nofollow, noarchive`, reinforced by `<meta name="robots" content="noindex, nofollow, noarchive">` in `apps/admin/app/layout.tsx` and `Disallow: /` in `/robots.txt`.
+   - The root layout exports `dynamic = "force-dynamic"` so no admin page is statically prerendered, and `apps/admin/next.config.mjs` applies `Cache-Control: private, no-store` to `/((?!_next/static|_next/image).*)` (all pages, redirects, `/robots.txt`, and API handlers) while preserving immutable caching for content-hashed `/_next/static/*` assets.
+   - `apps/admin/middleware.ts`, `/api/trpc/[trpc]`, and `/api/photo/upload` also stamp both `X-Robots-Tag` and `Cache-Control: private, no-store` directly on every response as defense-in-depth.
+7. **Remaining hardening (tracked in `TAIL-44`, `TAIL-46`–`TAIL-47`):** replace `ADMIN_PASSWORD` with per-user auth + MFA (`TAIL-44`), and split Stripe/Neon/Resend credentials into least-privilege keys per project.

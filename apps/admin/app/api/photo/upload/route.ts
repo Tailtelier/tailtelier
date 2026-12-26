@@ -10,6 +10,7 @@ import {
 } from "@tailtelier/shared/storage";
 import { env } from "@/lib/env";
 import { ADMIN_COOKIE, readCookie, verifyAdminSession } from "@/lib/auth";
+import { applyAdminResponseHeaders } from "@/lib/security-headers";
 
 // Conversation photos uploaded from the studio admin portal must land directly
 // under `conversation-photos/<filename>` with no nested segments or traversal.
@@ -33,6 +34,10 @@ function isAllowedUploadPathname(pathname: string): boolean {
   return filename !== "." && filename !== "..";
 }
 
+function jsonResponse(body: unknown, init?: ResponseInit): NextResponse {
+  return applyAdminResponseHeaders(NextResponse.json(body, init));
+}
+
 /**
  * Authenticated token endpoint for client-direct uploads of studio conversation
  * photos (e.g. design proofs) to Vercel Blob. Verifies the admin session before
@@ -41,7 +46,7 @@ function isAllowedUploadPathname(pathname: string): boolean {
  */
 export async function POST(request: Request): Promise<NextResponse> {
   if (!isBlobConfigured()) {
-    return NextResponse.json(
+    return jsonResponse(
       { error: "Photo storage is not configured." },
       { status: 503 }
     );
@@ -51,17 +56,11 @@ export async function POST(request: Request): Promise<NextResponse> {
   try {
     const parsed: unknown = await request.json();
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      return NextResponse.json(
-        { error: "Invalid request body." },
-        { status: 400 }
-      );
+      return jsonResponse({ error: "Invalid request body." }, { status: 400 });
     }
     body = parsed as HandleUploadBody;
   } catch {
-    return NextResponse.json(
-      { error: "Invalid request body." },
-      { status: 400 }
-    );
+    return jsonResponse({ error: "Invalid request body." }, { status: 400 });
   }
 
   try {
@@ -90,12 +89,12 @@ export async function POST(request: Request): Promise<NextResponse> {
       onUploadCompleted: async () => {},
     });
 
-    return NextResponse.json(result);
+    return jsonResponse(result);
   } catch (err) {
     if (err instanceof UploadAuthError) {
-      return NextResponse.json({ error: err.message }, { status: 401 });
+      return jsonResponse({ error: err.message }, { status: 401 });
     }
     const message = err instanceof Error ? err.message : "Upload failed.";
-    return NextResponse.json({ error: message }, { status: 400 });
+    return jsonResponse({ error: message }, { status: 400 });
   }
 }

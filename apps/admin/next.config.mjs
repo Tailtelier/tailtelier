@@ -5,8 +5,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // Baseline security headers for the standalone studio admin origin. In addition
 // to the storefront headers, every admin response instructs search engines and
-// intermediaries not to index or archive the portal, and API responses disable
-// shared caching.
+// intermediaries not to index or archive the portal, and non-static responses
+// disable browser and shared caching.
 const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
@@ -31,7 +31,7 @@ const nextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders },
       {
-        source: "/api/:path*",
+        source: "/((?!_next/static|_next/image).*)",
         headers: [{ key: "Cache-Control", value: "private, no-store" }],
       },
     ];

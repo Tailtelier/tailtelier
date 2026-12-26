@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/lib/env";
 import { ADMIN_COOKIE, verifyAdminSession } from "@/lib/auth";
+import { applyAdminResponseHeaders } from "@/lib/security-headers";
 
 // Studio admin auth gate. The entire origin is the admin portal, so every
 // non-API, non-static path outside `/login` requires a valid admin session.
@@ -10,11 +11,13 @@ export async function middleware(req: NextRequest) {
 
   if (!password) {
     // Admin disabled: the portal does not exist at all.
-    return new NextResponse("Not found", { status: 404 });
+    return applyAdminResponseHeaders(
+      new NextResponse("Not found", { status: 404 })
+    );
   }
 
   if (pathname === "/login") {
-    return NextResponse.next();
+    return applyAdminResponseHeaders(NextResponse.next());
   }
 
   const token = req.cookies.get(ADMIN_COOKIE)?.value;
@@ -22,9 +25,11 @@ export async function middleware(req: NextRequest) {
   if (ok) {
     // The portal has no page at the bare root path — send it to the order list.
     if (pathname === "/") {
-      return NextResponse.redirect(new URL("/orders", req.url));
+      return applyAdminResponseHeaders(
+        NextResponse.redirect(new URL("/orders", req.url))
+      );
     }
-    return NextResponse.next();
+    return applyAdminResponseHeaders(NextResponse.next());
   }
 
   const loginUrl = new URL("/login", req.url);
@@ -32,7 +37,7 @@ export async function middleware(req: NextRequest) {
   if (pathname !== "/") {
     loginUrl.searchParams.set("from", pathname);
   }
-  return NextResponse.redirect(loginUrl);
+  return applyAdminResponseHeaders(NextResponse.redirect(loginUrl));
 }
 
 export const config = {
