@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import "./globals.css";
 import { fontVariables } from "@/app/fonts";
+import { ADMIN_NONCE_HEADER } from "@/lib/csp";
 import { EmotionRegistry } from "@tailtelier/shared/ui/EmotionRegistry";
 import { AdminMain } from "@/components/ui";
 
@@ -16,15 +18,17 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, noarchive: true },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const nonce = (await headers()).get(ADMIN_NONCE_HEADER) ?? undefined;
+
   return (
     <html lang="en" className={fontVariables}>
       <body>
-        <EmotionRegistry>
+        <EmotionRegistry nonce={nonce}>
           <AdminMain>{children}</AdminMain>
         </EmotionRegistry>
       </body>

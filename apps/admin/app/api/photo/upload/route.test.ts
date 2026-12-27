@@ -31,6 +31,7 @@ import {
   ALLOWED_PHOTO_TYPES,
   MAX_PHOTO_BYTES,
 } from "@tailtelier/shared/storage";
+import { ADMIN_API_CSP } from "@/lib/csp";
 import {
   ADMIN_NOINDEX_HEADER,
   ADMIN_NO_STORE_HEADER,
@@ -44,6 +45,7 @@ let capturedTokenOptions: TokenOptions | undefined;
 function expectAdminHeaders(res: Response) {
   expect(res.headers.get("X-Robots-Tag")).toBe(ADMIN_NOINDEX_HEADER);
   expect(res.headers.get("Cache-Control")).toBe(ADMIN_NO_STORE_HEADER);
+  expect(res.headers.get("Content-Security-Policy")).toBe(ADMIN_API_CSP);
 }
 
 const AUTHENTICATED_SESSION: AdminSessionResult = {

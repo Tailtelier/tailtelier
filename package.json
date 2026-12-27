@@ -43,9 +43,14 @@
     "@vitest/coverage-v8": "^4.1.9",
     "drizzle-kit": "^0.31.10",
     "eslint": "^9.39.4",
-    "eslint-config-next": "^15.5.19",
+    "eslint-config-next": "^15.5.31",
     "jsdom": "^29.1.1",
     "typescript": "^5",
     "vitest": "^4.1.9"
+  },
+  "overrides": {
+    "@react-email/render": "^2.3.2",
+    "domutils": "^4.1.2",
+    "postcss": "^8.5.35"
   }
 }
