@@ -17,6 +17,7 @@ vi.mock("better-auth/next-js", () => ({
   }),
 }));
 
+import { ADMIN_API_CSP } from "@/lib/csp";
 import {
   ADMIN_NOINDEX_HEADER,
   ADMIN_NO_STORE_HEADER,
@@ -26,6 +27,7 @@ import { GET, POST } from "@/app/api/auth/[...all]/route";
 function expectAdminHeaders(res: Response) {
   expect(res.headers.get("X-Robots-Tag")).toBe(ADMIN_NOINDEX_HEADER);
   expect(res.headers.get("Cache-Control")).toBe(ADMIN_NO_STORE_HEADER);
+  expect(res.headers.get("Content-Security-Policy")).toBe(ADMIN_API_CSP);
 }
 
 beforeEach(() => {

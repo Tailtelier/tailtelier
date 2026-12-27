@@ -46,7 +46,12 @@ Import `Tailtelier/tailtelier` as a **second** Vercel project:
    - Every response from `apps/admin` (`/:path*`) sends `X-Robots-Tag: noindex, nofollow, noarchive`, reinforced by `<meta name="robots" content="noindex, nofollow, noarchive">` in `apps/admin/app/layout.tsx` and `Disallow: /` in `/robots.txt`.
    - The root layout exports `dynamic = "force-dynamic"` so no admin page is statically prerendered, and `apps/admin/next.config.mjs` applies `Cache-Control: private, no-store` to `/((?!_next/static|_next/image).*)` (all pages, redirects, `/robots.txt`, and API handlers) while preserving immutable caching for content-hashed `/_next/static/*` assets.
    - `apps/admin/middleware.ts`, `/api/auth/[...all]`, `/api/trpc/[trpc]`, and `/api/photo/upload` also stamp both `X-Robots-Tag` and `Cache-Control: private, no-store` directly on every response as defense-in-depth.
-7. **Remaining hardening (tracked in `TAIL-46`–`TAIL-47`):** add admin audit logging (`TAIL-46`) and split Stripe/Neon/Resend credentials into least-privilege keys per project (`TAIL-47`).
+7. **HSTS, Content-Security-Policy & CI Security Checks (`TAIL-52`):**
+   - Both `apps/admin` and `apps/storefront` emit `Strict-Transport-Security: max-age=63072000; includeSubDomains` on every route.
+   - `apps/admin` enforces a per-request nonce-based `Content-Security-Policy` in `apps/admin/middleware.ts` (`default-src 'self'`, `script-src 'self' 'nonce-…' 'strict-dynamic'`, `style-src 'self' 'nonce-…'`, `style-src-attr 'unsafe-inline'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-src 'none'`, `frame-ancestors 'none'`, plus explicit Vercel Blob and carrier favicon origins), forwarding `x-nonce` into `apps/admin/app/layout.tsx` -> `EmotionRegistry`. Non-middleware routes (`/api/:path*`, `/robots.txt`) receive a strict `default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'` fallback.
+   - `apps/storefront` enforces a static-preserving `Content-Security-Policy` in `apps/storefront/next.config.mjs` so public marketing and product pages retain static generation and Vercel CDN caching (`x-vercel-cache: HIT`).
+   - CI (`.github/workflows/ci.yml`) runs a blocking `security` job (`npm audit --audit-level=high`), backed by `.github/dependabot.yml` plus GitHub Dependabot alerts, automated security updates, secret scanning, and push protection.
+8. **Remaining hardening (tracked in `TAIL-46`–`TAIL-47`):** add admin audit logging (`TAIL-46`) and split Stripe/Neon/Resend credentials into least-privilege keys per project (`TAIL-47`).
 
 ### Admin Authentication & Onboarding (`TAIL-44`)
 

@@ -13,10 +13,21 @@ import { CacheProvider } from "@emotion/react";
  * provider mirrors Emotion's official App Router recipe: it captures every
  * rule inserted while rendering on the server and flushes it into a <style>
  * tag via `useServerInsertedHTML`, so styled output arrives fully styled.
+ *
+ * When a CSP `nonce` is supplied (read from the `x-nonce` request header in a
+ * dynamically rendered root layout), it is forwarded both to `@emotion/cache`
+ * (so client-side `<style>` tags carry the nonce) and to the server-inserted
+ * `<style>` element.
  */
-export function EmotionRegistry({ children }: { children: React.ReactNode }) {
+export function EmotionRegistry({
+  nonce,
+  children,
+}: {
+  nonce?: string;
+  children: React.ReactNode;
+}) {
   const [{ cache, flush }] = useState(() => {
-    const cache = createCache({ key: "tt" });
+    const cache = createCache({ key: "tt", ...(nonce ? { nonce } : {}) });
     cache.compat = true;
 
     const prevInsert = cache.insert.bind(cache);
@@ -50,6 +61,7 @@ export function EmotionRegistry({ children }: { children: React.ReactNode }) {
     return (
       <style
         key={cache.key}
+        nonce={nonce}
         data-emotion={`${cache.key} ${names.join(" ")}`}
         dangerouslySetInnerHTML={{ __html: styles }}
       />

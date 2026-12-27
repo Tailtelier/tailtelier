@@ -18,6 +18,7 @@ vi.mock("@/lib/env", () => ({
     Boolean(e.DATABASE_URL && e.BETTER_AUTH_SECRET),
 }));
 
+import { ADMIN_NONCE_HEADER } from "@/lib/csp";
 import {
   ADMIN_NOINDEX_HEADER,
   ADMIN_NO_STORE_HEADER,
@@ -32,9 +33,33 @@ function makeRequest(pathname: string, cookie?: string): NextRequest {
   });
 }
 
-function expectAdminHeaders(res: Response) {
+function extractNonce(csp: string | null): string {
+  expect(csp).toBeTruthy();
+  const match = csp!.match(/'nonce-([A-Za-z0-9+/=]+)'/);
+  expect(match).not.toBeNull();
+  return match![1];
+}
+
+function expectAdminHeaders(res: Response, { isDev = false } = {}) {
   expect(res.headers.get("X-Robots-Tag")).toBe(ADMIN_NOINDEX_HEADER);
   expect(res.headers.get("Cache-Control")).toBe(ADMIN_NO_STORE_HEADER);
+  const csp = res.headers.get("Content-Security-Policy");
+  const nonce = extractNonce(csp);
+  expect(csp).toContain("default-src 'self'");
+  expect(csp).toContain(`script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`);
+  expect(csp).toContain(`style-src 'self' 'nonce-${nonce}'`);
+  expect(csp).toContain("object-src 'none'");
+  expect(csp).toContain("base-uri 'self'");
+  expect(csp).toContain("form-action 'self'");
+  expect(csp).toContain("frame-ancestors 'none'");
+  if (isDev) {
+    expect(csp).toContain("'unsafe-eval'");
+    expect(csp).not.toContain("upgrade-insecure-requests");
+  } else {
+    expect(csp).not.toContain("'unsafe-eval'");
+    expect(csp).toContain("upgrade-insecure-requests");
+  }
+  return { csp: csp!, nonce };
 }
 
 beforeEach(() => {
@@ -53,16 +78,23 @@ describe("admin middleware", () => {
     expectAdminHeaders(res);
   });
 
-  it("allows /login, /mfa-setup, and /reset-password through without a session cookie and with admin headers", () => {
+  it("allows /login, /mfa-setup, and /reset-password through without a session cookie, forwarding unique CSP nonces", () => {
     const loginRes = middleware(makeRequest("/login"));
     expect(loginRes.status).toBe(200);
     expect(loginRes.headers.get("x-middleware-next")).toBe("1");
-    expectAdminHeaders(loginRes);
+    const loginHeaders = expectAdminHeaders(loginRes);
+    expect(
+      loginRes.headers.get(`x-middleware-request-${ADMIN_NONCE_HEADER}`)
+    ).toBe(loginHeaders.nonce);
+    expect(
+      loginRes.headers.get("x-middleware-request-content-security-policy")
+    ).toBe(loginHeaders.csp);
 
     const mfaRes = middleware(makeRequest("/mfa-setup"));
     expect(mfaRes.status).toBe(200);
     expect(mfaRes.headers.get("x-middleware-next")).toBe("1");
-    expectAdminHeaders(mfaRes);
+    const mfaHeaders = expectAdminHeaders(mfaRes);
+    expect(mfaHeaders.nonce).not.toBe(loginHeaders.nonce);
 
     const resetRes = middleware(makeRequest("/reset-password?token=abc"));
     expect(resetRes.status).toBe(200);
@@ -109,7 +141,10 @@ describe("admin middleware", () => {
     );
     expect(prefixed.status).toBe(200);
     expect(prefixed.headers.get("x-middleware-next")).toBe("1");
-    expectAdminHeaders(prefixed);
+    const prefixedHeaders = expectAdminHeaders(prefixed);
+    expect(
+      prefixed.headers.get(`x-middleware-request-${ADMIN_NONCE_HEADER}`)
+    ).toBe(prefixedHeaders.nonce);
 
     // Authenticated root redirects to /orders.
     const rootRes = middleware(
@@ -122,7 +157,7 @@ describe("admin middleware", () => {
     expectAdminHeaders(rootRes);
   });
 
-  it("reads the unprefixed session cookie over plain HTTP in local dev with admin headers", () => {
+  it("reads the unprefixed session cookie over plain HTTP in local dev with dev CSP", () => {
     mocks.env.BETTER_AUTH_URL = "http://localhost:4322";
     mocks.env.NODE_ENV = "development";
 
@@ -130,6 +165,6 @@ describe("admin middleware", () => {
       makeRequest("/orders", "tailtelier_admin.session_token=tok.sig")
     );
     expect(res.status).toBe(200);
-    expectAdminHeaders(res);
+    expectAdminHeaders(res, { isDev: true });
   });
 });
