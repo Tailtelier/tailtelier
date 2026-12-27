@@ -3,6 +3,7 @@
 //
 // Usage (from repo root):
 //   npm run admin:user:create -- --email founder@tailtelier.com [--name "Founder"] [--password "..."]
+//   npm run admin:user:reset-password -- --email founder@tailtelier.com [--password "..."]
 //   npm run admin:user:list
 //   npm run admin:user:revoke -- --email founder@tailtelier.com
 //
@@ -12,11 +13,13 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { neon } from "@neondatabase/serverless";
 import { hashPassword } from "better-auth/crypto";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 12;
+const MAX_PASSWORD_LENGTH = 128;
 
 function loadEnvFilesIfPresent() {
   const candidates = [
@@ -46,7 +49,7 @@ function loadEnvFilesIfPresent() {
   }
 }
 
-function parseFlags(args) {
+export function parseFlags(args) {
   const flags = {};
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
@@ -73,7 +76,7 @@ function parseFlags(args) {
   return flags;
 }
 
-function parseAllowedEmails(raw) {
+export function parseAllowedEmails(raw) {
   if (!raw || !raw.trim()) return [];
   return Array.from(
     new Set(
@@ -85,9 +88,22 @@ function parseAllowedEmails(raw) {
   );
 }
 
-function generateInitialPassword() {
+export function generateInitialPassword() {
   // 18 random bytes -> 24 base64url chars (~144 bits of entropy).
   return crypto.randomBytes(18).toString("base64url");
+}
+
+function validateProvidedPassword(providedPassword) {
+  if (providedPassword.length < MIN_PASSWORD_LENGTH) {
+    throw new Error(
+      `--password must be at least ${MIN_PASSWORD_LENGTH} characters.`
+    );
+  }
+  if (providedPassword.length > MAX_PASSWORD_LENGTH) {
+    throw new Error(
+      `--password must be ${MAX_PASSWORD_LENGTH} characters or fewer.`
+    );
+  }
 }
 
 function printUsage() {
@@ -99,6 +115,11 @@ Commands:
       Generates a 24-char random password if --password is omitted.
       Respects ADMIN_ALLOWED_EMAILS when configured.
 
+  reset-password --email <email> [--password <password>]
+      Set a new password for an existing admin account (hashes with Better Auth scrypt),
+      revoke all active Postgres sessions, and invalidate pending reset links.
+      Generates a 24-char random password if --password is omitted.
+
   list
       List all admin users, MFA status (TOTP / Passkeys), providers, and active session counts.
 
@@ -107,27 +128,72 @@ Commands:
 `);
 }
 
-loadEnvFilesIfPresent();
+export async function resetAdminPassword({
+  sql,
+  email: rawEmail,
+  password: providedPassword = null,
+  hasher = hashPassword,
+}) {
+  const email = typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : "";
+  if (!email || !EMAIL_RE.test(email)) {
+    throw new Error("Provide a valid --email address.");
+  }
 
-const [command, ...rest] = process.argv.slice(2);
-const flags = parseFlags(rest);
+  if (providedPassword !== null) {
+    validateProvidedPassword(providedPassword);
+  }
 
-if (!command || command === "--help" || command === "-h" || flags.help) {
-  printUsage();
-  process.exit(0);
+  const users = await sql`
+    SELECT id, email, name FROM admin_users WHERE lower(email) = ${email} LIMIT 1
+  `;
+  if (users.length === 0) {
+    throw new Error(`No admin user found for "${email}".`);
+  }
+
+  const user = users[0];
+  const password = providedPassword ?? generateInitialPassword();
+  const passwordHash = await hasher(password);
+
+  const credAccounts = await sql`
+    SELECT id FROM admin_accounts
+    WHERE user_id = ${user.id} AND provider_id = 'credential'
+    LIMIT 1
+  `;
+
+  if (credAccounts.length > 0) {
+    await sql`
+      UPDATE admin_accounts
+      SET password = ${passwordHash}, updated_at = now()
+      WHERE id = ${credAccounts[0].id}
+    `;
+  } else {
+    const accountId = crypto.randomUUID();
+    await sql`
+      INSERT INTO admin_accounts (id, account_id, provider_id, user_id, password)
+      VALUES (${accountId}, ${user.id}, 'credential', ${user.id}, ${passwordHash})
+    `;
+  }
+
+  const revokedSessions = await sql`
+    DELETE FROM admin_sessions WHERE user_id = ${user.id} RETURNING id
+  `;
+  const clearedTokens = await sql`
+    DELETE FROM admin_verifications
+    WHERE value = ${user.id} AND identifier LIKE 'reset-password:%'
+    RETURNING id
+  `;
+
+  return {
+    userId: user.id,
+    email: user.email,
+    generatedPassword: providedPassword === null ? password : null,
+    revokedSessionCount: revokedSessions.length,
+    clearedTokenCount: clearedTokens.length,
+    createdCredentialAccount: credAccounts.length === 0,
+  };
 }
 
-const databaseUrl = process.env.DATABASE_URL;
-if (!databaseUrl) {
-  console.error(
-    "Error: DATABASE_URL is not set. Configure it in .env.local, apps/admin/.env.local, or your shell."
-  );
-  process.exit(1);
-}
-
-const sql = neon(databaseUrl);
-
-async function cmdCreate() {
+async function cmdCreate(sql, flags) {
   const rawEmail = typeof flags.email === "string" ? flags.email : "";
   const email = rawEmail.trim().toLowerCase();
   if (!email || !EMAIL_RE.test(email)) {
@@ -146,11 +212,13 @@ async function cmdCreate() {
 
   const providedPassword =
     typeof flags.password === "string" ? flags.password : null;
-  if (providedPassword !== null && providedPassword.length < MIN_PASSWORD_LENGTH) {
-    console.error(
-      `Error: --password must be at least ${MIN_PASSWORD_LENGTH} characters.`
-    );
-    process.exit(1);
+  if (providedPassword !== null) {
+    try {
+      validateProvidedPassword(providedPassword);
+    } catch (err) {
+      console.error(`Error: ${err instanceof Error ? err.message : String(err)}`);
+      process.exit(1);
+    }
   }
 
   const password = providedPassword ?? generateInitialPassword();
@@ -199,7 +267,49 @@ async function cmdCreate() {
   }
 }
 
-async function cmdList() {
+async function cmdResetPassword(sql, flags) {
+  const rawEmail = typeof flags.email === "string" ? flags.email : "";
+  const providedPassword =
+    typeof flags.password === "string" ? flags.password : null;
+
+  let result;
+  try {
+    result = await resetAdminPassword({
+      sql,
+      email: rawEmail,
+      password: providedPassword,
+    });
+  } catch (err) {
+    console.error(`Error: ${err instanceof Error ? err.message : String(err)}`);
+    process.exit(1);
+  }
+
+  console.log(`Reset password for admin user:`);
+  console.log(`  ID:               ${result.userId}`);
+  console.log(`  Email:            ${result.email}`);
+  console.log(`  Revoked sessions: ${result.revokedSessionCount}`);
+  if (result.clearedTokenCount > 0) {
+    console.log(`  Cleared tokens:   ${result.clearedTokenCount}`);
+  }
+  if (result.generatedPassword) {
+    console.log(`  New password (shown once): ${result.generatedPassword}`);
+  }
+  console.log(
+    `\nExisting sessions were revoked. Sign in at /login with the new password (MFA settings are unchanged).`
+  );
+
+  const allowedEmails = parseAllowedEmails(process.env.ADMIN_ALLOWED_EMAILS);
+  if (
+    allowedEmails.length > 0 &&
+    !allowedEmails.includes(String(result.email).toLowerCase())
+  ) {
+    console.warn(
+      `\nWarning: "${result.email}" is not in ADMIN_ALLOWED_EMAILS in this shell and will be blocked from signing in until allowlisted.`
+    );
+  }
+}
+
+async function cmdList(sql) {
   const allowedEmails = parseAllowedEmails(process.env.ADMIN_ALLOWED_EMAILS);
   const rows = await sql`
     SELECT
@@ -251,7 +361,7 @@ async function cmdList() {
   );
 }
 
-async function cmdRevoke() {
+async function cmdRevoke(sql, flags) {
   const rawEmail = typeof flags.email === "string" ? flags.email : "";
   const email = rawEmail.trim().toLowerCase();
   if (!email || !EMAIL_RE.test(email)) {
@@ -277,14 +387,46 @@ async function cmdRevoke() {
   );
 }
 
-if (command === "create") {
-  await cmdCreate();
-} else if (command === "list") {
-  await cmdList();
-} else if (command === "revoke") {
-  await cmdRevoke();
-} else {
-  console.error(`Unknown command: ${command}\n`);
-  printUsage();
-  process.exit(1);
+async function main() {
+  loadEnvFilesIfPresent();
+
+  const [command, ...rest] = process.argv.slice(2);
+  const flags = parseFlags(rest);
+
+  if (!command || command === "--help" || command === "-h" || flags.help) {
+    printUsage();
+    process.exit(0);
+  }
+
+  const databaseUrl = process.env.DATABASE_URL;
+  if (!databaseUrl) {
+    console.error(
+      "Error: DATABASE_URL is not set. Configure it in .env.local, apps/admin/.env.local, or your shell."
+    );
+    process.exit(1);
+  }
+
+  const sql = neon(databaseUrl);
+
+  if (command === "create") {
+    await cmdCreate(sql, flags);
+  } else if (command === "reset-password") {
+    await cmdResetPassword(sql, flags);
+  } else if (command === "list") {
+    await cmdList(sql);
+  } else if (command === "revoke") {
+    await cmdRevoke(sql, flags);
+  } else {
+    console.error(`Unknown command: ${command}\n`);
+    printUsage();
+    process.exit(1);
+  }
+}
+
+const isDirectExecution =
+  typeof process.argv[1] === "string" &&
+  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+
+if (isDirectExecution) {
+  await main();
 }

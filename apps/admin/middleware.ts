@@ -21,7 +21,11 @@ export function middleware(req: NextRequest) {
     );
   }
 
-  if (pathname === "/login" || pathname === "/mfa-setup") {
+  if (
+    pathname === "/login" ||
+    pathname === "/mfa-setup" ||
+    pathname === "/reset-password"
+  ) {
     return applyAdminResponseHeaders(NextResponse.next());
   }
 

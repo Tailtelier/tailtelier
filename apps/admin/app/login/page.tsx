@@ -4,6 +4,7 @@ import { LoginForm } from "@/components/LoginForm";
 import {
   env,
   isAdminAuthConfigured,
+  isAdminEmailConfigured,
   isGoogleOAuthConfigured,
 } from "@/lib/env";
 import { safeReturnTo } from "@/lib/return-to";
@@ -22,12 +23,19 @@ function resolveLoginError(error?: string): string | undefined {
   return "Sign-in failed. Try again.";
 }
 
+function resolveLoginNotice(reset?: string): string | undefined {
+  if (reset === "success") {
+    return "Password updated. Sign in with your new password.";
+  }
+  return undefined;
+}
+
 export default async function AdminLoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; from?: string }>;
+  searchParams: Promise<{ error?: string; from?: string; reset?: string }>;
 }) {
-  const { error, from } = await searchParams;
+  const { error, from, reset } = await searchParams;
   const returnTo = safeReturnTo(from ?? null);
   const authConfigured = isAdminAuthConfigured(env);
 
@@ -49,8 +57,10 @@ export default async function AdminLoginPage({
     <LoginForm
       from={returnTo}
       googleEnabled={isGoogleOAuthConfigured(env)}
+      emailResetEnabled={isAdminEmailConfigured(env)}
       authConfigured={authConfigured}
       initialError={resolveLoginError(error)}
+      initialNotice={resolveLoginNotice(reset)}
     />
   );
 }

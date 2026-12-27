@@ -68,6 +68,17 @@ vars unset, the app behaves exactly as before — email is silently skipped.
   otherwise it simply confirms the cancellation. Best-effort via `sendEmail()`,
   so a failed send never breaks the cancellation.
 
+### #5 — Admin password reset ✅
+
+- Template: `packages/shared/src/emails/admin-password-reset.tsx`
+- Sent from Better Auth's `emailAndPassword.sendResetPassword` hook
+  (`apps/admin/lib/auth.ts`) when an allowlisted studio admin requests a
+  password reset from `/login`.
+- Single-use link expires in 30 minutes; completing the reset at
+  `/reset-password` immediately revokes all existing Postgres admin sessions
+  while preserving MFA settings. Best-effort via `sendEmail()`, and hidden from
+  `/login` when `RESEND_API_KEY` or `EMAIL_FROM` are unset.
+
 ## TODO — remaining emails
 
 Build order roughly by value. Each new email is a `lib/emails/*.tsx` template

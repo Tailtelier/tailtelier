@@ -53,7 +53,7 @@ describe("admin middleware", () => {
     expectAdminHeaders(res);
   });
 
-  it("allows /login and /mfa-setup through without a session cookie and with admin headers", () => {
+  it("allows /login, /mfa-setup, and /reset-password through without a session cookie and with admin headers", () => {
     const loginRes = middleware(makeRequest("/login"));
     expect(loginRes.status).toBe(200);
     expect(loginRes.headers.get("x-middleware-next")).toBe("1");
@@ -63,6 +63,11 @@ describe("admin middleware", () => {
     expect(mfaRes.status).toBe(200);
     expect(mfaRes.headers.get("x-middleware-next")).toBe("1");
     expectAdminHeaders(mfaRes);
+
+    const resetRes = middleware(makeRequest("/reset-password?token=abc"));
+    expect(resetRes.status).toBe(200);
+    expect(resetRes.headers.get("x-middleware-next")).toBe("1");
+    expectAdminHeaders(resetRes);
   });
 
   it("redirects unauthenticated page requests to /login with return path and admin headers", () => {

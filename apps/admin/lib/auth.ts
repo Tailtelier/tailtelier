@@ -15,8 +15,18 @@ import {
   adminUsers,
   adminVerifications,
 } from "@tailtelier/shared/db/schema";
-import { env, isAdminAuthConfigured, type Env } from "@/lib/env";
+import { sendEmail } from "@tailtelier/shared/emails";
+import { AdminPasswordResetEmail } from "@tailtelier/shared/emails/admin-password-reset";
 import {
+  env,
+  isAdminAuthConfigured,
+  isAdminEmailConfigured,
+  type Env,
+} from "@/lib/env";
+import {
+  ADMIN_PASSWORD_MAX_LENGTH,
+  ADMIN_PASSWORD_MIN_LENGTH,
+  ADMIN_PASSWORD_RESET_TTL_SECONDS,
   ADMIN_RATE_LIMIT_RULES,
   ADMIN_SESSION_TTL_SECONDS,
   ADMIN_SESSION_UPDATE_AGE_SECONDS,
@@ -41,15 +51,44 @@ export const adminAuthDrizzleSchema = {
 
 type DbInstance = ReturnType<typeof getDb>;
 
+export type SendPasswordResetEmailFn = (args: {
+  to: string;
+  name: string | null;
+  resetUrl: string;
+  expiresInMinutes: number;
+  logoUrl: string | null;
+}) => Promise<unknown>;
+
 export function buildAuthOptions(params: {
   db: DbInstance;
   config: Env;
+  sendPasswordResetEmail?: SendPasswordResetEmailFn;
 }): BetterAuthOptions {
-  const { db, config } = params;
+  const { db, config, sendPasswordResetEmail } = params;
   const cookieConfig = getAdminCookieConfig(config);
   const rpID = config.BETTER_AUTH_URL
     ? new URL(config.BETTER_AUTH_URL).hostname
     : undefined;
+  const logoUrl = config.NEXT_PUBLIC_SITE_URL
+    ? `${config.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "")}/logo.png`
+    : null;
+  const emailResetEnabled = Boolean(
+    sendPasswordResetEmail || isAdminEmailConfigured(config)
+  );
+  const deliverResetEmail: SendPasswordResetEmailFn =
+    sendPasswordResetEmail ??
+    (async ({ to, name, resetUrl, expiresInMinutes, logoUrl: brandLogo }) => {
+      await sendEmail({
+        to,
+        subject: "Reset your Tailtelier Studio Admin password",
+        react: AdminPasswordResetEmail({
+          recipientName: name,
+          resetUrl,
+          expiresInMinutes,
+          logoUrl: brandLogo,
+        }),
+      });
+    });
 
   const socialProviders: BetterAuthOptions["socialProviders"] =
     config.GOOGLE_CLIENT_ID && config.GOOGLE_CLIENT_SECRET
@@ -78,8 +117,33 @@ export function buildAuthOptions(params: {
       enabled: true,
       // Invite-only studio admin portal: public self-registration is disabled.
       disableSignUp: true,
-      minPasswordLength: 12,
-      maxPasswordLength: 128,
+      minPasswordLength: ADMIN_PASSWORD_MIN_LENGTH,
+      maxPasswordLength: ADMIN_PASSWORD_MAX_LENGTH,
+      // Immediately revoke all existing Postgres sessions after a password reset.
+      revokeSessionsOnPasswordReset: true,
+      resetPasswordTokenExpiresIn: ADMIN_PASSWORD_RESET_TTL_SECONDS,
+      ...(emailResetEnabled
+        ? {
+            sendResetPassword: async ({ user, url }) => {
+              // Defense-in-depth: never send reset links to emails removed
+              // from `ADMIN_ALLOWED_EMAILS`.
+              if (
+                !isEmailAllowlisted(user.email, config.ADMIN_ALLOWED_EMAILS)
+              ) {
+                return;
+              }
+              await deliverResetEmail({
+                to: user.email,
+                name: user.name ?? null,
+                resetUrl: url,
+                expiresInMinutes: Math.round(
+                  ADMIN_PASSWORD_RESET_TTL_SECONDS / 60
+                ),
+                logoUrl,
+              });
+            },
+          }
+        : {}),
     },
     ...(socialProviders ? { socialProviders } : {}),
     account: {

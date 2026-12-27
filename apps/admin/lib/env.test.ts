@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   isAdminAuthConfigured,
+  isAdminEmailConfigured,
   isGoogleOAuthConfigured,
   parseEnv,
 } from "@/lib/env";
@@ -38,6 +39,7 @@ describe("parseEnv (admin)", () => {
     expect(env.STRIPE_SECRET_KEY).toBe("rk_live_refunds_only");
     expect(isAdminAuthConfigured(env)).toBe(true);
     expect(isGoogleOAuthConfigured(env)).toBe(true);
+    expect(isAdminEmailConfigured(env)).toBe(true);
   });
 
   it("degrades gracefully when auth vars are absent", () => {
@@ -49,6 +51,7 @@ describe("parseEnv (admin)", () => {
     expect(env.GOOGLE_CLIENT_SECRET).toBeUndefined();
     expect(isAdminAuthConfigured(env)).toBe(false);
     expect(isGoogleOAuthConfigured(env)).toBe(false);
+    expect(isAdminEmailConfigured(env)).toBe(false);
   });
 
   it("treats blank strings as unset", () => {

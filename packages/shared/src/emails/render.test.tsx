@@ -7,6 +7,7 @@ import {
 import { OrderShippedEmail } from "./order-shipped";
 import { OrderInProductionEmail } from "./order-in-production";
 import { OrderCancelledEmail } from "./order-cancelled";
+import { AdminPasswordResetEmail } from "./admin-password-reset";
 import type { OrderItem } from "../db/schema";
 
 // Regression guard for the "b is not a function" failure: handing Resend a
@@ -150,6 +151,31 @@ describe("rendering transactional emails (sendEmail's path)", () => {
     expect(html).toContain(
       "https://tailtelier.com/orders/a1b2c3d4-1111-2222-3333-444455556666"
     );
+  });
+
+  it("renders the admin password reset email to HTML and plain text", async () => {
+    const el = AdminPasswordResetEmail({
+      recipientName: "Tony Lin",
+      resetUrl:
+        "https://admin.tailtelier.com/api/auth/reset-password/tok_123?callbackURL=%2Freset-password",
+      expiresInMinutes: 30,
+      logoUrl: "https://tailtelier.com/logo.png",
+    });
+
+    const [html, text] = await Promise.all([
+      render(el),
+      render(el, { plainText: true }),
+    ]);
+
+    expect(html).toContain("Reset your password");
+    expect(html).toContain("Hi Tony,");
+    expect(html).toContain("30 minutes");
+    expect(html).toContain(
+      "https://admin.tailtelier.com/api/auth/reset-password/tok_123?callbackURL=%2Freset-password"
+    );
+    expect(html).toContain("https://tailtelier.com/logo.png");
+    expect(text).toContain("Reset password");
+    expect(text).toContain("30 minutes");
   });
 });
 

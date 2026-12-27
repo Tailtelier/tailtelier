@@ -63,11 +63,13 @@ Import `Tailtelier/tailtelier` as a **second** Vercel project:
    ```
    The CLI hashes the password with Better Auth's scrypt hasher and prints a one-time generated password (unless `--password` is supplied).
 4. **Complete MFA enrollment on first sign-in:** signing in with email + password redirects to `/mfa-setup`, where the user must enroll a **TOTP authenticator app** (with one-time backup codes) or a **WebAuthn Passkey** (`userVerification: "required"`) before `/orders`, `/orders/[id]`, `/api/trpc/*`, or `/api/photo/upload` become accessible.
-5. **Manage users & revoke sessions:**
-   - Users can manage TOTP, backup codes, passkeys, and active sessions at `/security`.
-   - Operators can audit accounts and immediately revoke all active Postgres sessions for any user from the CLI:
+5. **Manage users, passwords & revoke sessions:**
+   - Users can change their password and manage TOTP, backup codes, passkeys, and active sessions at `/security`.
+   - When `RESEND_API_KEY` and `EMAIL_FROM` are configured, allowlisted users can request a single-use 30-minute password reset link from **Forgot password?** on `/login` (completing at `/reset-password`, which immediately revokes all existing sessions while keeping MFA intact).
+   - Operators can audit accounts, reset passwords, and immediately revoke all active Postgres sessions for any user from the CLI:
      ```bash
      npm run admin:user:list
+     npm run admin:user:reset-password -- --email founder@tailtelier.com
      npm run admin:user:revoke -- --email founder@tailtelier.com
      ```
-   - Removing an email from `ADMIN_ALLOWED_EMAILS` and redeploying also blocks all existing sessions for that account immediately.
+   - Removing an email from `ADMIN_ALLOWED_EMAILS` and redeploying also blocks all existing sessions (and password reset emails) for that account immediately.

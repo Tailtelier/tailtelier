@@ -22,6 +22,7 @@ const mocks = vi.hoisted(() => ({
     signIn: {
       passkey: vi.fn(),
     },
+    changePassword: vi.fn(),
     listSessions: vi.fn(),
     revokeSession: vi.fn(),
     revokeOtherSessions: vi.fn(),
@@ -69,6 +70,10 @@ beforeEach(() => {
   });
   mocks.authClient.passkey.addPasskey.mockResolvedValue({
     data: { id: "pk1", name: "MacBook Touch ID" },
+    error: null,
+  });
+  mocks.authClient.changePassword.mockResolvedValue({
+    data: { token: "rotated_tok", user: USER },
     error: null,
   });
 });
@@ -182,5 +187,144 @@ describe("SecuritySettings MFA enrollment flow", () => {
     await waitFor(() => {
       expect(mocks.router.refresh).toHaveBeenCalledTimes(1);
     });
+  });
+});
+
+describe("SecuritySettings change password flow", () => {
+  it("hides the Password card on /mfa-setup and for accounts without a credential password", () => {
+    const { rerender } = render(
+      <SecuritySettings
+        user={USER}
+        currentSessionId="sess_1"
+        mfaRequired
+        hasPasskeyInitial={false}
+        hasCredentialAccount
+      />
+    );
+    expect(
+      screen.queryByRole("heading", { name: "Password" })
+    ).not.toBeInTheDocument();
+
+    rerender(
+      <SecuritySettings
+        user={USER}
+        currentSessionId="sess_1"
+        mfaRequired={false}
+        hasPasskeyInitial
+        hasCredentialAccount={false}
+      />
+    );
+    expect(
+      screen.queryByRole("heading", { name: "Password" })
+    ).not.toBeInTheDocument();
+  });
+
+  it("validates mismatched passwords client-side without calling changePassword", async () => {
+    const user = userEvent.setup();
+    render(
+      <SecuritySettings
+        user={{ ...USER, twoFactorEnabled: true }}
+        currentSessionId="sess_1"
+        mfaRequired={false}
+        hasPasskeyInitial
+        hasCredentialAccount
+      />
+    );
+
+    await user.type(
+      screen.getByLabelText("Current account password"),
+      "current-password-123"
+    );
+    await user.type(
+      screen.getByLabelText("New password"),
+      "brand-new-password-456"
+    );
+    await user.type(
+      screen.getByLabelText("Confirm new password"),
+      "different-password-789"
+    );
+    await user.click(screen.getByRole("button", { name: "Update password" }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "New passwords do not match."
+    );
+    expect(mocks.authClient.changePassword).not.toHaveBeenCalled();
+  });
+
+  it("submits changePassword with revokeOtherSessions=true, clears fields, and reloads sessions", async () => {
+    const user = userEvent.setup();
+    render(
+      <SecuritySettings
+        user={{ ...USER, twoFactorEnabled: true }}
+        currentSessionId="sess_1"
+        mfaRequired={false}
+        hasPasskeyInitial
+        hasCredentialAccount
+      />
+    );
+
+    const currentInput = screen.getByLabelText("Current account password");
+    const newInput = screen.getByLabelText("New password");
+    const confirmInput = screen.getByLabelText("Confirm new password");
+
+    await user.type(currentInput, "current-password-123");
+    await user.type(newInput, "brand-new-password-456");
+    await user.type(confirmInput, "brand-new-password-456");
+    await user.click(screen.getByRole("button", { name: "Update password" }));
+
+    await waitFor(() => {
+      expect(mocks.authClient.changePassword).toHaveBeenCalledWith({
+        currentPassword: "current-password-123",
+        newPassword: "brand-new-password-456",
+        revokeOtherSessions: true,
+      });
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Password updated and all other sessions signed out."
+      );
+    });
+    expect(currentInput).toHaveValue("");
+    expect(newInput).toHaveValue("");
+    expect(confirmInput).toHaveValue("");
+    expect(mocks.router.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("displays an error alert when changePassword fails", async () => {
+    const user = userEvent.setup();
+    mocks.authClient.changePassword.mockResolvedValueOnce({
+      data: null,
+      error: { message: "Invalid password", status: 400 },
+    });
+
+    render(
+      <SecuritySettings
+        user={{ ...USER, twoFactorEnabled: true }}
+        currentSessionId="sess_1"
+        mfaRequired={false}
+        hasPasskeyInitial
+        hasCredentialAccount
+      />
+    );
+
+    await user.type(
+      screen.getByLabelText("Current account password"),
+      "wrong-password-123"
+    );
+    await user.type(
+      screen.getByLabelText("New password"),
+      "brand-new-password-456"
+    );
+    await user.type(
+      screen.getByLabelText("Confirm new password"),
+      "brand-new-password-456"
+    );
+    await user.click(screen.getByRole("button", { name: "Update password" }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent("Invalid password");
+    });
+    expect(mocks.router.refresh).not.toHaveBeenCalled();
   });
 });

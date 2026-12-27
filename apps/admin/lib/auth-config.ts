@@ -117,6 +117,22 @@ export function isEmailAllowlisted(
   return allowedEmails.includes(normalized);
 }
 
+export const ADMIN_PASSWORD_MIN_LENGTH = 12;
+export const ADMIN_PASSWORD_MAX_LENGTH = 128;
+export const ADMIN_PASSWORD_RESET_TTL_SECONDS = 30 * 60;
+
+const VALID_ADMIN_AUTH_METHODS = new Set<string>([
+  "password",
+  "totp",
+  "backup_code",
+  "passkey",
+  "google",
+]);
+
+function isValidAdminAuthMethod(value: unknown): value is AdminAuthMethod {
+  return typeof value === "string" && VALID_ADMIN_AUTH_METHODS.has(value);
+}
+
 /**
  * Strict database-backed rate-limit rules applied across all serverless
  * instances via Better Auth's `admin_rate_limits` Postgres table.
@@ -130,6 +146,9 @@ export const ADMIN_RATE_LIMIT_RULES = {
   "/two-factor/verify-backup-code": { window: 300, max: 3 },
   "/passkey/generate-authenticate-options": { window: 60, max: 10 },
   "/passkey/verify-authentication": { window: 60, max: 5 },
+  "/request-password-reset": { window: 300, max: 3 },
+  "/reset-password": { window: 300, max: 5 },
+  "/change-password": { window: 60, max: 5 },
 } as const;
 
 /**
@@ -137,7 +156,15 @@ export const ADMIN_RATE_LIMIT_RULES = {
  * the session, used by the server-side MFA gate.
  */
 export function deriveAuthMethodFromContext(
-  context: { path?: string; params?: Record<string, string | undefined> } | null
+  context: {
+    path?: string;
+    params?: Record<string, string | undefined>;
+    context?: {
+      session?: {
+        session?: Record<string, unknown> | null;
+      } | null;
+    };
+  } | null
 ): AdminAuthMethod | undefined {
   const path = context?.path;
   if (!path) return undefined;
@@ -157,6 +184,16 @@ export function deriveAuthMethodFromContext(
   }
   if (path === "/sign-in/email" || path === "/two-factor/disable") {
     return "password";
+  }
+  // When `changePassword` rotates the caller's session (`revokeOtherSessions:
+  // true`), preserve the caller's existing verified authMethod so passkey/TOTP
+  // sessions aren't downgraded to `null` (and password-only sessions are never
+  // upgraded).
+  if (path === "/change-password") {
+    const existing = context?.context?.session?.session?.authMethod;
+    if (isValidAdminAuthMethod(existing)) {
+      return existing;
+    }
   }
   return undefined;
 }
