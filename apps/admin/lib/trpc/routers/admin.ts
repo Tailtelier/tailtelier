@@ -8,7 +8,8 @@ import {
   setOrderTracking,
   updateOrderStatus,
 } from "@tailtelier/shared/db/orders";
-import type { Order } from "@tailtelier/shared/db/schema";
+import { recordAdminAuditLog } from "@tailtelier/shared/db/audit-logs";
+import type { AdminAuditAction, Order } from "@tailtelier/shared/db/schema";
 import {
   createMessage,
   getMessagesForOrder,
@@ -171,6 +172,26 @@ async function sendCancelledEmail(
   });
 }
 
+type AuditActorContext = {
+  adminUser: { email: string };
+  clientIp: string | null;
+};
+
+async function writeOrderAuditLog(
+  ctx: AuditActorContext,
+  action: AdminAuditAction,
+  orderId: string,
+  payload: Record<string, unknown>
+) {
+  await recordAdminAuditLog({
+    actorEmail: ctx.adminUser.email,
+    action,
+    orderId,
+    payload,
+    ipAddress: ctx.clientIp,
+  });
+}
+
 // Studio-only order management. Every procedure here runs behind
 // `adminProcedure`, which verifies the signed admin session cookie.
 export const adminRouter = router({
@@ -237,7 +258,7 @@ export const adminRouter = router({
         trackingUrl: trackingUrlSchema.optional(),
       })
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ ctx, input }) => {
       const order = await getOrderById(input.id);
       if (!order) {
         throw new TRPCError({ code: "NOT_FOUND", message: "Order not found." });
@@ -262,6 +283,15 @@ export const adminRouter = router({
           message: "Order status changed — refresh and try again.",
         });
       }
+      await writeOrderAuditLog(ctx, "status_updated", updated.id, {
+        orderNumber: updated.orderNumber,
+        before: shipping
+          ? { status: order.status, trackingUrl: order.trackingUrl }
+          : { status: order.status },
+        after: shipping
+          ? { status: updated.status, trackingUrl: updated.trackingUrl }
+          : { status: updated.status },
+      });
       // Fire the per-transition customer notification. Each is best-effort and
       // never throws, so a failed send can't roll back the status change.
       // Cancellation is intentionally not handled here — it flows through the
@@ -280,7 +310,7 @@ export const adminRouter = router({
   // manually in Stripe.
   cancelOrder: adminProcedure
     .input(orderIdInput.extend({ refund: z.boolean().optional() }))
-    .mutation(async ({ input }) => {
+    .mutation(async ({ ctx, input }) => {
       const order = await getOrderById(input.id);
       if (!order) {
         throw new TRPCError({ code: "NOT_FOUND", message: "Order not found." });
@@ -301,6 +331,13 @@ export const adminRouter = router({
         });
       }
 
+      await writeOrderAuditLog(ctx, "order_cancelled", updated.id, {
+        orderNumber: updated.orderNumber,
+        before: { status: order.status },
+        after: { status: updated.status },
+        refundRequested: Boolean(input.refund),
+      });
+
       // Best-effort refund. Never throws past here: the order is already
       // cancelled, so we record the outcome and let the UI surface it.
       let refunded = false;
@@ -316,6 +353,8 @@ export const adminRouter = router({
           // Already refunded by an earlier cancellation attempt.
           refunded = true;
         } else {
+          let stripeRefundId: string | null = null;
+          let refundedOrder: Order | null = null;
           try {
             const stripe = new Stripe(env.STRIPE_SECRET_KEY);
             const refund = await stripe.refunds.create(
@@ -324,13 +363,32 @@ export const adminRouter = router({
               // single cancellation can't refund the customer twice.
               { idempotencyKey: `cancel-refund-${order.id}` }
             );
-            await recordRefund(order.id, refund.id);
+            stripeRefundId = refund.id;
+            refundedOrder = await recordRefund(order.id, refund.id);
             refunded = true;
           } catch (err) {
             refundError =
               err instanceof Stripe.errors.StripeError
                 ? `Refund failed: ${err.message} — issue it manually in Stripe.`
                 : "Refund failed — issue it manually in Stripe.";
+          }
+
+          if (stripeRefundId) {
+            await writeOrderAuditLog(ctx, "refund_issued", updated.id, {
+              orderNumber: updated.orderNumber,
+              before: {
+                stripeRefundId: order.stripeRefundId,
+                refundedAt: null,
+              },
+              after: {
+                stripeRefundId: refundedOrder?.stripeRefundId ?? null,
+                refundedAt: refundedOrder?.refundedAt?.toISOString() ?? null,
+              },
+              stripeRefundId,
+              recordedOnOrder: Boolean(refundedOrder),
+              amountTotal: order.amountTotal,
+              currency: order.currency,
+            });
           }
         }
       }
@@ -344,7 +402,11 @@ export const adminRouter = router({
   // add or fix a link after the order has already shipped.
   setTracking: adminProcedure
     .input(orderIdInput.extend({ trackingUrl: trackingUrlSchema.nullable() }))
-    .mutation(async ({ input }) => {
+    .mutation(async ({ ctx, input }) => {
+      const existing = await getOrderById(input.id);
+      if (!existing) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Order not found." });
+      }
       const updated = await setOrderTracking(input.id, input.trackingUrl);
       if (!updated) {
         throw new TRPCError({
@@ -352,6 +414,11 @@ export const adminRouter = router({
           message: "Tracking can only be set on a shipped order.",
         });
       }
+      await writeOrderAuditLog(ctx, "tracking_updated", updated.id, {
+        orderNumber: updated.orderNumber,
+        before: { trackingUrl: existing.trackingUrl },
+        after: { trackingUrl: updated.trackingUrl },
+      });
       return { trackingUrl: updated.trackingUrl };
     }),
 
@@ -361,7 +428,7 @@ export const adminRouter = router({
   // swallowing them, so the button can report whether it actually went out.
   resendConfirmation: adminProcedure
     .input(orderIdInput)
-    .mutation(async ({ input }) => {
+    .mutation(async ({ ctx, input }) => {
       const order = await getOrderById(input.id);
       if (!order) {
         throw new TRPCError({ code: "NOT_FOUND", message: "Order not found." });
@@ -387,6 +454,10 @@ export const adminRouter = router({
             "The confirmation email could not be sent. Check the server logs.",
         });
       }
+      await writeOrderAuditLog(ctx, "confirmation_resent", order.id, {
+        orderNumber: order.orderNumber,
+        to: order.email,
+      });
       return { sent: true, to: order.email };
     }),
 
@@ -395,7 +466,7 @@ export const adminRouter = router({
   // cancelled).
   sendMessage: adminProcedure
     .input(sendMessageInput)
-    .mutation(async ({ input }) => {
+    .mutation(async ({ ctx, input }) => {
       const order = await getOrderById(input.id);
       if (!order) {
         throw new TRPCError({ code: "NOT_FOUND", message: "Order not found." });
@@ -412,6 +483,13 @@ export const adminRouter = router({
         body: input.body,
         photoUrl: input.photoUrl,
         photo: input.photo,
+      });
+      await writeOrderAuditLog(ctx, "message_sent", order.id, {
+        orderNumber: order.orderNumber,
+        messageId: message.id,
+        bodyLength: message.body.length,
+        hasPhoto: Boolean(message.photoUrl),
+        photo: message.photo ?? null,
       });
       return { message: toMessageDto(message) };
     }),

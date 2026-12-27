@@ -279,3 +279,49 @@ export const adminRateLimits = pgTable("admin_rate_limits", {
 
 export type AdminRateLimit = typeof adminRateLimits.$inferSelect;
 
+// ---------------------------------------------------------------------------
+// Studio Admin Audit Logging
+// ---------------------------------------------------------------------------
+
+export const ADMIN_AUDIT_ACTIONS = [
+  "status_updated",
+  "order_cancelled",
+  "refund_issued",
+  "tracking_updated",
+  "confirmation_resent",
+  "message_sent",
+] as const;
+
+export type AdminAuditAction = (typeof ADMIN_AUDIT_ACTIONS)[number];
+
+// Immutable, append-only audit trail of sensitive actions performed in the
+// studio admin portal. `orderId` uses `onDelete: "set null"` (never `cascade`)
+// so audit entries survive even if an order row were ever removed, and remains
+// nullable so future non-order admin actions can share this table.
+export const adminAuditLogs = pgTable(
+  "admin_audit_logs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    actorEmail: text("actor_email").notNull(),
+    action: text("action").$type<AdminAuditAction>().notNull(),
+    orderId: uuid("order_id").references(() => orders.id, {
+      onDelete: "set null",
+    }),
+    payload: jsonb("payload")
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
+    ipAddress: text("ip_address"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("admin_audit_logs_order_id_idx").on(table.orderId),
+    index("admin_audit_logs_actor_email_idx").on(table.actorEmail),
+    index("admin_audit_logs_created_at_idx").on(table.createdAt),
+  ]
+);
+
+export type AdminAuditLog = typeof adminAuditLogs.$inferSelect;
+export type NewAdminAuditLog = typeof adminAuditLogs.$inferInsert;
