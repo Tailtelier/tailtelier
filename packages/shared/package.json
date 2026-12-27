@@ -14,6 +14,7 @@
     "./db/schema": "./src/db/schema.ts",
     "./db/orders": "./src/db/orders.ts",
     "./db/messages": "./src/db/messages.ts",
+    "./db/audit-logs": "./src/db/audit-logs.ts",
     "./orders/status": "./src/orders/status.ts",
     "./orders/design-mode": "./src/orders/design-mode.ts",
     "./orders/carrier": "./src/orders/carrier.ts",

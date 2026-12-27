@@ -72,9 +72,10 @@ Typical schema-change flow:
 
 ## Layout
 
-- `packages/shared/src/db/schema.ts` — table definitions (`orders`, `order_messages`, and studio admin auth tables `admin_users`, `admin_sessions`, `admin_accounts`, `admin_verifications`, `admin_two_factors`, `admin_passkeys`, `admin_rate_limits`).
+- `packages/shared/src/db/schema.ts` — table definitions (`orders`, `order_messages`, `admin_audit_logs`, and studio admin auth tables `admin_users`, `admin_sessions`, `admin_accounts`, `admin_verifications`, `admin_two_factors`, `admin_passkeys`, `admin_rate_limits`).
 - `packages/shared/src/db/index.ts` — the Neon-backed Drizzle client (`getDb()`).
 - `packages/shared/src/db/orders.ts` — order queries & idempotent Stripe Checkout persistence.
 - `packages/shared/src/db/messages.ts` — order conversation persistence & DTOs.
+- `packages/shared/src/db/audit-logs.ts` — append-only studio admin audit log persistence.
 - `packages/shared/src/db/migrations/` — generated SQL migrations and metadata.
 - `drizzle.config.ts` — drizzle-kit configuration.

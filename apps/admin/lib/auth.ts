@@ -34,6 +34,7 @@ import {
   getAdminCookieConfig,
   isEmailAllowlisted,
 } from "@/lib/auth-config";
+import { ADMIN_IP_ADDRESS_HEADERS } from "@/lib/client-ip";
 
 export const ADMIN_AUTH_ISSUER = "Tailtelier Studio Admin";
 
@@ -198,11 +199,7 @@ export function buildAuthOptions(params: {
         },
       },
       ipAddress: {
-        ipAddressHeaders: [
-          "x-vercel-forwarded-for",
-          "x-real-ip",
-          "x-forwarded-for",
-        ],
+        ipAddressHeaders: [...ADMIN_IP_ADDRESS_HEADERS],
       },
       // On Vercel Preview deployments where `BETTER_AUTH_URL` is omitted,
       // infer the preview origin from forwarded proxy headers.

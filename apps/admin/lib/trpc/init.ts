@@ -1,6 +1,7 @@
 import { initTRPC, TRPCError } from "@trpc/server";
 import type { FetchCreateContextFnOptions } from "@trpc/server/adapters/fetch";
 import { ZodError } from "zod";
+import { extractClientIp } from "@/lib/client-ip";
 import { requireAdminSession } from "@/lib/session";
 
 export function createContext({ req }: FetchCreateContextFnOptions) {
@@ -67,6 +68,7 @@ export const adminProcedure = t.procedure.use(async ({ ctx, next }) => {
       adminUser: auth.user,
       adminSession: auth.session,
       mfaMethod: auth.mfaMethod,
+      clientIp: extractClientIp(ctx.headers),
     },
   });
 });
