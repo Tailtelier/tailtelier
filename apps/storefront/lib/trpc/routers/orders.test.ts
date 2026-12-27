@@ -3,6 +3,8 @@ import { TRPCError } from "@trpc/server";
 
 const mocks = vi.hoisted(() => ({
   env: {
+    ORDER_ACCESS_SECRET:
+      "order-access-test-secret-with-at-least-32-chars" as string | undefined,
     DATABASE_URL: "postgres://user:pass@host/db" as string | undefined,
   },
   getOrderById: vi.fn(),
@@ -33,7 +35,8 @@ import {
 } from "@/lib/orders/access";
 import { ordersRouter } from "@/lib/trpc/routers/orders";
 
-const SECRET = "postgres://user:pass@host/db";
+const SECRET = "order-access-test-secret-with-at-least-32-chars";
+const DB_URL = "postgres://user:pass@host/db";
 const ORDER_ID = "a1b2c3d4-1111-2222-3333-444455556666";
 const OTHER_ORDER_ID = "ffffffff-0000-0000-0000-000000000000";
 
@@ -59,7 +62,8 @@ function expectNoDbCalls() {
 }
 
 beforeEach(() => {
-  mocks.env.DATABASE_URL = SECRET;
+  mocks.env.ORDER_ACCESS_SECRET = SECRET;
+  mocks.env.DATABASE_URL = DB_URL;
   mocks.getOrderById.mockReset();
   mocks.confirmOrder.mockReset();
   mocks.getMessagesForOrder.mockReset();
@@ -163,11 +167,23 @@ describe("orderProcedure — order_access cookie enforcement", () => {
     it("rejects with UNAUTHORIZED when order_access cookie is signed with a different secret", async () => {
       const token = await createOrderAccess(
         ORDER_ID,
-        "postgres://other:secret@host/db",
+        "another-secret-with-at-least-32-characters-long",
         Date.now()
       );
       await expectUnauthorized(
         invoke(callerWithCookie(`${ORDER_COOKIE}=${token}`))
+      );
+      expectNoDbCalls();
+    });
+
+    it("rejects with UNAUTHORIZED when order_access cookie was signed with DATABASE_URL", async () => {
+      const dbSignedToken = await createOrderAccess(
+        ORDER_ID,
+        DB_URL,
+        Date.now()
+      );
+      await expectUnauthorized(
+        invoke(callerWithCookie(`${ORDER_COOKIE}=${dbSignedToken}`))
       );
       expectNoDbCalls();
     });
@@ -179,9 +195,10 @@ describe("orderProcedure — order_access cookie enforcement", () => {
       expectNoDbCalls();
     });
 
-    it("rejects with UNAUTHORIZED when DATABASE_URL secret is not configured", async () => {
-      const token = await createOrderAccess(ORDER_ID, SECRET, Date.now());
-      mocks.env.DATABASE_URL = undefined;
+    it("rejects with UNAUTHORIZED when ORDER_ACCESS_SECRET is not configured even if DATABASE_URL is set", async () => {
+      const token = await createOrderAccess(ORDER_ID, DB_URL, Date.now());
+      mocks.env.ORDER_ACCESS_SECRET = undefined;
+      mocks.env.DATABASE_URL = DB_URL;
       await expectUnauthorized(
         invoke(callerWithCookie(`${ORDER_COOKIE}=${token}`))
       );

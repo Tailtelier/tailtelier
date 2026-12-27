@@ -116,11 +116,12 @@ describe("parseEnv (admin)", () => {
     ).toBe(true);
   });
 
-  it("ignores storefront-only vars like STRIPE_WEBHOOK_SECRET", () => {
-    const env = parseEnv({ STRIPE_WEBHOOK_SECRET: "not_a_whsec" }) as Record<
-      string,
-      unknown
-    >;
+  it("ignores storefront-only vars like STRIPE_WEBHOOK_SECRET and ORDER_ACCESS_SECRET", () => {
+    const env = parseEnv({
+      STRIPE_WEBHOOK_SECRET: "not_a_whsec",
+      ORDER_ACCESS_SECRET: "short",
+    }) as Record<string, unknown>;
     expect(env.STRIPE_WEBHOOK_SECRET).toBeUndefined();
+    expect(env.ORDER_ACCESS_SECRET).toBeUndefined();
   });
 });

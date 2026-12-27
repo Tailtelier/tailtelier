@@ -1,7 +1,9 @@
 import { describe, it, expect } from "vitest";
+import { TRPCError } from "@trpc/server";
 import {
   checkoutItemSchema,
   checkoutInputSchema,
+  resolveCheckoutOrigin,
 } from "@/lib/trpc/routers/checkout";
 
 const validItem = { slug: "collar-tags", metal: "Stainless steel", qty: 1 };
@@ -73,5 +75,94 @@ describe("checkoutInputSchema", () => {
     if (!result.success) {
       expect(result.error.issues[0]?.message).toBe("Your cart is empty.");
     }
+  });
+});
+
+describe("resolveCheckoutOrigin", () => {
+  it("prefers NEXT_PUBLIC_SITE_URL over Vercel URLs and strips trailing slashes/paths", () => {
+    expect(
+      resolveCheckoutOrigin({
+        NEXT_PUBLIC_SITE_URL: "https://www.tailtelier.com/shop/",
+        VERCEL_BRANCH_URL: "tailtelier-git-main-tailtelier.vercel.app",
+        VERCEL_URL: "tailtelier-abc123-tailtelier.vercel.app",
+        NODE_ENV: "production",
+      })
+    ).toBe("https://www.tailtelier.com");
+  });
+
+  it("uses VERCEL_BRANCH_URL on preview deployments when NEXT_PUBLIC_SITE_URL is unset", () => {
+    expect(
+      resolveCheckoutOrigin({
+        NEXT_PUBLIC_SITE_URL: undefined,
+        VERCEL_BRANCH_URL: "tailtelier-git-feat-x-tailtelier.vercel.app",
+        VERCEL_URL: "tailtelier-abc123-tailtelier.vercel.app",
+        NODE_ENV: "production",
+      })
+    ).toBe("https://tailtelier-git-feat-x-tailtelier.vercel.app");
+  });
+
+  it("falls back to VERCEL_URL when NEXT_PUBLIC_SITE_URL and VERCEL_BRANCH_URL are unset", () => {
+    expect(
+      resolveCheckoutOrigin({
+        NEXT_PUBLIC_SITE_URL: undefined,
+        VERCEL_BRANCH_URL: undefined,
+        VERCEL_URL: "tailtelier-abc123-tailtelier.vercel.app",
+        NODE_ENV: "production",
+      })
+    ).toBe("https://tailtelier-abc123-tailtelier.vercel.app");
+  });
+
+  it("ignores malformed or unsafe configured URLs and hostnames", () => {
+    expect(
+      resolveCheckoutOrigin({
+        NEXT_PUBLIC_SITE_URL: "javascript:alert(1)",
+        VERCEL_BRANCH_URL: "evil.example/path",
+        VERCEL_URL: "user@evil.example",
+        NODE_ENV: "development",
+      })
+    ).toBe("http://localhost:4321");
+
+    expect(
+      resolveCheckoutOrigin({
+        NEXT_PUBLIC_SITE_URL: "https://user:pass@tailtelier.com",
+        VERCEL_BRANCH_URL: undefined,
+        VERCEL_URL: undefined,
+        NODE_ENV: "development",
+      })
+    ).toBe("http://localhost:4321");
+  });
+
+  it("fails closed in production when no trusted origin is configured", () => {
+    expect(() =>
+      resolveCheckoutOrigin({
+        NEXT_PUBLIC_SITE_URL: undefined,
+        VERCEL_BRANCH_URL: undefined,
+        VERCEL_URL: undefined,
+        NODE_ENV: "production",
+      })
+    ).toThrow(TRPCError);
+
+    try {
+      resolveCheckoutOrigin({
+        NEXT_PUBLIC_SITE_URL: undefined,
+        VERCEL_BRANCH_URL: undefined,
+        VERCEL_URL: undefined,
+        NODE_ENV: "production",
+      });
+    } catch (err) {
+      expect(err).toBeInstanceOf(TRPCError);
+      expect((err as TRPCError).code).toBe("PRECONDITION_FAILED");
+    }
+  });
+
+  it("falls back to http://localhost:4321 outside production when unset", () => {
+    expect(
+      resolveCheckoutOrigin({
+        NEXT_PUBLIC_SITE_URL: undefined,
+        VERCEL_BRANCH_URL: undefined,
+        VERCEL_URL: undefined,
+        NODE_ENV: "development",
+      })
+    ).toBe("http://localhost:4321");
   });
 });

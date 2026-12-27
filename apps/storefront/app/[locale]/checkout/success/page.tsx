@@ -7,6 +7,7 @@ import { ClearCart } from "@/components/ClearCart";
 import { openOrderFromCheckout } from "@/app/[locale]/orders/actions";
 import { getOrderBySessionId } from "@tailtelier/shared/db/orders";
 import { env } from "@/lib/env";
+import { orderAccessSecret } from "@/lib/orders/access";
 import {
   readDesignModeMetadata,
   toDesignMode,
@@ -59,7 +60,7 @@ export default async function SuccessPage({
       order = null;
     }
   }
-  const hasOrder = !!order;
+  const hasOrder = !!order && !!orderAccessSecret();
 
   // The design choice travels in the Stripe session, so it's known even before
   // the webhook has saved the order; the saved order is the fallback.
