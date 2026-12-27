@@ -19,7 +19,7 @@
     "@tailtelier/shared": "0.1.0",
     "@trpc/client": "^11.18.0",
     "@trpc/server": "^11.18.0",
-    "@vercel/blob": "^2.5.0",
+    "@vercel/blob": "^3.0.1",
     "botid": "^1.5.17",
     "next": "^15.5.19",
     "next-intl": "^4.13.0",
