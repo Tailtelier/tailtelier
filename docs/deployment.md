@@ -55,7 +55,7 @@ Import `Tailtelier/tailtelier` as a **second** Vercel project:
 
 ### Admin Authentication & Onboarding (`TAIL-44`)
 
-`apps/admin` uses invite-only per-user authentication via **Better Auth** on Neon Postgres + Drizzle with open signup disabled, server-side revocable sessions (`__Host-tailtelier_admin.session_token` with `HttpOnly; Secure; SameSite=Strict; Path=/` in production and cookie caching disabled), database-backed brute-force rate limiting (`admin_rate_limits`), and mandatory server-side MFA enforcement:
+`apps/admin` uses invite-only per-user authentication via **Better Auth** on Neon Postgres + Drizzle with open signup disabled, server-side revocable sessions (`__Host-tailtelier_admin.session_token` with `HttpOnly; Secure; SameSite=Lax; Path=/` in production and cookie caching disabled), database-backed brute-force rate limiting (`admin_rate_limits`), and mandatory server-side MFA enforcement:
 
 1. **Run Drizzle migrations** against the target Neon database before deploying:
    ```bash
