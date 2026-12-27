@@ -8,8 +8,17 @@ import {
   setOrderTracking,
   updateOrderStatus,
 } from "@tailtelier/shared/db/orders";
-import { recordAdminAuditLog } from "@tailtelier/shared/db/audit-logs";
-import type { AdminAuditAction, Order } from "@tailtelier/shared/db/schema";
+import {
+  listAdminAuditLogs,
+  listAuditLogsForOrder,
+  recordAdminAuditLog,
+} from "@tailtelier/shared/db/audit-logs";
+import {
+  ADMIN_AUDIT_ACTIONS,
+  type AdminAuditAction,
+  type AdminAuditLog,
+  type Order,
+} from "@tailtelier/shared/db/schema";
 import {
   createMessage,
   getMessagesForOrder,
@@ -192,6 +201,18 @@ async function writeOrderAuditLog(
   });
 }
 
+function toAdminAuditLogDto(row: AdminAuditLog) {
+  return {
+    id: row.id,
+    actorEmail: row.actorEmail,
+    action: row.action,
+    orderId: row.orderId,
+    payload: row.payload,
+    ipAddress: row.ipAddress,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
 // Studio-only order management. Every procedure here runs behind
 // `adminProcedure`, which verifies the signed admin session cookie.
 export const adminRouter = router({
@@ -234,18 +255,56 @@ export const adminRouter = router({
       };
     }),
 
-  // A single order with its full conversation, for the detail page.
+  // A single order with its full conversation and immutable audit trail, for
+  // the detail page.
   getOrder: adminProcedure.input(orderIdInput).query(async ({ input }) => {
     const order = await getOrderById(input.id);
     if (!order) {
       throw new TRPCError({ code: "NOT_FOUND", message: "Order not found." });
     }
-    const messages = await getMessagesForOrder(input.id);
+    const [messages, auditLogs] = await Promise.all([
+      getMessagesForOrder(input.id),
+      listAuditLogsForOrder(input.id),
+    ]);
     return {
       order: toAdminOrderDto(order),
       messages: messages.map(toMessageDto),
+      auditLogs: auditLogs.map(toAdminAuditLogDto),
     };
   }),
+
+  // Paginated, filterable studio-wide audit log feed, newest first. Read-only.
+  listAuditLogs: adminProcedure
+    .input(
+      z
+        .object({
+          action: z.enum(ADMIN_AUDIT_ACTIONS).optional(),
+          orderId: z.string().uuid().optional(),
+          search: z.string().trim().max(200).optional(),
+          page: z.number().int().min(0).optional(),
+          pageSize: z.number().int().min(1).max(100).optional(),
+        })
+        .optional()
+    )
+    .query(async ({ input }) => {
+      const page = input?.page ?? 0;
+      const pageSize = input?.pageSize ?? DEFAULT_PAGE_SIZE;
+      const search = input?.search || undefined;
+      const { logs, total } = await listAdminAuditLogs({
+        action: input?.action,
+        orderId: input?.orderId,
+        search,
+        limit: pageSize,
+        offset: page * pageSize,
+      });
+      return {
+        logs: logs.map(toAdminAuditLogDto),
+        total,
+        page,
+        pageSize,
+        pageCount: Math.max(1, Math.ceil(total / pageSize)),
+      };
+    }),
 
   // Apply a status change. The requested move must be legal from the order's
   // current status; the DB update is guarded too, so a stale view can't force an

@@ -20,6 +20,8 @@ const mocks = vi.hoisted(() => {
     createMessage: vi.fn(),
     getMessagesForOrder: vi.fn(),
     recordAdminAuditLog: vi.fn(),
+    listAuditLogsForOrder: vi.fn(),
+    listAdminAuditLogs: vi.fn(),
     sendEmail: vi.fn(),
     isEmailConfigured: vi.fn(),
     stripeRefundsCreate: vi.fn(),
@@ -59,6 +61,8 @@ vi.mock("@tailtelier/shared/db/messages", async (importOriginal) => {
 
 vi.mock("@tailtelier/shared/db/audit-logs", () => ({
   recordAdminAuditLog: mocks.recordAdminAuditLog,
+  listAuditLogsForOrder: mocks.listAuditLogsForOrder,
+  listAdminAuditLogs: mocks.listAdminAuditLogs,
 }));
 
 vi.mock("@tailtelier/shared/emails", () => ({
@@ -156,6 +160,10 @@ beforeEach(() => {
   mocks.getMessagesForOrder.mockReset();
   mocks.recordAdminAuditLog.mockReset();
   mocks.recordAdminAuditLog.mockResolvedValue(null);
+  mocks.listAuditLogsForOrder.mockReset();
+  mocks.listAuditLogsForOrder.mockResolvedValue([]);
+  mocks.listAdminAuditLogs.mockReset();
+  mocks.listAdminAuditLogs.mockResolvedValue({ logs: [], total: 0 });
   mocks.sendEmail.mockReset();
   mocks.sendEmail.mockResolvedValue(true);
   mocks.isEmailConfigured.mockReset();
@@ -638,6 +646,109 @@ describe("adminRouter audit logging", () => {
         })
       ).rejects.toMatchObject({ code: "CONFLICT" });
       expect(mocks.recordAdminAuditLog).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("getOrder & listAuditLogs read queries", () => {
+    it("returns serialized auditLogs alongside order and messages in getOrder", async () => {
+      const order = makeOrder();
+      const createdAt = new Date("2026-12-27T05:15:12.345Z");
+      mocks.getOrderById.mockResolvedValue(order);
+      mocks.getMessagesForOrder.mockResolvedValue([]);
+      mocks.listAuditLogsForOrder.mockResolvedValue([
+        {
+          id: "audit-1",
+          actorEmail: "tony@tailtelier.com",
+          action: "status_updated",
+          orderId: order.id,
+          payload: {
+            orderNumber: "TT-7K3P9QM",
+            before: { status: "pending" },
+            after: { status: "confirmed" },
+          },
+          ipAddress: "203.0.113.42",
+          createdAt,
+        },
+      ]);
+
+      const res = await caller().admin.getOrder({ id: order.id });
+
+      expect(mocks.listAuditLogsForOrder).toHaveBeenCalledWith(order.id);
+      expect(res.auditLogs).toEqual([
+        {
+          id: "audit-1",
+          actorEmail: "tony@tailtelier.com",
+          action: "status_updated",
+          orderId: order.id,
+          payload: {
+            orderNumber: "TT-7K3P9QM",
+            before: { status: "pending" },
+            after: { status: "confirmed" },
+          },
+          ipAddress: "203.0.113.42",
+          createdAt: createdAt.toISOString(),
+        },
+      ]);
+    });
+
+    it("forwards filters and pagination to listAdminAuditLogs and computes pageCount", async () => {
+      const createdAt = new Date("2026-12-27T05:15:12.345Z");
+      mocks.listAdminAuditLogs.mockResolvedValue({
+        logs: [
+          {
+            id: "audit-2",
+            actorEmail: "aurora@tailtelier.com",
+            action: "refund_issued",
+            orderId: makeOrder().id,
+            payload: { orderNumber: "TT-7K3P9QM", stripeRefundId: "re_1" },
+            ipAddress: "198.51.100.14",
+            createdAt,
+          },
+        ],
+        total: 25,
+      });
+
+      const res = await caller().admin.listAuditLogs({
+        action: "refund_issued",
+        search: "  TT-7K3P9QM  ",
+        page: 1,
+        pageSize: 10,
+      });
+
+      expect(mocks.listAdminAuditLogs).toHaveBeenCalledWith({
+        action: "refund_issued",
+        orderId: undefined,
+        search: "TT-7K3P9QM",
+        limit: 10,
+        offset: 10,
+      });
+      expect(res).toEqual({
+        logs: [
+          {
+            id: "audit-2",
+            actorEmail: "aurora@tailtelier.com",
+            action: "refund_issued",
+            orderId: makeOrder().id,
+            payload: { orderNumber: "TT-7K3P9QM", stripeRefundId: "re_1" },
+            ipAddress: "198.51.100.14",
+            createdAt: createdAt.toISOString(),
+          },
+        ],
+        total: 25,
+        page: 1,
+        pageSize: 10,
+        pageCount: 3,
+      });
+    });
+
+    it("rejects unauthenticated calls to listAuditLogs", async () => {
+      mocks.requireAdminSession.mockResolvedValue({
+        status: "unauthenticated",
+      });
+      await expect(caller().admin.listAuditLogs()).rejects.toMatchObject({
+        code: "UNAUTHORIZED",
+      });
+      expect(mocks.listAdminAuditLogs).not.toHaveBeenCalled();
     });
   });
 });

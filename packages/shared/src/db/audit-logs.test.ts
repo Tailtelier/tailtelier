@@ -6,6 +6,10 @@ const mocks = vi.hoisted(() => ({
   insertError: null as Error | null,
   returningResult: [] as AdminAuditLog[],
   selectResult: [] as AdminAuditLog[],
+  countResult: [{ value: 0 }] as Array<{ value: number }>,
+  limitCalls: [] as number[],
+  offsetCalls: [] as number[],
+  whereCalls: [] as unknown[],
 }));
 
 vi.mock("./index", () => ({
@@ -21,17 +25,50 @@ vi.mock("./index", () => ({
         };
       },
     }),
-    select: () => ({
-      from: () => ({
-        where: () => ({
-          orderBy: async () => mocks.selectResult,
+    select: (fields?: Record<string, unknown>) => {
+      if (fields && "value" in fields) {
+        return {
+          from: () => ({
+            where: (clause: unknown) => {
+              mocks.whereCalls.push(clause);
+              return Promise.resolve(mocks.countResult);
+            },
+          }),
+        };
+      }
+      return {
+        from: () => ({
+          where: (clause: unknown) => {
+            mocks.whereCalls.push(clause);
+            return {
+              orderBy: () => {
+                const promise = Promise.resolve(mocks.selectResult);
+                const dynamicQuery = Object.assign(promise, {
+                  $dynamic: () => dynamicQuery,
+                  limit: (n: number) => {
+                    mocks.limitCalls.push(n);
+                    return dynamicQuery;
+                  },
+                  offset: (n: number) => {
+                    mocks.offsetCalls.push(n);
+                    return dynamicQuery;
+                  },
+                });
+                return dynamicQuery;
+              },
+            };
+          },
         }),
-      }),
-    }),
+      };
+    },
   }),
 }));
 
-import { listAuditLogsForOrder, recordAdminAuditLog } from "./audit-logs";
+import {
+  listAdminAuditLogs,
+  listAuditLogsForOrder,
+  recordAdminAuditLog,
+} from "./audit-logs";
 
 function makeAuditRow(overrides: Partial<AdminAuditLog> = {}): AdminAuditLog {
   return {
@@ -55,6 +92,10 @@ beforeEach(() => {
   mocks.insertError = null;
   mocks.returningResult = [makeAuditRow()];
   mocks.selectResult = [];
+  mocks.countResult = [{ value: 0 }];
+  mocks.limitCalls.length = 0;
+  mocks.offsetCalls.length = 0;
+  mocks.whereCalls.length = 0;
 });
 
 describe("recordAdminAuditLog", () => {
@@ -135,5 +176,38 @@ describe("listAuditLogsForOrder", () => {
 
     const rows = await listAuditLogsForOrder("order-1");
     expect(rows).toEqual([row]);
+  });
+});
+
+describe("listAdminAuditLogs", () => {
+  it("returns paginated rows and total count with filters", async () => {
+    const row = makeAuditRow({ action: "refund_issued" });
+    mocks.selectResult = [row];
+    mocks.countResult = [{ value: 14 }];
+
+    const result = await listAdminAuditLogs({
+      action: "refund_issued",
+      search: "TT-7K3P9QM",
+      limit: 10,
+      offset: 10,
+    });
+
+    expect(result).toEqual({ logs: [row], total: 14 });
+    expect(mocks.limitCalls).toEqual([10]);
+    expect(mocks.offsetCalls).toEqual([10]);
+    expect(mocks.whereCalls).toHaveLength(2);
+    expect(mocks.whereCalls[0]).toBeDefined();
+  });
+
+  it("omits where/limit/offset when called with no options", async () => {
+    mocks.selectResult = [];
+    mocks.countResult = [{ value: 0 }];
+
+    const result = await listAdminAuditLogs();
+
+    expect(result).toEqual({ logs: [], total: 0 });
+    expect(mocks.limitCalls).toEqual([]);
+    expect(mocks.offsetCalls).toEqual([]);
+    expect(mocks.whereCalls).toEqual([undefined, undefined]);
   });
 });
