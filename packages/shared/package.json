@@ -50,7 +50,7 @@
     "zod": "^4.4.3"
   },
   "peerDependencies": {
-    "next": "^15.5.19",
+    "next": "^16.5.3",
     "react": "19.0.0",
     "react-dom": "19.0.0"
   },
