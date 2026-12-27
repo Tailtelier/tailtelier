@@ -65,11 +65,9 @@ export async function requestOrderAccess(
   const secret = orderAccessSecret();
   // Fail closed when ORDER_ACCESS_SECRET is unset.
   if (!secret) {
-    if (env.DATABASE_URL) {
-      console.error(
-        "[orders] ORDER_ACCESS_SECRET is not configured — denying order access."
-      );
-    }
+    console.error(
+      "[orders] ORDER_ACCESS_SECRET is not configured — denying order access."
+    );
     return { error: "mismatch" };
   }
 
@@ -101,20 +99,21 @@ export async function openOrderFromCheckout(formData: FormData): Promise<void> {
   const sessionId = String(formData.get("session_id") ?? "");
 
   const secret = orderAccessSecret();
-  if (!secret && env.DATABASE_URL) {
+  if (!secret) {
     console.error(
       "[orders] ORDER_ACCESS_SECRET is not configured — cannot issue order access cookie."
     );
+    return redirect({ href: "/orders", locale });
   }
   let order = null;
-  if (sessionId && secret) {
+  if (sessionId) {
     try {
       order = await getOrderBySessionId(sessionId);
     } catch {
       order = null;
     }
   }
-  if (!order || !secret) return redirect({ href: "/orders", locale });
+  if (!order) return redirect({ href: "/orders", locale });
 
   await setOrderAccessCookie(order.id, secret);
   return redirect({ href: `/orders/${order.orderNumber}`, locale });

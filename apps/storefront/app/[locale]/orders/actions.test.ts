@@ -194,9 +194,10 @@ describe("openOrderFromCheckout", () => {
     });
   });
 
-  it("redirects to /orders without setting a cookie when ORDER_ACCESS_SECRET is unset", async () => {
+  it("redirects to /orders and logs when ORDER_ACCESS_SECRET is unset (even without DATABASE_URL)", async () => {
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     mocks.env.ORDER_ACCESS_SECRET = undefined;
+    mocks.env.DATABASE_URL = undefined;
 
     await expect(
       openOrderFromCheckout(
