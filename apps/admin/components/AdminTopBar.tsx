@@ -82,6 +82,7 @@ export function AdminTopBar({
         {!mfaPending && (
           <>
             <NavLink href="/orders">Orders</NavLink>
+            <NavLink href="/audit">Audit</NavLink>
             <NavLink href="/security">Security</NavLink>
           </>
         )}

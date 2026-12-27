@@ -16,6 +16,7 @@ import { PaperclipIcon } from "@tailtelier/shared/ui/PaperclipIcon";
 import { OrderStatusBadge } from "@tailtelier/shared/ui/OrderStatusBadge";
 import { TrackShipmentButton } from "@tailtelier/shared/ui/TrackShipmentButton";
 import { AdminTopBar } from "./AdminTopBar";
+import { AuditTrailList, type AuditTrailEntry } from "./AuditTrailList";
 import {
   Button,
   Card,
@@ -59,6 +60,39 @@ const Grid = styled.div`
   ${mobile} {
     grid-template-columns: 1fr;
   }
+`;
+
+const AuditCard = styled(Card)`
+  margin-top: 24px;
+`;
+
+const AuditHeader = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+`;
+
+const AuditMeta = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: ${token.inkSoft};
+`;
+
+const AppendOnlyTag = styled.span`
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: ${token.goldDeep};
+  background: ${token.bgSoft};
+  border: 1px solid ${token.line};
+  border-radius: 999px;
+  padding: 3px 9px;
 `;
 
 const Header = styled.header`
@@ -425,6 +459,7 @@ export function AdminOrderDetail({
 }) {
   const [order, setOrder] = useState<OrderData | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
+  const [auditLogs, setAuditLogs] = useState<AuditTrailEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [input, setInput] = useState("");
@@ -462,6 +497,7 @@ export function AdminOrderDetail({
       const data = await trpc.admin.getOrder.query({ id: orderId });
       setOrder(data.order);
       setMessages(data.messages);
+      setAuditLogs(data.auditLogs);
     } catch (err) {
       if (err instanceof TRPCClientError && err.data?.code === "NOT_FOUND") {
         setNotFound(true);
@@ -677,6 +713,9 @@ export function AdminOrderDetail({
     try {
       const res = await trpc.admin.resendConfirmation.mutate({ id: orderId });
       setResendNotice(`Confirmation email sent to ${res.to}.`);
+      await refresh().catch(() => {
+        // Confirmation email already succeeded; ignore transient refresh failure.
+      });
     } catch (err) {
       setError(
         err instanceof TRPCClientError
@@ -1099,6 +1138,25 @@ export function AdminOrderDetail({
             )}
           </Card>
         </Grid>
+
+        <AuditCard>
+          <AuditHeader>
+            <SectionTitle style={{ margin: 0 }}>
+              Activity &amp; Audit Trail
+            </SectionTitle>
+            <AuditMeta>
+              <span>
+                {auditLogs.length}{" "}
+                {auditLogs.length === 1 ? "event" : "events"}
+              </span>
+              <AppendOnlyTag>Append-only</AppendOnlyTag>
+            </AuditMeta>
+          </AuditHeader>
+          <AuditTrailList
+            entries={auditLogs}
+            emptyMessage="No admin actions recorded for this order yet."
+          />
+        </AuditCard>
       </Container>
     </>
   );

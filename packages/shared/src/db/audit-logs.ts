@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { getDb } from "./index";
 import {
   adminAuditLogs,
@@ -12,6 +12,27 @@ export type RecordAdminAuditLogInput = {
   orderId?: string | null;
   payload?: Record<string, unknown>;
   ipAddress?: string | null;
+};
+
+export type ListAdminAuditLogsOptions = {
+  /** Restrict to a single audited action type. */
+  action?: AdminAuditAction;
+  /** Restrict to entries referencing a specific order UUID. */
+  orderId?: string;
+  /**
+   * Free-text search matched case-insensitively across actor email, IP address,
+   * order number (`payload->>'orderNumber'`), and order UUID.
+   */
+  search?: string;
+  /** Page size. When omitted, all matching rows are returned. */
+  limit?: number;
+  /** Row offset for pagination. Ignored unless `limit` is set. */
+  offset?: number;
+};
+
+export type ListAdminAuditLogsResult = {
+  logs: AdminAuditLog[];
+  total: number;
 };
 
 // Append an immutable audit entry for a studio admin action.
@@ -61,5 +82,45 @@ export async function listAuditLogsForOrder(
     .select()
     .from(adminAuditLogs)
     .where(eq(adminAuditLogs.orderId, orderId))
-    .orderBy(desc(adminAuditLogs.createdAt));
+    .orderBy(desc(adminAuditLogs.createdAt), desc(adminAuditLogs.id));
+}
+
+// Paginated, filterable studio-wide audit log listing, newest first. Returns
+// the requested page along with the total matching count so the UI can render
+// pagination controls without a second round-trip.
+export async function listAdminAuditLogs(
+  opts: ListAdminAuditLogsOptions = {}
+): Promise<ListAdminAuditLogsResult> {
+  const db = getDb();
+
+  const filters = [];
+  if (opts.action) filters.push(eq(adminAuditLogs.action, opts.action));
+  if (opts.orderId) filters.push(eq(adminAuditLogs.orderId, opts.orderId));
+  if (opts.search) {
+    const term = `%${opts.search}%`;
+    filters.push(
+      or(
+        ilike(adminAuditLogs.actorEmail, term),
+        ilike(adminAuditLogs.ipAddress, term),
+        sql`${adminAuditLogs.payload}->>'orderNumber' ilike ${term}`,
+        sql`${adminAuditLogs.orderId}::text ilike ${term}`
+      )
+    );
+  }
+  const where = filters.length ? and(...filters) : undefined;
+
+  const page = db
+    .select()
+    .from(adminAuditLogs)
+    .where(where)
+    .orderBy(desc(adminAuditLogs.createdAt), desc(adminAuditLogs.id))
+    .$dynamic();
+  if (opts.limit != null) page.limit(opts.limit).offset(opts.offset ?? 0);
+
+  const [rows, totals] = await Promise.all([
+    page,
+    db.select({ value: count() }).from(adminAuditLogs).where(where),
+  ]);
+
+  return { logs: rows, total: totals[0]?.value ?? 0 };
 }
