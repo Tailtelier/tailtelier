@@ -73,3 +73,10 @@ Import `Tailtelier/tailtelier` as a **second** Vercel project:
      npm run admin:user:revoke -- --email founder@tailtelier.com
      ```
    - Removing an email from `ADMIN_ALLOWED_EMAILS` and redeploying also blocks all existing sessions (and password reset emails) for that account immediately.
+
+## 3. Dependabot Preview Deployments
+
+Both `apps/storefront/vercel.json` and `apps/admin/vercel.json` set `"git": { "deploymentEnabled": { "dependabot/**": false } }` so Dependabot PRs do not automatically trigger Vercel preview builds (or Neon preview database branches) on every lockfile bump.
+
+- All other branches (including `main` and regular feature PRs) continue deploying automatically.
+- If a Dependabot PR needs a preview (for example, a major framework upgrade), trigger one manually from **Vercel Dashboard → Project → Deployments → Create Deployment** using the PR's branch name or commit SHA.
