@@ -38,12 +38,16 @@ export const Container = styled.div`
 `;
 
 export const Bar = styled.header`
+  position: sticky;
+  top: 0;
+  z-index: 50;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   padding: 16px 24px;
-  background: ${token.card};
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid ${token.line};
 `;
 
