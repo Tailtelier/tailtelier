@@ -4,6 +4,10 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import styled from "@emotion/styled";
 import { authClient } from "@/lib/auth-client";
+import {
+  ADMIN_PASSWORD_MAX_LENGTH,
+  ADMIN_PASSWORD_MIN_LENGTH,
+} from "@/lib/auth-config";
 import type { AdminUserSummary } from "@/lib/session";
 import { QrCodeSvg } from "./QrCodeSvg";
 import {
@@ -232,6 +236,35 @@ const ActionRow = styled.div`
   margin-top: 14px;
 `;
 
+const PasswordForm = styled.form`
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+`;
+
+const PasswordGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+`;
+
+const CheckboxLabel = styled.label`
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: ${token.ink};
+  cursor: pointer;
+  user-select: none;
+
+  input {
+    width: 16px;
+    height: 16px;
+    accent-color: ${token.ink};
+  }
+`;
+
 function extractSecretFromTotpUri(uri: string): string | null {
   try {
     return new URL(uri).searchParams.get("secret");
@@ -260,8 +293,8 @@ function summarizeUserAgent(ua: string | null | undefined): string {
 }
 
 // Security management console shared between `/mfa-setup` (first-time /
-// un-MFA'd sessions) and `/security` (ongoing TOTP 2FA, WebAuthn Passkeys, and
-// revocable Postgres session management).
+// un-MFA'd sessions) and `/security` (ongoing password, TOTP 2FA, WebAuthn
+// Passkeys, and revocable Postgres session management).
 export function SecuritySettings({
   user,
   currentSessionId,
@@ -301,6 +334,15 @@ export function SecuritySettings({
   const [passkeyBusy, setPasskeyBusy] = useState(false);
   const [passkeyError, setPasskeyError] = useState<string | null>(null);
   const [passkeyNotice, setPasskeyNotice] = useState<string | null>(null);
+
+  // Change password state
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [revokeOtherSessions, setRevokeOtherSessions] = useState(true);
+  const [passwordBusy, setPasswordBusy] = useState(false);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [passwordNotice, setPasswordNotice] = useState<string | null>(null);
 
   // Sessions state
   const [sessions, setSessions] = useState<SessionRecord[]>([]);
@@ -579,6 +621,68 @@ export function SecuritySettings({
     }
   }
 
+  async function handleChangePassword(e: FormEvent) {
+    e.preventDefault();
+    if (passwordBusy) return;
+    setPasswordError(null);
+    setPasswordNotice(null);
+
+    if (newPassword.length < ADMIN_PASSWORD_MIN_LENGTH) {
+      setPasswordError(
+        `New password must be at least ${ADMIN_PASSWORD_MIN_LENGTH} characters.`
+      );
+      return;
+    }
+    if (newPassword.length > ADMIN_PASSWORD_MAX_LENGTH) {
+      setPasswordError(
+        `New password must be ${ADMIN_PASSWORD_MAX_LENGTH} characters or fewer.`
+      );
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordError("New passwords do not match.");
+      return;
+    }
+    if (newPassword === currentPassword) {
+      setPasswordError(
+        "New password must be different from your current password."
+      );
+      return;
+    }
+
+    setPasswordBusy(true);
+    try {
+      const res = await authClient.changePassword({
+        currentPassword,
+        newPassword,
+        revokeOtherSessions,
+      });
+      if (res.error) {
+        const status = (res.error as { status?: number }).status;
+        setPasswordError(
+          status === 429
+            ? "Too many attempts. Please wait a minute and try again."
+            : res.error.message || "Could not update password."
+        );
+        return;
+      }
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setPasswordNotice(
+        revokeOtherSessions
+          ? "Password updated and all other sessions signed out."
+          : "Password updated."
+      );
+      await loadSessions();
+      router.refresh();
+    } catch {
+      setPasswordError("Could not update password.");
+    } finally {
+      setPasswordBusy(false);
+    }
+  }
+
   async function handleCopyBackupCodes() {
     if (!backupCodes || backupCodes.length === 0) return;
     try {
@@ -598,8 +702,9 @@ export function SecuritySettings({
     <Container>
       <PageTitle>{mfaRequired ? "Set up MFA" : "Account security"}</PageTitle>
       <Subtle>
-        Signed in as <strong>{user.email}</strong>. Manage authenticator app
-        2FA, WebAuthn passkeys, and active sessions.
+        Signed in as <strong>{user.email}</strong>. Manage{" "}
+        {!mfaRequired && hasCredentialAccount ? "your password, " : ""}
+        authenticator app 2FA, WebAuthn passkeys, and active sessions.
       </Subtle>
 
       <Stack>
@@ -853,6 +958,90 @@ export function SecuritySettings({
             </List>
           )}
         </Card>
+
+        {!mfaRequired && hasCredentialAccount && (
+          <Card>
+            <CardHeader>
+              <SectionTitle>Password</SectionTitle>
+            </CardHeader>
+            <Subtle>
+              Update your studio account password (at least{" "}
+              {ADMIN_PASSWORD_MIN_LENGTH} characters).
+            </Subtle>
+
+            <PasswordForm onSubmit={handleChangePassword}>
+              <PasswordGrid>
+                <Field>
+                  <label htmlFor="change-current-password">
+                    Current account password
+                  </label>
+                  <input
+                    id="change-current-password"
+                    type="password"
+                    autoComplete="current-password"
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    required
+                  />
+                </Field>
+                <Field>
+                  <label htmlFor="change-new-password">New password</label>
+                  <input
+                    id="change-new-password"
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={ADMIN_PASSWORD_MIN_LENGTH}
+                    maxLength={ADMIN_PASSWORD_MAX_LENGTH}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder={`At least ${ADMIN_PASSWORD_MIN_LENGTH} characters`}
+                    required
+                  />
+                </Field>
+                <Field>
+                  <label htmlFor="change-confirm-password">
+                    Confirm new password
+                  </label>
+                  <input
+                    id="change-confirm-password"
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={ADMIN_PASSWORD_MIN_LENGTH}
+                    maxLength={ADMIN_PASSWORD_MAX_LENGTH}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    required
+                  />
+                </Field>
+              </PasswordGrid>
+
+              <CheckboxLabel htmlFor="change-revoke-other-sessions">
+                <input
+                  id="change-revoke-other-sessions"
+                  type="checkbox"
+                  checked={revokeOtherSessions}
+                  onChange={(e) => setRevokeOtherSessions(e.target.checked)}
+                />
+                Sign out all other active sessions
+              </CheckboxLabel>
+
+              <div>
+                <Button type="submit" disabled={passwordBusy}>
+                  {passwordBusy ? "Updating…" : "Update password"}
+                </Button>
+              </div>
+            </PasswordForm>
+
+            {passwordNotice && (
+              <Subtle role="status" style={{ marginTop: 10, color: token.ink }}>
+                {passwordNotice}
+              </Subtle>
+            )}
+            {passwordError && (
+              <ErrorText role="alert">{passwordError}</ErrorText>
+            )}
+          </Card>
+        )}
 
         {/* Active Server-Side Sessions */}
         <Card>

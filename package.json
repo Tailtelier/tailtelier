@@ -26,6 +26,7 @@
     "db:seed": "node --env-file=.env.local scripts/seed-orders.mjs",
     "db:studio": "node --env-file=.env.local node_modules/.bin/drizzle-kit studio",
     "admin:user:create": "node scripts/admin-users.mjs create",
+    "admin:user:reset-password": "node scripts/admin-users.mjs reset-password",
     "admin:user:list": "node scripts/admin-users.mjs list",
     "admin:user:revoke": "node scripts/admin-users.mjs revoke"
   },

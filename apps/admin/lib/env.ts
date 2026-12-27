@@ -97,6 +97,12 @@ export function isGoogleOAuthConfigured(
   return Boolean(e.GOOGLE_CLIENT_ID && e.GOOGLE_CLIENT_SECRET);
 }
 
+export function isAdminEmailConfigured(
+  e: Pick<Env, "RESEND_API_KEY" | "EMAIL_FROM"> = env
+): boolean {
+  return Boolean(e.RESEND_API_KEY && e.EMAIL_FROM);
+}
+
 // Reference each var explicitly so Next.js can statically inline `NEXT_PUBLIC_*`
 // vars into client bundles.
 export const env = parseEnv({

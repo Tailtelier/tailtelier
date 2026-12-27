@@ -95,6 +95,41 @@ const ModeTab = styled.button<{ active: boolean }>`
   color: ${({ active }) => (active ? "#fff" : token.inkSoft)};
 `;
 
+const LabelRow = styled.div`
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+`;
+
+const LinkButton = styled.button`
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: ${token.sans};
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: ${token.goldDeep};
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+`;
+
+const SuccessBanner = styled.div`
+  border: 1px solid #b9d7bf;
+  background: #f3faf4;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #214a29;
+`;
+
 const Notice = styled.p`
   margin: 0;
   font-size: 0.82rem;
@@ -103,7 +138,7 @@ const Notice = styled.p`
   padding-top: 12px;
 `;
 
-type Step = "credentials" | "two-factor";
+type Step = "credentials" | "two-factor" | "forgot-password";
 type TwoFactorMode = "totp" | "backup";
 
 function formatAuthError(
@@ -111,24 +146,29 @@ function formatAuthError(
   fallback: string
 ): string {
   if (err?.status === 429) {
-    return "Too many attempts. Please wait a minute and try again.";
+    return "Too many attempts. Please wait a few minutes and try again.";
   }
   return err?.message || fallback;
 }
 
 // Invite-only studio sign-in form supporting Email + Password (+ mandatory
-// TOTP / backup-code 2FA challenge), WebAuthn Passkeys, and optional Google
-// OAuth. Intentionally contains no self-registration / sign-up affordance.
+// TOTP / backup-code 2FA challenge), password reset email request, WebAuthn
+// Passkeys, and optional Google OAuth. Intentionally contains no
+// self-registration / sign-up affordance.
 export function LoginForm({
   from,
   googleEnabled,
+  emailResetEnabled = false,
   authConfigured,
   initialError,
+  initialNotice,
 }: {
   from: string;
   googleEnabled: boolean;
+  emailResetEnabled?: boolean;
   authConfigured: boolean;
   initialError?: string;
+  initialNotice?: string;
 }) {
   const router = useRouter();
   const [step, setStep] = useState<Step>("credentials");
@@ -138,6 +178,8 @@ export function LoginForm({
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(initialError ?? null);
+  const [notice, setNotice] = useState<string | null>(initialNotice ?? null);
+  const [resetRequested, setResetRequested] = useState(false);
 
   if (!authConfigured) {
     return (
@@ -274,6 +316,36 @@ export function LoginForm({
     }
   }
 
+  async function handleRequestPasswordReset(e: FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) return;
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await authClient.requestPasswordReset({
+        email: normalizedEmail,
+        redirectTo: "/reset-password",
+      });
+      if (res.error) {
+        setError(
+          formatAuthError(
+            res.error,
+            "Could not request a password reset. Try again."
+          )
+        );
+        return;
+      }
+      setResetRequested(true);
+    } catch {
+      setError("Could not request a password reset. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <Wrap>
       <AuthCard>
@@ -284,6 +356,8 @@ export function LoginForm({
         {step === "credentials" ? (
           <>
             <Subtle>Sign in with your authorized studio account.</Subtle>
+
+            {notice && <SuccessBanner role="status">{notice}</SuccessBanner>}
 
             <Form onSubmit={handlePasswordSignIn}>
               <Field>
@@ -302,7 +376,23 @@ export function LoginForm({
               </Field>
 
               <Field>
-                <label htmlFor="admin-password">Password</label>
+                <LabelRow>
+                  <label htmlFor="admin-password">Password</label>
+                  {emailResetEnabled && (
+                    <LinkButton
+                      type="button"
+                      disabled={busy}
+                      onClick={() => {
+                        setStep("forgot-password");
+                        setResetRequested(false);
+                        setError(null);
+                        setNotice(null);
+                      }}
+                    >
+                      Forgot password?
+                    </LinkButton>
+                  )}
+                </LabelRow>
                 <input
                   id="admin-password"
                   name="password"
@@ -348,6 +438,73 @@ export function LoginForm({
             <Notice>
               Invite-only portal. Contact a studio administrator to provision
               access.
+            </Notice>
+          </>
+        ) : step === "forgot-password" ? (
+          <>
+            <Subtle>
+              Enter your authorized studio email address and we&apos;ll send a
+              one-time password reset link.
+            </Subtle>
+
+            {resetRequested ? (
+              <>
+                <SuccessBanner role="status">
+                  If that email is registered and authorized, a password reset
+                  link has been sent. The link expires in 30 minutes.
+                </SuccessBanner>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    setStep("credentials");
+                    setResetRequested(false);
+                    setError(null);
+                  }}
+                >
+                  Back to sign in
+                </Button>
+              </>
+            ) : (
+              <Form onSubmit={handleRequestPasswordReset}>
+                <Field>
+                  <label htmlFor="admin-reset-email">Email</label>
+                  <input
+                    id="admin-reset-email"
+                    name="email"
+                    type="email"
+                    autoComplete="username"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@tailtelier.com"
+                    autoFocus
+                    required
+                  />
+                </Field>
+
+                {error && <ErrorText role="alert">{error}</ErrorText>}
+
+                <Button type="submit" disabled={busy} style={{ marginTop: 4 }}>
+                  {busy ? "Sending link…" : "Send reset link"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={busy}
+                  onClick={() => {
+                    setStep("credentials");
+                    setResetRequested(false);
+                    setError(null);
+                  }}
+                >
+                  Back to sign in
+                </Button>
+              </Form>
+            )}
+
+            <Notice>
+              Resetting your password signs out existing sessions and keeps your
+              MFA requirements active.
             </Notice>
           </>
         ) : (

@@ -38,6 +38,7 @@ npm run db:studio        # Drizzle Studio
 
 # Admin user management (invite-only studio accounts)
 npm run admin:user:create -- --email you@tailtelier.com [--name "Name"]
+npm run admin:user:reset-password -- --email you@tailtelier.com [--password "..."]
 npm run admin:user:list
 npm run admin:user:revoke -- --email you@tailtelier.com
 ```

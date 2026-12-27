@@ -26,6 +26,7 @@
     "./emails/order-in-production": "./src/emails/order-in-production.tsx",
     "./emails/order-shipped": "./src/emails/order-shipped.tsx",
     "./emails/order-cancelled": "./src/emails/order-cancelled.tsx",
+    "./emails/admin-password-reset": "./src/emails/admin-password-reset.tsx",
     "./storage": "./src/storage.ts",
     "./storage-client": "./src/storage-client.ts",
     "./safe-url": "./src/safe-url.ts",

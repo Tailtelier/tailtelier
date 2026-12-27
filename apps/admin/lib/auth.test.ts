@@ -511,3 +511,125 @@ describe("hooks.after TOTP and backup-code session elevation", () => {
     expect(update).not.toHaveBeenCalled();
   });
 });
+
+describe("password reset & change-password security controls", () => {
+  it("configures rate limits, session revocation on reset, and 30-minute reset TTL", () => {
+    const config = parseEnv({
+      DATABASE_URL: "postgresql://user:pass@localhost:5432/tailtelier",
+      BETTER_AUTH_SECRET: VALID_SECRET,
+      BETTER_AUTH_URL: "https://admin.tailtelier.com",
+      ADMIN_ALLOWED_EMAILS: "founder@tailtelier.com",
+      NODE_ENV: "production",
+    });
+
+    const options = buildAuthOptions({ db: makeTestDb(), config });
+
+    expect(options.emailAndPassword?.revokeSessionsOnPasswordReset).toBe(true);
+    expect(options.emailAndPassword?.resetPasswordTokenExpiresIn).toBe(1800);
+    // Email reset callback is omitted when RESEND_API_KEY / EMAIL_FROM are unset.
+    expect(options.emailAndPassword?.sendResetPassword).toBeUndefined();
+
+    expect(ADMIN_RATE_LIMIT_RULES["/request-password-reset"]).toEqual({
+      window: 300,
+      max: 3,
+    });
+    expect(ADMIN_RATE_LIMIT_RULES["/reset-password"]).toEqual({
+      window: 300,
+      max: 5,
+    });
+    expect(ADMIN_RATE_LIMIT_RULES["/change-password"]).toEqual({
+      window: 60,
+      max: 5,
+    });
+  });
+
+  it("sends reset email only for allowlisted studio emails when Resend is configured", async () => {
+    const deliver = vi.fn().mockResolvedValue(true);
+    const config = parseEnv({
+      DATABASE_URL: "postgresql://user:pass@localhost:5432/tailtelier",
+      BETTER_AUTH_SECRET: VALID_SECRET,
+      BETTER_AUTH_URL: "https://admin.tailtelier.com",
+      NEXT_PUBLIC_SITE_URL: "https://tailtelier.com/",
+      RESEND_API_KEY: "re_test_123",
+      EMAIL_FROM: "Tailtelier <orders@tailtelier.com>",
+      ADMIN_ALLOWED_EMAILS: "founder@tailtelier.com",
+      NODE_ENV: "production",
+    });
+
+    const options = buildAuthOptions({
+      db: makeTestDb(),
+      config,
+      sendPasswordResetEmail: deliver,
+    });
+    const sendReset = options.emailAndPassword?.sendResetPassword;
+    expect(sendReset).toBeDefined();
+
+    // Removed / non-allowlisted admin must NOT receive a password reset link.
+    await sendReset!({
+      user: {
+        id: "u_old",
+        email: "former@tailtelier.com",
+        name: "Former Admin",
+        emailVerified: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      url: "https://admin.tailtelier.com/api/auth/reset-password/tok1?callbackURL=%2Freset-password",
+      token: "tok1",
+    });
+    expect(deliver).not.toHaveBeenCalled();
+
+    // Allowlisted admin receives the reset link with brand logo URL.
+    await sendReset!({
+      user: {
+        id: "u1",
+        email: "founder@tailtelier.com",
+        name: "Tony Lin",
+        emailVerified: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      url: "https://admin.tailtelier.com/api/auth/reset-password/tok2?callbackURL=%2Freset-password",
+      token: "tok2",
+    });
+    expect(deliver).toHaveBeenCalledTimes(1);
+    expect(deliver).toHaveBeenCalledWith({
+      to: "founder@tailtelier.com",
+      name: "Tony Lin",
+      resetUrl:
+        "https://admin.tailtelier.com/api/auth/reset-password/tok2?callbackURL=%2Freset-password",
+      expiresInMinutes: 30,
+      logoUrl: "https://tailtelier.com/logo.png",
+    });
+  });
+
+  it("preserves prior authMethod on /change-password session rotation without upgrading password-only sessions", () => {
+    expect(
+      deriveAuthMethodFromContext({
+        path: "/change-password",
+        context: { session: { session: { authMethod: "passkey" } } },
+      })
+    ).toBe("passkey");
+
+    expect(
+      deriveAuthMethodFromContext({
+        path: "/change-password",
+        context: { session: { session: { authMethod: "totp" } } },
+      })
+    ).toBe("totp");
+
+    expect(
+      deriveAuthMethodFromContext({
+        path: "/change-password",
+        context: { session: { session: { authMethod: "password" } } },
+      })
+    ).toBe("password");
+
+    expect(
+      deriveAuthMethodFromContext({
+        path: "/change-password",
+        context: { session: { session: { authMethod: "unexpected" } } },
+      })
+    ).toBeUndefined();
+  });
+});
