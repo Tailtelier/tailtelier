@@ -27,7 +27,7 @@ function makeTestDb() {
 }
 
 describe("cookie configuration (__Host- in production/HTTPS, HTTP-usable in local dev)", () => {
-  it("enforces __Host- prefix, HttpOnly, Secure, SameSite=Strict, Path=/, and no Domain in production HTTPS", () => {
+  it("enforces __Host- prefix, HttpOnly, Secure, SameSite=Lax, Path=/, and no Domain in production HTTPS", () => {
     const config = parseEnv({
       DATABASE_URL: "postgresql://user:pass@localhost:5432/tailtelier",
       BETTER_AUTH_SECRET: VALID_SECRET,
@@ -51,7 +51,7 @@ describe("cookie configuration (__Host- in production/HTTPS, HTTP-usable in loca
     );
     expect(cookies.sessionToken.attributes.httpOnly).toBe(true);
     expect(cookies.sessionToken.attributes.secure).toBe(true);
-    expect(cookies.sessionToken.attributes.sameSite).toBe("strict");
+    expect(cookies.sessionToken.attributes.sameSite).toBe("lax");
     expect(cookies.sessionToken.attributes.path).toBe("/");
     expect(cookies.sessionToken.attributes.domain).toBeUndefined();
   });
@@ -72,7 +72,7 @@ describe("cookie configuration (__Host- in production/HTTPS, HTTP-usable in loca
     );
     expect(cookies.sessionToken.attributes.secure).toBe(true);
     expect(cookies.sessionToken.attributes.httpOnly).toBe(true);
-    expect(cookies.sessionToken.attributes.sameSite).toBe("strict");
+    expect(cookies.sessionToken.attributes.sameSite).toBe("lax");
     expect(cookies.sessionToken.attributes.path).toBe("/");
     expect(cookies.sessionToken.attributes.domain).toBeUndefined();
     expect(options.advanced?.trustedProxyHeaders).toBe(true);
@@ -93,7 +93,7 @@ describe("cookie configuration (__Host- in production/HTTPS, HTTP-usable in loca
     expect(cookies.sessionToken.name).toBe("tailtelier_admin.session_token");
     expect(cookies.sessionToken.attributes.httpOnly).toBe(true);
     expect(cookies.sessionToken.attributes.secure).toBe(false);
-    expect(cookies.sessionToken.attributes.sameSite).toBe("strict");
+    expect(cookies.sessionToken.attributes.sameSite).toBe("lax");
     expect(cookies.sessionToken.attributes.path).toBe("/");
     expect(cookies.sessionToken.attributes.domain).toBeUndefined();
   });

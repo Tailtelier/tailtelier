@@ -58,10 +58,14 @@ export type AdminCookieConfig = {
  *
  * In HTTPS/production:
  * - Cookie name starts with `__Host-` (`__Host-tailtelier_admin.session_token`)
- * - Attributes are `HttpOnly; Secure; SameSite=Strict; Path=/` with NO `Domain`
+ * - Attributes are `HttpOnly; Secure; SameSite=Lax; Path=/` with NO `Domain`
  *   (RFC 6265bis requirements for `__Host-` cookies).
- * - Ephemeral OAuth state cookies (`state` / `oauth_state`) keep `SameSite=Lax`
- *   so top-level redirects returning from Google OAuth carry the state cookie.
+ * - `SameSite=Lax` still blocks cross-site POST/fetch/iframe CSRF while
+ *   allowing top-level GET navigations and reloads — required for Safari
+ *   (whose `FrameLoader::reload()` preserves a cross-site `isSameSite=false`
+ *   disposition on tabs entered via Vercel Deployment Protection SSO or
+ *   external links across SPA `history.pushState` transitions), Google OAuth
+ *   redirect callbacks, and deep links into the portal.
  */
 export function getAdminCookieConfig(
   config: Pick<Env, "BETTER_AUTH_URL" | "NODE_ENV">
@@ -78,7 +82,7 @@ export function getAdminCookieConfig(
     sessionCookieAttributes: {
       httpOnly: true,
       secure: useHostPrefix,
-      sameSite: "strict",
+      sameSite: "lax",
       path: "/",
     },
     oauthStateCookieAttributes: {
