@@ -2,7 +2,7 @@ import Stripe from "stripe";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { getProduct } from "@/lib/products";
-import { env } from "@/lib/env";
+import { env, type Env } from "@/lib/env";
 import { buildPhotoMetadata } from "@tailtelier/shared/orders/photo-metadata";
 import { blobPhotoUrlSchema } from "@tailtelier/shared/orders/photo-url";
 import {
@@ -78,10 +78,67 @@ export function designModeCheckoutLine(
 export type CheckoutItem = z.infer<typeof checkoutItemSchema>;
 export type CheckoutInput = z.infer<typeof checkoutInputSchema>;
 
+function normalizeHttpOrigin(raw: string | undefined): string | null {
+  if (!raw) return null;
+  let parsed: URL;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+  if (parsed.username !== "" || parsed.password !== "") return null;
+  return parsed.origin;
+}
+
+function vercelHostToOrigin(host: string | undefined): string | null {
+  if (!host) return null;
+  const trimmed = host.trim();
+  if (
+    !trimmed ||
+    trimmed.includes("/") ||
+    trimmed.includes("@") ||
+    trimmed.includes("?") ||
+    trimmed.includes("#")
+  ) {
+    return null;
+  }
+  return normalizeHttpOrigin(`https://${trimmed}`);
+}
+
+// Resolve a trusted server-side origin for Stripe Checkout `success_url` and
+// `cancel_url` without ever trusting the client-supplied `Origin` header:
+//   1. `NEXT_PUBLIC_SITE_URL` (Production, or explicit override)
+//   2. `VERCEL_BRANCH_URL` / `VERCEL_URL` (Vercel Preview deployments)
+//   3. Fail closed in production; fall back to local dev port outside prod.
+export function resolveCheckoutOrigin(
+  config: Pick<
+    Env,
+    "NEXT_PUBLIC_SITE_URL" | "NODE_ENV" | "VERCEL_BRANCH_URL" | "VERCEL_URL"
+  > = env
+): string {
+  const origin =
+    normalizeHttpOrigin(config.NEXT_PUBLIC_SITE_URL) ??
+    vercelHostToOrigin(config.VERCEL_BRANCH_URL) ??
+    vercelHostToOrigin(config.VERCEL_URL);
+
+  if (origin) return origin;
+
+  if (config.NODE_ENV === "production") {
+    throw new TRPCError({
+      code: "PRECONDITION_FAILED",
+      message:
+        "Checkout redirect origin is not configured. Set NEXT_PUBLIC_SITE_URL.",
+    });
+  }
+
+  return "http://localhost:4321";
+}
+
 export const checkoutRouter = router({
   create: publicProcedure
     .input(checkoutInputSchema)
-    .mutation(async ({ input, ctx }) => {
+    .mutation(async ({ input }) => {
       const secret = env.STRIPE_SECRET_KEY;
       if (!secret) {
         throw new TRPCError({
@@ -134,10 +191,7 @@ export const checkoutRouter = router({
       });
       const designLineIndex = line_items.length - 1;
 
-      const origin =
-        ctx.headers.get("origin") ??
-        env.NEXT_PUBLIC_SITE_URL ??
-        "http://localhost:4321";
+      const origin = resolveCheckoutOrigin();
 
       // Stash each line's uploaded photo (URL + file name) in the session
       // metadata, keyed by line index, so the webhook can re-attach it to the

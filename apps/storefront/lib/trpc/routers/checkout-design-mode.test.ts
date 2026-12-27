@@ -1,10 +1,17 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { TRPCError } from "@trpc/server";
 
 // Exercise checkout.create end to end with Stripe mocked, to assert how the
-// order-level design-mode choice reaches the Checkout Session.
+// order-level design-mode choice and redirect URLs reach the Checkout Session.
 const mocks = vi.hoisted(() => ({
   create: vi.fn(),
-  env: { STRIPE_SECRET_KEY: "sk_test_123" as string | undefined },
+  env: {
+    STRIPE_SECRET_KEY: "sk_test_123" as string | undefined,
+    NEXT_PUBLIC_SITE_URL: undefined as string | undefined,
+    NODE_ENV: "test" as string | undefined,
+    VERCEL_BRANCH_URL: undefined as string | undefined,
+    VERCEL_URL: undefined as string | undefined,
+  },
 }));
 
 vi.mock("@/lib/env", () => ({ env: mocks.env }));
@@ -34,6 +41,11 @@ const twoProducts = [
 beforeEach(() => {
   mocks.create.mockReset();
   mocks.create.mockResolvedValue({ url: "https://checkout.stripe.com/x" });
+  mocks.env.STRIPE_SECRET_KEY = "sk_test_123";
+  mocks.env.NEXT_PUBLIC_SITE_URL = undefined;
+  mocks.env.NODE_ENV = "test";
+  mocks.env.VERCEL_BRANCH_URL = undefined;
+  mocks.env.VERCEL_URL = undefined;
 });
 
 function sessionParams() {
@@ -139,5 +151,73 @@ describe("checkout.create — design mode", () => {
         expect(designModeCheckoutNote(mode, locale).length).toBeLessThan(1200);
       }
     }
+  });
+});
+
+describe("checkout.create — redirect origin hardening", () => {
+  it("ignores a spoofed Origin header and uses NEXT_PUBLIC_SITE_URL in production", async () => {
+    mocks.env.NODE_ENV = "production";
+    mocks.env.NEXT_PUBLIC_SITE_URL = "https://www.tailtelier.com/";
+
+    const evilCaller = checkoutRouter.createCaller({
+      headers: new Headers({ origin: "https://evil.example" }),
+    });
+    await evilCaller.create({ items: [tag] });
+
+    const params = sessionParams();
+    expect(params.success_url).toBe(
+      "https://www.tailtelier.com/checkout/success?session_id={CHECKOUT_SESSION_ID}"
+    );
+    expect(params.cancel_url).toBe("https://www.tailtelier.com/shop");
+  });
+
+  it("ignores a spoofed Origin header and uses VERCEL_BRANCH_URL on preview deployments", async () => {
+    mocks.env.NODE_ENV = "production";
+    mocks.env.NEXT_PUBLIC_SITE_URL = undefined;
+    mocks.env.VERCEL_BRANCH_URL = "tailtelier-git-feat-x-tailtelier.vercel.app";
+
+    const evilCaller = checkoutRouter.createCaller({
+      headers: new Headers({ origin: "https://evil.example" }),
+    });
+    await evilCaller.create({ items: [tag] });
+
+    const params = sessionParams();
+    expect(params.success_url).toBe(
+      "https://tailtelier-git-feat-x-tailtelier.vercel.app/checkout/success?session_id={CHECKOUT_SESSION_ID}"
+    );
+    expect(params.cancel_url).toBe(
+      "https://tailtelier-git-feat-x-tailtelier.vercel.app/shop"
+    );
+  });
+
+  it("fails closed in production when no trusted origin is configured", async () => {
+    mocks.env.NODE_ENV = "production";
+    mocks.env.NEXT_PUBLIC_SITE_URL = undefined;
+    mocks.env.VERCEL_BRANCH_URL = undefined;
+    mocks.env.VERCEL_URL = undefined;
+
+    const evilCaller = checkoutRouter.createCaller({
+      headers: new Headers({ origin: "https://evil.example" }),
+    });
+    await expect(evilCaller.create({ items: [tag] })).rejects.toSatisfy(
+      (err: unknown) =>
+        err instanceof TRPCError && err.code === "PRECONDITION_FAILED"
+    );
+    expect(mocks.create).not.toHaveBeenCalled();
+  });
+
+  it("ignores a spoofed Origin header in development and falls back to localhost", async () => {
+    mocks.env.NODE_ENV = "development";
+
+    const evilCaller = checkoutRouter.createCaller({
+      headers: new Headers({ origin: "https://evil.example" }),
+    });
+    await evilCaller.create({ items: [tag] });
+
+    const params = sessionParams();
+    expect(params.success_url).toBe(
+      "http://localhost:4321/checkout/success?session_id={CHECKOUT_SESSION_ID}"
+    );
+    expect(params.cancel_url).toBe("http://localhost:4321/shop");
   });
 });

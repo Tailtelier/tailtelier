@@ -7,9 +7,9 @@
 // customer doesn't have to re-enter their email on every visit or poll.
 //
 // The cookie value is `${orderId}.${expiresAt}.${signature}`, where the
-// signature is an HMAC-SHA256 of `${orderId}.${expiresAt}` keyed by a server
-// secret. There is no session store — possession of a validly signed, unexpired
-// cookie naming this order *is* the proof. Mirrors lib/admin/auth.ts.
+// signature is an HMAC-SHA256 of `${orderId}.${expiresAt}` keyed by a
+// dedicated server secret. There is no session store — possession of a validly
+// signed, unexpired cookie naming this order *is* the proof.
 //
 // Everything here uses only Web Crypto and standard globals so it runs unchanged
 // in Node route handlers, Server Actions, and (if ever needed) edge middleware.
@@ -51,13 +51,37 @@ function timingSafeEqual(a: string, b: string): boolean {
   return mismatch === 0;
 }
 
-// The key the access cookie is signed with. Orders only exist when a database is
-// configured, so DATABASE_URL is always present on any path that mints or checks
-// an access cookie; it's high-entropy and secret, so it doubles as the signing
-// key without introducing another required env var. Returns null when unset, so
-// callers can treat "no secret" as "deny" rather than crash.
+// Dedicated signing key for customer order access cookies. Kept separate from
+// DATABASE_URL so credential rotation and blast radius remain isolated. Returns
+// null when unset, so callers fail closed rather than crash.
 export function orderAccessSecret(): string | null {
-  return env.DATABASE_URL ?? null;
+  return env.ORDER_ACCESS_SECRET ?? null;
+}
+
+// Determine whether the order access cookie must carry the `Secure` attribute.
+// Always `true` in production (never downgradable by a missing or spoofed
+// `x-forwarded-proto` header). Outside production, defaults to `false` so plain
+// HTTP local dev works while still upgrading to `true` behind an HTTPS proxy.
+export function isSecureOrderCookie(
+  forwardedProto?: string | null,
+  nodeEnv: string | undefined = env.NODE_ENV
+): boolean {
+  if (nodeEnv === "production") return true;
+  const firstProto = forwardedProto?.split(",")[0]?.trim().toLowerCase();
+  return firstProto === "https";
+}
+
+export function orderAccessCookieOptions(
+  forwardedProto?: string | null,
+  nodeEnv: string | undefined = env.NODE_ENV
+) {
+  return {
+    httpOnly: true as const,
+    sameSite: "lax" as const,
+    secure: isSecureOrderCookie(forwardedProto, nodeEnv),
+    path: "/" as const,
+    maxAge: Math.floor(ORDER_ACCESS_TTL_MS / 1000),
+  };
 }
 
 // Mint an access cookie value for `orderId`, valid for ORDER_ACCESS_TTL_MS from

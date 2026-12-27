@@ -7,10 +7,11 @@ import {
   getOrderByPublicRef,
   getOrderBySessionId,
 } from "@tailtelier/shared/db/orders";
+import { env } from "@/lib/env";
 import {
   ORDER_COOKIE,
-  ORDER_ACCESS_TTL_MS,
   createOrderAccess,
+  orderAccessCookieOptions,
   orderAccessSecret,
 } from "@/lib/orders/access";
 
@@ -32,10 +33,20 @@ function isLocale(value: string): value is Locale {
   return (routing.locales as readonly string[]).includes(value);
 }
 
-// Whether the cookie should carry the Secure flag, inferred from the proxy's
-// forwarded protocol (set in production, absent over plain http in dev).
-async function isSecureRequest(): Promise<boolean> {
-  return (await headers()).get("x-forwarded-proto") === "https";
+async function setOrderAccessCookie(
+  orderId: string,
+  secret: string
+): Promise<void> {
+  const token = await createOrderAccess(orderId, secret, Date.now());
+  const forwardedProto =
+    env.NODE_ENV === "production"
+      ? null
+      : (await headers()).get("x-forwarded-proto");
+  (await cookies()).set(
+    ORDER_COOKIE,
+    token,
+    orderAccessCookieOptions(forwardedProto)
+  );
 }
 
 export async function requestOrderAccess(
@@ -52,8 +63,13 @@ export async function requestOrderAccess(
   if (!ref.trim() || !email) return { error: "missing" };
 
   const secret = orderAccessSecret();
-  // No database/secret means there are no orders to view at all.
-  if (!secret) return { error: "mismatch" };
+  // Fail closed when ORDER_ACCESS_SECRET is unset.
+  if (!secret) {
+    console.error(
+      "[orders] ORDER_ACCESS_SECRET is not configured — denying order access."
+    );
+    return { error: "mismatch" };
+  }
 
   const order = await getOrderByPublicRef(ref);
   // Treat "not found" and "email mismatch" identically so the reference space
@@ -62,14 +78,7 @@ export async function requestOrderAccess(
     return { error: "mismatch" };
   }
 
-  const token = await createOrderAccess(order.id, secret, Date.now());
-  (await cookies()).set(ORDER_COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: await isSecureRequest(),
-    path: "/",
-    maxAge: Math.floor(ORDER_ACCESS_TTL_MS / 1000),
-  });
+  await setOrderAccessCookie(order.id, secret);
 
   // redirect() throws NEXT_REDIRECT (its return type is `never`), so it must run
   // after the cookie is set and outside any try/catch. Returned so this function
@@ -90,23 +99,22 @@ export async function openOrderFromCheckout(formData: FormData): Promise<void> {
   const sessionId = String(formData.get("session_id") ?? "");
 
   const secret = orderAccessSecret();
+  if (!secret) {
+    console.error(
+      "[orders] ORDER_ACCESS_SECRET is not configured — cannot issue order access cookie."
+    );
+    return redirect({ href: "/orders", locale });
+  }
   let order = null;
-  if (sessionId && secret) {
+  if (sessionId) {
     try {
       order = await getOrderBySessionId(sessionId);
     } catch {
       order = null;
     }
   }
-  if (!order || !secret) return redirect({ href: "/orders", locale });
+  if (!order) return redirect({ href: "/orders", locale });
 
-  const token = await createOrderAccess(order.id, secret, Date.now());
-  (await cookies()).set(ORDER_COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: await isSecureRequest(),
-    path: "/",
-    maxAge: Math.floor(ORDER_ACCESS_TTL_MS / 1000),
-  });
+  await setOrderAccessCookie(order.id, secret);
   return redirect({ href: `/orders/${order.orderNumber}`, locale });
 }

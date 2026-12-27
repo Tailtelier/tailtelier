@@ -68,11 +68,12 @@ apps on push/PR.
 
 - **Environment variables are scoped per app.** Shared base validators live in
   `packages/shared/src/env.ts`; each app extends them with only its own secrets
-  (`apps/storefront/lib/env.ts` adds `STRIPE_WEBHOOK_SECRET`, never admin auth
-  secrets; `apps/admin/lib/env.ts` adds `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`,
-  `ADMIN_ALLOWED_EMAILS`, and optional `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`,
-  never `STRIPE_WEBHOOK_SECRET`). Never read `process.env` directly outside
-  `env.ts` or framework-level checks like `NEXT_RUNTIME`.
+  (`apps/storefront/lib/env.ts` adds `STRIPE_WEBHOOK_SECRET` and
+  `ORDER_ACCESS_SECRET`, never admin auth secrets; `apps/admin/lib/env.ts` adds
+  `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `ADMIN_ALLOWED_EMAILS`, and optional
+  `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`, never `STRIPE_WEBHOOK_SECRET` or
+  `ORDER_ACCESS_SECRET`). Never read `process.env` directly outside `env.ts` or
+  framework-level checks like `NEXT_RUNTIME`.
 
 - **Database is lazy and optional** (`packages/shared/src/db/index.ts`).
   `getDb()` throws only when actually used without `DATABASE_URL`. After

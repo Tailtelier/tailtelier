@@ -12,9 +12,8 @@ import {
 // live exclusively in `apps/admin`.
 
 // The context is built once per request. We expose the incoming headers so
-// procedures can read request metadata (e.g. the `origin` used to build Stripe
-// redirect URLs, or the `cookie` header for order access) without reaching for
-// globals.
+// procedures can read request metadata (e.g. the `cookie` header for order
+// access) without reaching for globals.
 export function createContext({ req }: FetchCreateContextFnOptions) {
   return { headers: req.headers };
 }

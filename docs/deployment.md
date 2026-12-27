@@ -14,7 +14,7 @@ Update the existing Vercel project when merging this change:
    Admin-only commits will skip rebuilding the storefront; changes in `apps/storefront`, `packages/shared`, or root `package.json` / `package-lock.json` trigger a build.
 3. **Settings → Environment Variables:**
    - Do **not** set admin authentication variables (`BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `ADMIN_ALLOWED_EMAILS`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) on the storefront project.
-   - Keep `DATABASE_URL`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_SITE_URL`, `RESEND_API_KEY`, `EMAIL_FROM`, and `BLOB_READ_WRITE_TOKEN`.
+   - Keep `DATABASE_URL`, `ORDER_ACCESS_SECRET` (32+ random characters, e.g. `openssl rand -base64 32`; dedicated HMAC key for customer `order_access` cookies, configured separately for Production and Preview), `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_SITE_URL`, `RESEND_API_KEY`, `EMAIL_FROM`, and `BLOB_READ_WRITE_TOKEN`.
 
 > **Transition note:** Because Vercel's Root Directory is project-wide (not per-branch), PR preview builds on the existing project will fail until Root Directory is updated to `apps/storefront`. Production on `main` stays live throughout; update Root Directory right before (or immediately after) merging and redeploy.
 
@@ -38,7 +38,7 @@ Import `Tailtelier/tailtelier` as a **second** Vercel project:
    - `NEXT_PUBLIC_SITE_URL=https://tailtelier.com` (for customer links & logo URLs in transactional emails)
    - `RESEND_API_KEY`, `EMAIL_FROM`
    - `BLOB_READ_WRITE_TOKEN` (same Blob store as storefront so customer & studio photos resolve)
-   - Do **not** set `STRIPE_WEBHOOK_SECRET` on the admin project.
+   - Do **not** set storefront-only secrets (`STRIPE_WEBHOOK_SECRET`, `ORDER_ACCESS_SECRET`) on the admin project.
 5. **Settings → Deployment Protection (Edge Access Gate — `TAIL-45`):**
    - Enable **Vercel Authentication** set to **All Deployments** (Production and Preview) on `tailtelier-admin` (`ssoProtection: { enabled: true, deploymentType: "all" }`). Unauthenticated requests to `admin.tailtelier.com` and preview URLs are blocked at the Vercel edge before reaching Next.js.
    - **Onboarding studio teammates:** invite operators to the Vercel Pro team with a **free `Viewer` seat** (**Team Settings → Members**) so they can pass the Vercel Authentication edge gate without consuming a paid developer seat.
