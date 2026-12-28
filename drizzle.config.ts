@@ -5,8 +5,8 @@ import type { Config } from "drizzle-kit";
 //   node --env-file=.env.local node_modules/.bin/drizzle-kit generate
 // (the npm scripts in package.json do this for you).
 export default {
-  schema: "./lib/db/schema.ts",
-  out: "./lib/db/migrations",
+  schema: "./packages/shared/src/db/schema.ts",
+  out: "./packages/shared/src/db/migrations",
   dialect: "postgresql",
   dbCredentials: {
     url: process.env.DATABASE_URL!,
