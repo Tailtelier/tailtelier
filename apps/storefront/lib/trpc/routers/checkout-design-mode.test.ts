@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
     NODE_ENV: "test" as string | undefined,
     VERCEL_BRANCH_URL: undefined as string | undefined,
     VERCEL_URL: undefined as string | undefined,
+    VERCEL_ENV: undefined as string | undefined,
   },
 }));
 
@@ -46,6 +47,7 @@ beforeEach(() => {
   mocks.env.NODE_ENV = "test";
   mocks.env.VERCEL_BRANCH_URL = undefined;
   mocks.env.VERCEL_URL = undefined;
+  mocks.env.VERCEL_ENV = undefined;
 });
 
 function sessionParams() {
@@ -219,5 +221,26 @@ describe("checkout.create — redirect origin hardening", () => {
       "http://localhost:4321/checkout/success?session_id={CHECKOUT_SESSION_ID}"
     );
     expect(params.cancel_url).toBe("http://localhost:4321/shop");
+  });
+});
+
+describe("checkout.create Preview stamp", () => {
+  const branchHost = "tailtelier-git-feat-x-tailtelier.vercel.app";
+
+  it("stamps Preview sessions, staying within Stripe's 50 metadata keys", async () => {
+    mocks.env.VERCEL_ENV = "preview";
+    mocks.env.VERCEL_BRANCH_URL = branchHost;
+    const items = Array.from({ length: 30 }, () => twoProducts[0]!);
+    await caller.create({ items });
+    const { metadata } = sessionParams();
+    expect(metadata.preview_deployment).toBe(branchHost);
+    expect(Object.keys(metadata)).toHaveLength(50);
+  });
+
+  it("does not stamp Production sessions", async () => {
+    mocks.env.VERCEL_ENV = "production";
+    mocks.env.VERCEL_BRANCH_URL = "tailtelier-git-main-tailtelier.vercel.app";
+    await caller.create({ items: twoProducts });
+    expect(sessionParams().metadata).not.toHaveProperty("preview_deployment");
   });
 });

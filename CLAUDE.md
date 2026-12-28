@@ -87,7 +87,14 @@ apps on push/PR.
 
 - **Stripe webhook auto-config.** `apps/storefront/instrumentation.ts` runs
   once at server boot (Node runtime only) and idempotently registers the
-  webhook endpoint when `STRIPE_SECRET_KEY` is set.
+  webhook endpoint when `STRIPE_SECRET_KEY` is set. It is skipped on Vercel
+  Previews, whose endpoints are managed per Git branch by
+  `scripts/preview-webhooks.mjs` (`.github/workflows/preview-webhooks.yml`).
+
+- **Previews share one Stripe sandbox**, so every Preview receives every event.
+  Checkout stamps sessions with their Preview (`apps/storefront/lib/preview-scope.ts`)
+  and the webhook ignores the rest. Any new webhook event type must apply the
+  same `sessionBelongsHere` check before changing data.
 
 - **Storefront component folder structure (`apps/storefront/components/`):**
   - `components/ui/` — styled-only Emotion primitives.
@@ -112,3 +119,4 @@ injected env vars and runs `npm install`. It only writes `.env.local` when
 - `docs/deployment.md` — Vercel monorepo setup (two projects, Root Directories, Ignored Build Steps).
 - `docs/email.md` — email architecture and transactional templates.
 - `docs/database.md` — Neon + Drizzle setup.
+- `docs/preview-webhooks.md` — Stripe webhooks and database isolation on Vercel Previews.

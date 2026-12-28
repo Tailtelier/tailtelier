@@ -16,6 +16,10 @@ import { routing, type Locale } from "@/i18n/routing";
 import en from "@/messages/en.json";
 import es from "@/messages/es.json";
 import zhTW from "@/messages/zh-TW.json";
+import {
+  getPreviewScope,
+  PREVIEW_SCOPE_METADATA_KEY,
+} from "@/lib/preview-scope";
 import { router, publicProcedure } from "../init";
 
 // The wire contract for a single cart line. Bounds that were previously
@@ -204,8 +208,13 @@ export const checkoutRouter = router({
       // Two keys are reserved for the order-level design option: the choice
       // itself (persisted on the order) and the index of its summary line (so
       // the webhook can leave that line out of the order's items).
+      //
+      // Previews reserve one more, naming the Preview that owns the session so
+      // the other Previews' webhooks can ignore it (see lib/preview-scope.ts).
+      const previewScope = getPreviewScope();
       const metadata: Record<string, string> = {
-        ...buildPhotoMetadata(input.items, 48),
+        ...buildPhotoMetadata(input.items, previewScope ? 47 : 48),
+        ...(previewScope && { [PREVIEW_SCOPE_METADATA_KEY]: previewScope }),
         [DESIGN_MODE_METADATA_KEY]: input.designMode,
         [DESIGN_LINE_METADATA_KEY]: String(designLineIndex),
       };

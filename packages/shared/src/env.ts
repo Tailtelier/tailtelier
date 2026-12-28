@@ -61,6 +61,15 @@ export const sharedEnvFields = {
       )
       .optional()
   ),
+  // Vercel's deployment environment ("production" | "preview" | "development").
+  VERCEL_ENV: z.preprocess(emptyToUndefined, z.string().optional()),
+  // Neon compute endpoint id (e.g. "ep-long-math-a6kp26wo") this Preview must be
+  // connected to. Set per Git branch by scripts/preview-webhooks.mjs; never set
+  // in Production. See db/preview-guard.ts.
+  PREVIEW_DATABASE_ENDPOINT_ID: z.preprocess(
+    emptyToUndefined,
+    z.string().optional()
+  ),
 };
 
 export const sharedEnvSchema = z.object(sharedEnvFields);
@@ -101,4 +110,6 @@ export const sharedEnv = parseSharedEnv({
   RESEND_API_KEY: process.env.RESEND_API_KEY,
   EMAIL_FROM: process.env.EMAIL_FROM,
   BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,
+  VERCEL_ENV: process.env.VERCEL_ENV,
+  PREVIEW_DATABASE_ENDPOINT_ID: process.env.PREVIEW_DATABASE_ENDPOINT_ID,
 });

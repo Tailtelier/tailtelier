@@ -10,6 +10,10 @@ export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
 
   const { env } = await import("@/lib/env");
+  // Preview endpoints and their signing secrets are managed per Git branch by
+  // scripts/preview-webhooks.mjs. Registering here too would create duplicates.
+  if (env.VERCEL_ENV === "preview") return;
+
   const secret = env.STRIPE_SECRET_KEY;
   if (!secret) {
     console.info(
