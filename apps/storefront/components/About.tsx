@@ -101,6 +101,7 @@ const StudyPanel = styled.div`
   background: ${salon.bg};
   border: 1px solid ${salon.lineStrong};
   border-radius: ${salon.radius};
+  box-shadow: ${salon.shadowSm};
   overflow: hidden;
 
   ${tablet} {
@@ -128,8 +129,10 @@ const QuoteBand = styled.blockquote`
     font-family: ${salon.serif};
     font-style: italic;
     font-size: 1.38rem;
-    line-height: 1.34;
+    line-height: 1.36;
     color: #211510;
+    max-width: 34ch;
+    text-wrap: pretty;
     margin-bottom: 14px;
   }
 

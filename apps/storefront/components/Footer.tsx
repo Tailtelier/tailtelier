@@ -93,8 +93,9 @@ const BrandWordmark = styled.a`
   font-weight: 400;
   font-size: 1.8rem;
   line-height: 1;
-  color: ${salon.ink};
+  color: #f2e5d3;
   letter-spacing: -0.01em;
+  transition: color 0.15s ease;
 
   &:hover {
     color: ${salon.accent};
@@ -128,11 +129,17 @@ const Column = styled.div`
   a {
     font-size: 0.9rem;
     color: ${salon.inkSoft};
+    border-radius: 3px;
     transition: color 0.15s ease;
   }
 
   a:hover {
-    color: ${salon.ink};
+    color: #f2e5d3;
+  }
+
+  a:focus-visible {
+    outline: 2px solid ${salon.accent};
+    outline-offset: 3px;
   }
 `;
 
@@ -160,11 +167,17 @@ const Legal = styled.div`
 
   a {
     color: ${salon.inkSoft};
+    border-radius: 3px;
     transition: color 0.15s ease;
   }
 
   a:hover {
     color: ${salon.accent};
+  }
+
+  a:focus-visible {
+    outline: 2px solid ${salon.accent};
+    outline-offset: 3px;
   }
 `;
 

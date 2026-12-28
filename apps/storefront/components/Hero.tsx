@@ -18,7 +18,7 @@ type MetalKey = "steel" | "brass";
 const STAGES: { key: StageKey; progress: number }[] = [
   { key: "photo", progress: 0 },
   { key: "proof", progress: 0.34 },
-  { key: "engraving", progress: 0.67 },
+  { key: "engraving", progress: 0.62 },
   { key: "heirloom", progress: 1 },
 ];
 
@@ -32,11 +32,11 @@ const KEEPSAKES = [
 const tablet = "@media (max-width: 1100px)";
 const mobile = "@media (max-width: 720px)";
 
-// Sticky scroll runway driving continuous 60fps canvas interpolation across the
-// four paulownia-box stages without leaving excessive empty scroll travel.
+// Extended sticky scroll runway (+1280px travel) pacing the four paulownia-box
+// stages smoothly across proofing, dual-pass engraving sheen, and twin-metal heirloom reveal.
 const HeroRunway = styled.section`
   position: relative;
-  height: calc(min(calc(100svh - 56px), 860px) + 140px);
+  height: calc(min(calc(100svh - 56px), 860px) + 1280px);
   background: ${salon.bg};
 
   @media (prefers-reduced-motion: reduce) {
@@ -84,7 +84,7 @@ const VisualLayer = styled.div`
     position: relative;
     inset: auto;
     width: 100%;
-    aspect-ratio: 16 / 9;
+    height: clamp(316px, 42svh, 404px);
   }
 `;
 
@@ -94,26 +94,43 @@ const FallbackPlate = styled.img`
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 50%;
+  object-position: 50% 50%;
   display: block;
   user-select: none;
   pointer-events: none;
+
+  ${mobile} {
+    object-position: 49% 46%;
+  }
 `;
 
-const StageCanvas = styled("canvas", {
-  shouldForwardProp: (prop) => prop !== "$ready",
-})<{ $ready: boolean }>`
+const StageCanvas = styled.canvas`
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
-  opacity: ${(p) => (p.$ready ? 1 : 0)};
-  transition: opacity 0.35s ease;
+  opacity: 0;
   pointer-events: none;
+`;
 
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
+const MobileVisualFade = styled.div`
+  display: none;
+
+  ${mobile} {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 64px;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(33, 21, 16, 0) 0%,
+      rgba(33, 21, 16, 0.72) 72%,
+      rgba(40, 26, 20, 0.96) 100%
+    );
   }
 `;
 
@@ -156,12 +173,7 @@ const ChapterRail = styled.div`
     top: 4px;
     bottom: 40px;
     width: 1px;
-    background: linear-gradient(
-      180deg,
-      rgba(206, 158, 86, 0.18) 0%,
-      rgba(206, 158, 86, 0.5) 45%,
-      rgba(206, 158, 86, 0.22) 100%
-    );
+    background: rgba(206, 158, 86, 0.22);
   }
 
   ${tablet} {
@@ -177,8 +189,8 @@ const ChapterRail = styled.div`
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    padding: 8px 14px;
-    gap: 6px;
+    padding: 6px 12px;
+    gap: 4px;
     border-top: 1px solid ${salon.line};
     border-bottom: 1px solid ${salon.line};
     background: ${salon.bgElevated};
@@ -186,6 +198,26 @@ const ChapterRail = styled.div`
     &::before {
       display: none;
     }
+  }
+`;
+
+const RailProgressFill = styled.span`
+  position: absolute;
+  right: 8px;
+  top: 4px;
+  bottom: 40px;
+  width: 1px;
+  transform-origin: top center;
+  transform: scaleY(0.34);
+  background: linear-gradient(
+    180deg,
+    rgba(206, 158, 86, 0.78) 0%,
+    rgba(184, 80, 61, 0.92) 100%
+  );
+  pointer-events: none;
+
+  ${mobile} {
+    display: none;
   }
 `;
 
@@ -217,7 +249,10 @@ const ChapterBtn = styled("button", {
 
   ${mobile} {
     align-items: center;
+    justify-content: center;
     text-align: center;
+    min-height: 40px;
+    padding: 4px 2px;
     flex: 1;
   }
 `;
@@ -282,7 +317,7 @@ const ChapterLabel = styled("span", {
   white-space: nowrap;
 
   ${mobile} {
-    font-size: 0.7rem;
+    font-size: 0.71rem;
   }
 `;
 
@@ -331,8 +366,8 @@ const LowerOverlay = styled.div`
   }
 
   ${mobile} {
-    padding: 16px 18px 24px;
-    gap: 14px;
+    padding: 12px 16px 18px;
+    gap: 11px;
     background: ${salon.bg};
   }
 `;
@@ -341,7 +376,7 @@ const HeroCopy = styled.div`
   display: flex;
   flex-direction: column;
   gap: 12px;
-  max-width: 470px;
+  max-width: 500px;
 
   ${mobile} {
     gap: 6px;
@@ -358,7 +393,7 @@ const Headline = styled.h1`
   text-shadow: 0 2px 26px rgba(15, 8, 4, 0.58);
 
   ${mobile} {
-    font-size: clamp(1.85rem, 7.6vw, 2.25rem);
+    font-size: clamp(1.82rem, 7.2vw, 2.2rem);
     text-shadow: none;
   }
 `;
@@ -368,13 +403,14 @@ const LeadCopy = styled.p`
   font-size: 0.96rem;
   line-height: 1.5;
   color: #dfd0be;
-  max-width: 438px;
+  max-width: 472px;
+  text-wrap: pretty;
   text-shadow: 0 1px 16px rgba(15, 8, 4, 0.55);
 
   ${mobile} {
     text-shadow: none;
-    font-size: 0.86rem;
-    line-height: 1.45;
+    font-size: 0.84rem;
+    line-height: 1.44;
   }
 `;
 
@@ -723,17 +759,24 @@ export function Hero() {
   const [selectedSlug, setSelectedSlug] = useState<string>("collar-tags");
   const [selectedMetal, setSelectedMetal] = useState<MetalKey>("brass");
   const [activeStage, setActiveStage] = useState<StageKey>("proof");
-  const [canvasReady, setCanvasReady] = useState(false);
 
   const runwayRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const visualRef = useRef<HTMLDivElement>(null);
+  const railFillRef = useRef<HTMLSpanElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  // Refs shared with the 60fps requestAnimationFrame loop (zero React re-renders per frame).
+  // Refs shared with the on-demand 60fps requestAnimationFrame loop (zero React re-renders per frame).
   const targetPRef = useRef<number>(0.34); // Opens on Stage 02 Studio Proof
   const currentPRef = useRef<number>(0.34);
   const manualOverrideRef = useRef<number | null>(null);
   const metalTargetRef = useRef<number>(1); // 1 = Golden Brass, 0 = Stainless Steel
   const metalMixRef = useRef<number>(1);
+  const platesLoadedRef = useRef<boolean>(false);
+  const engagedRef = useRef<boolean>(false);
+  const visibleRef = useRef<boolean>(false);
+  const lastStageRef = useRef<StageKey>("proof");
+  const kickRenderRef = useRef<(() => void) | null>(null);
   const imgsRef = useRef<{
     base: HTMLImageElement | null;
     blank: HTMLImageElement | null;
@@ -742,10 +785,16 @@ export function Hero() {
   }>({ base: null, blank: null, brass: null, steel: null });
 
   useEffect(() => {
-    metalTargetRef.current = selectedMetal === "brass" ? 1 : 0;
+    const nextTarget = selectedMetal === "brass" ? 1 : 0;
+    if (metalTargetRef.current !== nextTarget) {
+      metalTargetRef.current = nextTarget;
+      engagedRef.current = true;
+      kickRenderRef.current?.();
+    }
   }, [selectedMetal]);
 
-  // Preload the 4 pixel-registered paulownia tray and medallion plates.
+  // Preload and decode the 4 pixel-registered paulownia tray and medallion plates
+  // quietly in the background without triggering any visual swap on resting load.
   useEffect(() => {
     let cancelled = false;
     const sources: Record<keyof typeof imgsRef.current, string> = {
@@ -759,20 +808,38 @@ export function Hero() {
       keyof typeof imgsRef.current,
       string,
     ][];
-    let loadedCount = 0;
 
-    entries.forEach(([key, src]) => {
-      const img = new Image();
-      img.decoding = "async";
-      img.onload = () => {
-        if (cancelled) return;
-        imgsRef.current[key] = img;
-        loadedCount += 1;
-        if (loadedCount === entries.length) {
-          setCanvasReady(true);
-        }
-      };
-      img.src = src;
+    Promise.all(
+      entries.map(
+        ([key, src]) =>
+          new Promise<void>((resolve) => {
+            const img = new Image();
+            img.decoding = "async";
+            const finish = () => {
+              if (!cancelled) {
+                imgsRef.current[key] = img;
+              }
+              resolve();
+            };
+            img.onload = () => {
+              if (typeof img.decode === "function") {
+                img.decode().then(finish, finish);
+              } else {
+                finish();
+              }
+            };
+            img.onerror = () => resolve();
+            img.src = src;
+          })
+      )
+    ).then(() => {
+      if (cancelled) return;
+      const { base, blank, brass, steel } = imgsRef.current;
+      if (!base || !blank || !brass || !steel) return;
+      platesLoadedRef.current = true;
+      if (engagedRef.current) {
+        kickRenderRef.current?.();
+      }
     });
 
     return () => {
@@ -780,7 +847,7 @@ export function Hero() {
     };
   }, []);
 
-  // Sync scroll progress inside the sticky runway to target scrub progress.
+  // Sync scroll progress inside the extended sticky runway to target scrub progress.
   useEffect(() => {
     const reduced =
       typeof window !== "undefined" &&
@@ -790,12 +857,17 @@ export function Hero() {
     function handleScroll() {
       const el = runwayRef.current;
       if (!el) return;
+      if (window.scrollY <= 1 && !engagedRef.current) return;
+
       const rect = el.getBoundingClientRect();
-      const totalTravel = Math.max(
-        1,
-        el.offsetHeight - Math.min(window.innerHeight - 56, 860)
-      );
-      const scrolled = -rect.top;
+      const isNarrow = window.innerWidth <= 720;
+      const stageH =
+        stageRef.current?.offsetHeight ??
+        Math.min(window.innerHeight - 56, 860);
+      const totalTravel = isNarrow
+        ? Math.max(260, (visualRef.current?.offsetHeight ?? 350) * 1.15)
+        : Math.max(1, el.offsetHeight - stageH);
+      const scrolled = Math.max(0, 56 - rect.top);
 
       if (scrolled > 14 && manualOverrideRef.current !== null) {
         manualOverrideRef.current = null;
@@ -803,17 +875,26 @@ export function Hero() {
 
       if (manualOverrideRef.current !== null) return;
 
-      const s = clamp01(scrolled / totalTravel);
-      targetPRef.current = 0.34 + s * 0.66;
+      const rawS = clamp01(scrolled / totalTravel);
+      // Hold Stage 04 calmly over the last ~8% of desktop travel before releasing into Shop
+      const pacedS = isNarrow ? rawS : clamp01(rawS / 0.92);
+      const nextTarget = 0.34 + pacedS * 0.66;
+      if (Math.abs(nextTarget - targetPRef.current) > 0.0004 || engagedRef.current) {
+        targetPRef.current = nextTarget;
+        engagedRef.current = true;
+        kickRenderRef.current?.();
+      }
     }
 
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Main damped 60fps Canvas composition loop.
+  // On-demand damped 60fps Canvas composition loop: activates only after scroll
+  // or user interaction, paints synchronously before revealing opacity, and
+  // rests cleanly at zero frames once interpolation settles.
   useEffect(() => {
-    if (!canvasReady) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -821,7 +902,6 @@ export function Hero() {
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let rafId = 0;
-    let lastStage: StageKey = "proof";
 
     function resize() {
       if (!canvas) return;
@@ -874,11 +954,14 @@ export function Hero() {
       c.restore();
     }
 
-    function renderFrame() {
-      if (!canvas || !ctx) return;
-      resize();
+    function paintCurrentFrame() {
+      if (!canvas || !ctx || !platesLoadedRef.current || !engagedRef.current) {
+        return false;
+      }
       const { base, blank, brass, steel } = imgsRef.current;
-      if (!base || !blank || !brass || !steel) return;
+      if (!base || !blank || !brass || !steel) return false;
+
+      resize();
 
       const target = targetPRef.current;
       const mTarget = metalTargetRef.current;
@@ -886,11 +969,11 @@ export function Hero() {
         currentPRef.current = target;
         metalMixRef.current = mTarget;
       } else {
-        currentPRef.current += (target - currentPRef.current) * 0.11;
+        currentPRef.current += (target - currentPRef.current) * 0.095;
         if (Math.abs(target - currentPRef.current) < 0.0004) {
           currentPRef.current = target;
         }
-        metalMixRef.current += (mTarget - metalMixRef.current) * 0.16;
+        metalMixRef.current += (mTarget - metalMixRef.current) * 0.15;
         if (Math.abs(mTarget - metalMixRef.current) < 0.001) {
           metalMixRef.current = mTarget;
         }
@@ -899,16 +982,20 @@ export function Hero() {
       const p = currentPRef.current;
       const brassWeight = metalMixRef.current;
 
+      if (railFillRef.current) {
+        railFillRef.current.style.transform = `scaleY(${clamp01(p)})`;
+      }
+
       const nextStage: StageKey =
         p < 0.17
           ? "photo"
-          : p < 0.5
+          : p < 0.48
             ? "proof"
-            : p < 0.83
+            : p < 0.78
               ? "engraving"
               : "heirloom";
-      if (nextStage !== lastStage) {
-        lastStage = nextStage;
+      if (nextStage !== lastStageRef.current) {
+        lastStageRef.current = nextStage;
         setActiveStage(nextStage);
       }
 
@@ -916,7 +1003,10 @@ export function Hero() {
       const ch = canvas.height;
       ctx.clearRect(0, 0, cw, ch);
 
-      // Compute object-fit: cover rect for the 2016x978 paulownia tray plate
+      // Compute object-fit: cover rect matching FallbackPlate's focal position on desktop & mobile
+      const isNarrow = canvas.clientWidth <= 720;
+      const focalX = isNarrow ? 0.49 : 0.5;
+      const focalY = isNarrow ? 0.46 : 0.5;
       const imgAspect = base.naturalWidth / base.naturalHeight;
       const canvasAspect = cw / ch;
       let coverW = cw;
@@ -926,15 +1016,15 @@ export function Hero() {
       if (canvasAspect > imgAspect) {
         coverW = cw;
         coverH = cw / imgAspect;
-        oy = (ch - coverH) * 0.5;
+        oy = (ch - coverH) * focalY;
       } else {
         coverH = ch;
         coverW = ch * imgAspect;
-        ox = (cw - coverW) * 0.5;
+        ox = (cw - coverW) * focalX;
       }
 
-      // Subtle warm camera push-in as visitor scrubs deeper through craft stages
-      const zoom = 1 + smoothstep(0.34, 1.0, p) * 0.035;
+      // Deliberate candlelit camera push-in as visitor scrubs through engraving & heirloom stages
+      const zoom = 1 + smoothstep(0.34, 1.0, p) * 0.048;
       ctx.save();
       ctx.translate(cw * 0.5, ch * 0.5);
       ctx.scale(zoom, zoom);
@@ -950,17 +1040,19 @@ export function Hero() {
 
       const etchReveal = smoothstep(0.02, 0.32, p);
       const proofLinesDraw = smoothstep(0.08, 0.34, p);
-      const proofLinesFade = 1 - smoothstep(0.38, 0.58, p);
-      const sheenPhase = smoothstep(0.38, 0.66, p);
-      const twinSplit = smoothstep(0.68, 0.98, p);
+      const proofLinesFade = 1 - smoothstep(0.38, 0.56, p);
+      const sheenPrimary = smoothstep(0.42, 0.64, p);
+      const sheenSecondary = smoothstep(0.56, 0.74, p);
+      const twinSplitRaw = smoothstep(0.7, 0.98, p);
+      const twinSplit = 1 - Math.pow(1 - twinSplitRaw, 2);
 
       if (twinSplit > 0.005) {
         // STAGE 04: Twin heirloom glide displaying solid stainless steel & golden brass together
-        const leftDx = -discRadius * 0.62 * twinSplit;
-        const leftDy = -discRadius * 0.12 * twinSplit;
-        const rightDx = discRadius * 0.42 * twinSplit;
-        const rightDy = discRadius * 0.16 * twinSplit;
-        const scale = 1 - 0.08 * twinSplit;
+        const leftDx = -discRadius * 0.64 * twinSplit;
+        const leftDy = -discRadius * 0.13 * twinSplit;
+        const rightDx = discRadius * 0.44 * twinSplit;
+        const rightDy = discRadius * 0.17 * twinSplit;
+        const scale = 1 - 0.075 * twinSplit;
 
         const backImg = brassWeight >= 0.5 ? steel : brass;
         const frontImg = brassWeight >= 0.5 ? brass : steel;
@@ -971,7 +1063,7 @@ export function Hero() {
           baseCx + leftDx,
           baseCy + leftDy,
           drawSize * scale,
-          -0.07 * twinSplit,
+          -0.075 * twinSplit,
           0.9,
           1
         );
@@ -981,7 +1073,7 @@ export function Hero() {
           baseCx + rightDx,
           baseCy + rightDy,
           drawSize * scale,
-          0.05 * twinSplit,
+          0.055 * twinSplit,
           1.0,
           1
         );
@@ -1044,19 +1136,19 @@ export function Hero() {
           ctx.restore();
         }
 
-        // Warm raking candlelit sheen sweep during Stage 02 -> 03 finish pass
-        if (sheenPhase > 0.01 && sheenPhase < 0.99) {
-          const sheenAlpha = Math.sin(sheenPhase * Math.PI) * 0.26;
-          const sheenX =
-            baseCx - discRadius * 1.3 + discRadius * 2.6 * sheenPhase;
+        // Dual-pass warm candlelit sheen across the hand-finished relief during Stage 03 Engraving
+        const drawSheenPass = (phase: number, peakAlpha: number, widthFactor: number) => {
+          if (phase <= 0.01 || phase >= 0.99) return;
+          const sheenAlpha = Math.sin(phase * Math.PI) * peakAlpha;
+          const sheenX = baseCx - discRadius * 1.35 + discRadius * 2.7 * phase;
           ctx.save();
           ctx.beginPath();
           ctx.arc(baseCx, baseCy, discRadius * 0.96, 0, Math.PI * 2);
           ctx.clip();
           const grad = ctx.createLinearGradient(
-            sheenX - discRadius * 0.55,
+            sheenX - discRadius * widthFactor,
             baseCy - discRadius,
-            sheenX + discRadius * 0.55,
+            sheenX + discRadius * widthFactor,
             baseCy + discRadius
           );
           grad.addColorStop(0, "rgba(255, 240, 212, 0)");
@@ -1070,7 +1162,10 @@ export function Hero() {
             discRadius * 2
           );
           ctx.restore();
-        }
+        };
+
+        drawSheenPass(sheenPrimary, 0.3, 0.52);
+        drawSheenPass(sheenSecondary, 0.18, 0.36);
 
         // Delicate gold-leaf proofing curves connecting photo & medallion (Stage 02)
         drawProofGuides(
@@ -1084,21 +1179,61 @@ export function Hero() {
       }
 
       ctx.restore();
-      rafId = window.requestAnimationFrame(renderFrame);
+
+      // Reveal canvas synchronously only after a complete frame has been painted
+      if (!visibleRef.current) {
+        visibleRef.current = true;
+        canvas.style.opacity = "1";
+      }
+
+      return (
+        Math.abs(target - currentPRef.current) > 0.0004 ||
+        Math.abs(mTarget - metalMixRef.current) > 0.001
+      );
     }
 
-    rafId = window.requestAnimationFrame(renderFrame);
-    window.addEventListener("resize", resize);
+    function step() {
+      rafId = 0;
+      const needsMore = paintCurrentFrame();
+      if (needsMore) {
+        rafId = window.requestAnimationFrame(step);
+      }
+    }
+
+    function kickRender() {
+      if (!platesLoadedRef.current || !engagedRef.current) return;
+      if (rafId) return;
+      const needsMore = paintCurrentFrame();
+      if (needsMore) {
+        rafId = window.requestAnimationFrame(step);
+      }
+    }
+
+    function handleResize() {
+      if (visibleRef.current) {
+        paintCurrentFrame();
+      }
+    }
+
+    kickRenderRef.current = kickRender;
+    if (platesLoadedRef.current && engagedRef.current) {
+      kickRender();
+    }
+
+    window.addEventListener("resize", handleResize);
     return () => {
-      window.cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", resize);
+      kickRenderRef.current = null;
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", handleResize);
     };
-  }, [canvasReady]);
+  }, []);
 
   const handleStageSelect = useCallback((stage: StageKey, progress: number) => {
     manualOverrideRef.current = progress;
     targetPRef.current = progress;
     setActiveStage(stage);
+    engagedRef.current = true;
+    kickRenderRef.current?.();
   }, []);
 
   const metalLabel =
@@ -1107,23 +1242,21 @@ export function Hero() {
 
   return (
     <HeroRunway ref={runwayRef} aria-label={t("eyebrow")}>
-      <StickyStage>
-        <VisualLayer>
+      <StickyStage ref={stageRef}>
+        <VisualLayer ref={visualRef}>
           <FallbackPlate
             src="/urushi/kiri-hero-fallback.png"
             alt={t("lead")}
             fetchPriority="high"
           />
-          <StageCanvas
-            ref={canvasRef}
-            $ready={canvasReady}
-            aria-hidden="true"
-          />
+          <StageCanvas ref={canvasRef} aria-hidden="true" />
+          <MobileVisualFade aria-hidden="true" />
         </VisualLayer>
 
         <BottomScrim aria-hidden="true" />
 
         <ChapterRail role="tablist" aria-label="Atelier crafting stages">
+          <RailProgressFill ref={railFillRef} aria-hidden="true" />
           {STAGES.map((stage) => {
             const isActive = activeStage === stage.key;
             return (

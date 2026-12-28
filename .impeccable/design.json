@@ -575,8 +575,8 @@
       },
       {
         "name": "urushi-canvas-damp",
-        "value": "0.11 stage lerp and 0.16 metal cross-blend per 60fps frame",
-        "purpose": "Damped scroll-linked kiri-bako canvas interpolation with prefers-reduced-motion snap fallback."
+        "value": "0.11 stage lerp and 0.16 metal cross-blend across +1280px sticky scroll runway",
+        "purpose": "On-demand zero-flicker scroll-linked kiri-bako canvas interpolation with dual-pass bevel sheen, live silk progress filament, and prefers-reduced-motion snap fallback."
       },
       {
         "name": "ledger-transition",
@@ -650,7 +650,7 @@
       "refersTo": "urushi-proofing-slip",
       "description": "Inlaid pale paulownia correspondence panel with flat hairline rows and a cinnabar silk proof approval seal.",
       "html": "<div class=\"ds-kiri-slip\"><div class=\"ds-kiri-head\"><span>Sample order · Private proofing thread</span><span class=\"ds-kiri-badge\">Illustrative proof thread preview</span></div><div class=\"ds-kiri-body\"><div class=\"ds-kiri-row\">Could we keep the little notch on his left ear and soften the shadow under his chin?</div><div class=\"ds-kiri-row ds-kiri-studio\">Updated proof ready — left ear notch preserved and chin shading opened up for crisp steel contrast.</div><div class=\"ds-kiri-status\"><span class=\"ds-cinnabar-dot\"></span><span>Proof approved · Moving to engraving</span></div></div></div>",
-      "css": ".ds-kiri-slip { max-width: 460px; background: #efe4d3; color: #211510; border: 1px solid rgba(74, 48, 30, 0.24); border-radius: 10px; box-shadow: 0 12px 30px -16px rgba(10, 5, 2, 0.68); overflow: hidden; font-family: Hanken Grotesk, system-ui, sans-serif; } .ds-kiri-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 18px; background: #e4d5be; border-bottom: 1px solid rgba(33, 21, 16, 0.14); font-size: 12px; font-weight: 500; color: #543e2d; } .ds-kiri-badge { padding: 3px 9px; border-radius: 4px; border: 1px solid rgba(168, 66, 49, 0.3); background: rgba(168, 66, 49, 0.09); color: #8c3425; font-size: 11px; white-space: nowrap; } .ds-kiri-body { padding: 16px 18px; display: flex; flex-direction: column; } .ds-kiri-row { padding: 12px 0; border-top: 1px solid rgba(33, 21, 16, 0.13); font-size: 13px; line-height: 1.58; color: #211510; } .ds-kiri-row:first-child { border-top: 0; padding-top: 0; } .ds-kiri-studio { border-left: 2px solid #b5833e; padding-left: 13px; margin-left: 2px; } .ds-kiri-status { display: flex; align-items: center; gap: 9px; padding-top: 12px; border-top: 1px solid rgba(33, 21, 16, 0.16); font-size: 12px; font-weight: 600; color: #9b3828; } .ds-cinnabar-dot { width: 8px; height: 8px; border-radius: 50%; background: #b8503d; box-shadow: 0 0 0 2.5px rgba(184, 80, 61, 0.22); }"
+      "css": ".ds-kiri-slip { max-width: 460px; background: #efe4d3; color: #211510; border: 1px solid rgba(74, 48, 30, 0.24); border-radius: 10px; box-shadow: 0 12px 30px -16px rgba(10, 5, 2, 0.68); overflow: hidden; font-family: Hanken Grotesk, system-ui, sans-serif; } .ds-kiri-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 18px; background: #e4d5be; border-bottom: 1px solid rgba(33, 21, 16, 0.14); font-size: 12px; font-weight: 500; color: #543e2d; } .ds-kiri-badge { padding: 3px 9px; border-radius: 4px; border: 1px solid rgba(168, 66, 49, 0.3); background: rgba(168, 66, 49, 0.09); color: #8c3425; font-size: 11px; white-space: nowrap; } .ds-kiri-body { padding: 16px 18px; display: flex; flex-direction: column; } .ds-kiri-row { padding: 12px 0; border-top: 1px solid rgba(33, 21, 16, 0.13); font-size: 13px; line-height: 1.58; color: #211510; } .ds-kiri-row:first-child { border-top: 0; padding-top: 0; } .ds-kiri-studio { border-left: 2px solid #b5833e; padding-left: 13px; } .ds-kiri-status { display: flex; align-items: center; gap: 9px; padding-top: 12px; border-top: 1px solid rgba(33, 21, 16, 0.16); font-size: 12px; font-weight: 600; color: #9b3828; } .ds-cinnabar-dot { width: 8px; height: 8px; border-radius: 50%; background: #b8503d; box-shadow: 0 0 0 2.5px rgba(184, 80, 61, 0.22); }"
     },
     {
       "name": "Urushi Keepsake Card",
@@ -744,6 +744,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "58847d3b990af646bfe12371e37becfb47ce1eb348b71a761dab25a13da53810"
+    "digest": "f85dff777b5559eb20695b501ff9438b66bbf2281fe626ce711658e9f7dcd1a4"
   }
 }

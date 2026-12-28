@@ -35,7 +35,7 @@ const HeaderRoot = styled.header`
 
 const Nav = styled.nav`
   width: 100%;
-  padding: 0 clamp(24px, 4.6vw, 62px);
+  padding: 0 clamp(24px, 4.9vw, 66px);
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;

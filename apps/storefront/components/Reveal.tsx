@@ -13,9 +13,10 @@ import { usePathname } from "next/navigation";
  * behavior live in one place.
  */
 export const revealStyles = css`
-  opacity: 0.96;
-  transform: translateY(10px);
-  transition: opacity 0.35s ease, transform 0.35s ease;
+  opacity: 0.94;
+  transform: translateY(12px);
+  transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
 
   &.is-visible {
     opacity: 1;

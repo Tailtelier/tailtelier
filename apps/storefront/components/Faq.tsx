@@ -40,6 +40,12 @@ const Container = styled.div`
 
 const Head = styled.div`
   text-align: left;
+  position: sticky;
+  top: 88px;
+
+  ${mobile} {
+    position: static;
+  }
 `;
 
 const Title = styled.h2`
@@ -53,25 +59,32 @@ const Accordion = styled.div`
   details {
     border-bottom: 1px solid ${salon.line};
     padding: 4px 0;
+    transition: border-color 0.2s ease;
   }
 
   details:first-of-type {
     border-top: 1px solid ${salon.line};
   }
 
+  details[open] {
+    border-bottom-color: rgba(206, 158, 86, 0.3);
+  }
+
   summary {
     cursor: pointer;
     list-style: none;
-    padding: 20px 0;
+    min-height: 58px;
+    padding: 18px 0;
     gap: 16px;
     font-family: ${salon.serif};
     font-size: 1.18rem;
     font-weight: 400;
+    line-height: 1.3;
     color: ${salon.ink};
     display: flex;
     justify-content: space-between;
     align-items: center;
-    transition: color 0.15s ease;
+    transition: color 0.18s ease;
   }
 
   summary:hover {
@@ -80,7 +93,7 @@ const Accordion = styled.div`
 
   summary:focus-visible {
     outline: 2px solid ${salon.accent};
-    outline-offset: 2px;
+    outline-offset: 4px;
     border-radius: 4px;
   }
 
@@ -93,7 +106,7 @@ const Accordion = styled.div`
     align-items: center;
     justify-content: center;
     color: ${salon.accent};
-    transition: transform 0.2s ease;
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   details[open] summary [data-faq-icon] {
@@ -110,8 +123,8 @@ const Accordion = styled.div`
     padding: 0 0 22px;
     color: ${salon.inkSoft};
     font-size: 0.94rem;
-    line-height: 1.65;
-    max-width: 600px;
+    line-height: 1.68;
+    max-width: 60ch;
   }
 `;
 
