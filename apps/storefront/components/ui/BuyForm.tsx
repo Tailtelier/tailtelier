@@ -79,9 +79,9 @@ export const MetalChip = styled.button`
   }
 
   &[aria-pressed="true"] {
-    background: var(--ink);
-    color: var(--bg-soft);
-    border-color: var(--ink);
+    background: var(--accent);
+    color: var(--btn-primary-fg);
+    border-color: var(--accent);
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -46,13 +46,14 @@
     "cartAriaLabel": "{count, plural, one {Carrito, # artículo} other {Carrito, # artículos}}",
     "toggleMenu": "Abrir o cerrar el menú",
     "nav": {
-      "shop": "Tienda",
-      "howItWorks": "Cómo funciona",
-      "reviews": "Opiniones",
-      "about": "Nosotros",
-      "faq": "Preguntas frecuentes",
-      "manageOrder": "Gestionar pedido"
-    }
+      "shop": "Piezas",
+      "howItWorks": "Pruebas",
+      "reviews": "Oficio",
+      "about": "Taller",
+      "faq": "Preguntas",
+      "manageOrder": "Rastrear pedido"
+    },
+    "bag": "Bolsa"
   },
   "localeSwitcher": {
     "label": "Idioma",
@@ -61,8 +62,8 @@
     "zh-TW": "繁體中文"
   },
   "footer": {
-    "brandDescription": "Recuerdos de mascotas hechos a mano, grabados en metal sólido y diseñados para llevarlos contigo para siempre.",
-    "copyright": "© 2026 Tailtelier. Hecho a mano, con ❤️ en Los Ángeles.",
+    "brandDescription": "Recuerdos con el retrato de tu mascota en metal macizo, aprobados con el taller y terminados a mano.",
+    "copyright": "© 2026 Taller Tailtelier.",
     "columns": {
       "shop": "Tienda",
       "company": "Empresa",
@@ -73,8 +74,8 @@
       "keychains": "Llaveros",
       "necklaces": "Collares",
       "bracelets": "Pulseras",
-      "about": "Nosotros",
-      "reviews": "Opiniones",
+      "about": "Taller",
+      "reviews": "Pruebas",
       "faq": "Preguntas frecuentes",
       "email": "hello@tailtelier.com",
       "shippingReturns": "Envíos y devoluciones",
@@ -87,17 +88,54 @@
     }
   },
   "hero": {
-    "eyebrow": "Recuerdos de mascotas hechos a mano",
-    "titleLine1": "Convierte la foto de tu mascota",
-    "titleLine2": "en algo para siempre.",
-    "lead": "Grabamos el retrato de tu mascota en metal sólido: recuerdos que puedes sostener, lucir y llevar contigo cada día.",
-    "ctaPrimary": "Crea el tuyo",
-    "ctaSecondary": "Mira cómo funciona",
+    "eyebrow": "Recuerdos artesanales para mascotas",
+    "titleLine1": "Aprobado antes",
+    "titleLine2": "de grabar el metal.",
+    "lead": "Una foto de tu mascota, revisada junto a nuestro taller y acabada a mano en acero inoxidable o latón dorado macizo.",
+    "ctaPrimary": "Subir foto",
+    "ctaSecondary": "Ver pruebas",
     "starsAriaLabel": "4.9 de 5 estrellas",
     "ratingPrefix": "4.9/5",
     "ratingSuffix": "de más de 2,400 dueños de mascotas",
     "badgeHandmade": "Hecho a mano",
-    "badgeLoved": "Amado por más de 50,000 mascotas"
+    "badgeLoved": "Amado por más de 50,000 mascotas",
+    "scrollHint": "Desliza para explorar",
+    "collectionIndex": "ÍNDICE DE LA COLECCIÓN",
+    "stages": {
+      "photo": {
+        "num": "01",
+        "label": "Foto",
+        "caption": "Sube cualquier foto clara — cotidiana o conmemorativa."
+      },
+      "proof": {
+        "num": "02",
+        "label": "Prueba",
+        "caption": "Revisa los trazos en tu hilo privado antes de grabar."
+      },
+      "engraving": {
+        "num": "03",
+        "label": "Grabado",
+        "caption": "Grabado profundo sobre acero inoxidable o latón dorado macizo."
+      },
+      "heirloom": {
+        "num": "04",
+        "label": "Recuerdo",
+        "caption": "Metal sólido acabado a mano para llevar cada día."
+      }
+    },
+    "dock": {
+      "keepsakeAria": "Seleccionar tipo de pieza",
+      "metalAria": "Seleccionar acabado metálico",
+      "modeAria": "Seleccionar modo de prueba",
+      "tagsShort": "Placas",
+      "keychainsShort": "Llaveros",
+      "necklacesShort": "Collares",
+      "braceletsShort": "Pulseras",
+      "steel": "Acero inoxidable",
+      "brass": "Latón dorado",
+      "designWithUs": "Diseña con nosotros",
+      "leaveItToUs": "Déjalo en nuestras manos"
+    }
   },
   "valueStrip": {
     "solidMetal": "Metal sólido",
@@ -117,28 +155,28 @@
     "cta": "Comienza tu recuerdo"
   },
   "process": {
-    "eyebrow": "Cómo funciona",
-    "title": "De la foto a la eternidad en cinco pasos",
+    "eyebrow": "Secuencia del Taller",
+    "title": "De una fotografía a metal duradero.",
     "steps": {
       "upload": {
         "title": "Sube una foto",
-        "text": "Cualquier foto nítida de tu mascota sirve. Toma una o elige tu favorita."
+        "text": "Elige un retrato claro de tu galería — de su día a día o un recuerdo especial."
       },
       "choose": {
-        "title": "Elige tu pieza",
-        "text": "Escoge una placa, un llavero, un collar o una pulsera, además de tu metal."
+        "title": "Elige forma y metal",
+        "text": "Selecciona placa, llavero, collar o pulsera en acero inoxidable o latón dorado."
       },
       "approve": {
-        "title": "Conversa y aprueba",
-        "text": "Tu pedido abre una página de conversación privada donde compartimos una vista previa del recuerdo terminado y lo perfeccionamos juntos hasta que lo apruebes."
+        "title": "Revisa y aprueba",
+        "text": "Con Diseña con nosotros, recibe pruebas en tu página privada y solicita ajustes antes de grabar."
       },
       "craft": {
-        "title": "Lo hacemos a mano",
-        "text": "Una vez que nos das luz verde, nuestros artesanos graban y dan el acabado a mano a tu pieza."
+        "title": "Grabado y acabado",
+        "text": "Una vez confirmado, grabamos los contornos en profundidad y pulimos cada borde a mano."
       },
       "cherish": {
-        "title": "Atesóralo para siempre",
-        "text": "Llega listo para regalar, hecho para llevarlo durante toda la vida."
+        "title": "Enviado con rastreo",
+        "text": "Lo enviamos con seguimiento vinculado a tu pedido, listo para acompañarte a diario."
       }
     }
   },
@@ -168,48 +206,56 @@
     }
   },
   "about": {
-    "eyebrow": "Nuestra historia",
-    "title": "Hecho para quienes nunca nos dejan.",
-    "paragraph1": "Tailtelier comenzó con un solo grabado: un perrito llamado Biscuit, capturado en acero para que su familia pudiera tenerlo cerca. Nos dimos cuenta de que una foto en el teléfono se pierde en el carrete de la cámara, pero un recuerdo en tu mano se queda contigo.",
-    "paragraph2": "Hoy, nuestro pequeño estudio de artesanos convierte miles de retratos de mascotas en reliquias cada mes. Cada uno es una promesa: que un amor tan grande merece conservarse.",
-    "quote": "Una foto se desvanece en tu bolsillo. Un recuerdo permanece en tu mano.",
-    "quoteAttribution": "— El estudio de Tailtelier",
+    "eyebrow": "Integridad Material",
+    "title": "Hecho para el uso diario y el recuerdo sereno.",
+    "paragraph1": "Una foto querida puede perderse en el teléfono. Creamos Tailtelier para que la expresión exacta de tu compañero viva en metal sólido, cerca de tu mano.",
+    "paragraph2": "Cada pieza se graba bajo pedido en acero inoxidable o latón dorado macizo, nunca plástico ni baños frágiles. Ya sea para celebrar a quien duerme a tus pies o recordar a quien extrañas, trabajamos sin prisas.",
+    "quote": "Una foto se pierde en el bolsillo. El metal sólido permanece en tu mano.",
+    "quoteAttribution": "— Taller Tailtelier",
     "stats": {
       "keepsakes": "recuerdos creados",
       "artisans": "artesanos",
       "countries": "países a los que enviamos"
+    },
+    "specs": {
+      "metalsValue": "2 Metales",
+      "metalsLabel": "Acero inoxidable y latón dorado macizo",
+      "proofingValue": "1 : 1",
+      "proofingLabel": "Revisión privada previa al grabado",
+      "formsValue": "4 Formas",
+      "formsLabel": "Placas, llaveros, collares y pulseras"
     }
   },
   "faq": {
-    "eyebrow": "Bueno saberlo",
-    "title": "Preguntas frecuentes",
+    "eyebrow": "Notas del Taller",
+    "title": "Preguntas y especificaciones",
     "items": {
       "photo": {
-        "q": "¿Qué tipo de foto necesito?",
-        "a": "Cualquier foto nítida y bien iluminada en la que se vea el rostro de tu mascota funciona perfecto. Después de tu pedido, nuestro equipo la revisa y se pone en contacto si necesitamos una mejor, sin costo adicional."
+        "q": "¿Qué tipo de foto funciona mejor?",
+        "a": "Cualquier foto nítida y bien iluminada donde se vean el rostro y los ojos de tu mascota. Nuestro taller revisa cada imagen y te escribe en tu página de pedido si conviene probar otra toma."
       },
       "metals": {
-        "q": "¿Qué metales ofrecen?",
-        "a": "Nuestros recuerdos están disponibles en acero inoxidable sólido y latón dorado. Todos son hipoalergénicos y hechos para durar."
+        "q": "¿En qué metales trabajan?",
+        "a": "Todas las piezas se elaboran en acero inoxidable cepillado macizo y latón dorado macizo, elegidos por su contraste de grabado y resistencia diaria."
       },
       "leadtime": {
-        "q": "¿Cuánto tarda?",
-        "a": "Como cada pieza se hace a mano, la producción tarda de 5 a 7 días hábiles, más el envío. El envío a todo el mundo es gratis en cada pedido."
+        "q": "¿Cómo funciona la prueba de Diseña con nosotros?",
+        "a": "Al elegir Diseña con nosotros se abre una conversación privada en tu pedido donde compartimos la prueba de grabado antes de cortar el metal. Si prefieres delegar, Déjalo en nuestras manos permite que el taller revise tu foto y pase directamente a fabricación."
       },
       "memorial": {
-        "q": "¿Puedo hacer un pedido para una mascota que ya falleció?",
-        "a": "Por supuesto: los recuerdos conmemorativos son el corazón de lo que hacemos. Muchas familias hacen pedidos para mantener cerca a un compañero querido. Tratamos cada pedido con cariño."
+        "q": "¿Puedo encargar una pieza conmemorativa?",
+        "a": "Sí, los recuerdos conmemorativos son el corazón de Tailtelier. Incluso fotos antiguas pueden prepararse con delicadeza para el grabado, y tratamos cada encargo con respeto."
       },
       "guarantee": {
-        "q": "¿Y si no quedo satisfecho?",
-        "a": "Respaldamos cada recuerdo con una garantía de 30 días. Si el tuyo no te encanta, lo volvemos a hacer o te devolvemos tu dinero, sin preguntas."
+        "q": "¿Cómo sigo mi pedido y hablo con el taller?",
+        "a": "Cada pedido cuenta con una página privada verificada por correo donde ves el estado, intercambias pruebas con el taller y sigues el envío en cuanto sale."
       }
     }
   },
   "ctaBand": {
-    "title": "Mantén a tu mascota cerca",
-    "lead": "Únete a nuestra lista para tener acceso anticipado a nuevos recuerdos y alguna que otra nota del estudio.",
-    "finePrint": "Nada de spam, solo cosas de mascotas. Cancela tu suscripción cuando quieras."
+    "title": "Avisos del taller",
+    "lead": "Deja tu correo para enterarte de la apertura de encargos y novedades de Tailtelier.",
+    "finePrint": "Vista previa previa al lanzamiento · Puedes darte de baja cuando quieras."
   },
   "newsletter": {
     "placeholder": "tu@correo.com",
@@ -228,10 +274,10 @@
     "customize": "Personalizar →"
   },
   "homeShop": {
-    "eyebrow": "La colección",
-    "title": "Recuerdos para cada tipo de amor",
-    "subtitle": "Elige una pieza, sube una foto y nosotros nos encargamos del resto a mano.",
-    "viewAll": "Ver todos los recuerdos"
+    "eyebrow": "La Colección del Taller",
+    "title": "Cuatro formas en metal macizo.",
+    "subtitle": "Cada pieza parte de tu fotografía, disponible en acero inoxidable cepillado o latón dorado, y se termina a mano bajo pedido.",
+    "viewAll": "Ver catálogo completo"
   },
   "productDetail": {
     "breadcrumbAriaLabel": "Ruta de navegación",
@@ -684,5 +730,22 @@
         "description": "Confirmación del diseño omitida"
       }
     }
+  },
+  "proofing": {
+    "eyebrow": "Pruebas Colaborativas",
+    "title": "Ve su retrato antes de cortar el metal.",
+    "lead": "Con Diseña con nosotros, tu pedido abre un hilo privado con el taller donde compartimos la prueba de grabado y ajustamos cada detalle hasta tu aprobación.",
+    "demoLabel": "Vista ilustrativa del hilo de pruebas",
+    "modePreviewTitle": "Diseña con nosotros",
+    "modePreviewDesc": "Tu pedido comienza en etapa de prueba. Intercambia mensajes e imágenes en tu página privada: nada se graba hasta que lo apruebes.",
+    "modeSkipTitle": "Déjalo en nuestras manos",
+    "modeSkipDesc": "¿Prefieres no intercambiar borradores? Nuestro taller revisa cuidadosamente tu foto antes de grabar para lograr un relieve nítido.",
+    "sampleOrderRef": "Pedido de muestra · Hilo privado de prueba",
+    "sampleCustomerMsg": "¿Podemos conservar la pequeña muesca de su oreja izquierda y suavizar la sombra bajo el mentón?",
+    "sampleStudioMsg": "Prueba actualizada lista: conservamos la muesca de la oreja y aclaramos el contraste del mentón para el grabado. En cuanto confirmes, empezamos.",
+    "sampleApproved": "Prueba aprobada · Pasando a grabado",
+    "cta": "Iniciar tu encargo",
+    "photoCompareCaption": "Pieza real junto a la fotografía original · Latón dorado y acero inoxidable",
+    "macroCaption": "Microrrelieve profundo grabado directamente en metal macizo"
   }
 }

@@ -115,9 +115,21 @@ export function ProductBuyForm({
     null
   );
 
-  // A stable id so the dropzone/"Change" <label>s can target the hidden input,
-  // unique per product in case multiple buy forms share a page.
   const inputId = `pet-photo-${slug}`;
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const requested = new URLSearchParams(window.location.search).get("metal");
+    if (!requested) return;
+    const lower = requested.toLowerCase();
+    const matched = metals.find(
+      (m) =>
+        m.toLowerCase() === lower ||
+        (lower.includes("brass") && /brass|latón|黃銅/i.test(m)) ||
+        (lower.includes("steel") && /steel|acero|不鏽鋼/i.test(m))
+    );
+    if (matched) setMetal(matched);
+  }, [metals]);
 
   // Object URLs hold a reference to the file blob; revoke the last one when it
   // changes or the form unmounts so we don't leak memory.
@@ -223,7 +235,7 @@ export function ProductBuyForm({
         </MetalOptions>
       </BuyField>
 
-      <BuyField>
+      <BuyField id="upload">
         <BuyLabel>{t("uploadPhoto")}</BuyLabel>
         <UploadInput
           id={inputId}

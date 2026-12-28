@@ -392,7 +392,7 @@ const Marker = styled.span`
   justify-content: center;
   border: 2px solid var(--ink-soft);
   background: transparent;
-  color: var(--bg-soft);
+  color: var(--bg);
   position: relative;
 
   svg {
@@ -406,11 +406,11 @@ const Marker = styled.span`
     border-color: var(--ink);
   }
 
-  /* Current: gold border, inner dot and an offset halo — shape as well as color. */
+  /* Current: champagne border, inner dot and an offset halo — shape as well as color. */
   [data-state="current"] > & {
     border-color: var(--gold-deep);
     background: var(--bg-soft);
-    box-shadow: 0 0 0 4px rgba(176, 141, 87, 0.28);
+    box-shadow: 0 0 0 4px rgba(201, 184, 150, 0.26);
   }
 
   [data-state="current"] > &::after {
@@ -433,7 +433,7 @@ const Marker = styled.span`
   }
 
   [data-variant="compact"] > [data-state="current"] > & {
-    box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.28);
+    box-shadow: 0 0 0 3px rgba(201, 184, 150, 0.26);
   }
 
   [data-variant="compact"] > [data-state="current"] > &::after {
@@ -444,7 +444,7 @@ const Marker = styled.span`
   /* Advance: the finished step pops, flashes a gold ring and draws its check;
      the new current step lands after the connector has filled. */
   [data-advance="completed"] > & {
-    animation: ${popIn} 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation: ${popIn} 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
     animation-delay: ${delay(0)};
   }
 
@@ -467,7 +467,7 @@ const Marker = styled.span`
   }
 
   [data-advance="current"] > & {
-    animation: ${arrive} 560ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation: ${arrive} 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
     animation-delay: ${delay(200)};
   }
 

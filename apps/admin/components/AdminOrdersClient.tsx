@@ -11,8 +11,14 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { OrderStatusBadge } from "@tailtelier/shared/ui/OrderStatusBadge";
+import { safeBlobPhotoUrl } from "@tailtelier/shared/safe-url";
 import { AdminTopBar } from "@/components/AdminTopBar";
 import {
+  FulfillmentLegend,
+  FulfillmentRail,
+} from "@/components/FulfillmentRail";
+import {
+  AdminWorkbench,
   Container,
   ErrorText,
   PageTitle,
@@ -32,52 +38,62 @@ import {
 
 const PAGE_SIZE = 20;
 
+const HeaderRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid ${token.line};
+`;
+
 const Controls = styled.div`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin: 20px 0 24px;
+  gap: 12px 16px;
+  margin: 18px 0 16px;
 `;
 
 const Filters = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 `;
 
 const Chip = styled("button", {
   shouldForwardProp: (prop) => prop !== "active",
 })<{ active: boolean }>`
   font-family: ${token.sans};
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  padding: 7px 14px;
-  border-radius: 999px;
+  padding: 6px 12px;
+  border-radius: ${token.radiusSm};
   cursor: pointer;
-  border: 1px solid ${({ active }) => (active ? token.ink : token.line)};
-  background: ${({ active }) => (active ? token.ink : "transparent")};
-  color: ${({ active }) => (active ? "#fff" : token.inkSoft)};
+  border: 1px solid ${({ active }) => (active ? token.forest : token.line)};
+  background: ${({ active }) => (active ? token.forest : token.card)};
+  color: ${({ active }) => (active ? token.forestText : token.inkSoft)};
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 
   &:hover {
-    border-color: ${token.ink};
-    color: ${({ active }) => (active ? "#fff" : token.ink)};
-    background: ${({ active }) => (active ? "#1d1914" : token.bgSoft)};
+    border-color: ${({ active }) => (active ? token.forestHover : token.sageLine)};
+    color: ${({ active }) => (active ? token.forestText : token.forest)};
+    background: ${({ active }) => (active ? token.forestHover : token.sage)};
   }
 
   &:focus-visible {
-    outline: 2px solid ${token.gold};
+    outline: 2px solid ${token.forest};
     outline-offset: 2px;
   }
 `;
 
 const Search = styled.input`
   font-family: ${token.sans};
-  font-size: 0.9rem;
-  padding: 9px 14px;
-  border-radius: 999px;
+  font-size: 0.88rem;
+  padding: 8px 12px;
+  border-radius: ${token.radiusSm};
   border: 1px solid ${token.line};
   background: ${token.card};
   color: ${token.ink};
@@ -86,17 +102,17 @@ const Search = styled.input`
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
   &::placeholder {
-    color: ${token.inkSoft};
+    color: ${token.inkMuted};
   }
 
   &:hover {
-    border-color: ${token.gold};
+    border-color: ${token.lineStrong};
   }
 
   &:focus {
     outline: none;
-    border-color: ${token.gold};
-    box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.28);
+    border-color: ${token.forest};
+    box-shadow: 0 0 0 3px rgba(21, 40, 34, 0.14);
   }
 
   ${mobile} {
@@ -106,26 +122,27 @@ const Search = styled.input`
 
 const TableWrap = styled.div`
   border: 1px solid ${token.line};
-  border-radius: 14px;
+  border-radius: ${token.radius};
   overflow-x: auto;
   background: ${token.card};
+  box-shadow: ${token.shadowSm};
 `;
 
 const Table = styled.table`
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 `;
 
 const Th = styled.th`
   text-align: left;
-  font-family: ${token.sans};
-  font-size: 0.72rem;
+  font-family: ${token.mono};
+  font-size: 0.68rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: ${token.inkSoft};
-  padding: 14px 20px;
+  padding: 11px 16px;
   background: ${token.bgSoft};
   border-bottom: 1px solid ${token.line};
   white-space: nowrap;
@@ -137,56 +154,178 @@ const Th = styled.th`
 
 const Tr = styled.tr`
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background 0.12s ease;
 
   &:not(:last-of-type) td {
     border-bottom: 1px solid ${token.line};
   }
 
   &:hover {
-    background: ${token.bgSoft};
+    background: ${token.sage};
   }
 
   &:focus-visible {
-    outline: 2px solid ${token.gold};
+    outline: 2px solid ${token.forest};
     outline-offset: -2px;
-    background: ${token.bgSoft};
+    background: ${token.sage};
   }
 `;
 
 const Td = styled.td`
-  padding: 16px 20px;
+  padding: 12px 16px;
   color: ${token.inkSoft};
   font-variant-numeric: tabular-nums;
   vertical-align: middle;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 280px;
+  max-width: 260px;
 
   &:last-of-type {
     text-align: right;
   }
 `;
 
+const RefCell = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+`;
+
 const RefLink = styled(Link)`
-  font-family: ${token.serif};
+  font-family: ${token.mono};
+  font-size: 0.84rem;
   font-weight: 600;
-  color: ${token.ink};
+  color: ${token.forest};
   text-decoration: none;
-  border-radius: 4px;
+  border-radius: 3px;
   transition: color 0.15s ease;
 
   &:hover {
-    color: ${token.goldDeep};
     text-decoration: underline;
     text-underline-offset: 3px;
   }
 
   &:focus-visible {
-    outline: 2px solid ${token.gold};
+    outline: 2px solid ${token.forest};
     outline-offset: 2px;
   }
+`;
+
+const SubMeta = styled.span`
+  font-family: ${token.mono};
+  font-size: 0.72rem;
+  color: ${token.inkMuted};
+`;
+
+const CommissionCell = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+`;
+
+const Thumb = styled.span`
+  width: 34px;
+  height: 34px;
+  border-radius: ${token.radiusSm};
+  border: 1px solid ${token.line};
+  background: ${token.bgSoft};
+  flex-shrink: 0;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: ${token.mono};
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: ${token.inkSoft};
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+`;
+
+const CommissionText = styled.div`
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+
+  strong {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: ${token.ink};
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  span {
+    font-size: 0.74rem;
+    color: ${token.inkMuted};
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+`;
+
+const CustomerCell = styled.div`
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+
+  strong {
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: ${token.ink};
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  span {
+    font-size: 0.76rem;
+    color: ${token.inkSoft};
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+`;
+
+const ModeTag = styled("span", {
+  shouldForwardProp: (prop) => prop !== "preview",
+})<{ preview: boolean }>`
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: ${token.radiusSm};
+  border: 1px solid ${({ preview }) => (preview ? token.sageLine : token.line)};
+  background: ${({ preview }) => (preview ? token.sage : token.bgSoft)};
+  color: ${({ preview }) => (preview ? token.forest : token.inkSoft)};
+`;
+
+const LifecycleCell = styled.div`
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+`;
+
+const MoneyText = styled.span`
+  font-family: ${token.mono};
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: ${token.ink};
+`;
+
+const EmptySheet = styled.div`
+  border: 1px solid ${token.line};
+  border-radius: ${token.radius};
+  background: ${token.card};
+  padding: 32px 24px;
+  text-align: center;
 `;
 
 const Pagination = styled.div`
@@ -194,7 +333,7 @@ const Pagination = styled.div`
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 20px;
+  margin-top: 16px;
   flex-wrap: wrap;
   font-variant-numeric: tabular-nums;
 `;
@@ -207,10 +346,10 @@ const Pager = styled.div`
 
 const PageButton = styled.button`
   font-family: ${token.sans};
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 600;
-  padding: 8px 16px;
-  border-radius: 999px;
+  padding: 7px 14px;
+  border-radius: ${token.radiusSm};
   cursor: pointer;
   border: 1px solid ${token.line};
   background: ${token.card};
@@ -218,12 +357,13 @@ const PageButton = styled.button`
   transition: background 0.15s ease, border-color 0.15s ease;
 
   &:hover:not(:disabled) {
-    background: ${token.bgSoft};
-    border-color: ${token.ink};
+    background: ${token.sage};
+    border-color: ${token.sageLine};
+    color: ${token.forest};
   }
 
   &:focus-visible {
-    outline: 2px solid ${token.gold};
+    outline: 2px solid ${token.forest};
     outline-offset: 2px;
   }
 
@@ -251,37 +391,96 @@ const columnHelper = createColumnHelper<AdminOrder>();
 
 const columns = [
   columnHelper.accessor("orderNumber", {
-    header: "Order",
+    header: "Accession #",
     cell: ({ row, getValue }) => (
-      <RefLink
-        href={`/orders/${row.original.id}`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {getValue()}
-      </RefLink>
+      <RefCell>
+        <RefLink
+          href={`/orders/${row.original.id}`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {getValue()}
+        </RefLink>
+        <SubMeta>{formatDate(row.original.createdAt)}</SubMeta>
+      </RefCell>
     ),
+  }),
+  columnHelper.display({
+    id: "commission",
+    header: "Commission",
+    cell: ({ row }) => {
+      const items = row.original.items ?? [];
+      const first = items[0];
+      const photoUrl = first ? safeBlobPhotoUrl(first.photoUrl) : null;
+      const extraCount = Math.max(0, items.length - 1);
+      return (
+        <CommissionCell>
+          <Thumb aria-hidden="true">
+            {photoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={photoUrl} alt="" />
+            ) : (
+              (first?.name?.slice(0, 2).toUpperCase() ?? "TT")
+            )}
+          </Thumb>
+          <CommissionText>
+            <strong>
+              {first
+                ? `${first.name}${extraCount > 0 ? ` +${extraCount}` : ""}`
+                : "Custom keepsake"}
+            </strong>
+            <span>
+              {first?.metal ? `${first.metal} · ` : ""}
+              Qty {items.reduce((sum, item) => sum + (item.quantity ?? 1), 0) || 1}
+            </span>
+          </CommissionText>
+        </CommissionCell>
+      );
+    },
   }),
   columnHelper.accessor("email", {
     header: "Customer",
-    cell: (info) => info.getValue() ?? "—",
+    cell: ({ row, getValue }) => {
+      const name = row.original.shipping?.name;
+      const email = getValue();
+      return (
+        <CustomerCell>
+          {name && <strong>{name}</strong>}
+          <span>{email ?? "—"}</span>
+        </CustomerCell>
+      );
+    },
   }),
-  columnHelper.accessor("createdAt", {
-    header: "Placed",
-    cell: (info) => formatDate(info.getValue()),
+  columnHelper.accessor("designMode", {
+    header: "Proofing",
+    cell: (info) => {
+      const preview = info.getValue() !== "skip";
+      return (
+        <ModeTag preview={preview}>
+          {preview ? "Design with Us" : "Leave It to Us"}
+        </ModeTag>
+      );
+    },
+  }),
+  columnHelper.accessor("status", {
+    header: "Fulfillment Rail",
+    cell: (info) => {
+      const status = info.getValue();
+      return (
+        <LifecycleCell>
+          <FulfillmentRail status={status} variant="compact" />
+          <OrderStatusBadge status={status} />
+        </LifecycleCell>
+      );
+    },
   }),
   columnHelper.display({
     id: "amount",
     header: "Total",
-    cell: ({ row }) =>
-      formatMoney(row.original.amountTotal, row.original.currency),
-  }),
-  columnHelper.accessor("designMode", {
-    header: "Design",
-    cell: (info) => (info.getValue() === "skip" ? "Skipped" : "Preview"),
-  }),
-  columnHelper.accessor("status", {
-    header: "Status",
-    cell: (info) => <OrderStatusBadge status={info.getValue()} />,
+    cell: ({ row }) => (
+      <MoneyText>
+        {formatMoney(row.original.amountTotal, row.original.currency)}
+      </MoneyText>
+    ),
   }),
 ];
 
@@ -310,6 +509,11 @@ export function AdminOrdersClient({ userEmail }: { userEmail: string }) {
     pageSize: PAGE_SIZE,
   });
 
+  const pendingOnPage = useMemo(
+    () => orders.filter((order) => order.status === "pending").length,
+    [orders]
+  );
+
   const table = useReactTable({
     data: orders,
     columns,
@@ -335,11 +539,22 @@ export function AdminOrdersClient({ userEmail }: { userEmail: string }) {
   }, [page, total, orders.length]);
 
   return (
-    <>
-      <AdminTopBar userEmail={userEmail} />
+    <AdminWorkbench>
+      <AdminTopBar
+        userEmail={userEmail}
+        queueSummary={{ total, pendingOnPage }}
+      />
       <Container>
-        <PageTitle>Orders</PageTitle>
-        <Subtle>Manage statuses and chat with customers about their orders.</Subtle>
+        <HeaderRow>
+          <div>
+            <PageTitle>Orders Ledger</PageTitle>
+            <Subtle>
+              Review portrait uploads, exchange studio proofs, and advance
+              fulfillment across all five commission stages.
+            </Subtle>
+          </div>
+          <FulfillmentLegend />
+        </HeaderRow>
 
         <Controls>
           <Filters role="group" aria-label="Filter by order status">
@@ -375,13 +590,17 @@ export function AdminOrdersClient({ userEmail }: { userEmail: string }) {
         {error && <ErrorText role="alert">{error}</ErrorText>}
 
         {loading ? (
-          <Subtle role="status">Loading…</Subtle>
+          <EmptySheet>
+            <Subtle role="status">Loading…</Subtle>
+          </EmptySheet>
         ) : orders.length === 0 ? (
-          <Subtle>
-            No orders
-            {status ? " with this status" : ""}
-            {search ? " match your search" : ""}.
-          </Subtle>
+          <EmptySheet>
+            <Subtle>
+              No orders
+              {status ? " with this status" : ""}
+              {search ? " match your search" : ""}.
+            </Subtle>
+          </EmptySheet>
         ) : (
           <>
             <TableWrap>
@@ -457,6 +676,6 @@ export function AdminOrdersClient({ userEmail }: { userEmail: string }) {
           </>
         )}
       </Container>
-    </>
+    </AdminWorkbench>
   );
 }

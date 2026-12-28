@@ -15,21 +15,22 @@ import { mobile, visuallyHidden } from "@/components/ui/styles";
  * reference the next/font CSS variables set on <html> by app/layout.tsx.
  */
 const token = {
-  bg: "#f7f3ec",
-  bgSoft: "#fffdf9",
-  ink: "#2b2620",
-  inkSoft: "#6b6256",
-  line: "#e6ddcf",
-  gold: "#b08d57",
-  card: "#ffffff",
-  shadowSm: "0 8px 24px -16px rgba(43, 38, 32, 0.4)",
-  radius: "18px",
-  sans: "var(--font-inter), system-ui, sans-serif",
-  danger: "#b3392f",
-  serif: "var(--font-fraunces), Georgia, serif",
-  goldDeep: "#8a6d3f",
-  goldTint: "#faf0dc",
-  goldTintLine: "#ecd8b4",
+  bg: "#0f1012",
+  bgSoft: "#14161a",
+  ink: "#f2f0ec",
+  inkSoft: "#a7a39b",
+  line: "rgba(242, 240, 236, 0.13)",
+  gold: "#c9b896",
+  card: "#16181c",
+  shadowSm: "0 14px 36px -20px rgba(0, 0, 0, 0.78)",
+  radius: "10px",
+  sans: "var(--font-sans), system-ui, sans-serif",
+  danger: "#e27878",
+  serif: "var(--font-display), Georgia, serif",
+  goldDeep: "#c9b896",
+  goldInk: "#111214",
+  goldTint: "rgba(201, 184, 150, 0.12)",
+  goldTintLine: "rgba(201, 184, 150, 0.32)",
 };
 
 // Horizontal padding shared by the panel's header, body and footer bands.
@@ -57,7 +58,9 @@ export const ChatHeader = styled.div`
 
   h2 {
     font-family: ${token.serif};
-    font-size: 1.3rem;
+    font-size: 1.35rem;
+    font-weight: 400;
+    color: ${token.ink};
     margin-bottom: 4px;
   }
 
@@ -93,7 +96,7 @@ export const ChatNotice = styled.p`
   padding: 4px 12px;
   border: 1px solid ${token.line};
   border-radius: 999px;
-  background: ${token.bg};
+  background: ${token.bgSoft};
   color: ${token.inkSoft};
   font-size: 0.8rem;
   text-align: center;
@@ -159,14 +162,14 @@ export const ChatEmpty = styled.p`
   margin: auto 0;
 `;
 
-// A single message bubble. `sender` flips alignment and color: the customer's
-// messages sit on the right (dark), the studio's on the left (light).
+// A single message bubble. `sender` flips alignment and tone: the customer's
+// messages sit on the right (champagne accent), the studio's on the left (slate).
 export const ChatBubble = styled("div", {
   shouldForwardProp: (prop) => prop !== "sender",
 })<{ sender: ChatSender }>`
   max-width: 78%;
   padding: 10px 14px;
-  border-radius: 16px;
+  border-radius: 10px;
   font-size: 0.95rem;
   /* Break long unbroken strings (e.g. a pasted URL) so a message can't push
      its bubble past the chat panel on narrow screens. */
@@ -180,15 +183,16 @@ export const ChatBubble = styled("div", {
     sender === "customer"
       ? `
         align-self: flex-end;
-        background: ${token.ink};
-        color: ${token.bgSoft};
-        border-bottom-right-radius: 4px;
+        background: ${token.gold};
+        color: ${token.goldInk};
+        border-bottom-right-radius: 3px;
       `
       : `
         align-self: flex-start;
-        background: ${token.bg};
+        background: #1d2026;
+        color: ${token.ink};
         border: 1px solid ${token.line};
-        border-bottom-left-radius: 4px;
+        border-bottom-left-radius: 3px;
       `}
 `;
 
@@ -374,7 +378,7 @@ export const ChatInput = styled.form`
   input[type="text"]:focus {
     outline: none;
     border-color: ${token.gold};
-    box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.28);
+    box-shadow: 0 0 0 3px rgba(201, 184, 150, 0.26);
   }
 `;
 

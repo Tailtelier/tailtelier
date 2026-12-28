@@ -9,7 +9,6 @@ import { Footer } from "@/components/Footer";
 import { Reveal } from "@/components/Reveal";
 import { CartProvider } from "@/components/context/CartContext";
 import { EmotionRegistry } from "@tailtelier/shared/ui/EmotionRegistry";
-import { Announce } from "@/components/ui/Announce";
 import { PreviewNotice } from "@/components/PreviewNotice";
 import { JsonLd } from "@/components/JsonLd";
 import { OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
@@ -106,10 +105,7 @@ export default async function LocaleLayout({
   if (!hasLocale(routing.locales, locale)) {
     notFound();
   }
-  // Enables static rendering for this locale's pages.
   setRequestLocale(locale);
-
-  const t = await getTranslations("announce");
 
   return (
     <html lang={locale} className={fontVariables}>
@@ -119,9 +115,6 @@ export default async function LocaleLayout({
         <EmotionRegistry>
           <NextIntlClientProvider>
             <CartProvider>
-              <Announce>
-                <span>{t("banner")}</span>
-              </Announce>
               <Header />
               {children}
               <Footer />

@@ -1,92 +1,85 @@
 "use client";
 
 import styled from "@emotion/styled";
+import { salon } from "@/components/salonTokens";
 
-/**
- * Layout primitives for the product-detail page (`app/shop/[slug]`) — formerly
- * the `.detail-*` global classes. The medallion and buy form are their own
- * self-contained components (components/Medallion.tsx, components/BuyForm.tsx);
- * these cover the two-column grid and the info column's typography.
- *
- * Design tokens are inlined so the components are self-contained and do not
- * depend on the `:root` custom properties declared in globals.css. The serif
- * font stack references the next/font CSS variable set on <html> by
- * app/layout.tsx.
- */
-const token = {
-  inkSoft: "#6b6256",
-  goldDeep: "#8a6d3f",
-  line: "#e6ddcf",
-  serif: "var(--font-fraunces), Georgia, serif",
-};
-
-/** Two-column grid: medallion on the left, info column on the right. */
 export const DetailGrid = styled.div`
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1.05fr 0.95fr;
   gap: 56px;
   align-items: start;
 
   @media (max-width: 900px) {
     grid-template-columns: 1fr;
-    gap: 40px;
+    gap: 36px;
   }
 `;
 
-/** The right-hand info column, including the product title. */
 export const DetailInfo = styled.div`
   min-width: 0;
 
   h1 {
-    font-size: clamp(2rem, 4vw, 3rem);
+    font-family: ${salon.serif};
+    font-weight: 400;
+    font-size: clamp(2.1rem, 3.8vw, 3.1rem);
+    color: ${salon.ink};
     margin: 0 0 10px;
   }
 `;
 
-/** The short tagline below the product title. */
 export const DetailTagline = styled.p`
-  font-size: 1.15rem;
-  color: ${token.inkSoft};
-  margin-bottom: 16px;
+  font-size: 1.05rem;
+  color: ${salon.inkSoft};
+  margin-bottom: 18px;
 `;
 
-/** The "from $XX" price line; wrap the amount in <strong> to enlarge it. */
 export const DetailPrice = styled.p`
-  font-family: ${token.serif};
-  font-size: 1.2rem;
+  font-family: ${salon.mono};
+  font-size: 0.95rem;
+  color: ${salon.inkSoft};
   font-variant-numeric: tabular-nums;
   margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid ${salon.line};
 
   strong {
-    font-size: 1.5rem;
+    font-family: ${salon.serif};
+    font-weight: 400;
+    font-size: 1.7rem;
+    color: ${salon.accent};
+    margin-left: 6px;
   }
 `;
 
-/** A paragraph of the product description copy. */
 export const DetailCopy = styled.p`
-  color: ${token.inkSoft};
+  color: ${salon.inkSoft};
+  font-size: 0.96rem;
+  line-height: 1.68;
   margin-bottom: 16px;
 `;
 
-/** The bulleted highlights list, each item marked with a gold ✦. */
 export const DetailHighlights = styled.ul`
   list-style: none;
   margin-top: 28px;
   padding-top: 24px;
-  border-top: 1px solid ${token.line};
+  border-top: 1px solid ${salon.line};
   display: grid;
   gap: 12px;
 
   li {
     position: relative;
-    padding-left: 28px;
-    font-size: 0.95rem;
+    padding-left: 22px;
+    font-size: 0.9rem;
+    color: ${salon.inkSoft};
   }
 
   li::before {
-    content: "✦";
+    content: "";
     position: absolute;
     left: 0;
-    color: ${token.goldDeep};
+    top: 9px;
+    width: 8px;
+    height: 1px;
+    background: ${salon.accent};
   }
 `;

@@ -1,29 +1,60 @@
 import localFont from "next/font/local";
 
-// Self-hosted variable WOFF2 fonts (OFL-1.1, sourced from Fontsource v6.0.0)
-// loaded via `next/font/local` so builds never depend on live Google Fonts
-// fetches (avoiding intermittent build failures from vercel/next.js#99114 when
-// Google Fonts serves extensionless `/l/font?kit=...` URLs).
-//
-// The root layout (`app/[locale]/layout.tsx`) sets these CSS variables on its
-// <html> element so `--font-*` references in styled components resolve
-// everywhere.
-export const fraunces = localFont({
-  src: "../../../packages/shared/src/fonts/fraunces-latin-wght-normal.woff2",
-  weight: "100 900",
-  style: "normal",
-  variable: "--font-fraunces",
+// Self-hosted WOFF2 fonts loaded via `next/font/local` so builds and runtime
+// stay strictly `font-src 'self'` compliant with zero external font requests.
+export const inriaSerif = localFont({
+  src: [
+    {
+      path: "../../../packages/shared/src/fonts/redesign/inria-serif-300-latin.woff2",
+      weight: "300",
+      style: "normal",
+    },
+    {
+      path: "../../../packages/shared/src/fonts/redesign/inria-serif-300-italic-latin.woff2",
+      weight: "300",
+      style: "italic",
+    },
+    {
+      path: "../../../packages/shared/src/fonts/redesign/inria-serif-400-latin.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../../../packages/shared/src/fonts/redesign/inria-serif-400-italic-latin.woff2",
+      weight: "400",
+      style: "italic",
+    },
+    {
+      path: "../../../packages/shared/src/fonts/redesign/inria-serif-700-latin.woff2",
+      weight: "700",
+      style: "normal",
+    },
+    {
+      path: "../../../packages/shared/src/fonts/redesign/inria-serif-700-italic-latin.woff2",
+      weight: "700",
+      style: "italic",
+    },
+  ],
+  variable: "--font-display",
   display: "swap",
   adjustFontFallback: "Times New Roman",
 });
 
-export const inter = localFont({
-  src: "../../../packages/shared/src/fonts/inter-latin-wght-normal.woff2",
-  weight: "100 900",
+export const hankenGrotesk = localFont({
+  src: "../../../packages/shared/src/fonts/redesign/hanken-grotesk-latin.woff2",
+  weight: "400 700",
   style: "normal",
-  variable: "--font-inter",
+  variable: "--font-sans",
   display: "swap",
   adjustFontFallback: "Arial",
 });
 
-export const fontVariables = `${fraunces.variable} ${inter.variable}`;
+export const jetbrainsMono = localFont({
+  src: "../../../packages/shared/src/fonts/redesign/jetbrains-mono-latin.woff2",
+  weight: "400 600",
+  style: "normal",
+  variable: "--font-mono",
+  display: "swap",
+});
+
+export const fontVariables = `${inriaSerif.variable} ${hankenGrotesk.variable} ${jetbrainsMono.variable}`;

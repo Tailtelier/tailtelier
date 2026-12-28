@@ -14,15 +14,15 @@ import { Section } from "@/components/ui/Section";
  * stacks reference the next/font CSS variables set on <html> by app/layout.tsx.
  */
 const token = {
-  bgSoft: "#fffdf9",
-  ink: "#2b2620",
-  inkSoft: "#6b6256",
-  line: "#e6ddcf",
-  gold: "#b08d57",
-  goldDeep: "#8a6d3f",
-  radiusLg: "28px",
-  serif: "var(--font-fraunces), Georgia, serif",
-  sans: "var(--font-inter), system-ui, sans-serif",
+  bgSoft: "#16181c",
+  ink: "#f2f0ec",
+  inkSoft: "#a7a39b",
+  line: "rgba(242, 240, 236, 0.13)",
+  gold: "#c9b896",
+  goldDeep: "#c9b896",
+  radiusLg: "14px",
+  serif: "var(--font-display), Georgia, serif",
+  sans: "var(--font-sans), system-ui, sans-serif",
 };
 
 const mobile = "@media (max-width: 640px)";

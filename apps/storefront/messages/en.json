@@ -46,13 +46,14 @@
     "cartAriaLabel": "{count, plural, one {Cart, # item} other {Cart, # items}}",
     "toggleMenu": "Toggle menu",
     "nav": {
-      "shop": "Shop",
-      "howItWorks": "How It Works",
-      "reviews": "Reviews",
-      "about": "About",
+      "shop": "Keepsakes",
+      "howItWorks": "Proofing",
+      "reviews": "Craft",
+      "about": "Atelier",
       "faq": "FAQ",
-      "manageOrder": "Manage order"
-    }
+      "manageOrder": "Track Order"
+    },
+    "bag": "Bag"
   },
   "localeSwitcher": {
     "label": "Language",
@@ -61,8 +62,8 @@
     "zh-TW": "繁體中文"
   },
   "footer": {
-    "brandDescription": "Handcrafted pet keepsakes, engraved in solid metal and made to be carried forever.",
-    "copyright": "© 2026 Tailtelier. Made by hand, with ❤️ in Los Angeles.",
+    "brandDescription": "Solid-metal pet portrait keepsakes, proofed with our studio and hand-finished to order.",
+    "copyright": "© 2026 Tailtelier Studio.",
     "columns": {
       "shop": "Shop",
       "company": "Company",
@@ -73,8 +74,8 @@
       "keychains": "Keychains",
       "necklaces": "Necklaces",
       "bracelets": "Bracelets",
-      "about": "About",
-      "reviews": "Reviews",
+      "about": "Atelier",
+      "reviews": "Proofing",
       "faq": "FAQ",
       "email": "hello@tailtelier.com",
       "shippingReturns": "Shipping & Returns",
@@ -88,16 +89,53 @@
   },
   "hero": {
     "eyebrow": "Handcrafted pet keepsakes",
-    "titleLine1": "Turn your pet's photo",
-    "titleLine2": "into something forever.",
-    "lead": "We engrave your pet's portrait into solid metal — keepsakes you can hold, wear, and carry with you every single day.",
-    "ctaPrimary": "Create Yours",
-    "ctaSecondary": "See how it works",
+    "titleLine1": "Proofed before",
+    "titleLine2": "metal is cut.",
+    "lead": "One uploaded pet photo, proofed with our studio and hand-finished in solid stainless steel or golden brass.",
+    "ctaPrimary": "Upload Pet Photo",
+    "ctaSecondary": "Inspect proofing",
     "starsAriaLabel": "4.9 out of 5 stars",
     "ratingPrefix": "4.9/5",
     "ratingSuffix": "from 2,400+ pet parents",
     "badgeHandmade": "Made by hand",
-    "badgeLoved": "Loved by 50,000+ pets"
+    "badgeLoved": "Loved by 50,000+ pets",
+    "scrollHint": "Scroll to inspect",
+    "collectionIndex": "THE SALON COLLECTION INDEX",
+    "stages": {
+      "photo": {
+        "num": "01",
+        "label": "Photo",
+        "caption": "Upload any clear phone snapshot — everyday or memorial."
+      },
+      "proof": {
+        "num": "02",
+        "label": "Studio Proof",
+        "caption": "Review portrait contours in your private order thread before engraving."
+      },
+      "engraving": {
+        "num": "03",
+        "label": "Engraving",
+        "caption": "Deep-etched into solid brushed stainless steel or golden brass."
+      },
+      "heirloom": {
+        "num": "04",
+        "label": "Heirloom",
+        "caption": "Hand-finished solid metal built to carry every day."
+      }
+    },
+    "dock": {
+      "keepsakeAria": "Select keepsake type",
+      "metalAria": "Select metal finish",
+      "modeAria": "Select proofing workflow",
+      "tagsShort": "Tags",
+      "keychainsShort": "Keychains",
+      "necklacesShort": "Necklaces",
+      "braceletsShort": "Bracelets",
+      "steel": "Stainless Steel",
+      "brass": "Golden Brass",
+      "designWithUs": "Design with Us",
+      "leaveItToUs": "Leave It to Us"
+    }
   },
   "valueStrip": {
     "solidMetal": "Solid metal",
@@ -117,28 +155,28 @@
     "cta": "Start your keepsake"
   },
   "process": {
-    "eyebrow": "How it works",
-    "title": "From photo to forever in five steps",
+    "eyebrow": "Atelier Sequence",
+    "title": "From one photograph to solid metal.",
     "steps": {
       "upload": {
         "title": "Upload a photo",
-        "text": "Any clear photo of your pet works. Snap one or pick a favorite."
+        "text": "Choose a clear portrait from your camera roll — everyday joy or a treasured memorial shot."
       },
       "choose": {
-        "title": "Choose your piece",
-        "text": "Pick a tag, keychain, necklace, or bracelet, plus your metal."
+        "title": "Select form & metal",
+        "text": "Pick a collar tag, keychain, necklace, or bracelet in brushed stainless steel or golden brass."
       },
       "approve": {
-        "title": "Chat & approve",
-        "text": "Your order opens a private conversation page where we share a preview of the finished keepsake and refine it together until you approve."
+        "title": "Proof & approve",
+        "text": "With Design with Us, review previews in your private order thread and request refinements before cutting."
       },
       "craft": {
-        "title": "We handcraft it",
-        "text": "Once you give the go-ahead, our artisans engrave and hand-finish your piece."
+        "title": "Engrave & finish",
+        "text": "Once confirmed, we deep-engrave your pet's contours and hand-finish every bevel and rim."
       },
       "cherish": {
-        "title": "Cherish forever",
-        "text": "It arrives gift-ready, built to be carried for a lifetime."
+        "title": "Delivered to keep",
+        "text": "Shipped with carrier tracking linked directly to your order page, built to be carried daily."
       }
     }
   },
@@ -168,48 +206,56 @@
     }
   },
   "about": {
-    "eyebrow": "Our story",
-    "title": "Made for the ones who never leave us.",
-    "paragraph1": "Tailtelier started with a single engraving — a little dog named Biscuit, captured in steel so his family could keep him close. We realized a photo on a phone fades into the camera roll, but a keepsake in your hand stays with you.",
-    "paragraph2": "Today our small studio of artisans turns thousands of pet portraits into heirlooms every month. Each one is a promise: that love this big deserves to be held onto.",
-    "quote": "A photo fades in your pocket. A keepsake stays in your hand.",
-    "quoteAttribution": "— The Tailtelier studio",
+    "eyebrow": "Material Integrity",
+    "title": "Built for daily wear and quiet remembrance.",
+    "paragraph1": "A favorite photograph can get buried in a camera roll. We built Tailtelier so a companion's exact expression — a tilted ear, a familiar gaze — can live as something solid in your palm or close to your collar.",
+    "paragraph2": "Every piece is engraved to order in solid stainless steel or golden brass, never printed plastic or fragile plating. Whether celebrating a dog who sleeps at your feet or honoring one you miss every day, nothing is rushed.",
+    "quote": "A photograph fades in a camera roll. Solid metal stays in your hand.",
+    "quoteAttribution": "— Tailtelier Studio",
     "stats": {
       "keepsakes": "keepsakes made",
       "artisans": "artisans",
       "countries": "countries shipped"
+    },
+    "specs": {
+      "metalsValue": "2 Metals",
+      "metalsLabel": "Solid stainless steel & golden brass",
+      "proofingValue": "1 : 1",
+      "proofingLabel": "Private pre-crafting studio proofing",
+      "formsValue": "4 Forms",
+      "formsLabel": "Collar tags, keychains, necklaces & bracelets"
     }
   },
   "faq": {
-    "eyebrow": "Good to know",
-    "title": "Frequently asked questions",
+    "eyebrow": "Atelier Notes",
+    "title": "Questions & specifications",
     "items": {
       "photo": {
-        "q": "What kind of photo do I need?",
-        "a": "Any clear, well-lit photo where your pet's face is visible works great. After you order, our team reviews it and reaches out if we need a better one — at no extra cost."
+        "q": "What kind of photo works best?",
+        "a": "Any clear, well-lit photo where your pet's face and eyes are visible works well. Our studio inspects every uploaded photo and reaches out on your order page if a clearer frame would engrave better."
       },
       "metals": {
-        "q": "What metals do you offer?",
-        "a": "Our keepsakes come in solid stainless steel and golden brass. All are hypoallergenic and made to last."
+        "q": "What metals do you craft in?",
+        "a": "Every keepsake is offered in solid brushed stainless steel and solid golden brass, chosen for crisp engraving contrast and everyday durability."
       },
       "leadtime": {
-        "q": "How long does it take?",
-        "a": "Because each piece is handcrafted, production takes 5–7 business days, plus shipping. Worldwide shipping is free on every order."
+        "q": "How does Design with Us proofing work?",
+        "a": "Choosing Design with Us opens a private studio conversation on your order page where we share your engraved portrait proof for feedback before crafting begins. Prefer a faster handoff? Leave It to Us lets our studio review your photo and move directly to crafting."
       },
       "memorial": {
-        "q": "Can I order for a pet who has passed?",
-        "a": "Absolutely — memorial keepsakes are at the heart of what we do. Many families order to keep a beloved companion close. We handle every order with care."
+        "q": "Can I commission a memorial keepsake?",
+        "a": "Yes — memorial pieces are central to Tailtelier. Even older or lower-resolution photos can often be carefully restored for engraving, and our team handles every memorial commission with quiet care."
       },
       "guarantee": {
-        "q": "What if I'm not happy with it?",
-        "a": "We stand behind every keepsake with a 30-day promise. If you don't love yours, we'll remake it or refund you — no questions asked."
+        "q": "Can I track my order and talk to the studio?",
+        "a": "Every order has a private, email-verified order page where you can view your status, exchange messages and proof images with our studio, and follow carrier tracking once shipped."
       }
     }
   },
   "ctaBand": {
-    "title": "Keep your pet close",
-    "lead": "Join our list for early access to new keepsakes and the occasional note from the studio.",
-    "finePrint": "No spam, just pet things. Unsubscribe anytime."
+    "title": "Private studio dispatches",
+    "lead": "Leave your email for launch availability and quiet studio notes as Tailtelier opens commissions.",
+    "finePrint": "Pre-launch preview · Unsubscribe anytime."
   },
   "newsletter": {
     "placeholder": "you@email.com",
@@ -228,10 +274,10 @@
     "customize": "Customize →"
   },
   "homeShop": {
-    "eyebrow": "The collection",
-    "title": "Keepsakes for every kind of love",
-    "subtitle": "Choose a piece, upload a photo, and we'll handcraft the rest.",
-    "viewAll": "View all keepsakes"
+    "eyebrow": "The Salon Collection",
+    "title": "Four solid-metal forms.",
+    "subtitle": "Each keepsake begins with your photograph, is offered in brushed stainless steel or golden brass, and is hand-finished to order.",
+    "viewAll": "Explore full catalog"
   },
   "productDetail": {
     "breadcrumbAriaLabel": "Breadcrumb",
@@ -684,5 +730,22 @@
         "description": "Design confirmation skipped"
       }
     }
+  },
+  "proofing": {
+    "eyebrow": "Collaborative Proofing",
+    "title": "See the likeness before metal is cut.",
+    "lead": "Most custom keepsakes leave you guessing until a box arrives. With Design with Us, your order opens a private studio thread where we share your engraved portrait proof and refine every contour until you sign off.",
+    "demoLabel": "Illustrative proof thread preview",
+    "modePreviewTitle": "Design with Us",
+    "modePreviewDesc": "Your order starts in proofing. Exchange messages and preview images directly on your private order page — nothing is engraved until you approve.",
+    "modeSkipTitle": "Leave It to Us",
+    "modeSkipDesc": "Prefer not to go back and forth? Our studio still reviews your photo carefully before crafting so every detail reads cleanly in metal.",
+    "sampleOrderRef": "Sample order · Private proofing thread",
+    "sampleCustomerMsg": "Could we keep the little notch on his left ear and soften the shadow under his chin?",
+    "sampleStudioMsg": "Updated proof ready — left ear notch preserved and chin shading opened up for crisp steel contrast. Say the word and we will begin engraving.",
+    "sampleApproved": "Proof approved · Moving to engraving",
+    "cta": "Begin your commission",
+    "photoCompareCaption": "Real studio keepsake beside source photograph · Golden brass & stainless steel",
+    "macroCaption": "Deep-textured micro-relief etched directly into solid metal"
   }
 }

@@ -33,7 +33,7 @@ export const SuccessLead = styled.p`
  */
 export const SuccessDetail = styled.p`
   && {
-    color: #6b6256;
+    color: #a7a39b;
     font-size: 0.95rem;
     font-variant-numeric: tabular-nums;
   }

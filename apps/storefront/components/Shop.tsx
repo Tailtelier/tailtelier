@@ -13,7 +13,7 @@ export async function Shop() {
   return (
     <Section id="shop">
       <div className="container">
-        <SectionHead>
+        <SectionHead $align="left">
           <h2>{t("title")}</h2>
           <SectionSub>{t("subtitle")}</SectionSub>
         </SectionHead>

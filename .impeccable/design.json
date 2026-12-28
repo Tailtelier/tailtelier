@@ -1,0 +1,641 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-28T16:25:00Z",
+  "title": "Design System: Tailtelier",
+  "extensions": {
+    "colorMeta": {
+      "salon-obsidian": {
+        "role": "neutral",
+        "displayName": "Salon Obsidian",
+        "canonical": "#0f1012",
+        "tonalRamp": [
+          "#070809",
+          "#0f1012",
+          "#181a1e",
+          "#2b2e35",
+          "#4c5059",
+          "#7b808a",
+          "#b4b8c0",
+          "#eceef0"
+        ]
+      },
+      "salon-obsidian-elevated": {
+        "role": "neutral",
+        "displayName": "Salon Obsidian Elevated",
+        "canonical": "#14161a",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#14161a",
+          "#1f2228",
+          "#343943",
+          "#565d6a",
+          "#838a97",
+          "#b9bec7",
+          "#eef0f3"
+        ]
+      },
+      "salon-smoked-slate": {
+        "role": "neutral",
+        "displayName": "Salon Smoked Slate",
+        "canonical": "#191b1f",
+        "tonalRamp": [
+          "#0d0e11",
+          "#191b1f",
+          "#272a30",
+          "#3e434c",
+          "#616773",
+          "#8e94a0",
+          "#c0c4cc",
+          "#f0f1f4"
+        ]
+      },
+      "salon-card-charcoal": {
+        "role": "neutral",
+        "displayName": "Salon Card Charcoal",
+        "canonical": "#16181c",
+        "tonalRamp": [
+          "#0b0c0e",
+          "#16181c",
+          "#23262c",
+          "#3a3f48",
+          "#5d636f",
+          "#8a909c",
+          "#bdc1c9",
+          "#eff0f3"
+        ]
+      },
+      "salon-platinum": {
+        "role": "neutral",
+        "displayName": "Salon Platinum",
+        "canonical": "#f2f0ec",
+        "tonalRamp": [
+          "#242320",
+          "#42403b",
+          "#64615a",
+          "#89857c",
+          "#aea99f",
+          "#d2cec6",
+          "#f2f0ec",
+          "#faf9f7"
+        ]
+      },
+      "salon-silver-ash": {
+        "role": "neutral",
+        "displayName": "Salon Silver Ash",
+        "canonical": "#a7a39b",
+        "tonalRamp": [
+          "#21201d",
+          "#3c3a36",
+          "#5a5751",
+          "#7e7a72",
+          "#a7a39b",
+          "#c5c2bc",
+          "#dfddd9",
+          "#f4f3f1"
+        ]
+      },
+      "salon-pewter-muted": {
+        "role": "neutral",
+        "displayName": "Salon Pewter Muted",
+        "canonical": "#7f7c75",
+        "tonalRamp": [
+          "#1e1d1b",
+          "#373531",
+          "#57544f",
+          "#7f7c75",
+          "#9e9b95",
+          "#bdbbb6",
+          "#dad8d4",
+          "#f3f2f0"
+        ]
+      },
+      "salon-champagne": {
+        "role": "primary",
+        "displayName": "Salon Champagne",
+        "canonical": "#c9b896",
+        "tonalRamp": [
+          "#29241b",
+          "#494030",
+          "#6e6149",
+          "#978666",
+          "#c9b896",
+          "#d9ccb1",
+          "#eae2d0",
+          "#f7f4ec"
+        ]
+      },
+      "salon-champagne-hover": {
+        "role": "primary",
+        "displayName": "Salon Champagne Hover",
+        "canonical": "#d8c9aa",
+        "tonalRamp": [
+          "#2c271e",
+          "#4e4635",
+          "#766950",
+          "#a29170",
+          "#cbb996",
+          "#d8c9aa",
+          "#ebe2ce",
+          "#f8f5ee"
+        ]
+      },
+      "salon-champagne-ink": {
+        "role": "neutral",
+        "displayName": "Salon Champagne Ink",
+        "canonical": "#111214",
+        "tonalRamp": [
+          "#08090a",
+          "#111214",
+          "#202226",
+          "#383b41",
+          "#5c6068",
+          "#8a8e96",
+          "#bec1c7",
+          "#eff0f2"
+        ]
+      },
+      "salon-rhodium-line": {
+        "role": "neutral",
+        "displayName": "Salon Rhodium Line",
+        "canonical": "rgba(242, 240, 236, 0.13)",
+        "tonalRamp": [
+          "#1d1c1a",
+          "#353430",
+          "#52504a",
+          "#76736b",
+          "#9d9990",
+          "#c3c0b9",
+          "#e2e0db",
+          "#f6f5f3"
+        ]
+      },
+      "salon-rhodium-strong": {
+        "role": "neutral",
+        "displayName": "Salon Rhodium Strong",
+        "canonical": "rgba(242, 240, 236, 0.24)",
+        "tonalRamp": [
+          "#201f1c",
+          "#3a3834",
+          "#5a5751",
+          "#7f7b73",
+          "#a7a39a",
+          "#cbc8c1",
+          "#e6e4e0",
+          "#f7f6f4"
+        ]
+      },
+      "salon-steel": {
+        "role": "secondary",
+        "displayName": "Salon Steel",
+        "canonical": "#b7bec6",
+        "tonalRamp": [
+          "#1d2125",
+          "#353c43",
+          "#525b65",
+          "#76818d",
+          "#99a3ae",
+          "#b7bec6",
+          "#d7dce0",
+          "#f1f3f5"
+        ]
+      },
+      "salon-brass": {
+        "role": "secondary",
+        "displayName": "Salon Brass",
+        "canonical": "#c9b27e",
+        "tonalRamp": [
+          "#2a2315",
+          "#4c4026",
+          "#74613b",
+          "#9f8754",
+          "#c9b27e",
+          "#d9c79e",
+          "#eae0c7",
+          "#f7f3e9"
+        ]
+      },
+      "ledger-alabaster": {
+        "role": "neutral",
+        "displayName": "Ledger Alabaster",
+        "canonical": "#f3f4f1",
+        "tonalRamp": [
+          "#21241f",
+          "#3d423a",
+          "#5d6359",
+          "#838a7e",
+          "#abb2a7",
+          "#d0d5cd",
+          "#f3f4f1",
+          "#fafbf9"
+        ]
+      },
+      "ledger-sheet-white": {
+        "role": "neutral",
+        "displayName": "Ledger Sheet White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#242625",
+          "#424544",
+          "#646867",
+          "#8b8f8e",
+          "#b3b7b6",
+          "#d8dbda",
+          "#f1f2f2",
+          "#ffffff"
+        ]
+      },
+      "ledger-forest-ink": {
+        "role": "primary",
+        "displayName": "Ledger Forest Ink",
+        "canonical": "#152822",
+        "tonalRamp": [
+          "#0b1612",
+          "#152822",
+          "#224037",
+          "#366154",
+          "#548777",
+          "#81ae9f",
+          "#b6d2c8",
+          "#eaf2ef"
+        ]
+      },
+      "ledger-forest-hover": {
+        "role": "primary",
+        "displayName": "Ledger Forest Hover",
+        "canonical": "#1e3a31",
+        "tonalRamp": [
+          "#0e1c17",
+          "#1e3a31",
+          "#2d5548",
+          "#447868",
+          "#659c8b",
+          "#92bfb1",
+          "#c2dcd4",
+          "#eef5f2"
+        ]
+      },
+      "ledger-forest-deep": {
+        "role": "primary",
+        "displayName": "Ledger Forest Deep",
+        "canonical": "#0e1c17",
+        "tonalRamp": [
+          "#070f0c",
+          "#0e1c17",
+          "#1a332a",
+          "#2c5245",
+          "#497969",
+          "#78a495",
+          "#b0ccc3",
+          "#e8f1ee"
+        ]
+      },
+      "ledger-sage-tint": {
+        "role": "neutral",
+        "displayName": "Ledger Sage Tint",
+        "canonical": "#e4ece7",
+        "tonalRamp": [
+          "#1c2620",
+          "#33453b",
+          "#4e6759",
+          "#718f7e",
+          "#9ab5a6",
+          "#c1d5ca",
+          "#e4ece7",
+          "#f4f8f5"
+        ]
+      },
+      "ledger-hairline": {
+        "role": "neutral",
+        "displayName": "Ledger Hairline",
+        "canonical": "#d4dbd5",
+        "tonalRamp": [
+          "#1f2420",
+          "#39413b",
+          "#58635a",
+          "#7d8a80",
+          "#a6b1a8",
+          "#d4dbd5",
+          "#e8ece8",
+          "#f6f8f6"
+        ]
+      },
+      "ledger-ink": {
+        "role": "neutral",
+        "displayName": "Ledger Ink",
+        "canonical": "#14211c",
+        "tonalRamp": [
+          "#0a110e",
+          "#14211c",
+          "#243931",
+          "#3b564c",
+          "#5b796e",
+          "#87a298",
+          "#bacbc5",
+          "#ecf2f0"
+        ]
+      },
+      "ledger-ink-soft": {
+        "role": "neutral",
+        "displayName": "Ledger Ink Soft",
+        "canonical": "#52615a",
+        "tonalRamp": [
+          "#19211d",
+          "#2f3c36",
+          "#52615a",
+          "#72827a",
+          "#96a59e",
+          "#bcc6c1",
+          "#dce2df",
+          "#f3f5f4"
+        ]
+      },
+      "ledger-ochre": {
+        "role": "secondary",
+        "displayName": "Ledger Ochre",
+        "canonical": "#c06c1e",
+        "tonalRamp": [
+          "#331b05",
+          "#5c320b",
+          "#8a4c12",
+          "#c06c1e",
+          "#d68d49",
+          "#e5b07e",
+          "#f2d4b8",
+          "#fdf3e7"
+        ]
+      },
+      "ledger-ochre-tint": {
+        "role": "secondary",
+        "displayName": "Ledger Ochre Tint",
+        "canonical": "#fdf3e7",
+        "tonalRamp": [
+          "#34210d",
+          "#5e3d19",
+          "#8c5c28",
+          "#ba8042",
+          "#d8aa78",
+          "#eccaa3",
+          "#f7e2c8",
+          "#fdf3e7"
+        ]
+      },
+      "ledger-crimson": {
+        "role": "secondary",
+        "displayName": "Ledger Crimson",
+        "canonical": "#a12c24",
+        "tonalRamp": [
+          "#310b08",
+          "#591510",
+          "#822019",
+          "#a12c24",
+          "#c4564e",
+          "#da8983",
+          "#edbdbc",
+          "#fbeeed"
+        ]
+      },
+      "ledger-crimson-tint": {
+        "role": "secondary",
+        "displayName": "Ledger Crimson Tint",
+        "canonical": "#fbeeed",
+        "tonalRamp": [
+          "#321311",
+          "#5a2420",
+          "#873934",
+          "#b45852",
+          "#d48680",
+          "#e7b9b5",
+          "#f4dad8",
+          "#fbeeed"
+        ]
+      },
+      "ledger-emerald": {
+        "role": "secondary",
+        "displayName": "Ledger Emerald",
+        "canonical": "#1c5e3a",
+        "tonalRamp": [
+          "#0a2315",
+          "#134027",
+          "#1c5e3a",
+          "#2e7f52",
+          "#51a274",
+          "#82c29d",
+          "#b7d9c4",
+          "#e9f4ee"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "salon-display": {
+        "displayName": "Salon Display",
+        "purpose": "Hero display statement engineered to hold two balanced lines across en, es, and zh-TW."
+      },
+      "salon-headline": {
+        "displayName": "Salon Headline",
+        "purpose": "Storefront section headings and product titles standing without eyebrow kickers."
+      },
+      "salon-body": {
+        "displayName": "Salon Body",
+        "purpose": "Storefront product copy, proofing prose, captions, attributions, and fineprint."
+      },
+      "salon-mono": {
+        "displayName": "Salon Mono",
+        "purpose": "Storefront prices, stage indices (01-04), bag count brackets, and collection index labels."
+      },
+      "ledger-heading": {
+        "displayName": "Ledger Heading",
+        "purpose": "Admin workbench page titles and semantic authentication action headings."
+      },
+      "ledger-body": {
+        "displayName": "Ledger Body",
+        "purpose": "Admin tabular cells, proofing conversation messages, form inputs, and audit summaries."
+      },
+      "ledger-mono": {
+        "displayName": "Ledger Mono",
+        "purpose": "Admin accession numbers, timestamps, status pills, MFA codes, and tabular queue counters."
+      }
+    },
+    "shadows": [
+      {
+        "name": "salon-shadow-sm",
+        "value": "0 12px 30px -16px rgba(0, 0, 0, 0.72)",
+        "purpose": "Subtle ambient hover lift on storefront champagne CTAs and elevated pills."
+      },
+      {
+        "name": "salon-shadow",
+        "value": "0 28px 60px -24px rgba(0, 0, 0, 0.85)",
+        "purpose": "Floating storefront cart drawer and hero commission dock depth."
+      },
+      {
+        "name": "ledger-shadow-sm",
+        "value": "0 1px 3px rgba(20, 33, 28, 0.06), 0 1px 2px rgba(20, 33, 28, 0.04)",
+        "purpose": "Crisp resting sheet definition on white admin ledger cards."
+      },
+      {
+        "name": "ledger-shadow",
+        "value": "0 12px 30px -18px rgba(20, 33, 28, 0.24)",
+        "purpose": "Elevated admin authentication split panel and modal dialogs."
+      }
+    ],
+    "motion": [
+      {
+        "name": "salon-transition",
+        "value": "0.18s ease",
+        "purpose": "Tactile hover and border shifts on storefront buttons, tabs, and links."
+      },
+      {
+        "name": "salon-canvas-damp",
+        "value": "0.12 linear lerp per 60fps frame",
+        "purpose": "Damped scroll-linked hero canvas interpolation with prefers-reduced-motion snap fallback."
+      },
+      {
+        "name": "ledger-transition",
+        "value": "0.15s ease",
+        "purpose": "Brisk utilitarian hover and focus feedback in admin tables and controls."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile-sm",
+        "value": "640px"
+      },
+      {
+        "name": "salon-mobile",
+        "value": "720px"
+      },
+      {
+        "name": "salon-nav-collapse",
+        "value": "860px"
+      },
+      {
+        "name": "ledger-desktop-rail",
+        "value": "980px"
+      },
+      {
+        "name": "salon-hero-tablet",
+        "value": "1160px"
+      },
+      {
+        "name": "salon-maxw",
+        "value": "1240px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Salon Primary Button",
+      "kind": "button",
+      "refersTo": "salon-button-primary",
+      "description": "Champagne pill button for primary storefront commissions and photo upload CTAs.",
+      "html": "<div class=\"ds-salon-stage\"><button type=\"button\" class=\"ds-salon-btn-primary\"><span>Upload Pet Photo</span><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M3 8h10M9.5 4.5L13 8l-3.5 3.5\" stroke=\"currentColor\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button></div>",
+      "css": ".ds-salon-stage { background: #0f1012; padding: 20px; border-radius: 10px; display: inline-flex; } .ds-salon-btn-primary { display: inline-flex; align-items: center; gap: 8px; background: #c9b896; color: #111214; font-family: Hanken Grotesk, system-ui, sans-serif; font-size: 14px; font-weight: 600; padding: 11px 22px; border: 1px solid transparent; border-radius: 999px; cursor: pointer; transition: transform 0.15s ease, background 0.18s ease, box-shadow 0.18s ease; } .ds-salon-btn-primary:hover { background: #d8c9aa; transform: translateY(-1px); box-shadow: 0 12px 30px -16px rgba(0, 0, 0, 0.72); } .ds-salon-btn-primary:active { transform: translateY(0); } .ds-salon-btn-primary:focus-visible { outline: 2px solid #c9b896; outline-offset: 2px; }"
+    },
+    {
+      "name": "Salon Ghost Button",
+      "kind": "button",
+      "refersTo": "salon-button-ghost",
+      "description": "Translucent rhodium-bordered pill for secondary catalog exploration on dark grounds.",
+      "html": "<div class=\"ds-salon-stage\"><button type=\"button\" class=\"ds-salon-btn-ghost\">Explore full catalog</button></div>",
+      "css": ".ds-salon-stage { background: #0f1012; padding: 20px; border-radius: 10px; display: inline-flex; } .ds-salon-btn-ghost { display: inline-flex; align-items: center; justify-content: center; background: transparent; color: #f2f0ec; font-family: Hanken Grotesk, system-ui, sans-serif; font-size: 14px; font-weight: 600; padding: 11px 22px; border: 1px solid rgba(242, 240, 236, 0.24); border-radius: 999px; cursor: pointer; transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease; } .ds-salon-btn-ghost:hover { border-color: #c9b896; color: #c9b896; background: rgba(201, 184, 150, 0.06); } .ds-salon-btn-ghost:active { background: rgba(201, 184, 150, 0.12); } .ds-salon-btn-ghost:focus-visible { outline: 2px solid #c9b896; outline-offset: 2px; }"
+    },
+    {
+      "name": "Salon Navigation Bar",
+      "kind": "nav",
+      "refersTo": "salon-header",
+      "description": "Sticky 56px obsidian header with Inria Serif wordmark, centered navigation, locale switcher, and bag count.",
+      "html": "<header class=\"ds-salon-header\"><span class=\"ds-salon-wordmark\">Tailtelier</span><nav class=\"ds-salon-links\"><a href=\"#\" class=\"ds-salon-link ds-is-active\">Keepsakes</a><a href=\"#\" class=\"ds-salon-link\">Proofing</a><a href=\"#\" class=\"ds-salon-link\">Track Order</a></nav><div class=\"ds-salon-utils\"><span class=\"ds-salon-locale\"><strong>EN</strong> / ES / 繁中</span><span class=\"ds-salon-bag\">Bag [0]</span></div></header>",
+      "css": ".ds-salon-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 56px; padding: 0 24px; background: rgba(15, 16, 18, 0.96); border: 1px solid rgba(242, 240, 236, 0.13); border-radius: 8px; color: #f2f0ec; font-family: Hanken Grotesk, system-ui, sans-serif; } .ds-salon-wordmark { font-family: Inria Serif, Georgia, serif; font-size: 24px; letter-spacing: -0.01em; } .ds-salon-links { display: flex; gap: 24px; } .ds-salon-link { font-size: 13px; color: #a7a39b; text-decoration: none; transition: color 0.15s ease; } .ds-salon-link:hover, .ds-salon-link.ds-is-active { color: #f2f0ec; } .ds-salon-link:focus-visible { outline: 2px solid #c9b896; outline-offset: 4px; border-radius: 4px; } .ds-salon-utils { justify-self: end; display: flex; align-items: center; gap: 16px; font-size: 12px; color: #7f7c75; } .ds-salon-locale strong { color: #f2f0ec; } .ds-salon-bag { font-family: JetBrains Mono, monospace; color: #f2f0ec; }"
+    },
+    {
+      "name": "Hero Commission Dock",
+      "kind": "custom",
+      "refersTo": "salon-commission-dock",
+      "description": "Two-tier dark salon dock pairing keepsake tabs with metal/design-mode segmented controls and champagne CTA.",
+      "html": "<div class=\"ds-dock-wrap\"><div class=\"ds-dock-tabs\"><button type=\"button\" class=\"ds-dock-tab ds-active\">Tags <span>$49</span></button><button type=\"button\" class=\"ds-dock-tab\">Keychains <span>$44</span></button><button type=\"button\" class=\"ds-dock-tab\">Necklaces <span>$69</span></button><button type=\"button\" class=\"ds-dock-tab\">Bracelets <span>$59</span></button></div><div class=\"ds-dock-bar\"><div class=\"ds-seg\"><button type=\"button\" class=\"ds-seg-btn ds-active\">Stainless Steel</button><button type=\"button\" class=\"ds-seg-btn\">Golden Brass</button></div><div class=\"ds-seg\"><button type=\"button\" class=\"ds-seg-btn ds-active\">Design with Us</button><button type=\"button\" class=\"ds-seg-btn\">Leave It to Us</button></div><button type=\"button\" class=\"ds-dock-cta\">Upload Pet Photo</button></div></div>",
+      "css": ".ds-dock-wrap { background: #0f1012; padding: 18px; border-radius: 12px; font-family: Hanken Grotesk, system-ui, sans-serif; } .ds-dock-tabs { display: inline-flex; background: #14161a; border: 1px solid rgba(242, 240, 236, 0.24); border-bottom: 0; border-radius: 10px 10px 0 0; overflow: hidden; } .ds-dock-tab { background: transparent; border: 0; border-right: 1px solid rgba(242, 240, 236, 0.13); color: #a7a39b; font-size: 12px; padding: 8px 14px; cursor: pointer; } .ds-dock-tab:last-child { border-right: 0; } .ds-dock-tab.ds-active { background: #21242a; color: #f2f0ec; font-weight: 600; } .ds-dock-tab span { font-family: JetBrains Mono, monospace; color: #7f7c75; margin-left: 4px; } .ds-dock-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: #14161a; border: 1px solid rgba(242, 240, 236, 0.24); border-radius: 0 14px 14px 14px; padding: 10px 12px; } .ds-seg { display: inline-flex; background: #0f1012; border: 1px solid rgba(242, 240, 236, 0.16); border-radius: 999px; padding: 3px; } .ds-seg-btn { border: 0; border-radius: 999px; background: transparent; color: #a7a39b; font-size: 12px; padding: 6px 12px; cursor: pointer; } .ds-seg-btn.ds-active { background: #21242a; color: #f2f0ec; font-weight: 600; } .ds-dock-cta { background: #c9b896; color: #111214; border: 0; border-radius: 999px; font-size: 12px; font-weight: 600; padding: 8px 16px; cursor: pointer; } .ds-dock-cta:hover { background: #d8c9aa; } .ds-dock-tab:focus-visible, .ds-seg-btn:focus-visible, .ds-dock-cta:focus-visible { outline: 2px solid #c9b896; outline-offset: 2px; }"
+    },
+    {
+      "name": "Salon Keepsake Card",
+      "kind": "card",
+      "refersTo": "salon-card",
+      "description": "Quiet charcoal gallery card presenting a solid-metal keepsake form, concise copy, and monospace starting price.",
+      "html": "<article class=\"ds-salon-card\"><div class=\"ds-card-media\" aria-hidden=\"true\"><span>Solid Metal Portrait</span></div><h3 class=\"ds-card-title\">Pet Collar Tags</h3><p class=\"ds-card-desc\">A portrait that rides along on every walk.</p><div class=\"ds-card-foot\"><span class=\"ds-card-price\">from $49</span><span class=\"ds-card-cta\">Customize <svg width=\"13\" height=\"13\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M3 8h10M9.5 4.5L13 8l-3.5 3.5\" stroke=\"currentColor\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span></div></article>",
+      "css": ".ds-salon-card { width: 260px; background: #16181c; border: 1px solid rgba(242, 240, 236, 0.13); border-radius: 10px; padding: 14px; color: #f2f0ec; font-family: Hanken Grotesk, system-ui, sans-serif; transition: border-color 0.18s ease; } .ds-salon-card:hover { border-color: rgba(201, 184, 150, 0.45); } .ds-card-media { height: 124px; border-radius: 6px; background: radial-gradient(circle at 50% 45%, #2a2d34, #121418); display: flex; align-items: center; justify-content: center; color: #a7a39b; font-size: 12px; margin-bottom: 14px; } .ds-card-title { font-family: Inria Serif, Georgia, serif; font-size: 20px; font-weight: 400; margin: 0 0 6px; } .ds-card-desc { font-size: 13px; color: #a7a39b; line-height: 1.5; margin: 0 0 14px; } .ds-card-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid rgba(242, 240, 236, 0.13); } .ds-card-price { font-family: JetBrains Mono, monospace; font-size: 12px; color: #f2f0ec; } .ds-card-cta { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #c9b896; }"
+    },
+    {
+      "name": "Registrar Navigation Rail",
+      "kind": "nav",
+      "refersTo": "ledger-rail",
+      "description": "Persistent 236px deep forest-ink sidebar holding admin navigation and the honest page-scoped Pending queue panel.",
+      "html": "<aside class=\"ds-ledger-rail\"><div class=\"ds-rail-brand\"><strong>Tailtelier</strong><small>Studio Registrar</small></div><nav class=\"ds-rail-nav\"><a href=\"#\" class=\"ds-rail-link ds-active\">Orders</a><a href=\"#\" class=\"ds-rail-link\">Audit</a><a href=\"#\" class=\"ds-rail-link\">Security</a></nav><div class=\"ds-queue-panel\"><span class=\"ds-queue-label\"><span class=\"ds-queue-dot\"></span>Ledger Queue</span><div class=\"ds-queue-row\"><span>Matching orders</span><strong>14</strong></div><div class=\"ds-queue-row\"><span>Pending (this page)</span><strong class=\"ds-ochre\">3</strong></div></div></aside>",
+      "css": ".ds-ledger-rail { width: 236px; background: #152822; color: #f3f4f1; padding: 20px 16px; border-radius: 6px; border: 1px solid #0e1c17; font-family: Public Sans, system-ui, sans-serif; display: flex; flex-direction: column; gap: 18px; } .ds-rail-brand strong { display: block; font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; } .ds-rail-brand small { font-family: JetBrains Mono, monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #9eb3a8; } .ds-rail-nav { display: flex; flex-direction: column; gap: 4px; } .ds-rail-link { padding: 8px 10px; border-radius: 4px; font-size: 13px; color: #d6e2dc; text-decoration: none; transition: background 0.15s ease; } .ds-rail-link:hover { background: rgba(243, 244, 241, 0.08); } .ds-rail-link.ds-active { background: #e4ece7; color: #14211c; font-weight: 600; } .ds-rail-link:focus-visible { outline: 2px solid #e4ece7; outline-offset: 2px; } .ds-queue-panel { padding: 12px; border-radius: 4px; border: 1px solid rgba(224, 146, 66, 0.55); background: rgba(192, 108, 30, 0.14); display: flex; flex-direction: column; gap: 6px; } .ds-queue-label { display: inline-flex; align-items: center; gap: 7px; font-family: JetBrains Mono, monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #9eb3a8; } .ds-queue-dot { width: 6px; height: 6px; border-radius: 50%; background: #e09242; } .ds-queue-row { display: flex; justify-content: space-between; font-size: 12px; } .ds-queue-row strong { font-family: JetBrains Mono, monospace; } .ds-ochre { color: #f0b16e; }"
+    },
+    {
+      "name": "Inline 5-Node Fulfillment Rail",
+      "kind": "custom",
+      "refersTo": "ledger-fulfillment-rail",
+      "description": "Signature Registrar five-stage lifecycle rail tracking Pending, Confirmed, Crafting, Shipped, and Delivered.",
+      "html": "<div class=\"ds-rail-sheet\"><div class=\"ds-rail-track\"><span class=\"ds-node ds-done\"></span><span class=\"ds-wire ds-done\"></span><span class=\"ds-node ds-done\"></span><span class=\"ds-wire ds-done\"></span><span class=\"ds-node ds-current\"></span><span class=\"ds-wire\"></span><span class=\"ds-node\"></span><span class=\"ds-wire\"></span><span class=\"ds-node\"></span></div><div class=\"ds-rail-labels\"><span>Pending</span><span>Confirmed</span><strong>Crafting</strong><span>Shipped</span><span>Delivered</span></div></div>",
+      "css": ".ds-rail-sheet { background: #ffffff; border: 1px solid #d4dbd5; border-radius: 6px; padding: 14px 16px; max-width: 380px; font-family: Public Sans, system-ui, sans-serif; } .ds-rail-track { display: flex; align-items: center; margin-bottom: 8px; } .ds-node { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #b9c5bc; background: #ffffff; flex-shrink: 0; } .ds-node.ds-done { background: #152822; border-color: #152822; } .ds-node.ds-current { background: #c06c1e; border-color: #c06c1e; box-shadow: 0 0 0 3px #fdf3e7; } .ds-wire { flex: 1; height: 2px; background: #d4dbd5; } .ds-wire.ds-done { background: #152822; } .ds-rail-labels { display: flex; justify-content: space-between; font-family: JetBrains Mono, monospace; font-size: 10px; color: #6c7a73; } .ds-rail-labels strong { color: #14211c; }"
+    },
+    {
+      "name": "Registrar Primary Button & Status Triad",
+      "kind": "chip",
+      "refersTo": "ledger-status-pending",
+      "description": "Forest-ink action button paired with the calibrated ochre, forest/emerald, and crimson Registrar status badges.",
+      "html": "<div class=\"ds-ledger-bar\"><button type=\"button\" class=\"ds-ledger-btn\">Approve Proof</button><span class=\"ds-badge ds-pending\">Pending</span><span class=\"ds-badge ds-crafting\">Crafting</span><span class=\"ds-badge ds-delivered\">Delivered</span><span class=\"ds-badge ds-cancelled\">Cancelled</span></div>",
+      "css": ".ds-ledger-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: #f3f4f1; padding: 16px; border: 1px solid #d4dbd5; border-radius: 6px; font-family: Public Sans, system-ui, sans-serif; } .ds-ledger-btn { background: #152822; color: #f3f4f1; border: 0; border-radius: 6px; padding: 10px 16px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.15s ease; } .ds-ledger-btn:hover { background: #1e3a31; } .ds-ledger-btn:active { background: #0e1c17; } .ds-ledger-btn:focus-visible { outline: 2px solid #152822; outline-offset: 2px; } .ds-badge { font-family: JetBrains Mono, monospace; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; padding: 3px 8px; border-radius: 4px; border: 1px solid transparent; } .ds-pending { background: #fdf3e7; color: #9c5312; border-color: #eccaa3; } .ds-crafting { background: #dfe9e3; color: #152822; border-color: #9eb7a9; } .ds-delivered { background: #e9f4ee; color: #1c5e3a; border-color: #b7d9c4; } .ds-cancelled { background: #fbeeed; color: #a12c24; border-color: #e7b9b5; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Salon Tray & The Registrar's Ledger",
+    "overview": "Tailtelier separates its customer storefront (`apps/storefront`) and internal workbench (`apps/admin`) into two sovereign visual worlds. The storefront uses the obsidian **Geneva Salon** ground so brushed stainless steel, golden brass, and real pet photography read like heirloom metalwork on velvet—never generic warm-cream templates or synthetic social proof.\n\nInside `apps/admin`, the **Registrar Ledger** shifts to high-contrast archival paper clarity: cool alabaster grounds, crisp white sheets, a persistent deep forest-ink left rail, and tabular monospace accession identifiers built for daily proofing and fulfillment triage. Shared primitives in `packages/shared` bind to `:root` custom properties so both apps keep independent surfaces.",
+    "keyCharacteristics": [
+      "Two Sovereign Worlds: Obsidian Geneva Salon (`apps/storefront`) paired with daylight archival Registrar Ledger (`apps/admin`).",
+      "Calibrated Material Accents: Champagne (`#c9b896`) leads storefront actions; deep forest-ink (`#152822`) and ochre (`#c06c1e`) govern admin hierarchy.",
+      "Self-Hosted Typography: All fonts load locally from `packages/shared/src/fonts/redesign/` under strict `font-src 'self'` CSP compliance.",
+      "Honest Craft Signals: Inline 1.35px hairline SVGs, real studio photography, and explicit sample/pre-launch disclosures."
+    ],
+    "rules": [
+      {
+        "name": "The Two-World Sovereignty Rule",
+        "body": "Storefront (`apps/storefront`) stays strictly dark Geneva Salon (`#0f1012` / `#c9b896`) and Admin (`apps/admin`) stays strictly daylight Registrar Ledger (`#f3f4f1` / `#152822`); shared components consume `:root` variables rather than hardcoding either palette.",
+        "section": "colors"
+      },
+      {
+        "name": "The Registrar Triad Rule",
+        "body": "Inside `apps/admin`, status semantics map exclusively to ochre (awaiting proof), forest/sage/emerald (active and delivered), and crimson (cancelled/refunded)—never generic SaaS blue or purple pills.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Mono Boundary Rule",
+        "body": "Reserve `JetBrains Mono` strictly for structured telemetry—prices, stage indices, accession numbers, counts, and timestamps—and set all prose captions, attributions, and helper text in `Hanken Grotesk` or `Public Sans`.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Before Shadow Rule",
+        "body": "Separate adjacent bands, cards, and rows with `1px` hairlines (`rgba(242, 240, 236, 0.13)` in Salon, `#d4dbd5` in Ledger) first, reserving shadows for overlays and hover lift.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do preserve the strict Two-World boundary: obsidian `#0f1012` + champagne `#c9b896` in `apps/storefront`, alabaster `#f3f4f1` + forest-ink `#152822` in `apps/admin`.",
+      "Do colocate styles in Emotion `@emotion/styled` without component selectors (`${OtherComp}`), keeping `globals.css` to `:root` tokens and base defaults.",
+      "Do load all fonts locally from `packages/shared/src/fonts/redesign/` via `next/font/local` to honor `font-src 'self'`.",
+      "Do keep UI icons as consistent inline hairline SVGs (`strokeWidth=\"1.35\"`–`1.5`) and guard motion with `@media (prefers-reduced-motion: reduce)`.",
+      "Do verify `en`, `es`, and `zh-TW` layouts (2-line hero headline balance and zero `390px` horizontal overflow)."
+    ],
+    "donts": [
+      "Don't mix retired warm-cream/Fraunces tokens (`#f7f3ec`, `#fffdf9`, `#2b2620`) or generic SaaS blue/purple status pills into either app.",
+      "Don't add uppercase eyebrow kickers above section `<h2>` headings, decorative `01 / KEEPSAKE` badges, or monospace on prose captions.",
+      "Don't put a one-sided `border-left` accent bar on a rounded container—use uniform borders, tonal tints, or `6px` circular beacons.",
+      "Don't invent testimonials, ratings, order counts, or turnaround promises; label illustrative proof previews and pre-launch status honestly.",
+      "Don't add Tailwind CSS, external icon packs, or remote Google Fonts requests."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "8c49582d14fa9455cf46f15d967f0f473f20f53ffe44ddbf1a42dbc7e8b62fba"
+  }
+}

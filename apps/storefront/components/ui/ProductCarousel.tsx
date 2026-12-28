@@ -34,14 +34,13 @@ export const ProductCarousel = styled("div", {
   ${mobile} {
     display: flex;
     gap: 16px;
-    /* Bleed past the container's 24px gutter so cards scroll edge to edge;
-       the matching inner padding (and scroll-padding) keeps the first and
-       last snap positions aligned to the gutter. */
-    margin: 0 -24px;
-    padding: 4px 24px 16px;
+    /* Bleed past the container's 18px mobile gutter so cards scroll edge to
+       edge; matching inner padding keeps snap positions aligned to the gutter. */
+    margin: 0 -18px;
+    padding: 4px 18px 16px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    scroll-padding: 0 24px;
+    scroll-padding: 0 18px;
     -webkit-overflow-scrolling: touch;
     /* Hide the scrollbar — the partially visible next card signals there is
        more to swipe. */

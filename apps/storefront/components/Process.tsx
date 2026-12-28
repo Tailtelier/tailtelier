@@ -3,30 +3,16 @@
 import styled from "@emotion/styled";
 import { useTranslations } from "next-intl";
 import { revealStyles } from "@/components/Reveal";
+import { salon } from "./salonTokens";
 
-/**
- * Design tokens, inlined so this component is fully self-contained and does
- * not depend on the `:root` custom properties declared in globals.css. The
- * font stacks reference the next/font CSS variables, which are set on the
- * <html> element by app/layout.tsx (not by global CSS).
- */
-const token = {
-  bgSoft: "#fffdf9",
-  ink: "#2b2620",
-  inkSoft: "#6b6256",
-  goldDeep: "#8a6d3f",
-  maxw: "1140px",
-  serif: "var(--font-fraunces), Georgia, serif",
-  sans: "var(--font-inter), system-ui, sans-serif",
-};
-
-const tablet = "@media (max-width: 900px)";
+const tablet = "@media (max-width: 960px)";
 const mobile = "@media (max-width: 640px)";
 
 const STEP_KEYS = ["upload", "choose", "approve", "craft", "cherish"] as const;
 
 const Section = styled.section`
-  padding: 92px 0;
+  padding: 96px 0;
+  background: ${salon.bg};
 
   ${mobile} {
     padding: 64px 0;
@@ -35,31 +21,36 @@ const Section = styled.section`
 
 const Container = styled.div`
   width: 100%;
-  max-width: ${token.maxw};
+  max-width: ${salon.maxw};
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 28px;
+
+  ${mobile} {
+    padding: 0 18px;
+  }
 `;
 
 const Head = styled.div`
-  text-align: center;
-  max-width: 620px;
-  margin: 0 auto 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 640px;
+  margin-bottom: 48px;
 `;
 
 const Title = styled.h2`
-  font-family: ${token.serif};
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-  font-size: clamp(2rem, 3.6vw, 2.75rem);
-  color: ${token.ink};
+  font-family: ${salon.serif};
+  font-weight: 400;
+  font-size: clamp(2rem, 3.6vw, 2.85rem);
+  color: ${salon.ink};
 `;
 
 const Steps = styled.ol`
   list-style: none;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 24px;
+  border-top: 1px solid ${salon.lineStrong};
+  border-left: 1px solid ${salon.line};
 
   ${tablet} {
     grid-template-columns: repeat(2, 1fr);
@@ -72,41 +63,36 @@ const Steps = styled.ol`
 
 const Step = styled.li`
   ${revealStyles}
-  position: relative;
-  padding-top: 8px;
+  padding: 26px 22px 30px;
+  border-right: 1px solid ${salon.line};
+  border-bottom: 1px solid ${salon.line};
+  background: ${salon.bgElevated};
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 
   h3 {
-    font-family: ${token.serif};
-    font-weight: 600;
-    line-height: 1.1;
-    letter-spacing: -0.01em;
-    font-size: 1.18rem;
-    color: ${token.ink};
-    margin-bottom: 8px;
+    font-family: ${salon.serif};
+    font-weight: 400;
+    font-size: 1.2rem;
+    color: ${salon.ink};
   }
 
   p {
-    font-family: ${token.sans};
-    font-size: 0.92rem;
+    font-family: ${salon.sans};
+    font-size: 0.88rem;
     line-height: 1.6;
-    color: ${token.inkSoft};
+    color: ${salon.inkSoft};
   }
 `;
 
 const StepNum = styled.span`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  margin-bottom: 16px;
-  background: ${token.ink};
-  color: ${token.bgSoft};
-  font-family: ${token.serif};
-  font-weight: 600;
-  font-size: 1.1rem;
+  font-family: ${salon.mono};
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  color: ${salon.accent};
   font-variant-numeric: tabular-nums;
+  margin-bottom: 8px;
 `;
 
 export function Process() {
@@ -120,7 +106,7 @@ export function Process() {
         <Steps>
           {STEP_KEYS.map((key, i) => (
             <Step key={key} data-reveal>
-              <StepNum>{i + 1}</StepNum>
+              <StepNum>0{i + 1}</StepNum>
               <h3>{t(`steps.${key}.title`)}</h3>
               <p>{t(`steps.${key}.text`)}</p>
             </Step>

@@ -23,24 +23,25 @@ import type { Locale as CheckoutLocale } from "@/i18n/routing";
  * stacks reference the next/font CSS variables set on <html> by app/layout.tsx.
  */
 const token = {
-  bgSoft: "#fffdf9",
-  ink: "#2b2620",
-  inkSoft: "#6b6256",
-  line: "#e6ddcf",
-  hover: "#f4efe6",
-  gold: "#b08d57",
-  goldDeep: "#8a6d3f",
-  card: "#ffffff",
-  danger: "#b3261e",
-  serif: "var(--font-fraunces), Georgia, serif",
-  sans: "var(--font-inter), system-ui, sans-serif",
+  bgSoft: "#14161a",
+  ink: "#f2f0ec",
+  inkSoft: "#a7a39b",
+  line: "rgba(242, 240, 236, 0.14)",
+  hover: "#21242a",
+  gold: "#c9b896",
+  goldDeep: "#c9b896",
+  card: "#191b1f",
+  danger: "#e27878",
+  serif: "var(--font-display), Georgia, serif",
+  sans: "var(--font-sans), system-ui, sans-serif",
 };
 
 const Overlay = styled.div`
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(43, 38, 32, 0.42);
+  background: rgba(8, 9, 11, 0.72);
+  backdrop-filter: blur(3px);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s ease;
@@ -66,7 +67,7 @@ const Panel = styled.aside`
   flex-direction: column;
   background: ${token.bgSoft};
   border-left: 1px solid ${token.line};
-  box-shadow: -24px 0 60px -40px rgba(43, 38, 32, 0.6);
+  box-shadow: -24px 0 60px -24px rgba(0, 0, 0, 0.85);
   transform: translateX(100%);
   /* Hidden (and out of the tab order) while closed; visibility is delayed so it
      only flips after the slide-out finishes. */

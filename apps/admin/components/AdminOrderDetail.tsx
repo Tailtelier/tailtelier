@@ -17,7 +17,9 @@ import { OrderStatusBadge } from "@tailtelier/shared/ui/OrderStatusBadge";
 import { TrackShipmentButton } from "@tailtelier/shared/ui/TrackShipmentButton";
 import { AdminTopBar } from "./AdminTopBar";
 import { AuditTrailList, type AuditTrailEntry } from "./AuditTrailList";
+import { FulfillmentRail } from "./FulfillmentRail";
 import {
+  AdminWorkbench,
   Button,
   Card,
   Container,
@@ -50,12 +52,28 @@ const PHOTO_PATH_PREFIX = "conversation-photos";
 
 type UploadState = "idle" | "uploading" | "done" | "error";
 
+const BackLink = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: ${token.mono};
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: ${token.inkSoft};
+  margin-bottom: 10px;
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: ${token.forest};
+  }
+`;
+
 const Grid = styled.div`
   display: grid;
-  grid-template-columns: 1fr 1.1fr;
-  gap: 24px;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 20px;
   align-items: start;
-  margin-top: 24px;
+  margin-top: 20px;
 
   ${mobile} {
     grid-template-columns: 1fr;
@@ -63,7 +81,7 @@ const Grid = styled.div`
 `;
 
 const AuditCard = styled(Card)`
-  margin-top: 24px;
+  margin-top: 20px;
 `;
 
 const AuditHeader = styled.div`
@@ -79,21 +97,23 @@ const AuditMeta = styled.div`
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 0.82rem;
+  font-family: ${token.mono};
+  font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
   color: ${token.inkSoft};
 `;
 
 const AppendOnlyTag = styled.span`
-  font-size: 0.7rem;
+  font-family: ${token.mono};
+  font-size: 0.68rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: ${token.goldDeep};
-  background: ${token.bgSoft};
-  border: 1px solid ${token.line};
-  border-radius: 999px;
-  padding: 3px 9px;
+  color: ${token.forest};
+  background: ${token.sage};
+  border: 1px solid ${token.sageLine};
+  border-radius: ${token.radiusSm};
+  padding: 3px 8px;
 `;
 
 const Header = styled.header`
@@ -103,10 +123,17 @@ const Header = styled.header`
   gap: 16px;
 `;
 
+const AccessionCode = styled.span`
+  font-family: ${token.mono};
+  letter-spacing: -0.01em;
+`;
+
 const SectionTitle = styled.h2`
-  font-family: ${token.serif};
-  font-size: 1.15rem;
+  font-family: ${token.sans};
+  font-size: 0.98rem;
   font-weight: 600;
+  letter-spacing: -0.01em;
+  color: ${token.ink};
   margin: 0 0 14px;
 `;
 
@@ -121,8 +148,9 @@ const Items = styled.ul`
   li {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     gap: 12px;
-    font-size: 0.92rem;
+    font-size: 0.88rem;
     font-variant-numeric: tabular-nums;
     color: ${token.inkSoft};
   }
@@ -143,20 +171,20 @@ const ItemMain = styled.div`
 const ItemThumb = styled.a`
   display: block;
   flex-shrink: 0;
-  width: 72px;
-  height: 72px;
-  border-radius: 10px;
+  width: 64px;
+  height: 64px;
+  border-radius: ${token.radiusSm};
   overflow: hidden;
   border: 1px solid ${token.line};
   transition: opacity 0.15s, border-color 0.15s;
 
   &:hover {
-    opacity: 0.9;
-    border-color: ${token.ink};
+    opacity: 0.92;
+    border-color: ${token.forest};
   }
 
   &:focus-visible {
-    outline: 2px solid ${token.gold};
+    outline: 2px solid ${token.forest};
     outline-offset: 2px;
   }
 
@@ -174,10 +202,11 @@ const Total = styled.p`
   border-top: 1px solid ${token.line};
   padding-top: 12px;
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   font-variant-numeric: tabular-nums;
 
   strong {
+    font-family: ${token.mono};
     color: ${token.ink};
   }
 `;
@@ -187,7 +216,7 @@ const Meta = styled.dl`
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 6px 16px;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
 
   dt {
     color: ${token.inkSoft};
@@ -201,7 +230,7 @@ const Meta = styled.dl`
 const Actions = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   margin-top: 8px;
 `;
 
@@ -209,7 +238,7 @@ const Log = styled.div`
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-height: 360px;
+  max-height: 380px;
   overflow-y: auto;
   padding: 4px;
   margin-bottom: 14px;
@@ -219,24 +248,25 @@ const Bubble = styled("div", {
   shouldForwardProp: (prop) => prop !== "studio",
 })<{ studio: boolean }>`
   align-self: ${({ studio }) => (studio ? "flex-end" : "flex-start")};
-  max-width: 80%;
-  background: ${({ studio }) => (studio ? token.ink : token.bgSoft)};
-  color: ${({ studio }) => (studio ? "#fff" : token.ink)};
-  border: 1px solid ${({ studio }) => (studio ? token.ink : token.line)};
-  border-radius: 14px;
-  padding: 10px 14px;
+  max-width: 82%;
+  background: ${({ studio }) => (studio ? token.forest : token.bgSoft)};
+  color: ${({ studio }) => (studio ? token.forestText : token.ink)};
+  border: 1px solid ${({ studio }) => (studio ? token.forest : token.line)};
+  border-radius: ${token.radius};
+  padding: 10px 13px;
 
   span {
     display: block;
-    font-size: 0.7rem;
+    font-family: ${token.mono};
+    font-size: 0.66rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    opacity: 0.7;
+    opacity: 0.72;
     margin-bottom: 4px;
   }
   p {
     margin: 0;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     white-space: pre-wrap;
   }
 `;
@@ -245,7 +275,7 @@ const Bubble = styled("div", {
 const BubbleImage = styled.a`
   display: block;
   margin-top: 6px;
-  border-radius: 10px;
+  border-radius: ${token.radiusSm};
   overflow: hidden;
   line-height: 0;
 
@@ -259,7 +289,7 @@ const BubbleImage = styled.a`
     max-height: 220px;
     width: auto;
     height: auto;
-    border-radius: 10px;
+    border-radius: ${token.radiusSm};
   }
 `;
 
@@ -273,29 +303,29 @@ const Composer = styled.div`
 const InputRow = styled.form`
   position: relative;
   display: flex;
-  gap: 10px;
+  gap: 8px;
 
   input:not([type="file"]) {
     flex: 1;
     min-width: 0;
     font-family: ${token.sans};
-    font-size: 0.95rem;
-    padding: 10px 14px;
-    border-radius: 12px;
+    font-size: 0.9rem;
+    padding: 9px 12px;
+    border-radius: ${token.radiusSm};
     border: 1px solid ${token.line};
-    background: ${token.bg};
+    background: ${token.card};
     color: ${token.ink};
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
 
   input:not([type="file"]):hover:not(:disabled) {
-    border-color: ${token.gold};
+    border-color: ${token.lineStrong};
   }
 
   input:not([type="file"]):focus {
     outline: none;
-    border-color: ${token.gold};
-    box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.28);
+    border-color: ${token.forest};
+    box-shadow: 0 0 0 3px rgba(21, 40, 34, 0.14);
   }
 `;
 
@@ -319,25 +349,26 @@ const Attach = styled.label`
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 44px;
+  width: 40px;
   border: 1px solid ${token.line};
-  border-radius: 12px;
+  border-radius: ${token.radiusSm};
   background: ${token.bgSoft};
   color: ${token.inkSoft};
   cursor: pointer;
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   line-height: 1;
-  transition: border-color 0.15s, color 0.15s;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
 
   &:hover {
-    border-color: ${token.gold};
-    color: ${token.ink};
+    border-color: ${token.sageLine};
+    background: ${token.sage};
+    color: ${token.forest};
   }
 
   input[type="file"]:focus-visible + & {
-    outline: 2px solid ${token.gold};
+    outline: 2px solid ${token.forest};
     outline-offset: 2px;
-    border-color: ${token.gold};
+    border-color: ${token.forest};
     color: ${token.ink};
   }
 
@@ -354,7 +385,7 @@ const Pending = styled.div`
   gap: 10px;
   padding: 8px 10px;
   border: 1px solid ${token.line};
-  border-radius: 12px;
+  border-radius: ${token.radiusSm};
   background: ${token.bgSoft};
 
   img {
@@ -362,7 +393,7 @@ const Pending = styled.div`
     height: 44px;
     flex-shrink: 0;
     object-fit: cover;
-    border-radius: 8px;
+    border-radius: ${token.radiusSm};
     border: 1px solid ${token.line};
   }
 
@@ -376,7 +407,7 @@ const Pending = styled.div`
   }
 
   .meta strong {
-    font-weight: 500;
+    font-weight: 600;
     color: ${token.ink};
     overflow: hidden;
     text-overflow: ellipsis;
@@ -384,7 +415,7 @@ const Pending = styled.div`
   }
 
   .meta span[data-state="done"] {
-    color: ${token.goldDeep};
+    color: ${token.success};
     font-weight: 500;
   }
 
@@ -410,7 +441,7 @@ const Pending = styled.div`
   }
 
   button:focus-visible {
-    outline: 2px solid ${token.gold};
+    outline: 2px solid ${token.forest};
     outline-offset: 2px;
     border-radius: 3px;
   }
@@ -424,28 +455,29 @@ const TrackingField = styled.div`
   margin: 4px 0 12px;
 
   label {
-    font-size: 0.85rem;
+    font-size: 0.82rem;
+    font-weight: 600;
     color: ${token.inkSoft};
   }
   input {
     font-family: ${token.sans};
-    font-size: 0.95rem;
-    padding: 10px 14px;
-    border-radius: 12px;
+    font-size: 0.9rem;
+    padding: 9px 12px;
+    border-radius: ${token.radiusSm};
     border: 1px solid ${token.line};
-    background: ${token.bg};
+    background: ${token.card};
     color: ${token.ink};
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
 
   input:hover:not(:disabled) {
-    border-color: ${token.gold};
+    border-color: ${token.lineStrong};
   }
 
   input:focus {
     outline: none;
-    border-color: ${token.gold};
-    box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.28);
+    border-color: ${token.forest};
+    box-shadow: 0 0 0 3px rgba(21, 40, 34, 0.14);
   }
 `;
 
@@ -457,8 +489,8 @@ const TrackingEdit = styled.div`
   gap: 10px;
 
   a {
-    font-size: 0.9rem;
-    color: ${token.ink};
+    font-size: 0.88rem;
+    color: ${token.forest};
     word-break: break-all;
   }
 `;
@@ -472,13 +504,13 @@ const CancelPanel = styled.div`
   flex-direction: column;
   gap: 12px;
   padding: 14px 16px;
-  border-radius: 12px;
-  border: 1px solid #eccaca;
-  background: #fbf0f0;
+  border-radius: ${token.radius};
+  border: 1px solid ${token.dangerLine};
+  background: ${token.dangerBg};
 
   p {
     margin: 0;
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     color: ${token.inkSoft};
   }
 
@@ -486,12 +518,13 @@ const CancelPanel = styled.div`
     display: flex;
     align-items: flex-start;
     gap: 8px;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     color: ${token.ink};
   }
 
   input[type="checkbox"] {
     margin-top: 2px;
+    accent-color: ${token.danger};
   }
 `;
 
@@ -811,26 +844,24 @@ export function AdminOrderDetail({
 
   if (notFound) {
     return (
-      <>
+      <AdminWorkbench>
         <AdminTopBar userEmail={userEmail} />
         <Container>
+          <BackLink href="/orders">← Back to orders</BackLink>
           <PageTitle>Order not found</PageTitle>
-          <Subtle>
-            <Link href="/orders">← Back to orders</Link>
-          </Subtle>
         </Container>
-      </>
+      </AdminWorkbench>
     );
   }
 
   if (loading || !order) {
     return (
-      <>
+      <AdminWorkbench>
         <AdminTopBar userEmail={userEmail} />
         <Container>
           <Subtle role="status">Loading…</Subtle>
         </Container>
-      </>
+      </AdminWorkbench>
     );
   }
 
@@ -843,15 +874,15 @@ export function AdminOrderDetail({
   const ship = order.shipping?.address;
 
   return (
-    <>
+    <AdminWorkbench>
       <AdminTopBar userEmail={userEmail} />
       <Container>
-        <Subtle>
-          <Link href="/orders">← Back to orders</Link>
-        </Subtle>
-        <Header style={{ marginTop: 12 }}>
+        <BackLink href="/orders">← Back to orders</BackLink>
+        <Header>
           <div>
-            <PageTitle>Order {order.orderNumber}</PageTitle>
+            <PageTitle>
+              Order <AccessionCode>{order.orderNumber}</AccessionCode>
+            </PageTitle>
             <Subtle>
               Placed {formatDate(order.createdAt)}
               {order.email ? ` · ${order.email}` : ""}
@@ -859,6 +890,8 @@ export function AdminOrderDetail({
           </div>
           <OrderStatusBadge status={order.status} />
         </Header>
+
+        <FulfillmentRail status={order.status} variant="expanded" />
 
         {error && <ErrorText role="alert">{error}</ErrorText>}
 
@@ -1222,7 +1255,7 @@ export function AdminOrderDetail({
           />
         </AuditCard>
       </Container>
-    </>
+    </AdminWorkbench>
   );
 }
 

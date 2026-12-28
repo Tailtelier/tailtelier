@@ -1,39 +1,19 @@
 "use client";
 
+import Image from "next/image";
 import styled from "@emotion/styled";
 import { useTranslations } from "next-intl";
 import { revealStyles } from "@/components/Reveal";
-
-/**
- * Design tokens, inlined so this component is fully self-contained and does
- * not depend on the `:root` custom properties declared in globals.css. The
- * font stacks reference the next/font CSS variables, which are set on the
- * <html> element by app/layout.tsx (not by global CSS).
- */
-const token = {
-  bg: "#f7f3ec",
-  ink: "#2b2620",
-  inkSoft: "#6b6256",
-  steel: "#9aa2a6",
-  goldDeep: "#8a6d3f",
-  radiusLg: "28px",
-  shadow: "0 18px 40px -24px rgba(43, 38, 32, 0.45)",
-  maxw: "1140px",
-  serif: "var(--font-fraunces), Georgia, serif",
-  sans: "var(--font-inter), system-ui, sans-serif",
-};
+import { salon } from "./salonTokens";
 
 const tablet = "@media (max-width: 900px)";
 const mobile = "@media (max-width: 640px)";
 
-const STATS = [
-  { value: "50k+", labelKey: "keepsakes" },
-  { value: "12", labelKey: "artisans" },
-  { value: "40+", labelKey: "countries" },
-] as const;
-
 const Section = styled.section`
-  padding: 92px 0;
+  padding: 96px 0;
+  background: ${salon.bgElevated};
+  border-top: 1px solid ${salon.line};
+  border-bottom: 1px solid ${salon.line};
 
   ${mobile} {
     padding: 64px 0;
@@ -42,15 +22,19 @@ const Section = styled.section`
 
 const Container = styled.div`
   width: 100%;
-  max-width: ${token.maxw};
+  max-width: ${salon.maxw};
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 28px;
+
+  ${mobile} {
+    padding: 0 18px;
+  }
 `;
 
 const Grid = styled.div`
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 60px;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 64px;
   align-items: center;
 
   ${tablet} {
@@ -64,78 +48,93 @@ const Copy = styled.div`
 `;
 
 const Title = styled.h2`
-  font-family: ${token.serif};
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-  font-size: clamp(2rem, 3.6vw, 2.75rem);
+  font-family: ${salon.serif};
+  font-weight: 400;
+  font-size: clamp(2rem, 3.6vw, 2.85rem);
   margin-bottom: 20px;
-  color: ${token.ink};
+  color: ${salon.ink};
 `;
 
 const Paragraph = styled.p`
-  font-family: ${token.sans};
-  color: ${token.inkSoft};
+  font-family: ${salon.sans};
+  color: ${salon.inkSoft};
   margin-bottom: 16px;
-  max-width: 520px;
-  line-height: 1.6;
+  max-width: 540px;
+  font-size: 0.98rem;
+  line-height: 1.68;
 `;
 
-const Stats = styled.div`
-  display: flex;
-  gap: 40px;
-  margin-top: 28px;
+const Specs = styled.dl`
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid ${salon.line};
 
   ${mobile} {
-    gap: 24px;
-    flex-wrap: wrap;
+    grid-template-columns: 1fr;
+    gap: 18px;
   }
 `;
 
-const Stat = styled.div`
-  strong {
-    display: block;
-    font-family: ${token.serif};
-    font-size: 1.9rem;
+const SpecItem = styled.div`
+  dt {
+    font-family: ${salon.serif};
+    font-size: 1.55rem;
+    font-weight: 400;
+    color: ${salon.accent};
     font-variant-numeric: tabular-nums;
-    color: ${token.goldDeep};
+    margin-bottom: 4px;
   }
 
-  span {
-    font-family: ${token.sans};
-    font-size: 0.85rem;
-    color: ${token.inkSoft};
+  dd {
+    font-family: ${salon.sans};
+    font-size: 0.84rem;
+    line-height: 1.45;
+    color: ${salon.inkSoft};
   }
 `;
 
-const Art = styled.div`
-  display: flex;
-  justify-content: center;
+const StudyPanel = styled.div`
+  ${revealStyles}
+  background: ${salon.bg};
+  border: 1px solid ${salon.lineStrong};
+  border-radius: ${salon.radius};
+  overflow: hidden;
 
   ${tablet} {
     order: -1;
   }
 `;
 
-const QuoteCard = styled.div`
-  background: ${token.ink};
-  color: ${token.bg};
-  border-radius: ${token.radiusLg};
-  padding: 44px 38px;
-  max-width: 360px;
-  box-shadow: ${token.shadow};
+const StudyPhoto = styled.div`
+  position: relative;
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  background: #0a0b0d;
+
+  img {
+    object-fit: cover;
+  }
+`;
+
+const QuoteBand = styled.blockquote`
+  padding: 28px 28px 26px;
+  border-top: 1px solid ${salon.line};
 
   p {
-    font-family: ${token.serif};
-    font-size: 1.5rem;
-    line-height: 1.3;
-    margin-bottom: 18px;
+    font-family: ${salon.serif};
+    font-size: 1.35rem;
+    line-height: 1.32;
+    color: ${salon.ink};
+    margin-bottom: 12px;
   }
 
-  span {
-    font-family: ${token.sans};
-    font-size: 0.88rem;
-    color: ${token.steel};
+  footer {
+    font-family: ${salon.sans};
+    font-size: 0.84rem;
+    color: ${salon.inkMuted};
   }
 `;
 
@@ -149,21 +148,35 @@ export function About() {
             <Title>{t("title")}</Title>
             <Paragraph>{t("paragraph1")}</Paragraph>
             <Paragraph>{t("paragraph2")}</Paragraph>
-            <Stats>
-              {STATS.map((s) => (
-                <Stat key={s.labelKey}>
-                  <strong>{s.value}</strong>
-                  <span>{t(`stats.${s.labelKey}`)}</span>
-                </Stat>
-              ))}
-            </Stats>
+            <Specs>
+              <SpecItem>
+                <dt>{t("specs.metalsValue")}</dt>
+                <dd>{t("specs.metalsLabel")}</dd>
+              </SpecItem>
+              <SpecItem>
+                <dt>{t("specs.proofingValue")}</dt>
+                <dd>{t("specs.proofingLabel")}</dd>
+              </SpecItem>
+              <SpecItem>
+                <dt>{t("specs.formsValue")}</dt>
+                <dd>{t("specs.formsLabel")}</dd>
+              </SpecItem>
+            </Specs>
           </Copy>
-          <Art aria-hidden="true">
-            <QuoteCard>
+          <StudyPanel data-reveal>
+            <StudyPhoto>
+              <Image
+                src="/collar-tags/peanut-disc-materials-studio.jpg"
+                alt="Stainless steel and golden brass engraved pet collar tags side by side"
+                fill
+                sizes="(max-width: 900px) 100vw, 45vw"
+              />
+            </StudyPhoto>
+            <QuoteBand>
               <p>&ldquo;{t("quote")}&rdquo;</p>
-              <span>{t("quoteAttribution")}</span>
-            </QuoteCard>
-          </Art>
+              <footer>{t("quoteAttribution")}</footer>
+            </QuoteBand>
+          </StudyPanel>
         </Grid>
       </Container>
     </Section>
