@@ -75,6 +75,8 @@ const VisualLayer = styled.div`
   inset: 0 0 40px 0;
   overflow: hidden;
   background: ${salon.bg};
+  isolation: isolate;
+  transform: translateZ(0);
 
   ${mobile} {
     position: relative;
@@ -105,12 +107,7 @@ const StageCanvas = styled("canvas", {
   height: 100%;
   display: block;
   opacity: ${(p) => (p.$ready ? 1 : 0)};
-  transition: opacity 0.35s ease;
   pointer-events: none;
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
 `;
 
 // Soft lower-edge shadow scrim ensuring AAA contrast beneath headline and dock.
@@ -622,11 +619,12 @@ export function Hero() {
   const runwayRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  // Refs shared with the 60fps requestAnimationFrame loop (zero React re-renders per frame).
+  // Refs shared with the demand-driven 60fps canvas loop (zero React re-renders per frame).
   const targetPRef = useRef<number>(0.34); // Opens directly on Stage 02 Studio Proof
   const currentPRef = useRef<number>(0.34);
   const manualOverrideRef = useRef<number | null>(null);
   const metalRef = useRef<MetalKey>("steel");
+  const wakeLoopRef = useRef<() => void>(() => {});
   const imgsRef = useRef<{
     base: HTMLImageElement | null;
     blank: HTMLImageElement | null;
@@ -636,42 +634,8 @@ export function Hero() {
 
   useEffect(() => {
     metalRef.current = selectedMetal;
+    wakeLoopRef.current();
   }, [selectedMetal]);
-
-  // Preload the 4 locked studio layers for smooth 60fps canvas rendering.
-  useEffect(() => {
-    let cancelled = false;
-    const sources: Record<keyof typeof imgsRef.current, string> = {
-      base: "/salon/velvet-tray-base.jpg",
-      blank: "/salon/medallion-blank.png",
-      brass: "/salon/medallion-brass.png",
-      steel: "/salon/medallion-steel.png",
-    };
-
-    const entries = Object.entries(sources) as [
-      keyof typeof imgsRef.current,
-      string,
-    ][];
-    let loadedCount = 0;
-
-    entries.forEach(([key, src]) => {
-      const img = new Image();
-      img.decoding = "async";
-      img.onload = () => {
-        if (cancelled) return;
-        imgsRef.current[key] = img;
-        loadedCount += 1;
-        if (loadedCount === entries.length) {
-          setCanvasReady(true);
-        }
-      };
-      img.src = src;
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   // Sync scroll position inside the pinned runway to target scrub progress.
   useEffect(() => {
@@ -700,26 +664,32 @@ export function Hero() {
       const s = clamp01(scrolled / totalTravel);
       // Scroll smoothly advances from Stage 02 Proof (0.34) -> Stage 03 Engraving (0.67) -> Stage 04 Twin Heirlooms (1.0).
       const nextP = 0.34 + s * 0.66;
-      targetPRef.current = nextP;
+      if (Math.abs(nextP - targetPRef.current) > 0.0001) {
+        targetPRef.current = nextP;
+        wakeLoopRef.current();
+      }
     }
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Main damped 60fps Canvas composition loop.
+  // Preload & decode all 4 studio layers, synchronously paint the initial frame
+  // before revealing the canvas, and run a demand-driven 60fps loop with
+  // zero blank-frame flashes on first load or resize.
   useEffect(() => {
-    if (!canvasReady) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let cancelled = false;
+    let layersLoaded = false;
     let rafId = 0;
     let lastStage: StageKey = "proof";
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    function resize() {
+    function syncCanvasSize() {
       if (!canvas) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
@@ -765,19 +735,23 @@ export function Hero() {
       c.restore();
     }
 
-    function renderFrame() {
-      if (!canvas || !ctx) return;
-      resize();
+    function paintCurrentFrame(): boolean {
+      if (!canvas || !ctx || !layersLoaded) return false;
+      syncCanvasSize();
       const { base, blank, brass, steel } = imgsRef.current;
-      if (!base || !blank || !brass || !steel) return;
+      if (!base || !blank || !brass || !steel) return false;
 
       const target = targetPRef.current;
+      let animating = false;
       if (reduced) {
         currentPRef.current = target;
       } else {
-        currentPRef.current += (target - currentPRef.current) * 0.11;
-        if (Math.abs(target - currentPRef.current) < 0.0004) {
+        const delta = target - currentPRef.current;
+        if (Math.abs(delta) < 0.0004) {
           currentPRef.current = target;
+        } else {
+          currentPRef.current += delta * 0.11;
+          animating = true;
         }
       }
 
@@ -844,8 +818,6 @@ export function Hero() {
       const twinSplit = smoothstep(0.68, 0.98, p);
 
       const primaryMetal = metalRef.current;
-      const leadImg = primaryMetal === "brass" ? brass : steel;
-      const secondaryImg = primaryMetal === "brass" ? steel : brass;
 
       if (twinSplit > 0.005) {
         // STAGE 03 -> 04: Separate physical rigid-body glide of both finished medallions
@@ -892,7 +864,7 @@ export function Hero() {
           ctx.clip();
 
           // Left half Golden Brass, right half Stainless Steel during Stage 02 Studio Proof;
-          // sweeps smoothly into full selected metal (leadImg) by Stage 03!
+          // sweeps smoothly into full selected metal by Stage 03!
           const splitX =
             primaryMetal === "brass"
               ? baseCx + discRadius * 1.45 * splitResolve
@@ -977,10 +949,6 @@ export function Hero() {
           ctx.restore();
         }
 
-        // Keep secondary image referenced cleanly
-        void leadImg;
-        void secondaryImg;
-
         // Animated calibrated champagne proofing guides (Stage 02)
         drawProofGuides(
           ctx,
@@ -993,21 +961,103 @@ export function Hero() {
       }
 
       ctx.restore();
-      rafId = window.requestAnimationFrame(renderFrame);
+      return animating;
     }
 
-    rafId = window.requestAnimationFrame(renderFrame);
-    window.addEventListener("resize", resize);
+    function tick() {
+      rafId = 0;
+      if (cancelled) return;
+      const stillAnimating = paintCurrentFrame();
+      if (stillAnimating) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    }
+
+    function wakeLoop() {
+      if (cancelled || !layersLoaded) return;
+      if (rafId === 0) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    }
+
+    function handleResize() {
+      if (cancelled || !layersLoaded) return;
+      // Paint immediately in the same tick as canvas dimension resize so the
+      // buffer is never cleared transparent between animation frames.
+      const stillAnimating = paintCurrentFrame();
+      if (stillAnimating && rafId === 0) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    }
+
+    wakeLoopRef.current = wakeLoop;
+
+    function loadDecoded(src: string): Promise<HTMLImageElement> {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.decoding = "async";
+        let settled = false;
+        const finalize = () => {
+          if (settled) return;
+          settled = true;
+          if (typeof img.decode === "function") {
+            img.decode().catch(() => {}).then(() => resolve(img));
+          } else {
+            resolve(img);
+          }
+        };
+        img.onload = finalize;
+        img.onerror = reject;
+        img.src = src;
+        if (img.complete && img.naturalWidth > 0) {
+          finalize();
+        }
+      });
+    }
+
+    Promise.all([
+      loadDecoded("/salon/velvet-tray-base.jpg"),
+      loadDecoded("/salon/medallion-blank.png"),
+      loadDecoded("/salon/medallion-brass.png"),
+      loadDecoded("/salon/medallion-steel.png"),
+    ])
+      .then(([base, blank, brass, steel]) => {
+        if (cancelled) return;
+        imgsRef.current = { base, blank, brass, steel };
+        layersLoaded = true;
+        // Synchronously paint the first frame BEFORE revealing the canvas so
+        // the swap from FallbackPlate to StageCanvas is pixel-identical.
+        const stillAnimating = paintCurrentFrame();
+        setCanvasReady(true);
+        if (stillAnimating) {
+          wakeLoop();
+        }
+      })
+      .catch(() => {
+        // Keep FallbackPlate cleanly visible if any layer fails to load.
+      });
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(handleResize);
+      ro.observe(canvas);
+    }
+    window.addEventListener("resize", handleResize);
+
     return () => {
-      window.cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", resize);
+      cancelled = true;
+      wakeLoopRef.current = () => {};
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      ro?.disconnect();
+      window.removeEventListener("resize", handleResize);
     };
-  }, [canvasReady]);
+  }, []);
 
   const handleStageSelect = useCallback((stage: StageKey, progress: number) => {
     manualOverrideRef.current = progress;
     targetPRef.current = progress;
     setActiveStage(stage);
+    wakeLoopRef.current();
   }, []);
 
   const metalLabel =
@@ -1022,6 +1072,7 @@ export function Hero() {
             src="/salon/seq-02-proof.jpg"
             alt={t("lead")}
             fetchPriority="high"
+            decoding="sync"
           />
           <StageCanvas
             ref={canvasRef}
