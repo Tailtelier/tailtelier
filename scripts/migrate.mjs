@@ -17,5 +17,5 @@ if (!url) {
 
 const db = drizzle(neon(url));
 
-await migrate(db, { migrationsFolder: "./lib/db/migrations" });
+await migrate(db, { migrationsFolder: "./packages/shared/src/db/migrations" });
 console.log("Migrations applied successfully.");
