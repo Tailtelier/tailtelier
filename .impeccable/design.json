@@ -1,0 +1,377 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-28T05:38:52Z",
+  "title": "Design System: Tailtelier",
+  "extensions": {
+    "colorMeta": {
+      "brushed-brass": {
+        "role": "primary",
+        "displayName": "Brushed Brass",
+        "canonical": "#b08d57",
+        "tonalRamp": [
+          "#1c0e00",
+          "#3a2400",
+          "#5f4108",
+          "#8a6832",
+          "#b18f5c",
+          "#d1b68e",
+          "#ead8bd",
+          "#fbf0e1"
+        ]
+      },
+      "burnished-bronze": {
+        "role": "primary",
+        "displayName": "Burnished Bronze",
+        "canonical": "#8a6d3f",
+        "tonalRamp": [
+          "#1b0f00",
+          "#382501",
+          "#5c4216",
+          "#86693b",
+          "#ad9064",
+          "#ceb794",
+          "#e8d8c0",
+          "#faf0e3"
+        ]
+      },
+      "pewter-steel": {
+        "role": "secondary",
+        "displayName": "Pewter Steel",
+        "canonical": "#9aa2a6",
+        "tonalRamp": [
+          "#0f1214",
+          "#252a2c",
+          "#42494c",
+          "#687074",
+          "#8f979a",
+          "#b5bcbf",
+          "#d7dbde",
+          "#f0f2f3"
+        ]
+      },
+      "parchment": {
+        "role": "neutral",
+        "displayName": "Parchment",
+        "canonical": "#f7f3ec",
+        "tonalRamp": [
+          "#13110f",
+          "#2b2924",
+          "#4a4742",
+          "#726e68",
+          "#98958f",
+          "#bdbab5",
+          "#dcdad7",
+          "#f3f2f0"
+        ]
+      },
+      "ivory": {
+        "role": "neutral",
+        "displayName": "Ivory",
+        "canonical": "#fffdf9",
+        "tonalRamp": [
+          "#121110",
+          "#2a2926",
+          "#494744",
+          "#706e6b",
+          "#979591",
+          "#bcbab7",
+          "#dbdad9",
+          "#f2f2f0"
+        ]
+      },
+      "card-white": {
+        "role": "neutral",
+        "displayName": "Card White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#121212",
+          "#292929",
+          "#484848",
+          "#6f6f6f",
+          "#959595",
+          "#bababa",
+          "#dbdbdb",
+          "#f2f2f2"
+        ]
+      },
+      "linen-line": {
+        "role": "neutral",
+        "displayName": "Linen Line",
+        "canonical": "#e6ddcf",
+        "tonalRamp": [
+          "#14110c",
+          "#2d2820",
+          "#4e473c",
+          "#756d61",
+          "#9c9488",
+          "#c0baaf",
+          "#dedad3",
+          "#f4f1ed"
+        ]
+      },
+      "espresso-ink": {
+        "role": "neutral",
+        "displayName": "Espresso Ink",
+        "canonical": "#2b2620",
+        "tonalRamp": [
+          "#14110e",
+          "#2c2823",
+          "#4c4740",
+          "#746e67",
+          "#9a948d",
+          "#bfbab4",
+          "#dddad6",
+          "#f3f1ef"
+        ]
+      },
+      "warm-taupe": {
+        "role": "neutral",
+        "displayName": "Warm Taupe",
+        "canonical": "#6b6256",
+        "tonalRamp": [
+          "#15110c",
+          "#2e2820",
+          "#4e463b",
+          "#766d61",
+          "#9d9488",
+          "#c1b9af",
+          "#dfdad3",
+          "#f4f1ed"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Storefront hero H1 headlines only, anchoring emotional statements with tight 1.1 leading."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Storefront section H2s, product detail H1, and admin 1.9rem PageTitle."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Product card titles, serif pricing numerals, drawers, dialogs, and chat panel headers."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Editorial paragraphs, product copy, form inputs, navigation links, and chat messages."
+      },
+      "label": {
+        "displayName": "Eyebrow & Field Label",
+        "purpose": "Wide-tracked uppercase Burnished Bronze kickers (0.18em) and Warm Taupe form/table captions."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-sm",
+        "value": "0 8px 24px -16px rgba(43, 38, 32, 0.4)",
+        "purpose": "Resting elevation for review cards, order chat panel, admin cards, floating hero badges, and primary button hover."
+      },
+      {
+        "name": "shadow",
+        "value": "0 18px 40px -24px rgba(43, 38, 32, 0.45)",
+        "purpose": "Signature hover lift on keepsake product cards, confirmation dialogs, medallion showcase, and dark quote/CTA panels."
+      },
+      {
+        "name": "drawer-panel",
+        "value": "-24px 0 60px -40px rgba(43, 38, 32, 0.6)",
+        "purpose": "Right-anchored CartDrawer edge separation over warm Espresso Ink backdrop scrim."
+      },
+      {
+        "name": "dropdown-menu",
+        "value": "0 18px 40px -18px rgba(43, 38, 32, 0.4)",
+        "purpose": "Portaled LocaleSwitcher popover panel."
+      },
+      {
+        "name": "focus-brass",
+        "value": "0 0 0 3px rgba(176, 141, 87, 0.28)",
+        "purpose": "Warm metallic focus ring and active stepper halo (4px spread on active stepper marker)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "micro-snap",
+        "value": "0.15s ease",
+        "purpose": "Color, border, opacity, and subtle button transform hover shifts."
+      },
+      {
+        "name": "card-lift",
+        "value": "0.2s ease",
+        "purpose": "Button background/shadow transitions, product card -6px hover lift, and FAQ chevron rotation."
+      },
+      {
+        "name": "drawer-slide",
+        "value": "0.28s cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "CartDrawer slide-in and slide-out transition."
+      },
+      {
+        "name": "header-hide",
+        "value": "0.3s ease",
+        "purpose": "Sticky storefront header hide-on-scroll-down / reveal-on-scroll-up and mobile menu item rise."
+      },
+      {
+        "name": "reveal-scroll",
+        "value": "0.5s ease",
+        "purpose": "IntersectionObserver section and card fade-up (18px rise with 60ms stagger)."
+      },
+      {
+        "name": "stepper-pop",
+        "value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "purpose": "Spring overshoot on completed and newly active Order Progress Stepper markers."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "xs",
+        "value": "480px"
+      },
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "900px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "lg-es",
+        "value": "1120px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Full-pill Espresso Ink action used for primary storefront CTAs, cart checkout, and studio admin commits.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\">Create Yours</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; font-family: var(--sans, Inter, system-ui, sans-serif); font-weight: 600; font-size: 0.95rem; padding: 13px 26px; border-radius: 999px; border: 1px solid transparent; background: var(--ink, #2b2620); color: var(--bg-soft, #fffdf9); cursor: pointer; white-space: nowrap; transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease; } .ds-btn-primary:hover { background: #1d1914; transform: translateY(-2px); box-shadow: var(--shadow-sm, 0 8px 24px -16px rgba(43, 38, 32, 0.4)); } .ds-btn-primary:active { transform: translateY(0); } .ds-btn-primary:focus-visible { outline: 2px solid var(--gold, #b08d57); outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Hairline-bordered secondary pill action for low-emphasis flows, cancel actions, and tracking links.",
+      "html": "<button type=\"button\" class=\"ds-btn-ghost\">See how it works</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; font-family: var(--sans, Inter, system-ui, sans-serif); font-weight: 600; font-size: 0.95rem; padding: 13px 26px; border-radius: 999px; border: 1px solid var(--line, #e6ddcf); background: transparent; color: var(--ink, #2b2620); cursor: pointer; white-space: nowrap; transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease; } .ds-btn-ghost:hover { border-color: var(--ink, #2b2620); transform: translateY(-2px); } .ds-btn-ghost:active { transform: translateY(0); background: #f4efe6; } .ds-btn-ghost:focus-visible { outline: 2px solid var(--gold, #b08d57); outline-offset: 2px; }"
+    },
+    {
+      "name": "Metal Selection Chip",
+      "kind": "chip",
+      "refersTo": "chip-metal",
+      "description": "Toggleable pill option for selecting solid stainless steel or golden brass on product detail pages.",
+      "html": "<div class=\"ds-chip-row\"><button type=\"button\" class=\"ds-chip-metal ds-chip-selected\" aria-pressed=\"true\">Golden brass</button><button type=\"button\" class=\"ds-chip-metal\" aria-pressed=\"false\">Stainless steel</button></div>",
+      "css": ".ds-chip-row { display: flex; flex-wrap: wrap; gap: 10px; } .ds-chip-metal { font-family: var(--sans, Inter, system-ui, sans-serif); font-size: 0.9rem; font-weight: 500; padding: 10px 18px; border-radius: 999px; cursor: pointer; background: var(--card, #ffffff); border: 1px solid var(--line, #e6ddcf); color: var(--ink, #2b2620); transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease; } .ds-chip-metal:hover { border-color: var(--gold, #b08d57); } .ds-chip-metal:active { transform: scale(0.98); } .ds-chip-metal:focus-visible { outline: 2px solid var(--gold, #b08d57); outline-offset: 2px; } .ds-chip-selected { background: var(--ink, #2b2620); color: var(--bg-soft, #fffdf9); border-color: var(--ink, #2b2620); } .ds-chip-selected:hover { border-color: var(--ink, #2b2620); }"
+    },
+    {
+      "name": "Order Status Badges",
+      "kind": "chip",
+      "refersTo": "chip-metal",
+      "description": "Soft-tinted order lifecycle pills shared between the customer order page and studio admin portal.",
+      "html": "<div class=\"ds-badge-row\"><span class=\"ds-badge ds-badge-pending\">Design &amp; Chat</span><span class=\"ds-badge ds-badge-confirmed\">Confirmed</span><span class=\"ds-badge ds-badge-prod\">Production</span><span class=\"ds-badge ds-badge-shipped\">Shipped</span><span class=\"ds-badge ds-badge-cancelled\">Cancelled</span></div>",
+      "css": ".ds-badge-row { display: flex; flex-wrap: wrap; gap: 8px; } .ds-badge { display: inline-flex; align-items: center; padding: 8px 16px; border-radius: 999px; font-family: var(--sans, Inter, system-ui, sans-serif); font-size: 0.82rem; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; border: 1px solid transparent; } .ds-badge-pending { background: #faf0dc; color: var(--gold-deep, #8a6d3f); border-color: #ecd8b4; } .ds-badge-confirmed { background: #e4f1e6; color: #2f6b3c; border-color: #c4e2c9; } .ds-badge-prod { background: #eaf0fb; color: #34508c; border-color: #cdddf4; } .ds-badge-shipped { background: #ece6f7; color: #553c8b; border-color: #d6c9ee; } .ds-badge-cancelled { background: #f7e7e7; color: #8b3c3c; border-color: #eccaca; }"
+    },
+    {
+      "name": "Keepsake Product Card",
+      "kind": "card",
+      "refersTo": "card-storefront",
+      "description": "White hairline-bordered collection card with warm radial keepsake well, Fraunces heading, and -6px hover lift.",
+      "html": "<a href=\"#\" class=\"ds-product-card\"><div class=\"ds-product-well\"><svg width=\"56\" height=\"56\" viewBox=\"0 0 80 80\" fill=\"none\" aria-hidden=\"true\"><circle cx=\"40\" cy=\"44\" r=\"24\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"40\" cy=\"14\" r=\"6\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"M40 58c6.5 0 11-3.5 11-9 0-4.5-3.5-7.5-6.5-7.5-1.8 0-2.8 1-4.5 1s-2.7-1-4.5-1c-3 0-6.5 3-6.5 7.5 0 5.5 4.5 9 11 9z\" fill=\"currentColor\"/></svg></div><h3 class=\"ds-product-title\">Pet Collar Tags</h3><p class=\"ds-product-tagline\">A portrait that rides along on every walk.</p><div class=\"ds-product-meta\"><span class=\"ds-product-price\">from $49</span><span class=\"ds-product-arrow\">Customize &rarr;</span></div></a>",
+      "css": ".ds-product-card { display: block; width: 260px; text-decoration: none; background: var(--card, #ffffff); border: 1px solid var(--line, #e6ddcf); border-radius: var(--radius, 18px); padding: 22px; color: var(--ink, #2b2620); transition: transform 0.2s ease, box-shadow 0.2s ease; } .ds-product-card:hover { transform: translateY(-6px); box-shadow: var(--shadow, 0 18px 40px -24px rgba(43, 38, 32, 0.45)); } .ds-product-card:active { transform: translateY(-2px); } .ds-product-card:focus-visible { outline: 2px solid var(--gold, #b08d57); outline-offset: 2px; } .ds-product-well { aspect-ratio: 1; border-radius: 14px; margin-bottom: 18px; background: radial-gradient(circle at 35% 30%, #fffaf2, #ece2d2); display: flex; align-items: center; justify-content: center; color: var(--gold-deep, #8a6d3f); } .ds-product-title { font-family: var(--serif, Fraunces, Georgia, serif); font-size: 1.22rem; font-weight: 600; line-height: 1.15; margin: 0 0 6px; color: var(--ink, #2b2620); } .ds-product-tagline { font-family: var(--sans, Inter, system-ui, sans-serif); font-size: 0.9rem; line-height: 1.5; color: var(--ink-soft, #6b6256); margin: 0 0 16px; } .ds-product-meta { display: flex; align-items: center; justify-content: space-between; } .ds-product-price { font-family: var(--serif, Fraunces, Georgia, serif); font-weight: 600; font-size: 1.05rem; } .ds-product-arrow { font-family: var(--sans, Inter, system-ui, sans-serif); font-size: 0.88rem; font-weight: 600; color: var(--gold-deep, #8a6d3f); } .ds-product-card:hover .ds-product-arrow { color: var(--ink, #2b2620); }"
+    },
+    {
+      "name": "Text Input & Photo Upload Dropzone",
+      "kind": "input",
+      "refersTo": "input-text",
+      "description": "Warm Ivory text input and dashed pet-photo upload zone with Brushed Brass focus and hover borders.",
+      "html": "<div class=\"ds-field-stack\"><label class=\"ds-field-label\" for=\"ds-order-id\">Order number</label><input id=\"ds-order-id\" class=\"ds-input\" type=\"text\" placeholder=\"e.g. TT-7K3P9QM\" /><label class=\"ds-dropzone\" tabindex=\"0\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\"><path d=\"M12 16V4m0 0-4 4m4-4 4 4M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg><span>Choose a pet photo&hellip;</span></label></div>",
+      "css": ".ds-field-stack { display: grid; gap: 10px; max-width: 340px; font-family: var(--sans, Inter, system-ui, sans-serif); } .ds-field-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 600; color: var(--ink-soft, #6b6256); } .ds-input { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line, #e6ddcf); background: var(--bg-soft, #fffdf9); color: var(--ink, #2b2620); font-family: inherit; font-size: 0.95rem; transition: border-color 0.15s ease, box-shadow 0.15s ease; } .ds-input::placeholder { color: var(--ink-soft, #6b6256); opacity: 0.75; } .ds-input:hover { border-color: var(--gold, #b08d57); } .ds-input:focus-visible { outline: none; border-color: var(--gold, #b08d57); box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.28); } .ds-dropzone { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 18px; border: 1.5px dashed var(--line, #e6ddcf); border-radius: 14px; background: var(--bg-soft, #fffdf9); color: var(--ink-soft, #6b6256); font-size: 0.95rem; cursor: pointer; transition: border-color 0.15s ease, color 0.15s ease; } .ds-dropzone:hover { border-color: var(--gold, #b08d57); color: var(--ink, #2b2620); } .ds-dropzone:active { background: #f4efe6; } .ds-dropzone:focus-visible { outline: 2px solid var(--gold, #b08d57); outline-offset: 2px; }"
+    },
+    {
+      "name": "Storefront Navigation Bar",
+      "kind": "nav",
+      "refersTo": "header-storefront",
+      "description": "72px frosted Parchment sticky header pairing the serif brand mark, quiet taupe links, and cart badge icon.",
+      "html": "<header class=\"ds-header\"><div class=\"ds-nav\"><a href=\"#\" class=\"ds-brand\">Tailtelier</a><ul class=\"ds-nav-links\"><li><a href=\"#\">Shop</a></li><li><a href=\"#\">How It Works</a></li><li><a href=\"#\">Manage order</a></li></ul><button type=\"button\" class=\"ds-cart-btn\" aria-label=\"Cart, 2 items\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\"><path d=\"M6 8h12l-1 11.2a1 1 0 0 1-1 .8H8a1 1 0 0 1-1-.8L6 8Z\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linejoin=\"round\"/><path d=\"M9 9V6.5a3 3 0 0 1 6 0V9\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\"/></svg><span class=\"ds-cart-badge\">2</span></button></div></header>",
+      "css": ".ds-header { background: rgba(247, 243, 236, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line, #e6ddcf); font-family: var(--sans, Inter, system-ui, sans-serif); } .ds-nav { height: 72px; padding: 0 24px; display: flex; align-items: center; gap: 20px; } .ds-brand { font-family: var(--serif, Fraunces, Georgia, serif); font-size: 1.35rem; font-weight: 600; color: var(--ink, #2b2620); text-decoration: none; letter-spacing: -0.01em; } .ds-nav-links { list-style: none; display: flex; gap: 22px; margin: 0 0 0 auto; padding: 0; } .ds-nav-links a { font-size: 0.92rem; font-weight: 500; color: var(--ink-soft, #6b6256); text-decoration: none; transition: color 0.15s ease; } .ds-nav-links a:hover { color: var(--ink, #2b2620); } .ds-nav-links a:focus-visible { outline: 2px solid var(--gold, #b08d57); outline-offset: 4px; border-radius: 4px; } .ds-cart-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: none; border: 0; color: var(--ink-soft, #6b6256); cursor: pointer; transition: color 0.15s ease; } .ds-cart-btn:hover { color: var(--ink, #2b2620); } .ds-cart-btn:active { transform: scale(0.95); } .ds-cart-btn:focus-visible { outline: 2px solid var(--gold, #b08d57); outline-offset: 2px; border-radius: 8px; } .ds-cart-badge { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: var(--ink, #2b2620); color: #ffffff; font-size: 0.625rem; font-weight: 600; display: flex; align-items: center; justify-content: center; }"
+    },
+    {
+      "name": "Design Experience Radio Cards",
+      "kind": "custom",
+      "refersTo": "design-option-card",
+      "description": "Signature order-level proofing choice contrasting Design with Us against Leave It to Us with inset Espresso Ink selection.",
+      "html": "<div class=\"ds-mode-group\"><label class=\"ds-mode-card ds-mode-checked\"><span class=\"ds-mode-dot ds-mode-dot-checked\"></span><span class=\"ds-mode-body\"><span class=\"ds-mode-title\">Design with Us</span><span class=\"ds-mode-desc\">Preview your design, request refinements, and approve it before we begin crafting.</span></span></label><label class=\"ds-mode-card\" tabindex=\"0\"><span class=\"ds-mode-dot\"></span><span class=\"ds-mode-body\"><span class=\"ds-mode-title\">Leave It to Us</span><span class=\"ds-mode-desc\">Trust our studio to create and review your design, without a preview step.</span></span></label></div>",
+      "css": ".ds-mode-group { display: grid; gap: 10px; max-width: 400px; font-family: var(--sans, Inter, system-ui, sans-serif); } .ds-mode-card { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line, #e6ddcf); background: var(--card, #ffffff); cursor: pointer; transition: border-color 0.15s ease, box-shadow 0.15s ease; } .ds-mode-card:hover { border-color: var(--gold, #b08d57); } .ds-mode-card:active { transform: scale(0.995); } .ds-mode-card:focus-visible { outline: 2px solid var(--gold, #b08d57); outline-offset: 2px; } .ds-mode-checked { border-color: var(--ink, #2b2620); box-shadow: inset 0 0 0 1px var(--ink, #2b2620); background: var(--bg-soft, #fffdf9); } .ds-mode-dot { width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; border: 1.5px solid var(--line, #e6ddcf); background: var(--line, #e6ddcf); } .ds-mode-dot-checked { border-color: var(--ink, #2b2620); box-shadow: inset 0 0 0 4px var(--card, #ffffff); background: var(--ink, #2b2620); } .ds-mode-body { display: grid; gap: 2px; } .ds-mode-title { font-size: 1rem; font-weight: 600; color: var(--ink, #2b2620); } .ds-mode-desc { font-size: 0.84rem; line-height: 1.45; color: var(--ink-soft, #6b6256); }"
+    },
+    {
+      "name": "Order Conversation & Confirm Bar",
+      "kind": "custom",
+      "refersTo": "card-storefront",
+      "description": "Asynchronous proofing conversation card pairing Espresso Ink customer bubbles, Parchment studio bubbles, and the Brass-Tint approval bar.",
+      "html": "<div class=\"ds-chat\"><div class=\"ds-chat-log\"><div class=\"ds-bubble ds-bubble-studio\"><span class=\"ds-bubble-author\">Tailtelier studio</span>Here is the first engraving preview for Biscuit &mdash; let us know how the ear contour feels.</div><div class=\"ds-bubble ds-bubble-customer\"><span class=\"ds-bubble-author\">You</span>Looks wonderful, ready to craft!</div></div><div class=\"ds-chat-confirm\"><p>Happy with the design? Confirm to start crafting.</p><button type=\"button\" class=\"ds-confirm-btn\">Confirm design</button></div></div>",
+      "css": ".ds-chat { max-width: 440px; background: var(--card, #ffffff); border: 1px solid var(--line, #e6ddcf); border-radius: var(--radius, 18px); box-shadow: var(--shadow-sm, 0 8px 24px -16px rgba(43, 38, 32, 0.4)); overflow: hidden; font-family: var(--sans, Inter, system-ui, sans-serif); } .ds-chat-log { display: flex; flex-direction: column; gap: 10px; padding: 16px 20px; } .ds-bubble { max-width: 82%; padding: 10px 14px; border-radius: 16px; font-size: 0.92rem; line-height: 1.5; } .ds-bubble-studio { align-self: flex-start; background: var(--bg, #f7f3ec); color: var(--ink, #2b2620); border: 1px solid var(--line, #e6ddcf); border-bottom-left-radius: 4px; } .ds-bubble-customer { align-self: flex-end; background: var(--ink, #2b2620); color: var(--bg-soft, #fffdf9); border-bottom-right-radius: 4px; } .ds-bubble-author { display: block; font-size: 0.72rem; font-weight: 600; opacity: 0.7; margin-bottom: 3px; } .ds-chat-confirm { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 16px 16px; padding: 10px 10px 10px 14px; background: #faf0dc; border: 1px solid #ecd8b4; border-radius: 12px; } .ds-chat-confirm p { margin: 0; color: var(--gold-deep, #8a6d3f); font-size: 0.84rem; font-weight: 500; } .ds-confirm-btn { flex-shrink: 0; padding: 10px 20px; border-radius: 999px; border: 1px solid transparent; background: var(--ink, #2b2620); color: var(--bg-soft, #fffdf9); font-family: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: background 0.2s ease, transform 0.15s ease; } .ds-confirm-btn:hover { background: #1d1914; transform: translateY(-1px); } .ds-confirm-btn:active { transform: translateY(0); } .ds-confirm-btn:focus-visible { outline: 2px solid var(--gold, #b08d57); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Keepsake Atelier",
+    "overview": "Tailtelier feels like a sunlit jeweler's bench wrapped in cotton rag paper, brushed brass, and walnut ink. `apps/storefront` and `apps/admin` share one tactile language — warm parchment canvases, linen hairlines, editorial serifs, and lifted white cards — paced to each surface. Storefront breathes warmly so pet parents and memorial buyers feel held; admin shifts to ivory and tighter density without losing craft.\n\nWe reject clinical e-commerce grids, discount-badge urgency, scarcity timers, and loud novelty pet-store tropes. Color enters through warm metals and hushed archival tints, with espresso-ink shadows rather than stark black.",
+    "keyCharacteristics": [
+      "Stationery grounds (Parchment `--bg`, Ivory `--bg-soft`) under Card White surfaces and `1px` Linen Line hairlines.",
+      "Variable **Fraunces** headings paired with **Inter** UI copy and wide-tracked uppercase eyebrows.",
+      "Keepsake metals — Brushed Brass, Burnished Bronze, Pewter Steel — plus full-pill controls and warm-ink lift.",
+      "Emotion `@emotion/styled` styling; `apps/storefront/app/globals.css` and `apps/admin/app/globals.css` hold only `:root` tokens, resets, and base defaults."
+    ],
+    "rules": [
+      {
+        "name": "The Warm Ink Rule",
+        "body": "Never use `#000000` or cool grays; every dark tone and shadow derives from Espresso Ink (`#2b2620`).",
+        "section": "colors"
+      },
+      {
+        "name": "The Brass-Over-Ink Contrast Rule",
+        "body": "Reserve Brushed Brass (`#b08d57`) for borders, icons, stars, and dark fills; use Burnished Bronze (`#8a6d3f`) for small text on light grounds.",
+        "section": "colors"
+      },
+      {
+        "name": "The Soft-Tinted Status Rule",
+        "body": "Render order states as pastel pills with `1px` borders and deep ink, never saturated blocks.",
+        "section": "colors"
+      },
+      {
+        "name": "The Quiet Editorial Scale Rule",
+        "body": "Keep serif headings at semibold (`600`), `1.1` leading, and `-0.01em` tracking, paired with wide-tracked uppercase sans eyebrows.",
+        "section": "typography"
+      },
+      {
+        "name": "The Warm Shadow Rule",
+        "body": "Every shadow uses negative spread and Espresso Ink alpha (`rgba(43, 38, 32, 0.4)`–`0.6`) so cards float gently off warm paper.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do colocate styles in Emotion `@emotion/styled`; keep `apps/storefront/app/globals.css` and `apps/admin/app/globals.css` to `:root` tokens, resets, and base defaults.",
+      "Do alternate storefront sections between Parchment (`#f7f3ec`) and Ivory (`#fffdf9`) with `1px solid #e6ddcf` hairlines.",
+      "Do use Burnished Bronze (`#8a6d3f`) rather than Brushed Brass (`#b08d57`) for small eyebrows, links, and status text on light grounds.",
+      "Do tint shadows and backdrops with Espresso Ink (`rgba(43, 38, 32, ...)`) and guard motion with `@media (prefers-reduced-motion: reduce)`.",
+      "Do share `OrderStatusBadge` and self-hosted Fraunces/Inter fonts from `packages/shared` across storefront and admin."
+    ],
+    "donts": [
+      "Don't introduce cold grays, pure `#000000`, neon accents, or urgent promo badges that break the quiet heirloom voice.",
+      "Don't replace full-pill (`999px`) controls or softly rounded (`14px`–`18px`) cards with sharp rectangular chrome.",
+      "Don't add Tailwind utilities, third-party icon packs, or remote Google Fonts — keep inline stroke SVGs (`1.6`–`1.8`) and `packages/shared/src/fonts/`.",
+      "Don't render order status badges as saturated solid blocks; keep the pastel vocabulary in `packages/shared/src/ui/OrderStatusBadge.tsx`.",
+      "Don't break locale-aware navigation widths or fixed `72px` header proportions across `en`, `es`, and `zh-TW`."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "49853ba16bd47c42a9ffcd52543eaea7c417eb9bab737c84dc90abf293bd7ab9"
+  }
+}
