@@ -68,6 +68,7 @@ const Value = styled.div`
     font-weight: 600;
     font-size: 1.1rem;
     color: ${token.ink};
+    margin-bottom: 4px;
   }
 
   span {
@@ -78,6 +79,10 @@ const Value = styled.div`
   ${mobile} {
     &:nth-of-type(2) {
       border-right: 0;
+    }
+
+    &:nth-of-type(-n + 2) {
+      border-bottom: 1px solid ${token.line};
     }
   }
 `;

@@ -57,7 +57,9 @@ const Filters = styled.div`
   gap: 8px;
 `;
 
-const Chip = styled.button<{ active: boolean }>`
+const Chip = styled("button", {
+  shouldForwardProp: (prop) => prop !== "active",
+})<{ active: boolean }>`
   font-family: ${token.sans};
   font-size: 0.82rem;
   font-weight: 600;
@@ -67,6 +69,18 @@ const Chip = styled.button<{ active: boolean }>`
   border: 1px solid ${({ active }) => (active ? token.ink : token.line)};
   background: ${({ active }) => (active ? token.ink : "transparent")};
   color: ${({ active }) => (active ? "#fff" : token.inkSoft)};
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    border-color: ${token.ink};
+    color: ${({ active }) => (active ? "#fff" : token.ink)};
+    background: ${({ active }) => (active ? "#1d1914" : token.bgSoft)};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 2px;
+  }
 `;
 
 const Search = styled.input`
@@ -79,14 +93,20 @@ const Search = styled.input`
   color: ${token.ink};
   min-width: 240px;
   flex: 0 1 300px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
   &::placeholder {
     color: ${token.inkSoft};
   }
 
+  &:hover {
+    border-color: ${token.gold};
+  }
+
   &:focus {
     outline: none;
     border-color: ${token.gold};
+    box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.28);
   }
 
   ${mobile} {
@@ -101,6 +121,7 @@ const Pagination = styled.div`
   gap: 12px;
   margin-top: 20px;
   flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
 `;
 
 const Pager = styled.div`
@@ -119,6 +140,17 @@ const PageButton = styled.button`
   border: 1px solid ${token.line};
   background: ${token.card};
   color: ${token.ink};
+  transition: background 0.15s ease, border-color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: ${token.bgSoft};
+    border-color: ${token.ink};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 2px;
+  }
 
   &:disabled {
     opacity: 0.45;
@@ -181,6 +213,7 @@ export function AdminAuditClient({ userEmail }: { userEmail: string }) {
             <Chip
               type="button"
               active={action === null}
+              aria-pressed={action === null}
               onClick={() => selectAction(null)}
             >
               All
@@ -190,6 +223,7 @@ export function AdminAuditClient({ userEmail }: { userEmail: string }) {
                 key={a}
                 type="button"
                 active={action === a}
+                aria-pressed={action === a}
                 onClick={() => selectAction(a)}
               >
                 {AUDIT_ACTION_LABELS[a]}
@@ -205,10 +239,10 @@ export function AdminAuditClient({ userEmail }: { userEmail: string }) {
           />
         </Controls>
 
-        {error && <ErrorText>{error}</ErrorText>}
+        {error && <ErrorText role="alert">{error}</ErrorText>}
 
         {loading ? (
-          <Subtle>Loading…</Subtle>
+          <Subtle role="status">Loading…</Subtle>
         ) : (
           <>
             <Card>

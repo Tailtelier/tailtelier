@@ -67,7 +67,7 @@ export const Brand = styled.div`
     font-size: 0.72rem;
     text-transform: uppercase;
     letter-spacing: 0.12em;
-    color: ${token.gold};
+    color: ${token.goldDeep};
   }
 `;
 
@@ -92,7 +92,9 @@ export const Card = styled.div`
   padding: 24px;
 `;
 
-export const Button = styled.button<{ variant?: "primary" | "ghost" | "danger" }>`
+export const Button = styled("button", {
+  shouldForwardProp: (prop) => prop !== "variant",
+})<{ variant?: "primary" | "ghost" | "danger" }>`
   font-family: ${token.sans};
   font-size: 0.9rem;
   font-weight: 600;
@@ -100,14 +102,57 @@ export const Button = styled.button<{ variant?: "primary" | "ghost" | "danger" }
   border-radius: 999px;
   border: 1px solid transparent;
   cursor: pointer;
-  transition: opacity 0.15s ease, background 0.15s ease;
+  transition: opacity 0.15s ease, background 0.15s ease,
+    border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 
   ${({ variant }) =>
     variant === "ghost"
-      ? `background: transparent; color: ${token.goldDeep}; border-color: ${token.line};`
+      ? `
+        background: transparent;
+        color: ${token.goldDeep};
+        border-color: ${token.line};
+
+        &:hover:not(:disabled) {
+          background: ${token.bgSoft};
+          border-color: ${token.ink};
+          color: ${token.ink};
+        }
+        &:active:not(:disabled) {
+          background: ${token.line};
+        }
+      `
       : variant === "danger"
-        ? `background: transparent; color: ${token.danger}; border-color: #eccaca;`
-        : `background: ${token.ink}; color: #fff;`}
+        ? `
+          background: transparent;
+          color: ${token.danger};
+          border-color: #eccaca;
+
+          &:hover:not(:disabled) {
+            background: #f7e7e7;
+            border-color: ${token.danger};
+          }
+          &:active:not(:disabled) {
+            background: #f1d6d6;
+          }
+        `
+        : `
+          background: ${token.ink};
+          color: #fff;
+
+          &:hover:not(:disabled) {
+            background: #1d1914;
+            box-shadow: ${token.shadowSm};
+          }
+          &:active:not(:disabled) {
+            background: ${token.ink};
+            box-shadow: none;
+          }
+        `}
+
+  &:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 2px;
+  }
 
   &:disabled {
     opacity: 0.5;

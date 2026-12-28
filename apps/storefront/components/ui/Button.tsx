@@ -35,10 +35,20 @@ const buttonStyles = ({ variant = "primary", size = "md" }: ButtonStyleProps) =>
   cursor: pointer;
   border: 1px solid transparent;
   white-space: nowrap;
-  transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease,
+    box-shadow 0.2s ease;
 
   &:hover {
     transform: translateY(-2px);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
   }
 
   &:disabled {
@@ -46,6 +56,15 @@ const buttonStyles = ({ variant = "primary", size = "md" }: ButtonStyleProps) =>
     opacity: 0.55;
     transform: none;
     box-shadow: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover,
+    &:active:not(:disabled) {
+      transform: none;
+    }
   }
 
   ${variant === "ghost"

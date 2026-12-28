@@ -84,6 +84,7 @@ export const OrderSummaryProgress = styled.div`
 // "Design & Chat · Step 2 of 6" under the compact stepper.
 export const OrderProgressCaption = styled.p`
   font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
   color: ${token.ink};
 
   strong {
@@ -98,8 +99,14 @@ export const OrderProgressCaption = styled.p`
 export const OrderMeta = styled.p`
   color: ${token.inkSoft};
   font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
   margin-top: 6px;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
+
+  strong {
+    color: ${token.ink};
+    font-weight: 600;
+  }
 `;
 
 export const OrderGrid = styled.div`
@@ -206,6 +213,7 @@ export const OrderItemPrice = styled.span`
   && {
     margin-top: 4px;
     font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
     color: ${token.ink};
     white-space: nowrap;
   }
@@ -240,6 +248,11 @@ export const OrderItemThumb = styled.a`
     border-color: ${token.ink};
   }
 
+  &:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 2px;
+  }
+
   img {
     width: 100%;
     height: 100%;
@@ -256,6 +269,7 @@ export const OrderTotal = styled.p`
   border-top: 1px solid ${token.line};
   font-family: ${token.serif};
   font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
 
   /* On phones the total lives in the fold row, so it isn't shown twice. */
   ${mobile} {
@@ -348,6 +362,7 @@ export const OrderFoldText = styled.span`
 // splits across lines.
 export const OrderFoldPrice = styled.span`
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 `;
 
 export const OrderFoldAction = styled.span`
@@ -365,6 +380,12 @@ export const OrderFoldAction = styled.span`
 
   &[data-open="true"] svg {
     transform: rotate(180deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    svg {
+      transition: none;
+    }
   }
 `;
 
@@ -392,5 +413,7 @@ export const OrderFoldPhotoLink = styled.a`
     display: inline;
     font-size: 0.85rem;
     color: ${token.goldDeep};
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 `;

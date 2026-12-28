@@ -98,9 +98,12 @@ const SectionTitle = styled.h2`
   margin: 0;
 `;
 
-const StatusPill = styled.span<{ active: boolean }>`
+const StatusPill = styled("span", {
+  shouldForwardProp: (prop) => prop !== "active",
+})<{ active: boolean }>`
   font-size: 0.75rem;
   font-weight: 600;
+  line-height: 1.2;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   padding: 4px 10px;
@@ -139,11 +142,17 @@ const Field = styled.div`
     border: 1px solid ${token.line};
     background: ${token.bg};
     color: ${token.ink};
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  input:hover {
+    border-color: ${token.gold};
   }
 
   input:focus {
-    outline: 2px solid ${token.gold};
-    outline-offset: 1px;
+    outline: none;
+    border-color: ${token.gold};
+    box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.28);
   }
 `;
 
@@ -164,6 +173,7 @@ const EnrollmentGrid = styled.div`
 const SecretBox = styled.code`
   display: inline-block;
   font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
   background: ${token.bgSoft};
   border: 1px solid ${token.line};
   border-radius: 10px;
@@ -182,6 +192,7 @@ const BackupGrid = styled.div`
 
 const BackupCode = styled.code`
   font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
   padding: 6px 10px;
   border-radius: 8px;
   background: ${token.bgSoft};
@@ -224,6 +235,7 @@ const ItemMeta = styled.div`
 
   span {
     font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
     color: ${token.inkSoft};
     word-break: break-word;
   }

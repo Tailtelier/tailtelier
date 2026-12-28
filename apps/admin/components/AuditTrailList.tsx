@@ -74,10 +74,18 @@ const OrderLink = styled(Link)`
   color: ${token.goldDeep};
   text-decoration: none;
   white-space: nowrap;
+  border-radius: 4px;
+  transition: color 0.15s ease;
 
   &:hover {
     text-decoration: underline;
+    text-underline-offset: 3px;
     color: ${token.ink};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 2px;
   }
 `;
 
@@ -98,6 +106,7 @@ const ToggleButton = styled.button`
   gap: 12px;
   background: transparent;
   border: none;
+  border-radius: 6px;
   padding: 2px 0;
   margin: 0;
   text-align: left;
@@ -107,6 +116,11 @@ const ToggleButton = styled.button`
 
   &:hover span[data-summary="true"] {
     color: ${token.ink};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 2px;
   }
 `;
 
@@ -118,13 +132,16 @@ const ToggleLeft = styled.span`
   min-width: 0;
 `;
 
-const ActionBadge = styled.span<{ tone: AuditBadgeTone }>`
+const ActionBadge = styled("span", {
+  shouldForwardProp: (prop) => prop !== "tone",
+})<{ tone: AuditBadgeTone }>`
   display: inline-flex;
   align-items: center;
   padding: 4px 11px;
   border-radius: 999px;
   font-size: 0.76rem;
   font-weight: 600;
+  line-height: 1.2;
   letter-spacing: 0.02em;
   white-space: nowrap;
   border: 1px solid ${({ tone }) => BADGE_PALETTE[tone].bd};
@@ -171,12 +188,18 @@ const Timestamp = styled.time`
   white-space: nowrap;
 `;
 
-const Chevron = styled.span<{ open: boolean }>`
+const Chevron = styled("span", {
+  shouldForwardProp: (prop) => prop !== "open",
+})<{ open: boolean }>`
   display: inline-block;
   font-size: 1rem;
   line-height: 1;
   transition: transform 0.15s ease;
   transform: ${({ open }) => (open ? "rotate(90deg)" : "none")};
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 `;
 
 const DetailPanel = styled.div`
@@ -215,7 +238,9 @@ const DiffField = styled.span`
   color: ${token.inkSoft};
 `;
 
-const DiffValue = styled.span<{ kind: "before" | "after" }>`
+const DiffValue = styled("span", {
+  shouldForwardProp: (prop) => prop !== "kind",
+})<{ kind: "before" | "after" }>`
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.78rem;
   padding: 4px 8px;
@@ -304,9 +329,16 @@ const JsonButton = styled.button`
   background: ${token.card};
   color: ${token.ink};
   cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
 
   &:hover {
     border-color: ${token.gold};
+    background: ${token.bgSoft};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 2px;
   }
 `;
 

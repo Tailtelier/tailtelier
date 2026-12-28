@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import styled from "@emotion/styled";
 import { useLocale, useTranslations } from "next-intl";
 
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { Logo } from "./Logo";
 import { CartDrawer } from "./CartDrawer";
 import { LocaleSwitcher } from "./LocaleSwitcher";
@@ -20,6 +20,7 @@ const token = {
   inkSoft: "#6b6256",
   line: "#e6ddcf",
   hover: "#f4efe6",
+  gold: "#b08d57",
 };
 
 // The full desktop bar (logo + 6 links + language switcher + cart) collapses to
@@ -106,11 +107,19 @@ const Nav = styled.nav<{ $bp: number; $maxw: number }>`
   }
 `;
 
-const Brand = styled(Link)<{ $bp: number }>`
+const Brand = styled(Link, {
+  shouldForwardProp: (prop) => prop !== "$bp",
+})<{ $bp: number }>`
   display: inline-flex;
   align-items: center;
   gap: 9px;
   color: ${token.ink};
+  border-radius: 6px;
+
+  &:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 4px;
+  }
 
   ${collapseMq} {
     position: absolute;
@@ -135,15 +144,38 @@ const DesktopNav = styled.ul<{ $bp: number }>`
   margin-left: auto;
 
   a {
+    position: relative;
     font-size: 0.92rem;
     font-weight: 500;
     color: ${token.inkSoft};
     white-space: nowrap;
+    border-radius: 4px;
     transition: color 0.15s;
   }
 
-  a:hover {
+  a:hover,
+  a[aria-current="page"] {
     color: ${token.ink};
+  }
+
+  a[aria-current="page"] {
+    font-weight: 600;
+  }
+
+  a[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -6px;
+    height: 1.5px;
+    border-radius: 999px;
+    background: ${token.gold};
+  }
+
+  a:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 4px;
   }
 
   ${collapseMq} {
@@ -164,6 +196,7 @@ const CartButton = styled.button`
   flex-shrink: 0;
   width: 40px;
   height: 40px;
+  border-radius: 999px;
   background: none;
   border: 0;
   padding: 0;
@@ -173,6 +206,11 @@ const CartButton = styled.button`
 
   &:hover {
     color: ${token.ink};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 2px;
   }
 `;
 
@@ -190,6 +228,7 @@ const CartBadge = styled.span`
   color: #ffffff;
   font-size: 0.625rem;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
   display: flex;
   align-items: center;
@@ -210,9 +249,15 @@ const NavToggle = styled.button<{ $bp: number }>`
   gap: 5px;
   background: none;
   border: 0;
+  border-radius: 8px;
   cursor: pointer;
   padding: 6px;
   margin-left: auto;
+
+  &:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 2px;
+  }
 
   span {
     display: block;
@@ -338,12 +383,31 @@ const MobilePill = styled(Link)`
     border-color: ${token.ink};
   }
 
+  &[aria-current="page"] {
+    background: ${token.hover};
+    border-color: ${token.gold};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 2px;
+  }
+
   svg {
     transition: transform 0.15s ease;
   }
 
   &:hover svg {
     transform: translateX(2px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    svg {
+      transition: none;
+    }
+    &:hover svg {
+      transform: none;
+    }
   }
 `;
 
@@ -358,11 +422,22 @@ const MobileNavList = styled.ul`
     font-size: 1.05rem;
     font-weight: 500;
     color: ${token.inkSoft};
+    border-radius: 4px;
     transition: color 0.15s ease;
   }
 
-  a:hover {
+  a:hover,
+  a[aria-current="page"] {
     color: ${token.ink};
+  }
+
+  a[aria-current="page"] {
+    font-weight: 600;
+  }
+
+  a:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 2px;
   }
 `;
 
@@ -389,12 +464,16 @@ function ArrowIcon() {
 export function Header() {
   const t = useTranslations("header");
   const locale = useLocale();
+  const pathname = usePathname();
   const { collapseAt, maxw } = LOCALE_LAYOUT[locale] ?? DEFAULT_LAYOUT;
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const { count, drawerOpen, openDrawer, closeDrawer } = useCart();
 
   const closeMenu = () => setOpen(false);
+  const isActiveLink = (href: string) =>
+    !href.startsWith("/#") &&
+    (pathname === href || pathname.startsWith(`${href}/`));
 
   // Hide the header when scrolling down and reveal it when scrolling up, the
   // way silvercut.com's header behaves. Skipped while the menu is open (so it
@@ -437,7 +516,12 @@ export function Header() {
         <DesktopNav $bp={collapseAt}>
           {NAV_LINKS.map((link) => (
             <li key={link.href}>
-              <Link href={link.href}>{t(`nav.${link.key}`)}</Link>
+              <Link
+                href={link.href}
+                aria-current={isActiveLink(link.href) ? "page" : undefined}
+              >
+                {t(`nav.${link.key}`)}
+              </Link>
             </li>
           ))}
         </DesktopNav>
@@ -468,6 +552,7 @@ export function Header() {
           {count > 0 && <CartBadge>{count > 9 ? "9+" : count}</CartBadge>}
         </CartButton>
         <NavToggle
+          type="button"
           aria-label={t("toggleMenu")}
           aria-expanded={open}
           aria-controls="mobile-menu"
@@ -485,7 +570,11 @@ export function Header() {
         <MobileMenuClip>
           <MobileMenuBody>
             <MobileItem $i={0}>
-              <MobilePill href={SHOP_LINK.href} onClick={closeMenu}>
+              <MobilePill
+                href={SHOP_LINK.href}
+                aria-current={isActiveLink(SHOP_LINK.href) ? "page" : undefined}
+                onClick={closeMenu}
+              >
                 {t(`nav.${SHOP_LINK.key}`)}
                 <ArrowIcon />
               </MobilePill>
@@ -494,7 +583,11 @@ export function Header() {
               <MobileNavList>
                 {MOBILE_NAV_LINKS.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} onClick={closeMenu}>
+                    <Link
+                      href={link.href}
+                      aria-current={isActiveLink(link.href) ? "page" : undefined}
+                      onClick={closeMenu}
+                    >
                       {t(`nav.${link.key}`)}
                     </Link>
                   </li>

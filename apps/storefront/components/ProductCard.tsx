@@ -37,6 +37,8 @@ const mobile = "@media (max-width: 640px)";
 
 const Card = styled(Link)`
   ${revealStyles}
+  display: flex;
+  flex-direction: column;
   background: ${token.bg};
   border: 1px solid ${token.line};
   border-radius: ${token.radius};
@@ -49,6 +51,28 @@ const Card = styled(Link)`
   &:hover {
     transform: translateY(-6px);
     box-shadow: ${token.shadow};
+  }
+
+  &:active {
+    transform: translateY(-2px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #b08d57;
+    outline-offset: 2px;
+  }
+
+  &:hover [data-arrow] {
+    color: ${token.ink};
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: box-shadow 0.2s ease;
+
+    &:hover,
+    &:active {
+      transform: none;
+    }
   }
 
   h3 {
@@ -68,7 +92,7 @@ const Card = styled(Link)`
   }
 `;
 
-const Img = styled.div`
+const MediaFrame = styled.div`
   position: relative;
   aspect-ratio: 1;
   border-radius: 14px;
@@ -94,22 +118,22 @@ const Meta = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
 `;
 
 const Price = styled.span`
   font-family: ${token.serif};
   font-weight: 600;
   font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
 `;
 
 const LinkArrow = styled.span`
   font-size: 0.88rem;
   font-weight: 600;
   color: ${token.goldDeep};
-
-  &:hover {
-    color: ${token.ink};
-  }
+  transition: color 0.15s ease;
 `;
 
 /** A single keepsake card linking to its product detail page. */
@@ -122,7 +146,7 @@ export function ProductCard({ product }: { product: Product }) {
 
   return (
     <Card href={`/shop/${product.slug}`} data-reveal>
-      <Img>
+      <MediaFrame>
         {cover && !imgFailed ? (
           <Image
             src={cover.src}
@@ -134,12 +158,12 @@ export function ProductCard({ product }: { product: Product }) {
         ) : (
           product.icon
         )}
-      </Img>
+      </MediaFrame>
       <h3>{product.name}</h3>
       <p>{product.tagline}</p>
       <Meta>
         <Price>{t("priceFrom", { price: product.priceFrom })}</Price>
-        <LinkArrow>{t("customize")}</LinkArrow>
+        <LinkArrow data-arrow>{t("customize")}</LinkArrow>
       </Meta>
     </Card>
   );

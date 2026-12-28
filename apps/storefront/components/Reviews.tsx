@@ -53,16 +53,6 @@ const Head = styled.div`
   margin: 0 auto 52px;
 `;
 
-const Eyebrow = styled.p`
-  font-family: ${token.sans};
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: ${token.goldDeep};
-  margin-bottom: 12px;
-`;
-
 const Title = styled.h2`
   font-family: ${token.serif};
   font-weight: 600;
@@ -80,6 +70,7 @@ const Trust = styled.div`
   margin-top: 16px;
   font-family: ${token.sans};
   font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
   color: ${token.inkSoft};
 
   strong {
@@ -104,6 +95,8 @@ const Grid = styled.div`
 
 const Review = styled.blockquote`
   ${revealStyles}
+  display: flex;
+  flex-direction: column;
   background: ${token.card};
   border: 1px solid ${token.line};
   border-radius: ${token.radius};
@@ -124,6 +117,7 @@ const Quote = styled.p`
 `;
 
 const Cite = styled.footer`
+  margin-top: auto;
   font-family: ${token.sans};
   font-size: 0.9rem;
   font-weight: 600;
@@ -141,7 +135,6 @@ export function Reviews() {
     <Section id="reviews">
       <Container>
         <Head>
-          <Eyebrow>{t("eyebrow")}</Eyebrow>
           <Title>{t("title")}</Title>
           <Trust>
             <Stars aria-label={t("starsAriaLabel")}>★★★★★</Stars>

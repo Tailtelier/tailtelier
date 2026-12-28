@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/orders",
   useRouter: () => ({
     push: mocks.routerPush,
     refresh: mocks.routerRefresh,

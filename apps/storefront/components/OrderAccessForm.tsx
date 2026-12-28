@@ -55,6 +55,7 @@ export function OrderAccessForm({ lockedRef }: { lockedRef?: string }) {
             spellCheck={false}
             placeholder={t("orderIdPlaceholder")}
             aria-describedby="order-ref-hint"
+            aria-invalid={Boolean(state?.error)}
           />
           <Hint id="order-ref-hint">{t("orderIdHint")}</Hint>
         </Field>
@@ -70,6 +71,7 @@ export function OrderAccessForm({ lockedRef }: { lockedRef?: string }) {
           autoComplete="email"
           placeholder={t("emailPlaceholder")}
           aria-describedby="order-email-hint"
+          aria-invalid={Boolean(state?.error)}
         />
         <Hint id="order-email-hint">{t("emailHint")}</Hint>
       </Field>
@@ -116,10 +118,16 @@ const Input = styled.input`
   font-size: 0.95rem;
   background: ${token.bgSoft};
   color: ${token.ink};
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: ${token.gold};
+  }
 
   &:focus {
     outline: none;
     border-color: ${token.gold};
+    box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.28);
   }
 `;
 
@@ -157,8 +165,26 @@ const Submit = styled.button`
     box-shadow: ${token.shadowSm};
   }
 
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 2px;
+  }
+
   &:disabled {
     opacity: 0.6;
     cursor: default;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover:not(:disabled),
+    &:active:not(:disabled) {
+      transform: none;
+    }
   }
 `;

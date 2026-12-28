@@ -22,13 +22,16 @@ const VARIANTS = {
 
 type Variant = keyof typeof VARIANTS;
 
-const Pill = styled.span<{ variant: Variant }>`
+const Pill = styled("span", {
+  shouldForwardProp: (prop) => prop !== "variant",
+})<{ variant: Variant }>`
   display: inline-flex;
   align-items: center;
   padding: 8px 16px;
   border-radius: 999px;
   font-size: 0.82rem;
   font-weight: 600;
+  line-height: 1.2;
   letter-spacing: 0.02em;
   white-space: nowrap;
   border: 1px solid transparent;

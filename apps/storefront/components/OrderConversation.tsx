@@ -305,7 +305,7 @@ export function OrderConversation({
       </ChatBody>
 
       <ChatFooter>
-        {error && <ChatError>{error}</ChatError>}
+        {error && <ChatError role="alert">{error}</ChatError>}
 
         {canMessage ? (
           <>

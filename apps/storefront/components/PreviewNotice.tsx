@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import styled from "@emotion/styled";
@@ -39,10 +39,14 @@ const Dialog = styled.div`
   width: min(440px, 100%);
   background: var(--bg-soft);
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   box-shadow: var(--shadow);
-  padding: 40px 32px 32px;
+  padding: 36px 32px 32px;
   text-align: center;
+
+  &:focus {
+    outline: none;
+  }
 
   h2 {
     font-family: var(--serif);
@@ -66,8 +70,8 @@ const CloseButton = styled.button`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   background: none;
   border: 1px solid var(--line);
@@ -79,21 +83,18 @@ const CloseButton = styled.button`
     border-color: var(--ink);
     color: var(--gold-deep);
   }
-`;
 
-const Eyebrow = styled.p`
-  font-family: var(--sans);
-  font-size: 0.72rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--gold-deep);
-  margin-bottom: 14px;
+  &:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
 `;
 
 export function PreviewNotice() {
   const t = useTranslations("previewNotice");
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   // Decide visibility on the client only — reading sessionStorage during render
   // would mismatch the server-rendered markup. Defaulting to closed means no
@@ -108,9 +109,14 @@ export function PreviewNotice() {
     }
   }, []);
 
-  // Close on Escape and lock background scroll while open.
+  // Close on Escape, lock background scroll, and manage dialog focus while open.
   useEffect(() => {
     if (!open) return;
+    const prevFocused =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    dialogRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
     };
@@ -120,6 +126,7 @@ export function PreviewNotice() {
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
+      if (prevFocused?.isConnected) prevFocused.focus();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -138,12 +145,14 @@ export function PreviewNotice() {
   return createPortal(
     <Backdrop onClick={close} aria-hidden="false">
       <Dialog
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="preview-notice-title"
         onClick={(e) => e.stopPropagation()}
       >
-        <CloseButton onClick={close} aria-label={t("close")}>
+        <CloseButton type="button" onClick={close} aria-label={t("close")}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
               d="M6 6l12 12M18 6L6 18"
@@ -153,7 +162,6 @@ export function PreviewNotice() {
             />
           </svg>
         </CloseButton>
-        <Eyebrow>{t("eyebrow")}</Eyebrow>
         <h2 id="preview-notice-title">{t("title")}</h2>
         <p>{t("body")}</p>
         <Button variant="primary" size="lg" onClick={close}>

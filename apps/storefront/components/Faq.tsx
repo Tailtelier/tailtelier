@@ -48,17 +48,7 @@ const Container = styled.div`
 
 const Head = styled.div`
   text-align: left;
-  margin: 0 0 36px;
-`;
-
-const Eyebrow = styled.p`
-  font-family: ${token.sans};
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: ${token.goldDeep};
-  margin-bottom: 12px;
+  margin: 0;
 `;
 
 const Title = styled.h2`
@@ -75,16 +65,32 @@ const Accordion = styled.div`
     padding: 6px 0;
   }
 
+  details:first-of-type {
+    border-top: 1px solid ${token.line};
+  }
+
   summary {
     cursor: pointer;
     list-style: none;
     padding: 18px 0;
+    gap: 16px;
     font-family: ${token.serif};
     font-size: 1.12rem;
     font-weight: 500;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    transition: color 0.15s ease;
+  }
+
+  summary:hover {
+    color: ${token.goldDeep};
+  }
+
+  summary:focus-visible {
+    outline: 2px solid #b08d57;
+    outline-offset: 2px;
+    border-radius: 6px;
   }
 
   summary::-webkit-details-marker {
@@ -93,13 +99,21 @@ const Accordion = styled.div`
 
   summary::after {
     content: "+";
+    flex-shrink: 0;
     font-size: 1.4rem;
+    line-height: 1;
     color: ${token.goldDeep};
-    transition: transform 0.2s;
+    transition: transform 0.2s ease;
   }
 
   details[open] summary::after {
-    content: "−";
+    transform: rotate(45deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    summary::after {
+      transition: none;
+    }
   }
 
   p {
@@ -115,7 +129,6 @@ export function Faq() {
     <Section id="faq">
       <Container>
         <Head>
-          <Eyebrow>{t("eyebrow")}</Eyebrow>
           <Title>{t("title")}</Title>
         </Head>
         <Accordion>

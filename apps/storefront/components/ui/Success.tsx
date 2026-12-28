@@ -32,6 +32,9 @@ export const SuccessLead = styled.p`
  * depend on the `:root` custom properties declared in globals.css.
  */
 export const SuccessDetail = styled.p`
-  color: #6b6256;
-  font-size: 0.95rem;
+  && {
+    color: #6b6256;
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+  }
 `;

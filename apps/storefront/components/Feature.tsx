@@ -65,8 +65,8 @@ const Art = styled.div`
 `;
 
 const Circle = styled.div`
-  width: 320px;
-  height: 320px;
+  width: min(320px, 72vw);
+  height: min(320px, 72vw);
   border-radius: 50%;
   color: ${token.goldDeep};
   background: radial-gradient(circle at 32% 28%, #fffaf2, #efe6d6 70%, #e3d6bf);
@@ -79,16 +79,6 @@ const Circle = styled.div`
 const Copy = styled.div`
   ${revealStyles}
   font-family: ${token.sans};
-`;
-
-const Eyebrow = styled.p`
-  font-family: ${token.sans};
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: ${token.goldDeep};
-  margin-bottom: 14px;
 `;
 
 const Title = styled.h2`
@@ -129,6 +119,24 @@ const PrimaryButton = styled.a`
     background: #1d1914;
     box-shadow: ${token.shadowSm};
   }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #b08d57;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover,
+    &:active {
+      transform: none;
+    }
+  }
 `;
 
 export function Feature() {
@@ -151,7 +159,6 @@ export function Feature() {
             </Circle>
           </Art>
           <Copy data-reveal>
-            <Eyebrow>{t("eyebrow")}</Eyebrow>
             <Title>{t("title")}</Title>
             <Paragraph>{t("paragraph1")}</Paragraph>
             <Paragraph>{t("paragraph2")}</Paragraph>

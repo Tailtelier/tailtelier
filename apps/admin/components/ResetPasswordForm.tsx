@@ -49,11 +49,17 @@ const Field = styled.div`
     border: 1px solid ${token.line};
     background: ${token.bg};
     color: ${token.ink};
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  input:hover {
+    border-color: ${token.gold};
   }
 
   input:focus {
-    outline: 2px solid ${token.gold};
-    outline-offset: 1px;
+    outline: none;
+    border-color: ${token.gold};
+    box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.28);
   }
 `;
 

@@ -99,6 +99,10 @@ const Track = styled.div`
   scroll-snap-type: x proximity;
   padding: 2px; /* room for the focus ring / active border */
 
+  @media (prefers-reduced-motion: reduce) {
+    scroll-behavior: auto;
+  }
+
   /* Hide the native scrollbar; the arrows drive the scroll. */
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -127,6 +131,11 @@ const Thumb = styled.button<{ $active: boolean }>`
 
   &:hover {
     border-color: ${token.goldDeep};
+  }
+
+  &:focus-visible {
+    outline: 2px solid #b08d57;
+    outline-offset: 2px;
   }
 
   img {
@@ -160,6 +169,11 @@ const Arrow = styled.button<{ $side: "left" | "right" }>`
 
   &:hover {
     color: #2b2620;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #b08d57;
+    outline-offset: 2px;
   }
 
   /* Hidden (but kept in layout) when there's nothing to scroll to. */
@@ -231,7 +245,38 @@ export function ProductGallery({
   const scrollByPage = (direction: 1 | -1) => {
     const el = trackRef.current;
     if (!el) return;
-    el.scrollBy?.({ left: direction * el.clientWidth * 0.8, behavior: "smooth" });
+    const reduce =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollBy?.({
+      left: direction * el.clientWidth * 0.8,
+      behavior: reduce ? "auto" : "smooth",
+    });
+  };
+
+  const handleTabKeyDown = (e: React.KeyboardEvent, idx: number) => {
+    if (
+      e.key !== "ArrowRight" &&
+      e.key !== "ArrowLeft" &&
+      e.key !== "Home" &&
+      e.key !== "End"
+    ) {
+      return;
+    }
+    e.preventDefault();
+    const nextIdx =
+      e.key === "Home"
+        ? 0
+        : e.key === "End"
+          ? visible.length - 1
+          : (idx + (e.key === "ArrowRight" ? 1 : -1) + visible.length) %
+            visible.length;
+    const nextImg = visible[nextIdx];
+    if (!nextImg) return;
+    setActiveSrc(nextImg.src);
+    const tabs =
+      trackRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    tabs?.[nextIdx]?.focus();
   };
 
   return (
@@ -278,7 +323,7 @@ export function ProductGallery({
             aria-label="Product photos"
             onScroll={updateArrows}
           >
-            {visible.map((img) => (
+            {visible.map((img, idx) => (
               <Thumb
                 key={img.src}
                 type="button"
@@ -287,6 +332,7 @@ export function ProductGallery({
                 aria-label={img.alt}
                 $active={active?.src === img.src}
                 onClick={() => setActiveSrc(img.src)}
+                onKeyDown={(e) => handleTabKeyDown(e, idx)}
               >
                 <Image
                   src={img.src}

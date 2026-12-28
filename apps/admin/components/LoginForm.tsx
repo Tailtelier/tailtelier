@@ -45,11 +45,17 @@ const Field = styled.div`
     border: 1px solid ${token.line};
     background: ${token.bg};
     color: ${token.ink};
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  input:hover {
+    border-color: ${token.gold};
   }
 
   input:focus {
-    outline: 2px solid ${token.gold};
-    outline-offset: 1px;
+    outline: none;
+    border-color: ${token.gold};
+    box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.28);
   }
 `;
 
@@ -82,7 +88,9 @@ const ModeRow = styled.div`
   gap: 8px;
 `;
 
-const ModeTab = styled.button<{ active: boolean }>`
+const ModeTab = styled("button", {
+  shouldForwardProp: (prop) => prop !== "active",
+})<{ active: boolean }>`
   flex: 1;
   font-family: ${token.sans};
   font-size: 0.82rem;
@@ -93,6 +101,18 @@ const ModeTab = styled.button<{ active: boolean }>`
   border: 1px solid ${({ active }) => (active ? token.ink : token.line)};
   background: ${({ active }) => (active ? token.ink : "transparent")};
   color: ${({ active }) => (active ? "#fff" : token.inkSoft)};
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    border-color: ${token.ink};
+    color: ${({ active }) => (active ? "#fff" : token.ink)};
+    background: ${({ active }) => (active ? "#1d1914" : token.bgSoft)};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 2px;
+  }
 `;
 
 const LabelRow = styled.div`
@@ -112,7 +132,18 @@ const LinkButton = styled.button`
   color: ${token.goldDeep};
   cursor: pointer;
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-underline-offset: 3px;
+  border-radius: 3px;
+  transition: color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    color: ${token.ink};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 2px;
+  }
 
   &:disabled {
     opacity: 0.5;

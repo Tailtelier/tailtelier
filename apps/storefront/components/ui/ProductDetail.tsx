@@ -39,7 +39,7 @@ export const DetailInfo = styled.div`
 
   h1 {
     font-size: clamp(2rem, 4vw, 3rem);
-    margin: 6px 0 10px;
+    margin: 0 0 10px;
   }
 `;
 
@@ -54,6 +54,7 @@ export const DetailTagline = styled.p`
 export const DetailPrice = styled.p`
   font-family: ${token.serif};
   font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
   margin-bottom: 24px;
 
   strong {

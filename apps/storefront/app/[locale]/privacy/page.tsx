@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { SectionHead } from "@/components/ui/Section";
-import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { LegalHero, LegalBody, Prose, Updated } from "@/components/LegalSections";
 import { alternatesFor } from "@/lib/i18n/alternates";
@@ -39,13 +38,12 @@ export default async function PrivacyPage({
     <main>
       <LegalHero>
         <div className="container">
-          <Breadcrumb aria-label="Breadcrumb">
+          <Breadcrumb aria-label={t("shop.breadcrumbAriaLabel")}>
             <Link href="/">{t("common.home")}</Link>
-            <span>/</span>
-            <span>{t("legal.privacy.breadcrumbCurrent")}</span>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{t("legal.privacy.breadcrumbCurrent")}</span>
           </Breadcrumb>
           <SectionHead $align="left">
-            <Eyebrow>{t("legal.privacy.eyebrow")}</Eyebrow>
             <h1>{t("legal.privacy.title")}</h1>
             <Updated>{t("legal.privacy.lastUpdated")}</Updated>
           </SectionHead>

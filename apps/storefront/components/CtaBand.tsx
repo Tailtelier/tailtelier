@@ -21,9 +21,15 @@ const token = {
   sans: "var(--font-inter), system-ui, sans-serif",
 };
 
+const mobile = "@media (max-width: 640px)";
+
 const Section = styled.section`
   padding: 92px 0;
   text-align: center;
+
+  ${mobile} {
+    padding: 64px 0;
+  }
 `;
 
 const Container = styled.div`
@@ -39,6 +45,10 @@ const Inner = styled.div`
   border-radius: ${token.radiusLg};
   padding: 64px 32px;
   box-shadow: ${token.shadow};
+
+  ${mobile} {
+    padding: 44px 22px;
+  }
 `;
 
 const Title = styled.h2`
@@ -60,7 +70,7 @@ const Lead = styled.p`
 const Fineprint = styled.p`
   font-family: ${token.sans};
   font-size: 0.78rem;
-  color: #9b9180;
+  color: #b5aa98;
   margin-top: 16px;
 `;
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import styled from "@emotion/styled";
 import {
@@ -46,7 +47,9 @@ const Filters = styled.div`
   gap: 8px;
 `;
 
-const Chip = styled.button<{ active: boolean }>`
+const Chip = styled("button", {
+  shouldForwardProp: (prop) => prop !== "active",
+})<{ active: boolean }>`
   font-family: ${token.sans};
   font-size: 0.82rem;
   font-weight: 600;
@@ -56,6 +59,18 @@ const Chip = styled.button<{ active: boolean }>`
   border: 1px solid ${({ active }) => (active ? token.ink : token.line)};
   background: ${({ active }) => (active ? token.ink : "transparent")};
   color: ${({ active }) => (active ? "#fff" : token.inkSoft)};
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    border-color: ${token.ink};
+    color: ${({ active }) => (active ? "#fff" : token.ink)};
+    background: ${({ active }) => (active ? "#1d1914" : token.bgSoft)};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 2px;
+  }
 `;
 
 const Search = styled.input`
@@ -68,14 +83,20 @@ const Search = styled.input`
   color: ${token.ink};
   min-width: 240px;
   flex: 0 1 280px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
   &::placeholder {
     color: ${token.inkSoft};
   }
 
+  &:hover {
+    border-color: ${token.gold};
+  }
+
   &:focus {
     outline: none;
     border-color: ${token.gold};
+    box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.28);
   }
 
   ${mobile} {
@@ -86,7 +107,7 @@ const Search = styled.input`
 const TableWrap = styled.div`
   border: 1px solid ${token.line};
   border-radius: 14px;
-  overflow: hidden;
+  overflow-x: auto;
   background: ${token.card};
 `;
 
@@ -125,11 +146,18 @@ const Tr = styled.tr`
   &:hover {
     background: ${token.bgSoft};
   }
+
+  &:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: -2px;
+    background: ${token.bgSoft};
+  }
 `;
 
 const Td = styled.td`
   padding: 16px 20px;
   color: ${token.inkSoft};
+  font-variant-numeric: tabular-nums;
   vertical-align: middle;
   white-space: nowrap;
   overflow: hidden;
@@ -141,10 +169,24 @@ const Td = styled.td`
   }
 `;
 
-const Ref = styled.span`
+const RefLink = styled(Link)`
   font-family: ${token.serif};
   font-weight: 600;
   color: ${token.ink};
+  text-decoration: none;
+  border-radius: 4px;
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: ${token.goldDeep};
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 2px;
+  }
 `;
 
 const Pagination = styled.div`
@@ -154,6 +196,7 @@ const Pagination = styled.div`
   gap: 12px;
   margin-top: 20px;
   flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
 `;
 
 const Pager = styled.div`
@@ -172,6 +215,17 @@ const PageButton = styled.button`
   border: 1px solid ${token.line};
   background: ${token.card};
   color: ${token.ink};
+  transition: background 0.15s ease, border-color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: ${token.bgSoft};
+    border-color: ${token.ink};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 2px;
+  }
 
   &:disabled {
     opacity: 0.45;
@@ -198,7 +252,14 @@ const columnHelper = createColumnHelper<AdminOrder>();
 const columns = [
   columnHelper.accessor("orderNumber", {
     header: "Order",
-    cell: (info) => <Ref>{info.getValue()}</Ref>,
+    cell: ({ row, getValue }) => (
+      <RefLink
+        href={`/orders/${row.original.id}`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {getValue()}
+      </RefLink>
+    ),
   }),
   columnHelper.accessor("email", {
     header: "Customer",
@@ -281,14 +342,21 @@ export function AdminOrdersClient({ userEmail }: { userEmail: string }) {
         <Subtle>Manage statuses and chat with customers about their orders.</Subtle>
 
         <Controls>
-          <Filters>
-            <Chip active={status === null} onClick={() => selectStatus(null)}>
+          <Filters role="group" aria-label="Filter by order status">
+            <Chip
+              type="button"
+              active={status === null}
+              aria-pressed={status === null}
+              onClick={() => selectStatus(null)}
+            >
               All
             </Chip>
             {ORDER_STATUSES.map((s) => (
               <Chip
                 key={s}
+                type="button"
                 active={status === s}
+                aria-pressed={status === s}
                 onClick={() => selectStatus(s)}
               >
                 {ORDER_STATUS_LABELS[s]}
@@ -304,10 +372,10 @@ export function AdminOrdersClient({ userEmail }: { userEmail: string }) {
           />
         </Controls>
 
-        {error && <ErrorText>{error}</ErrorText>}
+        {error && <ErrorText role="alert">{error}</ErrorText>}
 
         {loading ? (
-          <Subtle>Loading…</Subtle>
+          <Subtle role="status">Loading…</Subtle>
         ) : orders.length === 0 ? (
           <Subtle>
             No orders
@@ -336,9 +404,17 @@ export function AdminOrdersClient({ userEmail }: { userEmail: string }) {
                   {table.getRowModel().rows.map((row) => (
                     <Tr
                       key={row.id}
+                      tabIndex={0}
                       onClick={() =>
                         router.push(`/orders/${row.original.id}`)
                       }
+                      onKeyDown={(e) => {
+                        if (e.target !== e.currentTarget) return;
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          router.push(`/orders/${row.original.id}`);
+                        }
+                      }}
                     >
                       {row.getVisibleCells().map((cell) => (
                         <Td key={cell.id}>
@@ -358,6 +434,7 @@ export function AdminOrdersClient({ userEmail }: { userEmail: string }) {
               <Subtle>{rangeLabel}</Subtle>
               <Pager>
                 <PageButton
+                  type="button"
                   onClick={() => setPage((p) => Math.max(0, p - 1))}
                   disabled={page === 0}
                 >
@@ -367,6 +444,7 @@ export function AdminOrdersClient({ userEmail }: { userEmail: string }) {
                   Page {page + 1} of {pageCount}
                 </Subtle>
                 <PageButton
+                  type="button"
                   onClick={() =>
                     setPage((p) => Math.min(pageCount - 1, p + 1))
                   }

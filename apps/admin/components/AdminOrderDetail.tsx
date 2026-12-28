@@ -80,6 +80,7 @@ const AuditMeta = styled.div`
   align-items: center;
   gap: 10px;
   font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
   color: ${token.inkSoft};
 `;
 
@@ -122,6 +123,7 @@ const Items = styled.ul`
     justify-content: space-between;
     gap: 12px;
     font-size: 0.92rem;
+    font-variant-numeric: tabular-nums;
     color: ${token.inkSoft};
   }
 `;
@@ -153,6 +155,11 @@ const ItemThumb = styled.a`
     border-color: ${token.ink};
   }
 
+  &:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 2px;
+  }
+
   img {
     width: 100%;
     height: 100%;
@@ -168,6 +175,7 @@ const Total = styled.p`
   padding-top: 12px;
   margin: 0;
   font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
 
   strong {
     color: ${token.ink};
@@ -207,7 +215,9 @@ const Log = styled.div`
   margin-bottom: 14px;
 `;
 
-const Bubble = styled.div<{ studio: boolean }>`
+const Bubble = styled("div", {
+  shouldForwardProp: (prop) => prop !== "studio",
+})<{ studio: boolean }>`
   align-self: ${({ studio }) => (studio ? "flex-end" : "flex-start")};
   max-width: 80%;
   background: ${({ studio }) => (studio ? token.ink : token.bgSoft)};
@@ -261,11 +271,13 @@ const Composer = styled.div`
 `;
 
 const InputRow = styled.form`
+  position: relative;
   display: flex;
   gap: 10px;
 
-  input {
+  input:not([type="file"]) {
     flex: 1;
+    min-width: 0;
     font-family: ${token.sans};
     font-size: 0.95rem;
     padding: 10px 14px;
@@ -273,11 +285,32 @@ const InputRow = styled.form`
     border: 1px solid ${token.line};
     background: ${token.bg};
     color: ${token.ink};
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  input:not([type="file"]):hover:not(:disabled) {
+    border-color: ${token.gold};
+  }
+
+  input:not([type="file"]):focus {
+    outline: none;
+    border-color: ${token.gold};
+    box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.28);
   }
 `;
 
+// Visually hidden instead of `display: none` so keyboard users can tab to the
+// file picker trigger and see a clear focus ring on the adjacent Attach label.
 const AttachInput = styled.input`
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 `;
 
 // "Attach a photo" button — a <label htmlFor> over the hidden file input.
@@ -297,6 +330,13 @@ const Attach = styled.label`
   transition: border-color 0.15s, color 0.15s;
 
   &:hover {
+    border-color: ${token.gold};
+    color: ${token.ink};
+  }
+
+  input[type="file"]:focus-visible + & {
+    outline: 2px solid ${token.gold};
+    outline-offset: 2px;
     border-color: ${token.gold};
     color: ${token.ink};
   }
@@ -344,7 +384,8 @@ const Pending = styled.div`
   }
 
   .meta span[data-state="done"] {
-    color: ${token.gold};
+    color: ${token.goldDeep};
+    font-weight: 500;
   }
 
   .meta span[data-state="error"] {
@@ -360,11 +401,18 @@ const Pending = styled.div`
     font-size: 0.78rem;
     color: ${token.inkSoft};
     text-decoration: underline;
-    text-underline-offset: 2px;
+    text-underline-offset: 3px;
+    transition: color 0.15s ease;
   }
 
   button:hover {
     color: ${token.danger};
+  }
+
+  button:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 2px;
+    border-radius: 3px;
   }
 `;
 
@@ -387,6 +435,17 @@ const TrackingField = styled.div`
     border: 1px solid ${token.line};
     background: ${token.bg};
     color: ${token.ink};
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  input:hover:not(:disabled) {
+    border-color: ${token.gold};
+  }
+
+  input:focus {
+    outline: none;
+    border-color: ${token.gold};
+    box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.28);
   }
 `;
 
@@ -769,7 +828,7 @@ export function AdminOrderDetail({
       <>
         <AdminTopBar userEmail={userEmail} />
         <Container>
-          <Subtle>Loading…</Subtle>
+          <Subtle role="status">Loading…</Subtle>
         </Container>
       </>
     );
@@ -801,7 +860,7 @@ export function AdminOrderDetail({
           <OrderStatusBadge status={order.status} />
         </Header>
 
-        {error && <ErrorText>{error}</ErrorText>}
+        {error && <ErrorText role="alert">{error}</ErrorText>}
 
         <Grid>
           <Card>
@@ -916,6 +975,7 @@ export function AdminOrderDetail({
                     {forwardStates.map((s) => (
                       <Button
                         key={s}
+                        type="button"
                         variant="primary"
                         disabled={savingStatus || cancelling}
                         onClick={() => changeStatus(s)}
@@ -956,6 +1016,7 @@ export function AdminOrderDetail({
                       )}
                       <Actions>
                         <Button
+                          type="button"
                           variant="danger"
                           disabled={cancelling}
                           onClick={cancelOrder}
@@ -963,6 +1024,7 @@ export function AdminOrderDetail({
                           {cancelling ? "Cancelling…" : "Cancel order"}
                         </Button>
                         <Button
+                          type="button"
                           variant="ghost"
                           disabled={cancelling}
                           onClick={() => setConfirmingCancel(false)}
@@ -974,6 +1036,7 @@ export function AdminOrderDetail({
                   ) : (
                     <Actions>
                       <Button
+                        type="button"
                         variant="danger"
                         disabled={savingStatus || cancelling}
                         onClick={() => {
@@ -1031,6 +1094,7 @@ export function AdminOrderDetail({
                 </Subtle>
                 <Actions>
                   <Button
+                    type="button"
                     variant="ghost"
                     disabled={resending}
                     onClick={resendConfirmation}

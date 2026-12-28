@@ -13,6 +13,7 @@ import styled from "@emotion/styled";
  * depend on the `:root` custom properties declared in globals.css.
  */
 const token = {
+  ink: "#2b2620",
   inkSoft: "#6b6256",
   goldDeep: "#8a6d3f",
   line: "#e6ddcf",
@@ -20,21 +21,28 @@ const token = {
 
 export const Breadcrumb = styled.nav`
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   align-items: center;
   font-size: 0.85rem;
   color: ${token.inkSoft};
   margin-bottom: 28px;
 
+  a {
+    transition: color 0.15s ease;
+  }
+
   a:hover {
     color: ${token.goldDeep};
   }
 
-  span {
-    color: ${token.line};
+  span[aria-hidden="true"] {
+    color: ${token.inkSoft};
+    opacity: 0.45;
   }
 
-  span:not(:empty) {
-    color: ${token.inkSoft};
+  span[aria-current="page"] {
+    color: ${token.ink};
+    font-weight: 500;
   }
 `;

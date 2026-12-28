@@ -14,7 +14,6 @@ import {
 } from "@tailtelier/shared/orders/design-mode";
 import { OrderProgress } from "@/components/OrderProgress";
 import { Section } from "@/components/ui/Section";
-import { Eyebrow } from "@/components/ui/Eyebrow";
 import { SuccessDetail, SuccessLead } from "@/components/ui/Success";
 
 export const dynamic = "force-dynamic";
@@ -74,7 +73,6 @@ export default async function SuccessPage({
       <ClearCart />
       <Section>
         <CartEmpty className="container">
-          <Eyebrow>{t("eyebrow")}</Eyebrow>
           <h1>{t("title")}</h1>
           <SuccessLead>
             {t.rich(skipped ? "bodySkip" : "body", {

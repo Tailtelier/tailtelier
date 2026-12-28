@@ -20,9 +20,11 @@ import styled from "@emotion/styled";
 const tablet = "@media (max-width: 900px)";
 const mobile = "@media (max-width: 640px)";
 
-export const ProductCarousel = styled.div`
+export const ProductCarousel = styled("div", {
+  shouldForwardProp: (prop) => prop !== "$columns",
+})<{ $columns?: 3 | 4 }>`
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(${(p) => p.$columns ?? 4}, 1fr);
   gap: 24px;
 
   ${tablet} {

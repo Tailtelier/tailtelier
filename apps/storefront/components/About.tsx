@@ -34,6 +34,10 @@ const STATS = [
 
 const Section = styled.section`
   padding: 92px 0;
+
+  ${mobile} {
+    padding: 64px 0;
+  }
 `;
 
 const Container = styled.div`
@@ -57,16 +61,6 @@ const Grid = styled.div`
 
 const Copy = styled.div`
   ${revealStyles}
-`;
-
-const Eyebrow = styled.p`
-  font-family: ${token.sans};
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: ${token.goldDeep};
-  margin-bottom: 14px;
 `;
 
 const Title = styled.h2`
@@ -103,6 +97,7 @@ const Stat = styled.div`
     display: block;
     font-family: ${token.serif};
     font-size: 1.9rem;
+    font-variant-numeric: tabular-nums;
     color: ${token.goldDeep};
   }
 
@@ -151,7 +146,6 @@ export function About() {
       <Container>
         <Grid>
           <Copy data-reveal>
-            <Eyebrow>{t("eyebrow")}</Eyebrow>
             <Title>{t("title")}</Title>
             <Paragraph>{t("paragraph1")}</Paragraph>
             <Paragraph>{t("paragraph2")}</Paragraph>

@@ -38,9 +38,20 @@ const Input = styled.input`
   color: ${token.bg};
   font-size: 0.95rem;
   font-family: ${token.sans};
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
   &::placeholder {
-    color: #9b9180;
+    color: #b5aa98;
+  }
+
+  &:hover {
+    border-color: ${token.gold};
+  }
+
+  &:focus {
+    outline: none;
+    border-color: ${token.gold};
+    box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.34);
   }
 `;
 
@@ -60,9 +71,33 @@ const SubmitButton = styled.button`
   color: #1d1914;
   transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
 
-  &:hover {
+  &:hover:not(:disabled) {
     transform: translateY(-2px);
     background: #c29a63;
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.bg};
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.85;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover:not(:disabled),
+    &:active:not(:disabled) {
+      transform: none;
+    }
   }
 
   @media (max-width: 480px) {
@@ -86,14 +121,17 @@ export function Newsletter() {
   return (
     <Form onSubmit={handleSubmit}>
       <Input
+        id="newsletter-email"
+        name="email"
         type="email"
+        autoComplete="email"
         placeholder={t("placeholder")}
         aria-label={t("emailAriaLabel")}
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         required
       />
-      <SubmitButton type="submit" disabled={sent}>
+      <SubmitButton type="submit" disabled={sent} aria-live="polite">
         {sent ? t("submitted") : t("submit")}
       </SubmitButton>
     </Form>

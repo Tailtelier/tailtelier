@@ -46,16 +46,6 @@ const Head = styled.div`
   margin: 0 auto 52px;
 `;
 
-const Eyebrow = styled.p`
-  font-family: ${token.sans};
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: ${token.goldDeep};
-  margin-bottom: 12px;
-`;
-
 const Title = styled.h2`
   font-family: ${token.serif};
   font-weight: 600;
@@ -116,6 +106,7 @@ const StepNum = styled.span`
   font-family: ${token.serif};
   font-weight: 600;
   font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
 `;
 
 export function Process() {
@@ -124,7 +115,6 @@ export function Process() {
     <Section id="process">
       <Container>
         <Head>
-          <Eyebrow>{t("eyebrow")}</Eyebrow>
           <Title>{t("title")}</Title>
         </Head>
         <Steps>

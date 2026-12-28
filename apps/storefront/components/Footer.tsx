@@ -110,6 +110,12 @@ const BrandLink = styled.a`
   align-items: center;
   gap: 9px;
   color: ${token.ink};
+  border-radius: 6px;
+
+  &:focus-visible {
+    outline: 2px solid #b08d57;
+    outline-offset: 4px;
+  }
 `;
 
 const Column = styled.div`
@@ -159,6 +165,14 @@ const Bottom = styled(Container)`
 const Legal = styled.div`
   display: flex;
   gap: 20px;
+
+  a {
+    transition: color 0.15s ease;
+  }
+
+  a:hover {
+    color: ${token.goldDeep};
+  }
 `;
 
 export function Footer() {

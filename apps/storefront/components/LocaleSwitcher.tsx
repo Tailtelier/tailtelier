@@ -50,6 +50,11 @@ const Trigger = styled.button`
     background: ${token.hover};
   }
 
+  &:focus-visible {
+    outline: 2px solid #b08d57;
+    outline-offset: 2px;
+  }
+
   &:disabled {
     cursor: progress;
   }
@@ -137,6 +142,11 @@ const Option = styled.button`
 
   &:hover {
     background: ${token.hover};
+  }
+
+  &:focus-visible {
+    outline: 2px solid #b08d57;
+    outline-offset: -2px;
   }
 `;
 

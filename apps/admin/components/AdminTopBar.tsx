@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import styled from "@emotion/styled";
 import { authClient } from "@/lib/auth-client";
 import { Bar, Brand, Button, mobile, token } from "./ui";
@@ -19,13 +19,33 @@ const NavGroup = styled.nav`
 `;
 
 const NavLink = styled(Link)`
+  position: relative;
   color: ${token.inkSoft};
   font-size: 0.9rem;
   font-weight: 600;
   text-decoration: none;
+  border-radius: 4px;
+  transition: color 0.15s ease;
 
-  &:hover {
+  &:hover,
+  &[aria-current="page"] {
     color: ${token.ink};
+  }
+
+  &[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -6px;
+    height: 1.5px;
+    border-radius: 999px;
+    background: ${token.gold};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 4px;
   }
 `;
 
@@ -56,10 +76,13 @@ export function AdminTopBar({
   mfaPending?: boolean;
 }) {
   const router = useRouter();
+  const pathname = usePathname() ?? "";
   const { data: sessionData } = authClient.useSession();
   const [signingOut, setSigningOut] = useState(false);
 
   const email = userEmail ?? sessionData?.user?.email;
+  const isActive = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
 
   async function handleSignOut() {
     if (signingOut) return;
@@ -81,9 +104,24 @@ export function AdminTopBar({
       <NavGroup aria-label="Admin navigation">
         {!mfaPending && (
           <>
-            <NavLink href="/orders">Orders</NavLink>
-            <NavLink href="/audit">Audit</NavLink>
-            <NavLink href="/security">Security</NavLink>
+            <NavLink
+              href="/orders"
+              aria-current={isActive("/orders") ? "page" : undefined}
+            >
+              Orders
+            </NavLink>
+            <NavLink
+              href="/audit"
+              aria-current={isActive("/audit") ? "page" : undefined}
+            >
+              Audit
+            </NavLink>
+            <NavLink
+              href="/security"
+              aria-current={isActive("/security") ? "page" : undefined}
+            >
+              Security
+            </NavLink>
           </>
         )}
         {email && <UserBadge title={email}>{email}</UserBadge>}

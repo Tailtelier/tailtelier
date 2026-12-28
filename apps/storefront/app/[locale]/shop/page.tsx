@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { SectionHead, SectionSub } from "@/components/ui/Section";
-import { Eyebrow } from "@/components/ui/Eyebrow";
 import { ShopHero, ShopList } from "@/components/ui/ShopSections";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductCarousel } from "@/components/ui/ProductCarousel";
@@ -58,11 +57,10 @@ export default async function ShopPage({
         <div className="container">
           <Breadcrumb aria-label={t("shop.breadcrumbAriaLabel")}>
             <Link href="/">{t("common.home")}</Link>
-            <span>/</span>
-            <span>{t("common.shop")}</span>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{t("common.shop")}</span>
           </Breadcrumb>
           <SectionHead $align="left">
-            <Eyebrow>{t("shop.eyebrow")}</Eyebrow>
             <h1>{t("shop.title")}</h1>
             <SectionSub>{t("shop.subtitle")}</SectionSub>
           </SectionHead>

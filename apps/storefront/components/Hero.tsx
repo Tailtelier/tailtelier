@@ -87,20 +87,6 @@ const Copy = styled.div`
   }
 `;
 
-const Eyebrow = styled.p`
-  font-family: ${token.sans};
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: ${token.goldDeep};
-  margin-bottom: 14px;
-
-  ${mobile} {
-    color: #e8caa1;
-  }
-`;
-
 const Title = styled.h1`
   font-family: ${token.serif};
   font-weight: 600;
@@ -153,6 +139,24 @@ const ButtonBase = styled.a`
   &:hover {
     transform: translateY(-2px);
   }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: background 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+
+    &:hover,
+    &:active {
+      transform: none;
+    }
+  }
 `;
 
 const PrimaryButton = styled(ButtonBase)`
@@ -167,21 +171,33 @@ const PrimaryButton = styled(ButtonBase)`
   ${mobile} {
     background: ${token.bgSoft};
     color: ${token.ink};
+
+    &:hover {
+      background: #ffffff;
+    }
   }
 `;
 
 const GhostButton = styled(ButtonBase)`
-  background: transparent;
+  background: rgba(255, 253, 249, 0.76);
+  backdrop-filter: blur(4px);
   color: ${token.ink};
-  border-color: ${token.line};
+  border-color: rgba(43, 38, 32, 0.24);
 
   &:hover {
+    background: rgba(255, 253, 249, 0.94);
     border-color: ${token.ink};
   }
 
   ${mobile} {
+    background: rgba(28, 23, 18, 0.36);
     color: ${token.bgSoft};
-    border-color: rgba(255, 253, 249, 0.55);
+    border-color: rgba(255, 253, 249, 0.62);
+
+    &:hover {
+      background: rgba(28, 23, 18, 0.52);
+      border-color: ${token.bgSoft};
+    }
   }
 `;
 
@@ -191,6 +207,7 @@ const Trust = styled.div`
   gap: 12px;
   font-family: ${token.sans};
   font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
   color: ${token.inkSoft};
 
   strong {
@@ -242,6 +259,8 @@ const Dot = styled.span`
 `;
 
 const BadgeHeart = styled.span`
+  display: inline-flex;
+  align-items: center;
   color: ${token.goldDeep};
 `;
 
@@ -252,7 +271,6 @@ export function Hero() {
       <Container>
         <Grid>
           <Copy>
-            <Eyebrow>{t("eyebrow")}</Eyebrow>
             <Title>
               {t("titleLine1")}
               <br />
@@ -274,7 +292,17 @@ export function Hero() {
                 <Dot /> {t("badgeHandmade")}
               </li>
               <li>
-                <BadgeHeart aria-hidden="true">❤</BadgeHeart>{" "}
+                <BadgeHeart aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M12 20.5s-7-4.6-9.2-8.4C1.2 9.4 2.7 5.5 6.4 5.1c2-.2 3.8.8 5.6 2.8 1.8-2 3.6-3 5.6-2.8 3.7.4 5.2 4.3 3.6 7-2.2 3.8-9.2 8.4-9.2 8.4Z"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </BadgeHeart>{" "}
                 {t("badgeLoved")}
               </li>
             </Badges>

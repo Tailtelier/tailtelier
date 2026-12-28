@@ -1,7 +1,6 @@
 "use client";
 
 import styled from "@emotion/styled";
-import { Eyebrow } from "@/components/ui/Eyebrow";
 
 /**
  * Reusable section primitives, shared by every full-width content band on the
@@ -37,16 +36,12 @@ export const Section = styled.section`
 
 /**
  * The heading block at the top of a section. Centered by default; pass
- * `align="left"` for the left-aligned variant used on the shop/cart pages.
+ * `$align="left"` for the left-aligned variant used on the shop/cart pages.
  */
 export const SectionHead = styled.div<{ $align?: "center" | "left" }>`
   max-width: 620px;
   text-align: ${(p) => (p.$align === "left" ? "left" : "center")};
   margin: ${(p) => (p.$align === "left" ? "0 0 36px" : "0 auto 52px")};
-
-  ${Eyebrow} {
-    margin-bottom: 12px;
-  }
 
   h2 {
     font-family: ${token.serif};
