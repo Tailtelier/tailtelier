@@ -663,12 +663,37 @@
     "cartNote": "Se aplica a todos los artículos de tu pedido.",
     "edit": "Editar",
     "editLabel": "Editar tu experiencia de diseño",
-    "modal": {
-      "title": "¿Dejas todo tu pedido en nuestras manos?",
-      "body": "Se aplica a <strong>todas las piezas de tu pedido</strong>. No recibirás vista previa: nuestro taller lo diseña y revisa por ti.",
-      "studioReview": "Puedes cambiarlo en tu carrito antes de pagar.",
+    "confirm": {
+      "close": "Cerrar",
       "cancel": "Volver",
-      "confirm": "Déjalo en nuestras manos"
+      "lead": {
+        "preview": "Trabaja con nuestro taller para ver y ajustar cada diseño antes de fabricarlo.",
+        "skip": "Confía en nuestro taller para diseñar y revisar con cuidado cada pieza por ti."
+      },
+      "points": {
+        "preview": {
+          "one": "Vista previa de cada diseño antes de fabricarlo",
+          "two": "Pide cambios y aprueba el diseño final"
+        },
+        "skip": {
+          "one": "Diseñado y revisado por nuestro taller",
+          "two": "Sin vista previa ni revisiones"
+        }
+      },
+      "new": {
+        "scope": "Se aplica a todos los artículos de tu pedido.",
+        "note": "Puedes cambiarlo en tu carrito antes de pagar.",
+        "confirm": "Añadir al carrito"
+      },
+      "change": {
+        "title": "Cambiar a {mode}",
+        "scope": {
+          "preview": "<strong>Todos los artículos de tu carrito</strong>, incluidos los que ya añadiste, pasarán de Déjalo en nuestras manos a Diseña con nosotros.",
+          "skip": "<strong>Todos los artículos de tu carrito</strong>, incluidos los que ya añadiste, pasarán de Diseña con nosotros a Déjalo en nuestras manos."
+        },
+        "note": "Elige «Volver» para mantener tu configuración actual. Este artículo no se añadirá.",
+        "confirm": "Cambiar y añadir al carrito"
+      }
     },
     "checkoutNote": {
       "preview": "Opción de diseño: Diseña con nosotros — recibirás una vista previa del diseño para comentarla, pedir cambios y aprobarla antes de fabricar tu pedido.",
