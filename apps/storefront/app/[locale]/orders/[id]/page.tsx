@@ -30,10 +30,8 @@ import {
   OrderTotal,
 } from "@/components/ui/OrderDetailLayout";
 import { getOrderByPublicRef } from "@tailtelier/shared/db/orders";
-import {
-  getMessagesForOrder,
-  toMessageDto,
-} from "@tailtelier/shared/db/messages";
+import { openConversation } from "@tailtelier/shared/db/chat-greeting";
+import { toMessageDto } from "@tailtelier/shared/db/messages";
 import {
   ORDER_COOKIE,
   orderAccessSecret,
@@ -103,7 +101,7 @@ export default async function OrderDetailPage({
     );
   }
 
-  const messages = await getMessagesForOrder(order.id);
+  const messages = await openConversation(order, locale);
   const initialMessages: ConversationMessage[] = messages.map(toMessageDto);
 
   // Design-preview orders wait for the customer to confirm while pending;

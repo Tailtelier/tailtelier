@@ -44,6 +44,10 @@ describe("AdminTopBar", () => {
       "href",
       "/orders"
     );
+    expect(screen.getByRole("link", { name: "Chat greeting" })).toHaveAttribute(
+      "href",
+      "/greeting"
+    );
     expect(screen.getByRole("link", { name: "Audit" })).toHaveAttribute(
       "href",
       "/audit"
@@ -59,6 +63,9 @@ describe("AdminTopBar", () => {
     render(<AdminTopBar userEmail="tony@tailtelier.com" mfaPending />);
 
     expect(screen.queryByRole("link", { name: "Orders" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Chat greeting" })
+    ).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Audit" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Security" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();

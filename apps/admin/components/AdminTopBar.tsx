@@ -23,6 +23,7 @@ const NavLink = styled(Link)`
   font-size: 0.9rem;
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
 
   &:hover {
     color: ${token.ink};
@@ -47,7 +48,7 @@ const UserBadge = styled.span`
 `;
 
 // Top bar for authenticated admin pages: brand, signed-in user email, links to
-// Orders & Security (MFA/passkeys/sessions), and Sign out via Better Auth.
+// the admin sections, and Sign out via Better Auth.
 export function AdminTopBar({
   userEmail,
   mfaPending = false,
@@ -82,6 +83,7 @@ export function AdminTopBar({
         {!mfaPending && (
           <>
             <NavLink href="/orders">Orders</NavLink>
+            <NavLink href="/greeting">Chat greeting</NavLink>
             <NavLink href="/audit">Audit</NavLink>
             <NavLink href="/security">Security</NavLink>
           </>
