@@ -1,217 +1,307 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-28T16:25:00Z",
+  "generatedAt": "2026-12-28T21:10:00Z",
   "title": "Design System: Tailtelier",
   "extensions": {
     "colorMeta": {
-      "salon-obsidian": {
+      "urushi-chestnut": {
         "role": "neutral",
-        "displayName": "Salon Obsidian",
-        "canonical": "#0f1012",
+        "displayName": "Urushi Roasted Chestnut",
+        "canonical": "#211510",
         "tonalRamp": [
-          "#070809",
-          "#0f1012",
-          "#181a1e",
-          "#2b2e35",
-          "#4c5059",
-          "#7b808a",
-          "#b4b8c0",
-          "#eceef0"
+          "#120b08",
+          "#211510",
+          "#36231b",
+          "#52372b",
+          "#755445",
+          "#9f7d6d",
+          "#cbb2a5",
+          "#f2e8e2"
         ]
       },
-      "salon-obsidian-elevated": {
+      "urushi-deep": {
         "role": "neutral",
-        "displayName": "Salon Obsidian Elevated",
-        "canonical": "#14161a",
+        "displayName": "Urushi Deep Lacquer",
+        "canonical": "#170e0a",
         "tonalRamp": [
-          "#0a0b0d",
-          "#14161a",
-          "#1f2228",
-          "#343943",
-          "#565d6a",
-          "#838a97",
-          "#b9bec7",
-          "#eef0f3"
+          "#0c0705",
+          "#170e0a",
+          "#2b1b14",
+          "#452e24",
+          "#674a3d",
+          "#937466",
+          "#c3aba0",
+          "#f0e6e1"
         ]
       },
-      "salon-smoked-slate": {
+      "urushi-elevated": {
         "role": "neutral",
-        "displayName": "Salon Smoked Slate",
-        "canonical": "#191b1f",
+        "displayName": "Urushi Elevated Walnut",
+        "canonical": "#281a14",
         "tonalRamp": [
-          "#0d0e11",
-          "#191b1f",
-          "#272a30",
-          "#3e434c",
-          "#616773",
-          "#8e94a0",
-          "#c0c4cc",
-          "#f0f1f4"
+          "#150d0a",
+          "#281a14",
+          "#3e2a21",
+          "#5c4034",
+          "#805f50",
+          "#a8897a",
+          "#d1bbb0",
+          "#f3ebe6"
         ]
       },
-      "salon-card-charcoal": {
+      "urushi-soft": {
         "role": "neutral",
-        "displayName": "Salon Card Charcoal",
-        "canonical": "#16181c",
+        "displayName": "Urushi Soft Lacquer",
+        "canonical": "#312018",
         "tonalRamp": [
-          "#0b0c0e",
-          "#16181c",
-          "#23262c",
-          "#3a3f48",
-          "#5d636f",
-          "#8a909c",
-          "#bdc1c9",
-          "#eff0f3"
+          "#19100c",
+          "#312018",
+          "#4a3226",
+          "#6a4b3c",
+          "#8f6d5c",
+          "#b49585",
+          "#d8c2b7",
+          "#f5ede9"
         ]
       },
-      "salon-platinum": {
+      "urushi-card": {
         "role": "neutral",
-        "displayName": "Salon Platinum",
-        "canonical": "#f2f0ec",
+        "displayName": "Urushi Card Timber",
+        "canonical": "#2c1c15",
         "tonalRamp": [
-          "#242320",
-          "#42403b",
-          "#64615a",
-          "#89857c",
-          "#aea99f",
-          "#d2cec6",
-          "#f2f0ec",
-          "#faf9f7"
+          "#170e0a",
+          "#2c1c15",
+          "#442d22",
+          "#634436",
+          "#876454",
+          "#ae8d7d",
+          "#d5bdb1",
+          "#f4ece8"
         ]
       },
-      "salon-silver-ash": {
+      "urushi-ivory": {
         "role": "neutral",
-        "displayName": "Salon Silver Ash",
-        "canonical": "#a7a39b",
+        "displayName": "Urushi Silk Ivory",
+        "canonical": "#f6efe4",
         "tonalRamp": [
-          "#21201d",
-          "#3c3a36",
-          "#5a5751",
-          "#7e7a72",
-          "#a7a39b",
-          "#c5c2bc",
-          "#dfddd9",
-          "#f4f3f1"
+          "#29231b",
+          "#493f32",
+          "#6e604e",
+          "#968671",
+          "#bdaea0",
+          "#dfd4c5",
+          "#f6efe4",
+          "#fcf9f4"
         ]
       },
-      "salon-pewter-muted": {
+      "urushi-warm-ivory": {
         "role": "neutral",
-        "displayName": "Salon Pewter Muted",
-        "canonical": "#7f7c75",
+        "displayName": "Urushi Warm Hero Ivory",
+        "canonical": "#f2e5d3",
         "tonalRamp": [
-          "#1e1d1b",
-          "#373531",
-          "#57544f",
-          "#7f7c75",
-          "#9e9b95",
-          "#bdbbb6",
-          "#dad8d4",
-          "#f3f2f0"
+          "#292118",
+          "#4a3c2c",
+          "#705d47",
+          "#988166",
+          "#bfa88d",
+          "#decbb4",
+          "#f2e5d3",
+          "#fbf6ef"
         ]
       },
-      "salon-champagne": {
-        "role": "primary",
-        "displayName": "Salon Champagne",
-        "canonical": "#c9b896",
-        "tonalRamp": [
-          "#29241b",
-          "#494030",
-          "#6e6149",
-          "#978666",
-          "#c9b896",
-          "#d9ccb1",
-          "#eae2d0",
-          "#f7f4ec"
-        ]
-      },
-      "salon-champagne-hover": {
-        "role": "primary",
-        "displayName": "Salon Champagne Hover",
-        "canonical": "#d8c9aa",
-        "tonalRamp": [
-          "#2c271e",
-          "#4e4635",
-          "#766950",
-          "#a29170",
-          "#cbb996",
-          "#d8c9aa",
-          "#ebe2ce",
-          "#f8f5ee"
-        ]
-      },
-      "salon-champagne-ink": {
+      "urushi-warm-sand": {
         "role": "neutral",
-        "displayName": "Salon Champagne Ink",
-        "canonical": "#111214",
+        "displayName": "Urushi Warm Sand",
+        "canonical": "#c9b9a6",
         "tonalRamp": [
-          "#08090a",
-          "#111214",
-          "#202226",
-          "#383b41",
-          "#5c6068",
-          "#8a8e96",
-          "#bec1c7",
-          "#eff0f2"
+          "#262019",
+          "#453a2e",
+          "#695948",
+          "#907c67",
+          "#b29f8a",
+          "#c9b9a6",
+          "#e5dcd1",
+          "#f8f4ef"
         ]
       },
-      "salon-rhodium-line": {
+      "urushi-muted": {
         "role": "neutral",
-        "displayName": "Salon Rhodium Line",
-        "canonical": "rgba(242, 240, 236, 0.13)",
+        "displayName": "Urushi Muted Wood",
+        "canonical": "#a89580",
         "tonalRamp": [
-          "#1d1c1a",
-          "#353430",
-          "#52504a",
-          "#76736b",
-          "#9d9990",
-          "#c3c0b9",
-          "#e2e0db",
-          "#f6f5f3"
+          "#231d16",
+          "#413529",
+          "#625140",
+          "#87725c",
+          "#a89580",
+          "#c5b6a6",
+          "#e1d8ce",
+          "#f6f3ef"
         ]
       },
-      "salon-rhodium-strong": {
-        "role": "neutral",
-        "displayName": "Salon Rhodium Strong",
-        "canonical": "rgba(242, 240, 236, 0.24)",
-        "tonalRamp": [
-          "#201f1c",
-          "#3a3834",
-          "#5a5751",
-          "#7f7b73",
-          "#a7a39a",
-          "#cbc8c1",
-          "#e6e4e0",
-          "#f7f6f4"
-        ]
-      },
-      "salon-steel": {
+      "kiri-paulownia": {
         "role": "secondary",
-        "displayName": "Salon Steel",
-        "canonical": "#b7bec6",
+        "displayName": "Kiri Paulownia Wood",
+        "canonical": "#e6d9c3",
         "tonalRamp": [
-          "#1d2125",
-          "#353c43",
-          "#525b65",
-          "#76818d",
-          "#99a3ae",
-          "#b7bec6",
-          "#d7dce0",
-          "#f1f3f5"
+          "#292319",
+          "#4a3f2d",
+          "#706046",
+          "#988464",
+          "#bda989",
+          "#d8c8ae",
+          "#e6d9c3",
+          "#f9f5ee"
         ]
       },
-      "salon-brass": {
+      "kiri-slip": {
         "role": "secondary",
-        "displayName": "Salon Brass",
-        "canonical": "#c9b27e",
+        "displayName": "Kiri Proofing Slip",
+        "canonical": "#efe4d3",
         "tonalRamp": [
-          "#2a2315",
-          "#4c4026",
-          "#74613b",
-          "#9f8754",
-          "#c9b27e",
-          "#d9c79e",
-          "#eae0c7",
-          "#f7f3e9"
+          "#2a2319",
+          "#4c402f",
+          "#736249",
+          "#9b8768",
+          "#c1ad8e",
+          "#ddceb7",
+          "#efe4d3",
+          "#faf6f0"
+        ]
+      },
+      "kiri-slip-header": {
+        "role": "secondary",
+        "displayName": "Kiri Slip Header",
+        "canonical": "#e4d5be",
+        "tonalRamp": [
+          "#292217",
+          "#4a3e2b",
+          "#705f43",
+          "#988260",
+          "#bda786",
+          "#d6c4a9",
+          "#e4d5be",
+          "#f8f4ec"
+        ]
+      },
+      "urushi-gold-leaf": {
+        "role": "primary",
+        "displayName": "Urushi Gold Leaf",
+        "canonical": "#ce9e56",
+        "tonalRamp": [
+          "#2e200c",
+          "#543b16",
+          "#7f5a22",
+          "#ab7c34",
+          "#ce9e56",
+          "#deb97f",
+          "#eed7b2",
+          "#faf2e4"
+        ]
+      },
+      "urushi-gold-hover": {
+        "role": "primary",
+        "displayName": "Urushi Gold Hover",
+        "canonical": "#dbae69",
+        "tonalRamp": [
+          "#30220e",
+          "#58401a",
+          "#856129",
+          "#b4863f",
+          "#dbae69",
+          "#e7c691",
+          "#f3dfbe",
+          "#fbf5ea"
+        ]
+      },
+      "urushi-gold-ink": {
+        "role": "neutral",
+        "displayName": "Urushi Gold Button Ink",
+        "canonical": "#1f120a",
+        "tonalRamp": [
+          "#100905",
+          "#1f120a",
+          "#352013",
+          "#523421",
+          "#76523a",
+          "#a07c64",
+          "#ccb19f",
+          "#f2e8e1"
+        ]
+      },
+      "urushi-cinnabar": {
+        "role": "secondary",
+        "displayName": "Cinnabar Silk Seal",
+        "canonical": "#b8503d",
+        "tonalRamp": [
+          "#30110c",
+          "#582117",
+          "#873527",
+          "#b8503d",
+          "#d07463",
+          "#e29f92",
+          "#f0cac2",
+          "#fbf0ee"
+        ]
+      },
+      "urushi-line": {
+        "role": "neutral",
+        "displayName": "Urushi Kiri Hairline",
+        "canonical": "rgba(230, 217, 195, 0.16)",
+        "tonalRamp": [
+          "#241d16",
+          "#41362a",
+          "#635342",
+          "#89755f",
+          "#b09c86",
+          "#d0c1af",
+          "#e6d9c3",
+          "#f7f3ec"
+        ]
+      },
+      "urushi-line-strong": {
+        "role": "neutral",
+        "displayName": "Urushi Gold Hairline",
+        "canonical": "rgba(206, 158, 86, 0.34)",
+        "tonalRamp": [
+          "#2b1e0d",
+          "#4f3818",
+          "#785626",
+          "#a37738",
+          "#ce9e56",
+          "#dfbc84",
+          "#eed8b4",
+          "#faf2e5"
+        ]
+      },
+      "urushi-steel": {
+        "role": "secondary",
+        "displayName": "Urushi Brushed Steel",
+        "canonical": "#c5c4be",
+        "tonalRamp": [
+          "#222220",
+          "#3e3e3b",
+          "#5e5e5a",
+          "#83827d",
+          "#a7a6a0",
+          "#c5c4be",
+          "#e1e0dc",
+          "#f5f5f3"
+        ]
+      },
+      "urushi-brass": {
+        "role": "secondary",
+        "displayName": "Urushi Golden Brass",
+        "canonical": "#d4a762",
+        "tonalRamp": [
+          "#2f220e",
+          "#563f1a",
+          "#826029",
+          "#af843d",
+          "#d4a762",
+          "#e3c08a",
+          "#f0dbb9",
+          "#faf3e7"
         ]
       },
       "ledger-alabaster": {
@@ -426,21 +516,21 @@
       }
     },
     "typographyMeta": {
-      "salon-display": {
-        "displayName": "Salon Display",
-        "purpose": "Hero display statement engineered to hold two balanced lines across en, es, and zh-TW."
+      "urushi-display": {
+        "displayName": "Urushi Display",
+        "purpose": "Warm Caladea 400 hero headline calibrated to two balanced lines across en, es, and zh-TW."
       },
-      "salon-headline": {
-        "displayName": "Salon Headline",
-        "purpose": "Storefront section headings and product titles standing without eyebrow kickers."
+      "urushi-headline": {
+        "displayName": "Urushi Headline",
+        "purpose": "Storefront section, product, cart, and order-lookup headings set in Caladea 400 without eyebrow kickers."
       },
-      "salon-body": {
-        "displayName": "Salon Body",
-        "purpose": "Storefront product copy, proofing prose, captions, attributions, and fineprint."
+      "urushi-body": {
+        "displayName": "Urushi Body",
+        "purpose": "Storefront product prose, proofing dialogue, photo captions, attributions, and pre-launch copy."
       },
-      "salon-mono": {
-        "displayName": "Salon Mono",
-        "purpose": "Storefront prices, stage indices (01-04), bag count brackets, and collection index labels."
+      "urushi-mono": {
+        "displayName": "Urushi Mono",
+        "purpose": "Storefront prices, stage indices (01-04), bag count brackets, and collection index rules."
       },
       "ledger-heading": {
         "displayName": "Ledger Heading",
@@ -457,14 +547,14 @@
     },
     "shadows": [
       {
-        "name": "salon-shadow-sm",
-        "value": "0 12px 30px -16px rgba(0, 0, 0, 0.72)",
-        "purpose": "Subtle ambient hover lift on storefront champagne CTAs and elevated pills."
+        "name": "urushi-shadow-sm",
+        "value": "0 12px 30px -16px rgba(10, 5, 2, 0.68)",
+        "purpose": "Warm hover lift on burnished gold-leaf buttons and inlaid pale paulownia proofing slip."
       },
       {
-        "name": "salon-shadow",
-        "value": "0 28px 60px -24px rgba(0, 0, 0, 0.85)",
-        "purpose": "Floating storefront cart drawer and hero commission dock depth."
+        "name": "urushi-shadow",
+        "value": "0 28px 60px -24px rgba(10, 5, 2, 0.84)",
+        "purpose": "Floating hero commission dock, locale picker menu, and slide-out cart drawer depth."
       },
       {
         "name": "ledger-shadow-sm",
@@ -479,14 +569,14 @@
     ],
     "motion": [
       {
-        "name": "salon-transition",
+        "name": "urushi-transition",
         "value": "0.18s ease",
-        "purpose": "Tactile hover and border shifts on storefront buttons, tabs, and links."
+        "purpose": "Tactile hover and hairline shifts on storefront buttons, tabs, and cards."
       },
       {
-        "name": "salon-canvas-damp",
-        "value": "0.12 linear lerp per 60fps frame",
-        "purpose": "Damped scroll-linked hero canvas interpolation with prefers-reduced-motion snap fallback."
+        "name": "urushi-canvas-damp",
+        "value": "0.11 stage lerp and 0.16 metal cross-blend per 60fps frame",
+        "purpose": "Damped scroll-linked kiri-bako canvas interpolation with prefers-reduced-motion snap fallback."
       },
       {
         "name": "ledger-transition",
@@ -500,11 +590,11 @@
         "value": "640px"
       },
       {
-        "name": "salon-mobile",
+        "name": "urushi-mobile",
         "value": "720px"
       },
       {
-        "name": "salon-nav-collapse",
+        "name": "urushi-nav-collapse",
         "value": "860px"
       },
       {
@@ -512,55 +602,63 @@
         "value": "980px"
       },
       {
-        "name": "salon-hero-tablet",
-        "value": "1160px"
+        "name": "urushi-hero-tablet",
+        "value": "1100px"
       },
       {
-        "name": "salon-maxw",
+        "name": "urushi-maxw",
         "value": "1240px"
       }
     ]
   },
   "components": [
     {
-      "name": "Salon Primary Button",
+      "name": "Urushi Primary Button",
       "kind": "button",
-      "refersTo": "salon-button-primary",
-      "description": "Champagne pill button for primary storefront commissions and photo upload CTAs.",
-      "html": "<div class=\"ds-salon-stage\"><button type=\"button\" class=\"ds-salon-btn-primary\"><span>Upload Pet Photo</span><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M3 8h10M9.5 4.5L13 8l-3.5 3.5\" stroke=\"currentColor\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button></div>",
-      "css": ".ds-salon-stage { background: #0f1012; padding: 20px; border-radius: 10px; display: inline-flex; } .ds-salon-btn-primary { display: inline-flex; align-items: center; gap: 8px; background: #c9b896; color: #111214; font-family: Hanken Grotesk, system-ui, sans-serif; font-size: 14px; font-weight: 600; padding: 11px 22px; border: 1px solid transparent; border-radius: 999px; cursor: pointer; transition: transform 0.15s ease, background 0.18s ease, box-shadow 0.18s ease; } .ds-salon-btn-primary:hover { background: #d8c9aa; transform: translateY(-1px); box-shadow: 0 12px 30px -16px rgba(0, 0, 0, 0.72); } .ds-salon-btn-primary:active { transform: translateY(0); } .ds-salon-btn-primary:focus-visible { outline: 2px solid #c9b896; outline-offset: 2px; }"
+      "refersTo": "urushi-button-primary",
+      "description": "Burnished gold-leaf rectangular button (7px radius) for storefront photo upload and commission CTAs.",
+      "html": "<div class=\"ds-urushi-stage\"><button type=\"button\" class=\"ds-urushi-btn-primary\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 18 18\" fill=\"none\" aria-hidden=\"true\"><path d=\"M2.5 6.2a1.7 1.7 0 0 1 1.7-1.7h1.4l1.1-1.5h4.6l1.1 1.5h1.4a1.7 1.7 0 0 1 1.7 1.7v7.1a1.7 1.7 0 0 1-1.7 1.7H4.2a1.7 1.7 0 0 1-1.7-1.7V6.2Z\" stroke=\"currentColor\" stroke-width=\"1.35\" stroke-linejoin=\"round\"/><circle cx=\"9\" cy=\"9.6\" r=\"2.6\" stroke=\"currentColor\" stroke-width=\"1.35\"/></svg><span>Upload Pet Photo</span></button></div>",
+      "css": ".ds-urushi-stage { background: #211510; padding: 20px; border-radius: 10px; display: inline-flex; } .ds-urushi-btn-primary { display: inline-flex; align-items: center; gap: 8px; background: #ce9e56; color: #1f120a; font-family: Hanken Grotesk, system-ui, sans-serif; font-size: 14px; font-weight: 600; padding: 11px 22px; border: 0; border-radius: 7px; cursor: pointer; transition: transform 0.15s ease, background 0.18s ease, box-shadow 0.18s ease; } .ds-urushi-btn-primary:hover { background: #dbae69; transform: translateY(-1px); box-shadow: 0 12px 30px -16px rgba(10, 5, 2, 0.68); } .ds-urushi-btn-primary:active { transform: translateY(0); } .ds-urushi-btn-primary:focus-visible { outline: 2px solid #f6efe4; outline-offset: 2px; }"
     },
     {
-      "name": "Salon Ghost Button",
+      "name": "Urushi Ghost Button",
       "kind": "button",
-      "refersTo": "salon-button-ghost",
-      "description": "Translucent rhodium-bordered pill for secondary catalog exploration on dark grounds.",
-      "html": "<div class=\"ds-salon-stage\"><button type=\"button\" class=\"ds-salon-btn-ghost\">Explore full catalog</button></div>",
-      "css": ".ds-salon-stage { background: #0f1012; padding: 20px; border-radius: 10px; display: inline-flex; } .ds-salon-btn-ghost { display: inline-flex; align-items: center; justify-content: center; background: transparent; color: #f2f0ec; font-family: Hanken Grotesk, system-ui, sans-serif; font-size: 14px; font-weight: 600; padding: 11px 22px; border: 1px solid rgba(242, 240, 236, 0.24); border-radius: 999px; cursor: pointer; transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease; } .ds-salon-btn-ghost:hover { border-color: #c9b896; color: #c9b896; background: rgba(201, 184, 150, 0.06); } .ds-salon-btn-ghost:active { background: rgba(201, 184, 150, 0.12); } .ds-salon-btn-ghost:focus-visible { outline: 2px solid #c9b896; outline-offset: 2px; }"
+      "refersTo": "urushi-button-ghost",
+      "description": "Translucent hairline-bordered rectangular button (7px radius) for secondary catalog navigation on roasted chestnut.",
+      "html": "<div class=\"ds-urushi-stage\"><button type=\"button\" class=\"ds-urushi-btn-ghost\">Explore full catalog</button></div>",
+      "css": ".ds-urushi-stage { background: #211510; padding: 20px; border-radius: 10px; display: inline-flex; } .ds-urushi-btn-ghost { display: inline-flex; align-items: center; justify-content: center; background: transparent; color: #f6efe4; font-family: Hanken Grotesk, system-ui, sans-serif; font-size: 14px; font-weight: 600; padding: 11px 22px; border: 1px solid rgba(206, 158, 86, 0.34); border-radius: 7px; cursor: pointer; transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease; } .ds-urushi-btn-ghost:hover { border-color: #ce9e56; color: #ce9e56; background: rgba(206, 158, 86, 0.08); } .ds-urushi-btn-ghost:active { background: rgba(206, 158, 86, 0.14); } .ds-urushi-btn-ghost:focus-visible { outline: 2px solid #ce9e56; outline-offset: 2px; }"
     },
     {
-      "name": "Salon Navigation Bar",
+      "name": "Urushi Navigation Bar",
       "kind": "nav",
-      "refersTo": "salon-header",
-      "description": "Sticky 56px obsidian header with Inria Serif wordmark, centered navigation, locale switcher, and bag count.",
-      "html": "<header class=\"ds-salon-header\"><span class=\"ds-salon-wordmark\">Tailtelier</span><nav class=\"ds-salon-links\"><a href=\"#\" class=\"ds-salon-link ds-is-active\">Keepsakes</a><a href=\"#\" class=\"ds-salon-link\">Proofing</a><a href=\"#\" class=\"ds-salon-link\">Track Order</a></nav><div class=\"ds-salon-utils\"><span class=\"ds-salon-locale\"><strong>EN</strong> / ES / 繁中</span><span class=\"ds-salon-bag\">Bag [0]</span></div></header>",
-      "css": ".ds-salon-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 56px; padding: 0 24px; background: rgba(15, 16, 18, 0.96); border: 1px solid rgba(242, 240, 236, 0.13); border-radius: 8px; color: #f2f0ec; font-family: Hanken Grotesk, system-ui, sans-serif; } .ds-salon-wordmark { font-family: Inria Serif, Georgia, serif; font-size: 24px; letter-spacing: -0.01em; } .ds-salon-links { display: flex; gap: 24px; } .ds-salon-link { font-size: 13px; color: #a7a39b; text-decoration: none; transition: color 0.15s ease; } .ds-salon-link:hover, .ds-salon-link.ds-is-active { color: #f2f0ec; } .ds-salon-link:focus-visible { outline: 2px solid #c9b896; outline-offset: 4px; border-radius: 4px; } .ds-salon-utils { justify-self: end; display: flex; align-items: center; gap: 16px; font-size: 12px; color: #7f7c75; } .ds-salon-locale strong { color: #f2f0ec; } .ds-salon-bag { font-family: JetBrains Mono, monospace; color: #f2f0ec; }"
+      "refersTo": "urushi-header",
+      "description": "Sticky 56px roasted-chestnut header with Caladea 400 wordmark, centered links, EN / ES / 繁中 switcher, and Bag readout.",
+      "html": "<header class=\"ds-urushi-header\"><span class=\"ds-urushi-wordmark\">Tailtelier</span><nav class=\"ds-urushi-links\"><a href=\"#\" class=\"ds-urushi-link ds-is-active\">Keepsakes</a><a href=\"#\" class=\"ds-urushi-link\">Proofing</a><a href=\"#\" class=\"ds-urushi-link\">Track Order</a></nav><div class=\"ds-urushi-utils\"><span class=\"ds-urushi-locale\"><strong>EN</strong> / ES / 繁中</span><span class=\"ds-urushi-bag\">Bag [0]</span></div></header>",
+      "css": ".ds-urushi-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 56px; padding: 0 24px; background: rgba(35, 22, 16, 0.94); border: 1px solid rgba(206, 158, 86, 0.34); border-radius: 8px; color: #f2e5d3; font-family: Hanken Grotesk, system-ui, sans-serif; } .ds-urushi-wordmark { font-family: Caladea, Georgia, serif; font-weight: 400; font-size: 24px; letter-spacing: -0.01em; color: #f2e5d3; } .ds-urushi-links { display: flex; gap: 24px; } .ds-urushi-link { font-size: 13px; color: #c9b9a6; text-decoration: none; transition: color 0.15s ease; } .ds-urushi-link:hover, .ds-urushi-link.ds-is-active { color: #f2e5d3; } .ds-urushi-link:focus-visible { outline: 2px solid #ce9e56; outline-offset: 4px; border-radius: 4px; } .ds-urushi-utils { justify-self: end; display: flex; align-items: center; gap: 16px; font-size: 12px; color: #a89580; } .ds-urushi-locale strong { color: #f2e5d3; } .ds-urushi-bag { font-family: JetBrains Mono, monospace; color: #f2e5d3; }"
     },
     {
       "name": "Hero Commission Dock",
       "kind": "custom",
-      "refersTo": "salon-commission-dock",
-      "description": "Two-tier dark salon dock pairing keepsake tabs with metal/design-mode segmented controls and champagne CTA.",
-      "html": "<div class=\"ds-dock-wrap\"><div class=\"ds-dock-tabs\"><button type=\"button\" class=\"ds-dock-tab ds-active\">Tags <span>$49</span></button><button type=\"button\" class=\"ds-dock-tab\">Keychains <span>$44</span></button><button type=\"button\" class=\"ds-dock-tab\">Necklaces <span>$69</span></button><button type=\"button\" class=\"ds-dock-tab\">Bracelets <span>$59</span></button></div><div class=\"ds-dock-bar\"><div class=\"ds-seg\"><button type=\"button\" class=\"ds-seg-btn ds-active\">Stainless Steel</button><button type=\"button\" class=\"ds-seg-btn\">Golden Brass</button></div><div class=\"ds-seg\"><button type=\"button\" class=\"ds-seg-btn ds-active\">Design with Us</button><button type=\"button\" class=\"ds-seg-btn\">Leave It to Us</button></div><button type=\"button\" class=\"ds-dock-cta\">Upload Pet Photo</button></div></div>",
-      "css": ".ds-dock-wrap { background: #0f1012; padding: 18px; border-radius: 12px; font-family: Hanken Grotesk, system-ui, sans-serif; } .ds-dock-tabs { display: inline-flex; background: #14161a; border: 1px solid rgba(242, 240, 236, 0.24); border-bottom: 0; border-radius: 10px 10px 0 0; overflow: hidden; } .ds-dock-tab { background: transparent; border: 0; border-right: 1px solid rgba(242, 240, 236, 0.13); color: #a7a39b; font-size: 12px; padding: 8px 14px; cursor: pointer; } .ds-dock-tab:last-child { border-right: 0; } .ds-dock-tab.ds-active { background: #21242a; color: #f2f0ec; font-weight: 600; } .ds-dock-tab span { font-family: JetBrains Mono, monospace; color: #7f7c75; margin-left: 4px; } .ds-dock-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: #14161a; border: 1px solid rgba(242, 240, 236, 0.24); border-radius: 0 14px 14px 14px; padding: 10px 12px; } .ds-seg { display: inline-flex; background: #0f1012; border: 1px solid rgba(242, 240, 236, 0.16); border-radius: 999px; padding: 3px; } .ds-seg-btn { border: 0; border-radius: 999px; background: transparent; color: #a7a39b; font-size: 12px; padding: 6px 12px; cursor: pointer; } .ds-seg-btn.ds-active { background: #21242a; color: #f2f0ec; font-weight: 600; } .ds-dock-cta { background: #c9b896; color: #111214; border: 0; border-radius: 999px; font-size: 12px; font-weight: 600; padding: 8px 16px; cursor: pointer; } .ds-dock-cta:hover { background: #d8c9aa; } .ds-dock-tab:focus-visible, .ds-seg-btn:focus-visible, .ds-dock-cta:focus-visible { outline: 2px solid #c9b896; outline-offset: 2px; }"
+      "refersTo": "urushi-commission-dock",
+      "description": "Inlaid lacquer dock combining keepsake tabs, slash-separated metal and design-mode toggles, and gold-leaf upload CTA.",
+      "html": "<div class=\"ds-urushi-dock\"><div class=\"ds-urushi-tabs\"><button type=\"button\" class=\"ds-urushi-tab ds-active\"><span>Tags</span><strong>$49</strong></button><button type=\"button\" class=\"ds-urushi-tab\"><span>Keychains</span><strong>$44</strong></button><button type=\"button\" class=\"ds-urushi-tab\"><span>Necklaces</span><strong>$69</strong></button><button type=\"button\" class=\"ds-urushi-tab\"><span>Bracelets</span><strong>$59</strong></button></div><div class=\"ds-urushi-toggles\"><div class=\"ds-urushi-seg\"><button type=\"button\" class=\"ds-urushi-seg-btn\">Stainless Steel</button><span class=\"ds-urushi-slash\">/</span><button type=\"button\" class=\"ds-urushi-seg-btn ds-metal-active\">Golden Brass</button></div><div class=\"ds-urushi-seg\"><button type=\"button\" class=\"ds-urushi-seg-btn ds-mode-active\">Design with Us</button><span class=\"ds-urushi-slash\">/</span><button type=\"button\" class=\"ds-urushi-seg-btn\">Leave It to Us</button></div></div><button type=\"button\" class=\"ds-urushi-dock-cta\">Upload Pet Photo</button></div>",
+      "css": ".ds-urushi-dock { display: flex; flex-direction: column; gap: 8px; max-width: 440px; padding: 11px 12px; background: rgba(34, 21, 15, 0.92); border: 1px solid rgba(206, 158, 86, 0.3); border-radius: 11px; box-shadow: 0 28px 60px -24px rgba(10, 5, 2, 0.84); font-family: Hanken Grotesk, system-ui, sans-serif; } .ds-urushi-tabs { display: grid; grid-template-columns: repeat(4, 1fr); background: rgba(24, 14, 10, 0.46); border: 1px solid rgba(206, 158, 86, 0.22); border-radius: 7px; overflow: hidden; } .ds-urushi-tab { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 6px; border: 0; background: transparent; color: #c9b9a6; font-size: 12px; cursor: pointer; } .ds-urushi-tab.ds-active { background: rgba(206, 158, 86, 0.06); box-shadow: inset 0 -1.5px 0 rgba(206, 158, 86, 0.65); color: #f2e5d3; font-weight: 600; } .ds-urushi-tab strong { font-family: JetBrains Mono, monospace; font-size: 11px; font-weight: 500; color: #a89580; } .ds-urushi-tab.ds-active strong { color: #ce9e56; } .ds-urushi-toggles { display: flex; gap: 8px; } .ds-urushi-seg { flex: 1; display: flex; align-items: center; gap: 2px; background: rgba(24, 14, 10, 0.54); border: 1px solid rgba(206, 158, 86, 0.22); border-radius: 7px; padding: 2px 3px; } .ds-urushi-slash { color: rgba(230, 217, 195, 0.24); font-size: 11px; } .ds-urushi-seg-btn { flex: 1; border: 1px solid transparent; border-radius: 5px; background: transparent; color: #c9b9a6; font-size: 11px; padding: 4px 6px; cursor: pointer; white-space: nowrap; } .ds-urushi-seg-btn.ds-metal-active { border-color: rgba(206, 158, 86, 0.74); background: rgba(206, 158, 86, 0.14); color: #f2e5d3; font-weight: 600; } .ds-urushi-seg-btn.ds-mode-active { background: rgba(230, 217, 195, 0.09); color: #f2e5d3; font-weight: 600; } .ds-urushi-dock-cta { height: 38px; width: 100%; border: 0; border-radius: 7px; background: #ce9e56; color: #1f120a; font-size: 13px; font-weight: 600; cursor: pointer; } .ds-urushi-dock-cta:hover { background: #dbae69; } .ds-urushi-tab:focus-visible, .ds-urushi-seg-btn:focus-visible, .ds-urushi-dock-cta:focus-visible { outline: 2px solid #ce9e56; outline-offset: 2px; }"
     },
     {
-      "name": "Salon Keepsake Card",
+      "name": "Pale Paulownia Proofing Slip",
       "kind": "card",
-      "refersTo": "salon-card",
-      "description": "Quiet charcoal gallery card presenting a solid-metal keepsake form, concise copy, and monospace starting price.",
-      "html": "<article class=\"ds-salon-card\"><div class=\"ds-card-media\" aria-hidden=\"true\"><span>Solid Metal Portrait</span></div><h3 class=\"ds-card-title\">Pet Collar Tags</h3><p class=\"ds-card-desc\">A portrait that rides along on every walk.</p><div class=\"ds-card-foot\"><span class=\"ds-card-price\">from $49</span><span class=\"ds-card-cta\">Customize <svg width=\"13\" height=\"13\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M3 8h10M9.5 4.5L13 8l-3.5 3.5\" stroke=\"currentColor\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span></div></article>",
-      "css": ".ds-salon-card { width: 260px; background: #16181c; border: 1px solid rgba(242, 240, 236, 0.13); border-radius: 10px; padding: 14px; color: #f2f0ec; font-family: Hanken Grotesk, system-ui, sans-serif; transition: border-color 0.18s ease; } .ds-salon-card:hover { border-color: rgba(201, 184, 150, 0.45); } .ds-card-media { height: 124px; border-radius: 6px; background: radial-gradient(circle at 50% 45%, #2a2d34, #121418); display: flex; align-items: center; justify-content: center; color: #a7a39b; font-size: 12px; margin-bottom: 14px; } .ds-card-title { font-family: Inria Serif, Georgia, serif; font-size: 20px; font-weight: 400; margin: 0 0 6px; } .ds-card-desc { font-size: 13px; color: #a7a39b; line-height: 1.5; margin: 0 0 14px; } .ds-card-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid rgba(242, 240, 236, 0.13); } .ds-card-price { font-family: JetBrains Mono, monospace; font-size: 12px; color: #f2f0ec; } .ds-card-cta { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #c9b896; }"
+      "refersTo": "urushi-proofing-slip",
+      "description": "Inlaid pale paulownia correspondence panel with flat hairline rows and a cinnabar silk proof approval seal.",
+      "html": "<div class=\"ds-kiri-slip\"><div class=\"ds-kiri-head\"><span>Sample order · Private proofing thread</span><span class=\"ds-kiri-badge\">Illustrative proof thread preview</span></div><div class=\"ds-kiri-body\"><div class=\"ds-kiri-row\">Could we keep the little notch on his left ear and soften the shadow under his chin?</div><div class=\"ds-kiri-row ds-kiri-studio\">Updated proof ready — left ear notch preserved and chin shading opened up for crisp steel contrast.</div><div class=\"ds-kiri-status\"><span class=\"ds-cinnabar-dot\"></span><span>Proof approved · Moving to engraving</span></div></div></div>",
+      "css": ".ds-kiri-slip { max-width: 460px; background: #efe4d3; color: #211510; border: 1px solid rgba(74, 48, 30, 0.24); border-radius: 10px; box-shadow: 0 12px 30px -16px rgba(10, 5, 2, 0.68); overflow: hidden; font-family: Hanken Grotesk, system-ui, sans-serif; } .ds-kiri-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 18px; background: #e4d5be; border-bottom: 1px solid rgba(33, 21, 16, 0.14); font-size: 12px; font-weight: 500; color: #543e2d; } .ds-kiri-badge { padding: 3px 9px; border-radius: 4px; border: 1px solid rgba(168, 66, 49, 0.3); background: rgba(168, 66, 49, 0.09); color: #8c3425; font-size: 11px; white-space: nowrap; } .ds-kiri-body { padding: 16px 18px; display: flex; flex-direction: column; } .ds-kiri-row { padding: 12px 0; border-top: 1px solid rgba(33, 21, 16, 0.13); font-size: 13px; line-height: 1.58; color: #211510; } .ds-kiri-row:first-child { border-top: 0; padding-top: 0; } .ds-kiri-studio { border-left: 2px solid #b5833e; padding-left: 13px; margin-left: 2px; } .ds-kiri-status { display: flex; align-items: center; gap: 9px; padding-top: 12px; border-top: 1px solid rgba(33, 21, 16, 0.16); font-size: 12px; font-weight: 600; color: #9b3828; } .ds-cinnabar-dot { width: 8px; height: 8px; border-radius: 50%; background: #b8503d; box-shadow: 0 0 0 2.5px rgba(184, 80, 61, 0.22); }"
+    },
+    {
+      "name": "Urushi Keepsake Card",
+      "kind": "card",
+      "refersTo": "urushi-card",
+      "description": "Warm lacquer timber card framing real pet keepsake photography, Caladea 400 title, and monospace starting price.",
+      "html": "<article class=\"ds-urushi-card\"><div class=\"ds-urushi-media\" aria-hidden=\"true\"><span>Solid Metal Portrait</span></div><h3 class=\"ds-urushi-title\">Pet Collar Tags</h3><p class=\"ds-urushi-desc\">A portrait that rides along on every walk.</p><div class=\"ds-urushi-foot\"><span class=\"ds-urushi-price\">from $49</span><span class=\"ds-urushi-cta\">Customize <svg width=\"13\" height=\"13\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M3 8h10M9.5 4.5L13 8l-3.5 3.5\" stroke=\"currentColor\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span></div></article>",
+      "css": ".ds-urushi-card { width: 260px; background: #2c1c15; border: 1px solid rgba(230, 217, 195, 0.16); border-radius: 10px; padding: 14px; color: #f6efe4; font-family: Hanken Grotesk, system-ui, sans-serif; transition: border-color 0.18s ease; } .ds-urushi-card:hover { border-color: rgba(206, 158, 86, 0.52); } .ds-urushi-media { height: 124px; border-radius: 6px; background: radial-gradient(circle at 50% 45%, #473023, #1d110c); display: flex; align-items: center; justify-content: center; color: #c9b9a6; font-size: 12px; margin-bottom: 14px; } .ds-urushi-title { font-family: Caladea, Georgia, serif; font-size: 20px; font-weight: 400; margin: 0 0 6px; } .ds-urushi-desc { font-size: 13px; color: #c9b9a6; line-height: 1.5; margin: 0 0 14px; } .ds-urushi-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid rgba(230, 217, 195, 0.16); } .ds-urushi-price { font-family: JetBrains Mono, monospace; font-size: 12px; color: #f6efe4; } .ds-urushi-cta { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #ce9e56; }"
     },
     {
       "name": "Registrar Navigation Rail",
@@ -588,18 +686,23 @@
     }
   ],
   "narrative": {
-    "northStar": "The Salon Tray & The Registrar's Ledger",
-    "overview": "Tailtelier separates its customer storefront (`apps/storefront`) and internal workbench (`apps/admin`) into two sovereign visual worlds. The storefront uses the obsidian **Geneva Salon** ground so brushed stainless steel, golden brass, and real pet photography read like heirloom metalwork on velvet—never generic warm-cream templates or synthetic social proof.\n\nInside `apps/admin`, the **Registrar Ledger** shifts to high-contrast archival paper clarity: cool alabaster grounds, crisp white sheets, a persistent deep forest-ink left rail, and tabular monospace accession identifiers built for daily proofing and fulfillment triage. Shared primitives in `packages/shared` bind to `:root` custom properties so both apps keep independent surfaces.",
+    "northStar": "The Heirloom Kiri-Bako & The Registrar's Ledger",
+    "overview": "Tailtelier separates its customer storefront (`apps/storefront`) and internal workbench (`apps/admin`) into two sovereign visual worlds. The storefront inhabits **Paulownia & Urushi**—candlelit roasted-chestnut lacquer grounds (`#211510`) paired with pale paulownia wood (`#e6d9c3` / `#efe4d3`), burnished gold-leaf inlays (`#ce9e56`), and cinnabar silk seal accents (`#b8503d`). Real pet photography and solid-metal keepsakes sit inside an open kiri-bako keepsake box so both everyday pet parents and memorial buyers feel quietly cared for, never greeted by cold obsidian minimalism or cutesy pet-shop clichés.\n\nInside `apps/admin`, the **Registrar Ledger** keeps high-contrast archival paper clarity: cool alabaster grounds, crisp white sheets, a persistent deep forest-ink left rail, and tabular monospace accession identifiers built for daily proofing and fulfillment triage. Shared primitives in `packages/shared` bind to `:root` custom properties so both apps keep independent surfaces.",
     "keyCharacteristics": [
-      "Two Sovereign Worlds: Obsidian Geneva Salon (`apps/storefront`) paired with daylight archival Registrar Ledger (`apps/admin`).",
-      "Calibrated Material Accents: Champagne (`#c9b896`) leads storefront actions; deep forest-ink (`#152822`) and ochre (`#c06c1e`) govern admin hierarchy.",
-      "Self-Hosted Typography: All fonts load locally from `packages/shared/src/fonts/redesign/` under strict `font-src 'self'` CSP compliance.",
-      "Honest Craft Signals: Inline 1.35px hairline SVGs, real studio photography, and explicit sample/pre-launch disclosures."
+      "Two Sovereign Worlds: Warm roasted-chestnut Paulownia & Urushi (`apps/storefront`) paired with daylight archival Registrar Ledger (`apps/admin`).",
+      "Tactile Heirloom Materiality: Burnished gold leaf (`#ce9e56`), inlaid pale paulownia wood slips (`#efe4d3`), and cinnabar silk seal marks (`#b8503d`) guide storefront warmth; deep forest-ink (`#152822`) and ochre (`#c06c1e`) govern admin hierarchy.",
+      "Self-Hosted Typography: All fonts load locally from `packages/shared/src/fonts/redesign/` under strict `font-src 'self'` CSP compliance (`Caladea`, `Hanken Grotesk`, `Public Sans`, `JetBrains Mono`).",
+      "Honest Craft Signals: Inline 1.35px hairline SVGs, braided mizuhiki cord knot progress markers, real studio photography, and explicit sample/pre-launch disclosures."
     ],
     "rules": [
       {
         "name": "The Two-World Sovereignty Rule",
-        "body": "Storefront (`apps/storefront`) stays strictly dark Geneva Salon (`#0f1012` / `#c9b896`) and Admin (`apps/admin`) stays strictly daylight Registrar Ledger (`#f3f4f1` / `#152822`); shared components consume `:root` variables rather than hardcoding either palette.",
+        "body": "Storefront (`apps/storefront`) stays strictly warm Paulownia & Urushi (`#211510` / `#ce9e56` / `#efe4d3` / `#b8503d`) and Admin (`apps/admin`) stays strictly daylight Registrar Ledger (`#f3f4f1` / `#152822`); shared components consume `:root` variables rather than hardcoding either palette.",
+        "section": "colors"
+      },
+      {
+        "name": "The Cinnabar Seal Restraint Rule",
+        "body": "Reserve cinnabar (`#b8503d`) exclusively for craft milestone markers—the hero active mizuhiki knot, mobile stage indicator, proofing approval seal, and studio plaque mark—never as a primary button fill or generic error red.",
         "section": "colors"
       },
       {
@@ -608,27 +711,32 @@
         "section": "colors"
       },
       {
+        "name": "The Sculptural Regular Serif Rule",
+        "body": "Keep `Caladea` headings, quotes, and serif prices at `font-weight: 400` across every storefront route so letterforms stay warm and chiselled rather than heavy.",
+        "section": "typography"
+      },
+      {
         "name": "The Tabular Mono Boundary Rule",
         "body": "Reserve `JetBrains Mono` strictly for structured telemetry—prices, stage indices, accession numbers, counts, and timestamps—and set all prose captions, attributions, and helper text in `Hanken Grotesk` or `Public Sans`.",
         "section": "typography"
       },
       {
         "name": "The Hairline Before Shadow Rule",
-        "body": "Separate adjacent bands, cards, and rows with `1px` hairlines (`rgba(242, 240, 236, 0.13)` in Salon, `#d4dbd5` in Ledger) first, reserving shadows for overlays and hover lift.",
+        "body": "Separate adjacent bands, cards, and correspondence rows with `1px` hairlines (`rgba(230, 217, 195, 0.16)` or `rgba(206, 158, 86, 0.34)` in Urushi, `#d4dbd5` in Ledger) first, reserving shadows for overlays and inlaid wood slips.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do preserve the strict Two-World boundary: obsidian `#0f1012` + champagne `#c9b896` in `apps/storefront`, alabaster `#f3f4f1` + forest-ink `#152822` in `apps/admin`.",
+      "Do preserve the strict Two-World boundary: warm roasted-chestnut Paulownia & Urushi (`#211510`, `#ce9e56`, `#efe4d3`, `#b8503d`) in `apps/storefront`, daylight alabaster Registrar Ledger (`#f3f4f1`, `#152822`) in `apps/admin`.",
       "Do colocate styles in Emotion `@emotion/styled` without component selectors (`${OtherComp}`), keeping `globals.css` to `:root` tokens and base defaults.",
-      "Do load all fonts locally from `packages/shared/src/fonts/redesign/` via `next/font/local` to honor `font-src 'self'`.",
-      "Do keep UI icons as consistent inline hairline SVGs (`strokeWidth=\"1.35\"`–`1.5`) and guard motion with `@media (prefers-reduced-motion: reduce)`.",
-      "Do verify `en`, `es`, and `zh-TW` layouts (2-line hero headline balance and zero `390px` horizontal overflow)."
+      "Do load all fonts locally from `packages/shared/src/fonts/redesign/` via `next/font/local` to honor `font-src 'self'`, keeping `Caladea` headings at `font-weight: 400`.",
+      "Do keep UI icons as consistent inline hairline SVGs (`strokeWidth=\"1.35\"`–`1.6`) and guard canvas/scroll motion with `@media (prefers-reduced-motion: reduce)`.",
+      "Do verify `en`, `es`, and `zh-TW` layouts (untruncated dock controls, balanced 2-line hero headline, readable wrapped inline preview notice, and zero `390px` horizontal overflow)."
     ],
     "donts": [
-      "Don't mix retired warm-cream/Fraunces tokens (`#f7f3ec`, `#fffdf9`, `#2b2620`) or generic SaaS blue/purple status pills into either app.",
-      "Don't add uppercase eyebrow kickers above section `<h2>` headings, decorative `01 / KEEPSAKE` badges, or monospace on prose captions.",
-      "Don't put a one-sided `border-left` accent bar on a rounded container—use uniform borders, tonal tints, or `6px` circular beacons.",
+      "Don't mix retired cold Geneva Salon obsidian tokens (`#0f1012`, `#14161a`, `#c9b896`, `Inria Serif`, `999px` pill CTAs) or generic SaaS blue/purple status pills into either app.",
+      "Don't add uppercase eyebrow kickers above section `<h2>` headings, decorative `01 / KEEPSAKE` badges, nested rounded cards inside correspondence panels, or monospace on prose captions.",
+      "Don't put a one-sided `border-left` accent bar on a rounded container—use uniform borders, tonal inlays, or `6px` circular seals.",
       "Don't invent testimonials, ratings, order counts, or turnaround promises; label illustrative proof previews and pre-launch status honestly.",
       "Don't add Tailwind CSS, external icon packs, or remote Google Fonts requests."
     ]
@@ -636,6 +744,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "8c49582d14fa9455cf46f15d967f0f473f20f53ffe44ddbf1a42dbc7e8b62fba"
+    "digest": "58847d3b990af646bfe12371e37becfb47ce1eb348b71a761dab25a13da53810"
   }
 }

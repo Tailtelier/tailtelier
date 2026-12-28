@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import styled from "@emotion/styled";
+import { usePathname } from "@/i18n/navigation";
 import { CloseIcon } from "@/components/ui/Icons";
 import { salon } from "./salonTokens";
 
@@ -11,21 +11,19 @@ const STORAGE_KEY = "tt-preview-notice-dismissed";
 
 const mobile = "@media (max-width: 720px)";
 
-// Unobtrusive bottom hairline bar: sits cleanly at the viewport foot so it
-// never occludes the hero velvet presentation tray or mobile section headings.
+// Inline studio band in normal document flow: renders below the hero fold on
+// the homepage and directly beneath the header on inner routes so it never
+// occludes the hero collection cue or detaches over lower sections.
 const NoticeBar = styled.aside`
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 60;
-  background: rgba(15, 16, 18, 0.94);
-  backdrop-filter: blur(12px);
-  border-top: 1px solid ${salon.lineStrong};
-  padding: 8px 28px;
+  position: relative;
+  z-index: 10;
+  background: ${salon.bgDeep};
+  border-top: 1px solid ${salon.line};
+  border-bottom: 1px solid ${salon.line};
+  padding: 11px 28px;
 
   ${mobile} {
-    padding: 8px 14px;
+    padding: 12px 18px;
   }
 `;
 
@@ -35,55 +33,53 @@ const Inner = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 16px;
 
   ${mobile} {
+    flex-direction: column;
+    align-items: flex-start;
     gap: 10px;
   }
 `;
 
 const Copy = styled.div`
   display: flex;
-  align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
   min-width: 0;
-
-  strong {
-    font-family: ${salon.sans};
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: ${salon.ink};
-    white-space: nowrap;
-  }
+  flex: 1;
 
   p {
     margin: 0;
     color: ${salon.inkSoft};
     font-family: ${salon.sans};
-    font-size: 0.76rem;
-    line-height: 1.4;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-size: 0.8rem;
+    line-height: 1.48;
   }
 
   ${mobile} {
-    strong {
-      font-size: 0.72rem;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    gap: 4px 8px;
+
     p {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
+      font-size: 0.78rem;
+      line-height: 1.45;
     }
+  }
+`;
+
+const TitleRow = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+
+  strong {
+    font-family: ${salon.sans};
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #f2e5d3;
+    white-space: nowrap;
   }
 `;
 
@@ -91,7 +87,7 @@ const Dot = styled.span`
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: ${salon.accent};
+  background: ${salon.seal};
   flex-shrink: 0;
 `;
 
@@ -100,17 +96,22 @@ const Controls = styled.div`
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
+
+  ${mobile} {
+    width: 100%;
+    justify-content: space-between;
+  }
 `;
 
 const DismissBtn = styled.button`
   border: 1px solid ${salon.lineStrong};
-  border-radius: 999px;
-  background: rgba(201, 184, 150, 0.14);
+  border-radius: 6px;
+  background: rgba(206, 158, 86, 0.14);
   color: ${salon.accent};
   font-family: ${salon.sans};
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 600;
-  padding: 4px 11px;
+  padding: 5px 12px;
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
@@ -131,8 +132,8 @@ const CloseButton = styled.button`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border-radius: 4px;
   background: none;
   border: 0;
@@ -142,7 +143,7 @@ const CloseButton = styled.button`
 
   &:hover {
     color: ${salon.ink};
-    background: rgba(242, 240, 236, 0.08);
+    background: rgba(230, 217, 195, 0.1);
   }
 
   &:focus-visible {
@@ -151,10 +152,18 @@ const CloseButton = styled.button`
   }
 `;
 
-export function PreviewNotice() {
+export function PreviewNotice({
+  placement = "subpages",
+}: {
+  placement?: "home" | "subpages";
+}) {
   const t = useTranslations("previewNotice");
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+
+  const isHome = pathname === "/";
+  const shouldShowForRoute = placement === "home" ? isHome : !isHome;
 
   useEffect(() => {
     setMounted(true);
@@ -166,13 +175,13 @@ export function PreviewNotice() {
   }, []);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || !shouldShowForRoute) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [open, shouldShowForRoute]);
 
   function close() {
     try {
@@ -183,14 +192,16 @@ export function PreviewNotice() {
     setOpen(false);
   }
 
-  if (!mounted || !open) return null;
+  if (!mounted || !open || !shouldShowForRoute) return null;
 
-  return createPortal(
+  return (
     <NoticeBar role="region" aria-labelledby="preview-notice-title">
       <Inner>
         <Copy>
-          <Dot aria-hidden="true" />
-          <strong id="preview-notice-title">{t("title")}</strong>
+          <TitleRow>
+            <Dot aria-hidden="true" />
+            <strong id="preview-notice-title">{t("title")}</strong>
+          </TitleRow>
           <p>{t("body")}</p>
         </Copy>
         <Controls>
@@ -202,7 +213,6 @@ export function PreviewNotice() {
           </CloseButton>
         </Controls>
       </Inner>
-    </NoticeBar>,
-    document.body
+    </NoticeBar>
   );
 }

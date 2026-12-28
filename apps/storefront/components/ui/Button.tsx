@@ -23,7 +23,7 @@ const buttonStyles = ({ variant = "primary", size = "md" }: ButtonStyleProps) =>
   font-size: ${size === "lg" ? "0.95rem" : "0.88rem"};
   letter-spacing: 0.015em;
   padding: ${size === "lg" ? "14px 28px" : "11px 22px"};
-  border-radius: 999px;
+  border-radius: 7px;
   cursor: pointer;
   border: 1px solid transparent;
   white-space: nowrap;
@@ -68,7 +68,7 @@ const buttonStyles = ({ variant = "primary", size = "md" }: ButtonStyleProps) =>
         &:hover:not(:disabled) {
           border-color: ${salon.accent};
           color: ${salon.accent};
-          background: rgba(201, 184, 150, 0.06);
+          background: rgba(206, 158, 86, 0.08);
         }
       `
     : css`

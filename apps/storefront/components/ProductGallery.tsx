@@ -23,12 +23,12 @@ import type { ProductImage } from "@/lib/products";
  * mirrors components/Medallion.tsx so the two render interchangeably.
  */
 const token = {
-  bgSoft: "#16181c",
-  line: "rgba(242, 240, 236, 0.14)",
-  goldDeep: "#c9b896",
+  bgSoft: "#2c1c15",
+  line: "rgba(230, 217, 195, 0.16)",
+  goldDeep: "#ce9e56",
   radius: "10px",
   radiusLg: "14px",
-  shadow: "0 24px 48px -24px rgba(0, 0, 0, 0.85)",
+  shadow: "0 24px 48px -24px rgba(10, 5, 2, 0.84)",
   sans: "var(--font-sans), system-ui, sans-serif",
 };
 
@@ -58,8 +58,8 @@ const Main = styled.div`
   aspect-ratio: 1;
   border-radius: ${token.radius};
   overflow: hidden;
-  background: #0b0c0e;
-  border: 1px solid rgba(242, 240, 236, 0.08);
+  background: #170e0a;
+  border: 1px solid rgba(230, 217, 195, 0.1);
   box-shadow: ${token.shadow};
 
   img {
@@ -122,7 +122,7 @@ const Thumb = styled("button", {
   border-radius: 8px;
   overflow: hidden;
   cursor: pointer;
-  background: #0b0c0e;
+  background: #170e0a;
   border: 1.5px solid ${(p) => (p.$active ? token.goldDeep : token.line)};
   transition: border-color 0.2s ease;
 
@@ -156,9 +156,9 @@ const Arrow = styled("button", {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: 1px solid rgba(242, 240, 236, 0.22);
-  background: #191b1f;
-  color: #f2f0ec;
+  border: 1px solid rgba(206, 158, 86, 0.34);
+  background: #312018;
+  color: #f6efe4;
   box-shadow: ${token.shadow};
   display: flex;
   align-items: center;

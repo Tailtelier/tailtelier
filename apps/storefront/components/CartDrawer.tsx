@@ -23,15 +23,15 @@ import type { Locale as CheckoutLocale } from "@/i18n/routing";
  * stacks reference the next/font CSS variables set on <html> by app/layout.tsx.
  */
 const token = {
-  bgSoft: "#14161a",
-  ink: "#f2f0ec",
-  inkSoft: "#a7a39b",
-  line: "rgba(242, 240, 236, 0.14)",
-  hover: "#21242a",
-  gold: "#c9b896",
-  goldDeep: "#c9b896",
-  card: "#191b1f",
-  danger: "#e27878",
+  bgSoft: "#281a14",
+  ink: "#f6efe4",
+  inkSoft: "#c9b9a6",
+  line: "rgba(230, 217, 195, 0.16)",
+  hover: "#3b271d",
+  gold: "#ce9e56",
+  goldDeep: "#ce9e56",
+  card: "#312018",
+  danger: "#e07b6b",
   serif: "var(--font-display), Georgia, serif",
   sans: "var(--font-sans), system-ui, sans-serif",
 };
@@ -40,7 +40,7 @@ const Overlay = styled.div`
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(8, 9, 11, 0.72);
+  background: rgba(18, 10, 6, 0.74);
   backdrop-filter: blur(3px);
   opacity: 0;
   pointer-events: none;
@@ -99,7 +99,7 @@ const DrawerHead = styled.header`
   h2 {
     font-family: ${token.serif};
     font-size: 1.2rem;
-    font-weight: 600;
+    font-weight: 400;
     margin-right: auto;
   }
 `;
@@ -235,7 +235,7 @@ const ItemSide = styled.div`
 
 const Price = styled.div`
   font-family: ${token.serif};
-  font-weight: 600;
+  font-weight: 400;
   font-size: 1rem;
   font-variant-numeric: tabular-nums;
 `;
@@ -298,7 +298,7 @@ const SummaryRow = styled.div`
   strong {
     font-family: ${token.serif};
     font-size: 1.2rem;
-    font-weight: 600;
+    font-weight: 400;
     font-variant-numeric: tabular-nums;
   }
 `;

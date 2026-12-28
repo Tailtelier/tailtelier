@@ -406,11 +406,11 @@ const Marker = styled.span`
     border-color: var(--ink);
   }
 
-  /* Current: champagne border, inner dot and an offset halo — shape as well as color. */
+  /* Current: burnished gold border, inner dot and a subtle offset halo. */
   [data-state="current"] > & {
     border-color: var(--gold-deep);
     background: var(--bg-soft);
-    box-shadow: 0 0 0 4px rgba(201, 184, 150, 0.26);
+    box-shadow: 0 0 0 4px rgba(206, 158, 86, 0.28);
   }
 
   [data-state="current"] > &::after {
@@ -433,7 +433,7 @@ const Marker = styled.span`
   }
 
   [data-variant="compact"] > [data-state="current"] > & {
-    box-shadow: 0 0 0 3px rgba(201, 184, 150, 0.26);
+    box-shadow: 0 0 0 3px rgba(206, 158, 86, 0.28);
   }
 
   [data-variant="compact"] > [data-state="current"] > &::after {

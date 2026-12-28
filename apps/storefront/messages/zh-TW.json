@@ -89,9 +89,9 @@
   },
   "hero": {
     "eyebrow": "手工實心金屬寵物紀念飾品",
-    "titleLine1": "先確認校稿，",
-    "titleLine2": "再刻入實心金屬。",
-    "lead": "從一張珍藏的寵物照片出發，經由專屬校稿確認後，以實心不鏽鋼或實心黃銅手工精雕完成。",
+    "titleLine1": "銘刻於實心金屬，",
+    "titleLine2": "以手工溫柔完成。",
+    "lead": "將一張珍愛的毛孩照片，化作手工精修的實心金屬紀念品。雕刻前與工坊共同確認校稿。",
     "ctaPrimary": "上傳寵物照片",
     "ctaSecondary": "了解校稿流程",
     "starsAriaLabel": "5 顆星中的 4.9 顆",
@@ -100,7 +100,7 @@
     "badgeHandmade": "純手工打造",
     "badgeLoved": "超過 50,000 隻毛孩的最愛",
     "scrollHint": "向下捲動細看工藝",
-    "collectionIndex": "工坊典藏系列索引",
+    "collectionIndex": "典藏紀念系列 — 探索款式",
     "stages": {
       "photo": {
         "num": "01",

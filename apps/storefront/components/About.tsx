@@ -112,7 +112,7 @@ const StudyPhoto = styled.div`
   position: relative;
   aspect-ratio: 4 / 3;
   width: 100%;
-  background: #0a0b0d;
+  background: ${salon.bgDeep};
 
   img {
     object-fit: cover;
@@ -121,21 +121,36 @@ const StudyPhoto = styled.div`
 
 const QuoteBand = styled.blockquote`
   padding: 28px 28px 26px;
-  border-top: 1px solid ${salon.line};
+  background: #efe4d3;
+  border-top: 2px solid ${salon.accent};
 
   p {
     font-family: ${salon.serif};
-    font-size: 1.35rem;
-    line-height: 1.32;
-    color: ${salon.ink};
-    margin-bottom: 12px;
+    font-style: italic;
+    font-size: 1.38rem;
+    line-height: 1.34;
+    color: #211510;
+    margin-bottom: 14px;
   }
 
   footer {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     font-family: ${salon.sans};
     font-size: 0.84rem;
-    color: ${salon.inkMuted};
+    font-weight: 500;
+    color: #5c4534;
   }
+`;
+
+const SealMark = styled.span`
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: ${salon.seal};
+  box-shadow: 0 0 0 2px rgba(184, 80, 61, 0.2);
+  flex-shrink: 0;
 `;
 
 export function About() {
@@ -174,7 +189,10 @@ export function About() {
             </StudyPhoto>
             <QuoteBand>
               <p>&ldquo;{t("quote")}&rdquo;</p>
-              <footer>{t("quoteAttribution")}</footer>
+              <footer>
+                <SealMark aria-hidden="true" />
+                <span>{t("quoteAttribution")}</span>
+              </footer>
             </QuoteBand>
           </StudyPanel>
         </Grid>

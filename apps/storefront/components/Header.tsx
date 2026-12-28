@@ -8,7 +8,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { CartDrawer } from "./CartDrawer";
 import { LocaleSwitcher } from "./LocaleSwitcher";
 import { useCart } from "@/components/hooks/useCart";
-import { ArrowRightIcon } from "@/components/ui/Icons";
+import { ArrowRightIcon, BagIcon } from "@/components/ui/Icons";
 import { salon } from "./salonTokens";
 
 const NAV_LINKS = [
@@ -28,14 +28,14 @@ const HeaderRoot = styled.header`
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(15, 16, 18, 0.92);
+  background: rgba(35, 22, 16, 0.94);
   backdrop-filter: blur(14px);
-  border-bottom: 1px solid ${salon.line};
+  border-bottom: 1px solid ${salon.lineStrong};
 `;
 
 const Nav = styled.nav`
   width: 100%;
-  padding: 0 28px;
+  padding: 0 clamp(24px, 4.6vw, 62px);
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -55,10 +55,10 @@ const Brand = styled(Link)`
   align-items: baseline;
   font-family: ${salon.serif};
   font-weight: 400;
-  font-size: 1.7rem;
+  font-size: 1.72rem;
   line-height: 1;
   letter-spacing: -0.01em;
-  color: ${salon.ink};
+  color: #f2e5d3;
   border-radius: 4px;
   transition: color 0.15s ease;
 
@@ -97,7 +97,7 @@ const DesktopNav = styled.ul`
 
   a:hover,
   a[aria-current="page"] {
-    color: ${salon.ink};
+    color: #f2e5d3;
   }
 
   a[aria-current="page"]::after {
@@ -147,7 +147,7 @@ const BagButton = styled.button`
   border-radius: 6px;
   background: none;
   border: 0;
-  color: ${salon.ink};
+  color: #f2e5d3;
   font-family: ${salon.sans};
   font-size: 0.85rem;
   font-weight: 500;
@@ -157,7 +157,7 @@ const BagButton = styled.button`
 
   &:hover {
     color: ${salon.accent};
-    background: rgba(242, 240, 236, 0.06);
+    background: rgba(230, 217, 195, 0.08);
   }
 
   &:focus-visible {
@@ -321,6 +321,7 @@ export function Header() {
               onClick={() => setCartOpen(true)}
               aria-label={t("cartAriaLabel", { count })}
             >
+              <BagIcon size={15} />
               <span>{t("bag")}</span>
               <BagCount>[{count}]</BagCount>
             </BagButton>

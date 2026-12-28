@@ -57,7 +57,7 @@ export const MetalChip = styled.button`
   font-size: 0.9rem;
   font-weight: 500;
   padding: 10px 18px;
-  border-radius: 999px;
+  border-radius: 7px;
   cursor: pointer;
   background: var(--card);
   border: 1px solid var(--line);
@@ -110,7 +110,7 @@ export const UploadDropzone = styled.label`
   justify-content: center;
   gap: 8px;
   border: 1.5px dashed var(--line);
-  border-radius: 14px;
+  border-radius: 10px;
   padding: 18px;
   cursor: pointer;
   color: var(--ink-soft);
@@ -141,7 +141,7 @@ export const UploadPreview = styled.div`
   align-items: center;
   gap: 14px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 10px;
   padding: 12px;
   background: var(--bg-soft);
 `;

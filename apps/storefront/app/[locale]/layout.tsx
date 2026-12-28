@@ -116,10 +116,10 @@ export default async function LocaleLayout({
           <NextIntlClientProvider>
             <CartProvider>
               <Header />
+              <PreviewNotice placement="subpages" />
               {children}
               <Footer />
               <Reveal />
-              <PreviewNotice />
             </CartProvider>
           </NextIntlClientProvider>
         </EmotionRegistry>

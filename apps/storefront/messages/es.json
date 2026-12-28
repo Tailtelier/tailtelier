@@ -89,9 +89,9 @@
   },
   "hero": {
     "eyebrow": "Recuerdos artesanales para mascotas",
-    "titleLine1": "Aprobado antes",
-    "titleLine2": "de grabar el metal.",
-    "lead": "Una foto de tu mascota, revisada junto a nuestro taller y acabada a mano en acero inoxidable o latón dorado macizo.",
+    "titleLine1": "Guardado en metal,",
+    "titleLine2": "acabado a mano.",
+    "lead": "Una foto querida de tu mascota convertida en un recuerdo en metal macizo acabado a mano. Revisado junto al taller antes de grabar.",
     "ctaPrimary": "Subir foto",
     "ctaSecondary": "Ver pruebas",
     "starsAriaLabel": "4.9 de 5 estrellas",
@@ -100,7 +100,7 @@
     "badgeHandmade": "Hecho a mano",
     "badgeLoved": "Amado por más de 50,000 mascotas",
     "scrollHint": "Desliza para explorar",
-    "collectionIndex": "ÍNDICE DE LA COLECCIÓN",
+    "collectionIndex": "COLECCIÓN DE RECUERDOS — EXPLORAR EDICIONES",
     "stages": {
       "photo": {
         "num": "01",

@@ -19,7 +19,7 @@ const Input = styled.input`
   flex: 1;
   min-width: 0;
   padding: 12px 16px;
-  border-radius: 999px;
+  border-radius: 7px;
   border: 1px solid ${salon.lineStrong};
   background: ${salon.bg};
   color: ${salon.ink};
@@ -38,7 +38,7 @@ const Input = styled.input`
   &:focus {
     outline: none;
     border-color: ${salon.accent};
-    box-shadow: 0 0 0 3px rgba(201, 184, 150, 0.24);
+    box-shadow: 0 0 0 3px rgba(206, 158, 86, 0.28);
   }
 `;
 
@@ -50,7 +50,7 @@ const SubmitButton = styled.button`
   font-weight: 600;
   font-size: 0.88rem;
   padding: 12px 22px;
-  border-radius: 999px;
+  border-radius: 7px;
   cursor: pointer;
   border: 1px solid transparent;
   white-space: nowrap;

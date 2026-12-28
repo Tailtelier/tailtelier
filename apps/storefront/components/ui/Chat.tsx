@@ -15,22 +15,22 @@ import { mobile, visuallyHidden } from "@/components/ui/styles";
  * reference the next/font CSS variables set on <html> by app/layout.tsx.
  */
 const token = {
-  bg: "#0f1012",
-  bgSoft: "#14161a",
-  ink: "#f2f0ec",
-  inkSoft: "#a7a39b",
-  line: "rgba(242, 240, 236, 0.13)",
-  gold: "#c9b896",
-  card: "#16181c",
-  shadowSm: "0 14px 36px -20px rgba(0, 0, 0, 0.78)",
+  bg: "#211510",
+  bgSoft: "#281a14",
+  ink: "#f6efe4",
+  inkSoft: "#c9b9a6",
+  line: "rgba(230, 217, 195, 0.16)",
+  gold: "#ce9e56",
+  card: "#2c1c15",
+  shadowSm: "0 14px 36px -20px rgba(10, 5, 2, 0.78)",
   radius: "10px",
   sans: "var(--font-sans), system-ui, sans-serif",
-  danger: "#e27878",
+  danger: "#e07b6b",
   serif: "var(--font-display), Georgia, serif",
-  goldDeep: "#c9b896",
-  goldInk: "#111214",
-  goldTint: "rgba(201, 184, 150, 0.12)",
-  goldTintLine: "rgba(201, 184, 150, 0.32)",
+  goldDeep: "#ce9e56",
+  goldInk: "#1f120a",
+  goldTint: "rgba(206, 158, 86, 0.14)",
+  goldTintLine: "rgba(206, 158, 86, 0.34)",
 };
 
 // Horizontal padding shared by the panel's header, body and footer bands.
@@ -189,7 +189,7 @@ export const ChatBubble = styled("div", {
       `
       : `
         align-self: flex-start;
-        background: #1d2026;
+        background: #312018;
         color: ${token.ink};
         border: 1px solid ${token.line};
         border-bottom-left-radius: 3px;
@@ -378,7 +378,7 @@ export const ChatInput = styled.form`
   input[type="text"]:focus {
     outline: none;
     border-color: ${token.gold};
-    box-shadow: 0 0 0 3px rgba(201, 184, 150, 0.26);
+    box-shadow: 0 0 0 3px rgba(206, 158, 86, 0.28);
   }
 `;
 

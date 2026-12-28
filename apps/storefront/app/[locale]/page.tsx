@@ -1,4 +1,5 @@
 import { Hero } from "@/components/Hero";
+import { PreviewNotice } from "@/components/PreviewNotice";
 import { Shop } from "@/components/Shop";
 import { Feature } from "@/components/Feature";
 import { Process } from "@/components/Process";
@@ -26,6 +27,7 @@ export default async function Home({
     <main>
       <JsonLd data={faqSchema(faqItems)} />
       <Hero />
+      <PreviewNotice placement="home" />
       <Shop />
       <Feature />
       <Process />

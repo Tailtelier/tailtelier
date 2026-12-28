@@ -25,7 +25,7 @@ const Card = styled(Link)`
 
   &:hover {
     transform: translateY(-4px);
-    border-color: rgba(201, 184, 150, 0.42);
+    border-color: rgba(206, 158, 86, 0.48);
     background: ${salon.bgHover};
   }
 
@@ -58,8 +58,8 @@ const MediaFrame = styled.div`
   border-radius: ${salon.radiusSm};
   overflow: hidden;
   margin-bottom: 16px;
-  background: #0b0c0e;
-  border: 1px solid rgba(242, 240, 236, 0.08);
+  background: ${salon.bgDeep};
+  border: 1px solid rgba(230, 217, 195, 0.1);
   display: flex;
   align-items: center;
   justify-content: center;

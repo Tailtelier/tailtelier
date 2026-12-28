@@ -15,16 +15,16 @@ import { mobile, visuallyHidden } from "@/components/ui/styles";
  * next/font CSS variables set on the <html> element by app/layout.tsx.
  */
 const token = {
-  bg: "#0f1012",
-  ink: "#f2f0ec",
-  inkSoft: "#a7a39b",
-  line: "rgba(242, 240, 236, 0.13)",
-  card: "#16181c",
-  shadowSm: "0 14px 36px -20px rgba(0, 0, 0, 0.78)",
+  bg: "#211510",
+  ink: "#f6efe4",
+  inkSoft: "#c9b9a6",
+  line: "rgba(230, 217, 195, 0.16)",
+  card: "#2c1c15",
+  shadowSm: "0 14px 36px -20px rgba(10, 5, 2, 0.78)",
   radius: "10px",
   serif: "var(--font-display), Georgia, serif",
-  gold: "#c9b896",
-  goldDeep: "#c9b896",
+  gold: "#ce9e56",
+  goldDeep: "#ce9e56",
 };
 
 const tablet = "@media (max-width: 900px)";

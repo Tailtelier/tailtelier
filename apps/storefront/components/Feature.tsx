@@ -86,7 +86,7 @@ const ModeCard = styled("button", {
   padding: 18px;
   border-radius: ${salon.radius};
   border: 1px solid ${(p) => (p.$active ? salon.accent : salon.line)};
-  background: ${(p) => (p.$active ? "rgba(201, 184, 150, 0.08)" : salon.bgSoft)};
+  background: ${(p) => (p.$active ? "rgba(206, 158, 86, 0.12)" : salon.bgSoft)};
   cursor: pointer;
   transition: border-color 0.18s ease, background 0.18s ease;
 
@@ -134,75 +134,91 @@ const ModeDesc = styled.p`
 `;
 
 const ThreadPanel = styled.div`
-  background: ${salon.bg};
-  border: 1px solid ${salon.lineStrong};
+  background: #efe4d3;
+  color: #211510;
+  border: 1px solid rgba(74, 48, 30, 0.24);
   border-radius: ${salon.radius};
+  box-shadow: ${salon.shadowSm};
   overflow: hidden;
 `;
 
 const ThreadHeader = styled.div`
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
-  border-bottom: 1px solid ${salon.line};
-  background: ${salon.bgSoft};
+  gap: 8px 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid rgba(33, 21, 16, 0.14);
+  background: #e4d5be;
   font-family: ${salon.sans};
   font-size: 0.78rem;
-  color: ${salon.inkSoft};
+  font-weight: 500;
+  color: #543e2d;
 `;
 
 const DemoBadge = styled.span`
-  padding: 3px 8px;
+  padding: 3px 9px;
   border-radius: 4px;
-  border: 1px solid rgba(201, 184, 150, 0.34);
-  background: rgba(201, 184, 150, 0.12);
-  color: ${salon.accent};
+  border: 1px solid rgba(168, 66, 49, 0.3);
+  background: rgba(168, 66, 49, 0.09);
+  color: #8c3425;
   font-family: ${salon.sans};
   font-size: 0.72rem;
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
 `;
 
 const ThreadBody = styled.div`
-  padding: 18px 16px;
+  padding: 16px 18px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
 `;
 
-const Bubble = styled("div", {
+const CorrespondenceRow = styled("div", {
   shouldForwardProp: (prop) => prop !== "$studio",
 })<{ $studio?: boolean }>`
-  max-width: 88%;
-  align-self: ${(p) => (p.$studio ? "flex-start" : "flex-end")};
-  padding: 12px 14px;
-  border-radius: ${salon.radiusSm};
-  border: 1px solid ${(p) => (p.$studio ? "rgba(201, 184, 150, 0.28)" : salon.line)};
-  background: ${(p) => (p.$studio ? salon.bgSoft : "rgba(242, 240, 236, 0.05)")};
+  padding: 12px 0;
+  border-top: 1px solid rgba(33, 21, 16, 0.13);
   font-family: ${salon.sans};
-  font-size: 0.87rem;
-  line-height: 1.55;
-  color: ${salon.ink};
+  font-size: 0.88rem;
+  line-height: 1.58;
+  color: #211510;
+  ${(p) =>
+    p.$studio
+      ? `
+    border-left: 2px solid #b5833e;
+    padding-left: 13px;
+    margin-left: 2px;
+  `
+      : ""}
+
+  &:first-of-type {
+    border-top: 0;
+    padding-top: 0;
+  }
 `;
 
 const ThreadStatus = styled.div`
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding-top: 8px;
-  border-top: 1px solid ${salon.line};
+  gap: 9px;
+  margin-top: 2px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(33, 21, 16, 0.16);
   font-family: ${salon.sans};
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: ${salon.success};
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #9b3828;
 `;
 
 const StatusDot = styled.span`
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: ${salon.success};
+  background: ${salon.seal};
+  box-shadow: 0 0 0 2.5px rgba(184, 80, 61, 0.22);
   flex-shrink: 0;
 `;
 
@@ -223,7 +239,7 @@ const PhotoBox = styled.div`
   position: relative;
   aspect-ratio: 4 / 3;
   width: 100%;
-  background: #0a0b0d;
+  background: ${salon.bgDeep};
 
   img {
     object-fit: cover;
@@ -245,7 +261,7 @@ const ActionLink = styled(Link)`
   gap: 8px;
   margin-top: 22px;
   padding: 12px 24px;
-  border-radius: 999px;
+  border-radius: 7px;
   background: ${salon.accent};
   color: ${salon.accentInk};
   font-family: ${salon.sans};
@@ -311,15 +327,17 @@ export function Feature() {
               <ThreadBody>
                 {selectedMode === "preview" ? (
                   <>
-                    <Bubble>{t("sampleCustomerMsg")}</Bubble>
-                    <Bubble $studio>{t("sampleStudioMsg")}</Bubble>
+                    <CorrespondenceRow>{t("sampleCustomerMsg")}</CorrespondenceRow>
+                    <CorrespondenceRow $studio>
+                      {t("sampleStudioMsg")}
+                    </CorrespondenceRow>
                     <ThreadStatus>
                       <StatusDot aria-hidden="true" />
                       <span>{t("sampleApproved")}</span>
                     </ThreadStatus>
                   </>
                 ) : (
-                  <Bubble $studio>{t("modeSkipDesc")}</Bubble>
+                  <CorrespondenceRow $studio>{t("modeSkipDesc")}</CorrespondenceRow>
                 )}
               </ThreadBody>
             </ThreadPanel>

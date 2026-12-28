@@ -1,53 +1,57 @@
 :root {
   color-scheme: dark;
-  --bg: #0f1012;
-  --bg-elevated: #14161a;
-  --bg-soft: #191b1f;
-  --bg-hover: #21242a;
-  --card: #16181c;
-  --ink: #f2f0ec;
-  --ink-soft: #a7a39b;
-  --ink-muted: #7f7c75;
-  --line: rgba(242, 240, 236, 0.13);
-  --line-strong: rgba(242, 240, 236, 0.24);
-  --accent: #c9b896;
-  --accent-hover: #d8c9aa;
-  --accent-deep: #c9b896;
-  --accent-dim: rgba(201, 184, 150, 0.14);
-  --gold: #c9b896;
-  --gold-deep: #c9b896;
-  --steel: #b7bec6;
-  --danger: #e27878;
-  --danger-bg: rgba(226, 120, 120, 0.12);
-  --success: #82c89c;
-  --btn-primary-bg: #c9b896;
-  --btn-primary-hover: #d8c9aa;
-  --btn-primary-fg: #111214;
-  --btn-radius: 6px;
+  --bg: #211510;
+  --bg-deep: #170e0a;
+  --bg-elevated: #281a14;
+  --bg-soft: #312018;
+  --bg-hover: #3b271d;
+  --card: #2c1c15;
+  --ink: #f6efe4;
+  --ink-soft: #c9b9a6;
+  --ink-muted: #a89580;
+  --kiri: #e6d9c3;
+  --line: rgba(230, 217, 195, 0.16);
+  --line-strong: rgba(206, 158, 86, 0.34);
+  --accent: #ce9e56;
+  --accent-hover: #dbae69;
+  --accent-deep: #ce9e56;
+  --accent-dim: rgba(206, 158, 86, 0.16);
+  --seal: #b8503d;
+  --seal-glow: rgba(184, 80, 61, 0.34);
+  --gold: #ce9e56;
+  --gold-deep: #ce9e56;
+  --steel: #c5c4be;
+  --danger: #e07b6b;
+  --danger-bg: rgba(224, 123, 107, 0.14);
+  --success: #93c99f;
+  --btn-primary-bg: #ce9e56;
+  --btn-primary-hover: #dbae69;
+  --btn-primary-fg: #1f120a;
+  --btn-radius: 7px;
   --status-radius: 4px;
-  --status-pending-bg: rgba(201, 184, 150, 0.16);
-  --status-pending-fg: #e7d7b7;
-  --status-pending-bd: rgba(201, 184, 150, 0.34);
-  --status-confirmed-bg: rgba(130, 200, 156, 0.14);
-  --status-confirmed-fg: #9bdab2;
-  --status-confirmed-bd: rgba(130, 200, 156, 0.3);
-  --status-production-bg: rgba(134, 174, 224, 0.16);
-  --status-production-fg: #b4d1f4;
-  --status-production-bd: rgba(134, 174, 224, 0.32);
-  --status-shipped-bg: rgba(176, 154, 228, 0.16);
-  --status-shipped-fg: #d1c0f7;
-  --status-shipped-bd: rgba(176, 154, 228, 0.32);
-  --status-delivered-bg: rgba(130, 200, 156, 0.14);
-  --status-delivered-fg: #9bdab2;
-  --status-delivered-bd: rgba(130, 200, 156, 0.3);
-  --status-cancelled-bg: rgba(226, 120, 120, 0.14);
-  --status-cancelled-fg: #f0a1a1;
-  --status-cancelled-bd: rgba(226, 120, 120, 0.32);
-  --status-neutral-bg: rgba(242, 240, 236, 0.08);
-  --status-neutral-fg: #c2bfb8;
-  --status-neutral-bd: rgba(242, 240, 236, 0.18);
-  --shadow: 0 28px 60px -24px rgba(0, 0, 0, 0.85);
-  --shadow-sm: 0 12px 30px -16px rgba(0, 0, 0, 0.72);
+  --status-pending-bg: rgba(206, 158, 86, 0.18);
+  --status-pending-fg: #ecc98e;
+  --status-pending-bd: rgba(206, 158, 86, 0.38);
+  --status-confirmed-bg: rgba(147, 201, 159, 0.14);
+  --status-confirmed-fg: #a9d9b4;
+  --status-confirmed-bd: rgba(147, 201, 159, 0.32);
+  --status-production-bg: rgba(212, 167, 98, 0.16);
+  --status-production-fg: #edd0a2;
+  --status-production-bd: rgba(212, 167, 98, 0.34);
+  --status-shipped-bg: rgba(230, 217, 195, 0.14);
+  --status-shipped-fg: #f0e4d2;
+  --status-shipped-bd: rgba(230, 217, 195, 0.3);
+  --status-delivered-bg: rgba(147, 201, 159, 0.14);
+  --status-delivered-fg: #a9d9b4;
+  --status-delivered-bd: rgba(147, 201, 159, 0.32);
+  --status-cancelled-bg: rgba(224, 123, 107, 0.14);
+  --status-cancelled-fg: #f0a497;
+  --status-cancelled-bd: rgba(224, 123, 107, 0.32);
+  --status-neutral-bg: rgba(246, 239, 228, 0.08);
+  --status-neutral-fg: #d1c2b0;
+  --status-neutral-bd: rgba(246, 239, 228, 0.18);
+  --shadow: 0 28px 60px -24px rgba(10, 5, 2, 0.84);
+  --shadow-sm: 0 12px 30px -16px rgba(10, 5, 2, 0.68);
   --radius: 10px;
   --radius-sm: 6px;
   --radius-lg: 14px;
@@ -59,14 +63,18 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
-html { scroll-behavior: smooth; background: var(--bg); }
+html {
+  scroll-behavior: smooth;
+  background: var(--bg);
+  scrollbar-color: rgba(206, 158, 86, 0.4) var(--bg-deep);
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
 
 ::selection {
-  background: rgba(201, 184, 150, 0.28);
+  background: rgba(206, 158, 86, 0.32);
   color: var(--ink);
 }
 

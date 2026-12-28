@@ -89,9 +89,9 @@
   },
   "hero": {
     "eyebrow": "Handcrafted pet keepsakes",
-    "titleLine1": "Proofed before",
-    "titleLine2": "metal is cut.",
-    "lead": "One uploaded pet photo, proofed with our studio and hand-finished in solid stainless steel or golden brass.",
+    "titleLine1": "Kept in metal,",
+    "titleLine2": "finished by hand.",
+    "lead": "One cherished pet photo turned into a hand-finished solid-metal portrait keepsake. Proofed with the studio before engraving.",
     "ctaPrimary": "Upload Pet Photo",
     "ctaSecondary": "Inspect proofing",
     "starsAriaLabel": "4.9 out of 5 stars",
@@ -100,7 +100,7 @@
     "badgeHandmade": "Made by hand",
     "badgeLoved": "Loved by 50,000+ pets",
     "scrollHint": "Scroll to inspect",
-    "collectionIndex": "THE SALON COLLECTION INDEX",
+    "collectionIndex": "KEEPSAKE COLLECTION — EXPLORE EDITIONS",
     "stages": {
       "photo": {
         "num": "01",

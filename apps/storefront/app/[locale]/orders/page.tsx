@@ -12,8 +12,8 @@ import { Breadcrumb } from "@/components/ui/Breadcrumb";
  * the storefront without relying on globals.css custom properties.
  */
 const token = {
-  ink: "#f2f0ec",
-  inkSoft: "#a7a39b",
+  ink: "#f6efe4",
+  inkSoft: "#c9b9a6",
   serif: "var(--font-display), Georgia, serif",
 };
 
@@ -51,7 +51,7 @@ const Header = styled.header`
 
 const Title = styled.h1`
   font-family: ${token.serif};
-  font-weight: 600;
+  font-weight: 400;
   font-size: clamp(2rem, 3.6vw, 2.75rem);
   letter-spacing: -0.01em;
   color: ${token.ink};

@@ -35,7 +35,7 @@ export const DesignOption = styled.label`
   gap: 12px;
   align-items: start;
   padding: 14px 16px;
-  border-radius: 14px;
+  border-radius: 10px;
   border: 1px solid var(--line);
   background: var(--card);
   cursor: pointer;
@@ -135,13 +135,13 @@ export const DesignDialog = styled.dialog`
   box-shadow: var(--shadow);
 
   &::backdrop {
-    background: rgba(8, 9, 11, 0.72);
+    background: rgba(18, 10, 6, 0.74);
   }
 
   h2 {
     font-family: var(--serif);
     font-size: 1.2rem;
-    font-weight: 600;
+    font-weight: 400;
     line-height: 1.3;
     margin-bottom: 10px;
   }
@@ -192,7 +192,7 @@ export const DesignSummary = styled.div`
   align-items: start;
   margin-top: 10px;
   padding: 14px 16px;
-  border-radius: 14px;
+  border-radius: 10px;
   background: color-mix(in srgb, var(--line) 45%, var(--bg));
 
   > svg {

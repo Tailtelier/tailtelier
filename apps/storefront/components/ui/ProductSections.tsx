@@ -8,8 +8,8 @@ import { Section } from "@/components/ui/Section";
  * depend on the `:root` custom properties declared in globals.css.
  */
 const token = {
-  bgSoft: "#14161a",
-  line: "rgba(242, 240, 236, 0.13)",
+  bgSoft: "#281a14",
+  line: "rgba(230, 217, 195, 0.16)",
 };
 
 /**

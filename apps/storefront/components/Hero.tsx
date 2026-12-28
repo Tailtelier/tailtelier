@@ -5,7 +5,11 @@ import styled from "@emotion/styled";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useCart } from "@/components/hooks/useCart";
-import { ArrowDownIcon, ArrowRightIcon } from "@/components/ui/Icons";
+import {
+  ArrowDownIcon,
+  CameraIcon,
+  MizuhikiKnotIcon,
+} from "@/components/ui/Icons";
 import { salon } from "./salonTokens";
 
 type StageKey = "photo" | "proof" | "engraving" | "heirloom";
@@ -25,14 +29,14 @@ const KEEPSAKES = [
   { slug: "bracelets", shortKey: "braceletsShort", price: 59 },
 ] as const;
 
-const tablet = "@media (max-width: 1160px)";
+const tablet = "@media (max-width: 1100px)";
 const mobile = "@media (max-width: 720px)";
 
-// Sticky scroll runway driving continuous 60fps canvas interpolation without
-// trapping visitors in excessive empty scroll travel.
+// Sticky scroll runway driving continuous 60fps canvas interpolation across the
+// four paulownia-box stages without leaving excessive empty scroll travel.
 const HeroRunway = styled.section`
   position: relative;
-  height: calc(min(100svh, 810px) + 340px);
+  height: calc(min(calc(100svh - 56px), 860px) + 140px);
   background: ${salon.bg};
 
   @media (prefers-reduced-motion: reduce) {
@@ -47,8 +51,8 @@ const HeroRunway = styled.section`
 const StickyStage = styled.div`
   position: sticky;
   top: 56px;
-  height: min(calc(100svh - 56px), 754px);
-  min-height: 600px;
+  height: min(calc(100svh - 56px), 860px);
+  min-height: 620px;
   width: 100%;
   overflow: hidden;
   display: flex;
@@ -72,7 +76,7 @@ const StickyStage = styled.div`
 
 const VisualLayer = styled.div`
   position: absolute;
-  inset: 0 0 40px 0;
+  inset: 0 0 48px 0;
   overflow: hidden;
   background: ${salon.bg};
 
@@ -80,7 +84,7 @@ const VisualLayer = styled.div`
     position: relative;
     inset: auto;
     width: 100%;
-    aspect-ratio: 16 / 11;
+    aspect-ratio: 16 / 9;
   }
 `;
 
@@ -90,7 +94,7 @@ const FallbackPlate = styled.img`
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 46%;
+  object-position: center 50%;
   display: block;
   user-select: none;
   pointer-events: none;
@@ -113,18 +117,19 @@ const StageCanvas = styled("canvas", {
   }
 `;
 
-// Soft lower-edge shadow scrim ensuring AAA contrast beneath headline and dock.
+// Warm candlelit lower chestnut scrim ensuring AAA legibility beneath headline and dock
+// while letting the pale paulownia wood tray glow cleanly above.
 const BottomScrim = styled.div`
   position: absolute;
-  inset: 0 0 40px 0;
+  inset: 0 0 48px 0;
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(15, 16, 18, 0.14) 0%,
-    rgba(15, 16, 18, 0) 24%,
-    rgba(15, 16, 18, 0.12) 56%,
-    rgba(15, 16, 18, 0.84) 86%,
-    rgba(15, 16, 18, 0.96) 100%
+    rgba(33, 21, 16, 0.14) 0%,
+    rgba(33, 21, 16, 0) 18%,
+    rgba(33, 21, 16, 0.06) 54%,
+    rgba(33, 21, 16, 0.72) 82%,
+    rgba(33, 21, 16, 0.94) 100%
   );
 
   ${mobile} {
@@ -134,29 +139,34 @@ const BottomScrim = styled.div`
 
 const ChapterRail = styled.div`
   position: absolute;
-  right: 28px;
-  top: 44%;
+  right: clamp(18px, 2.2vw, 34px);
+  top: 34%;
   transform: translateY(-50%);
   z-index: 6;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 50px;
-  padding-right: 20px;
+  gap: 24px;
+  padding-right: 26px;
 
   &::before {
     content: "";
     position: absolute;
-    right: 5px;
-    top: 10px;
-    bottom: 10px;
+    right: 8px;
+    top: 4px;
+    bottom: 40px;
     width: 1px;
-    background: rgba(242, 240, 236, 0.18);
+    background: linear-gradient(
+      180deg,
+      rgba(206, 158, 86, 0.18) 0%,
+      rgba(206, 158, 86, 0.5) 45%,
+      rgba(206, 158, 86, 0.22) 100%
+    );
   }
 
   ${tablet} {
     right: 16px;
-    gap: 34px;
+    gap: 20px;
   }
 
   ${mobile} {
@@ -167,8 +177,8 @@ const ChapterRail = styled.div`
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 18px;
-    gap: 8px;
+    padding: 8px 14px;
+    gap: 6px;
     border-top: 1px solid ${salon.line};
     border-bottom: 1px solid ${salon.line};
     background: ${salon.bgElevated};
@@ -186,17 +196,17 @@ const ChapterBtn = styled("button", {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 2px;
+  gap: 1px;
   background: none;
   border: 0;
   padding: 2px 0;
   cursor: pointer;
   text-align: right;
-  color: ${(p) => (p.$active ? salon.ink : salon.inkMuted)};
+  color: ${(p) => (p.$active ? "#f2e5d3" : salon.inkMuted)};
   transition: color 0.2s ease;
 
   &:hover {
-    color: ${salon.ink};
+    color: #f2e5d3;
   }
 
   &:focus-visible {
@@ -205,51 +215,98 @@ const ChapterBtn = styled("button", {
     border-radius: 4px;
   }
 
-  &::after {
-    content: "";
-    position: absolute;
-    right: ${(p) => (p.$active ? "-20px" : "-18px")};
-    top: 50%;
-    transform: translateY(-50%);
-    width: ${(p) => (p.$active ? "11px" : "6px")};
-    height: ${(p) => (p.$active ? "11px" : "6px")};
-    border-radius: 50%;
-    border: ${(p) => (p.$active ? `1.5px solid ${salon.accent}` : "none")};
-    background: ${(p) =>
-      p.$active
-        ? `radial-gradient(circle, ${salon.accent} 0 2px, #0f1012 2.4px 100%)`
-        : "rgba(242, 240, 236, 0.34)"};
-    transition: background 0.2s ease, border-color 0.2s ease;
-  }
-
   ${mobile} {
     align-items: center;
     text-align: center;
     flex: 1;
-
-    &::after {
-      display: none;
-    }
   }
 `;
 
-const ChapterNum = styled.span`
+const CordNode = styled("span", {
+  shouldForwardProp: (prop) => prop !== "$active",
+})<{ $active: boolean }>`
+  position: absolute;
+  right: ${(p) => (p.$active ? "-28px" : "-21px")};
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: ${(p) => (p.$active ? "20px" : "7px")};
+  height: ${(p) => (p.$active ? "36px" : "7px")};
+  border-radius: 50%;
+  background: ${(p) => (p.$active ? "transparent" : "#9c7a49")};
+  color: ${salon.seal};
+  filter: ${(p) =>
+    p.$active ? "drop-shadow(0 0 8px rgba(196, 86, 62, 0.58))" : "none"};
+  transition: color 0.2s ease, background 0.2s ease;
+
+  ${mobile} {
+    display: none;
+  }
+`;
+
+const ChapterNum = styled("span", {
+  shouldForwardProp: (prop) => prop !== "$active",
+})<{ $active: boolean }>`
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-family: ${salon.mono};
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   font-variant-numeric: tabular-nums;
+  color: ${(p) => (p.$active ? salon.accent : salon.inkMuted)};
+`;
+
+const MobileSealDot = styled.span`
+  display: none;
+
+  ${mobile} {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: ${salon.seal};
+    box-shadow: 0 0 0 2px rgba(184, 80, 61, 0.28);
+    flex-shrink: 0;
+  }
 `;
 
 const ChapterLabel = styled("span", {
   shouldForwardProp: (prop) => prop !== "$active",
 })<{ $active: boolean }>`
   font-family: ${salon.sans};
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: ${(p) => (p.$active ? 600 : 400)};
   white-space: nowrap;
 
   ${mobile} {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
+  }
+`;
+
+const RailScrollHint = styled("a", {
+  shouldForwardProp: (prop) => prop !== "$dim",
+})<{ $dim: boolean }>`
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  margin-right: -24px;
+  font-family: ${salon.sans};
+  font-size: 0.74rem;
+  color: ${salon.inkMuted};
+  opacity: ${(p) => (p.$dim ? 0.42 : 0.9)};
+  white-space: nowrap;
+  transition: opacity 0.25s ease, color 0.15s ease;
+
+  &:hover {
+    color: ${salon.kiri};
+  }
+
+  ${mobile} {
+    display: none;
   }
 `;
 
@@ -257,11 +314,11 @@ const LowerOverlay = styled.div`
   position: relative;
   z-index: 5;
   width: 100%;
-  padding: 0 28px 20px;
+  padding: 0 clamp(24px, 4.9vw, 66px) 34px;
   display: grid;
-  grid-template-columns: minmax(368px, 27.6vw) auto minmax(112px, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
-  gap: 24px;
+  gap: 28px;
 
   & > * {
     min-width: 0;
@@ -269,93 +326,135 @@ const LowerOverlay = styled.div`
 
   ${tablet} {
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-    padding: 0 20px 20px;
+    gap: 18px;
+    padding: 0 24px 26px;
   }
 
   ${mobile} {
-    padding: 20px 18px 68px;
+    padding: 16px 18px 24px;
+    gap: 14px;
     background: ${salon.bg};
+  }
+`;
+
+const HeroCopy = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 470px;
+
+  ${mobile} {
+    gap: 6px;
   }
 `;
 
 const Headline = styled.h1`
   font-family: ${salon.serif};
   font-weight: 400;
-  font-size: clamp(2.15rem, 3.25vw, 2.95rem);
+  font-size: clamp(2.45rem, 4.15vw, 3.55rem);
   line-height: 1.04;
-  letter-spacing: -0.02em;
-  color: ${salon.ink};
-  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55);
+  letter-spacing: -0.015em;
+  color: #f2e5d3;
+  text-shadow: 0 2px 26px rgba(15, 8, 4, 0.58);
 
   ${mobile} {
-    font-size: clamp(1.95rem, 8.2vw, 2.45rem);
+    font-size: clamp(1.85rem, 7.6vw, 2.25rem);
     text-shadow: none;
   }
 `;
 
-const CommissionDock = styled.div`
-  justify-self: start;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  width: fit-content;
-  max-width: 100%;
-  min-width: 0;
+const LeadCopy = styled.p`
+  font-family: ${salon.sans};
+  font-size: 0.96rem;
+  line-height: 1.5;
+  color: #dfd0be;
+  max-width: 438px;
+  text-shadow: 0 1px 16px rgba(15, 8, 4, 0.55);
 
   ${mobile} {
+    text-shadow: none;
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+`;
+
+const CommissionDock = styled.div`
+  justify-self: end;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: min(416px, 100%);
+  width: max-content;
+  max-width: min(556px, 100%);
+  padding: 11px 12px;
+  background: rgba(34, 21, 15, 0.88);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(206, 158, 86, 0.3);
+  border-radius: 11px;
+  box-shadow: ${salon.shadow};
+
+  ${tablet} {
+    justify-self: start;
+    width: min(520px, 100%);
+  }
+
+  ${mobile} {
+    min-width: 0;
     width: 100%;
-    align-items: stretch;
+    padding: 10px;
+    gap: 7px;
   }
 `;
 
 const KeepsakeRow = styled.div`
-  position: relative;
-  z-index: 2;
-  display: inline-flex;
-  align-items: stretch;
-  max-width: 100%;
-  background: rgba(20, 22, 26, 0.92);
-  backdrop-filter: blur(16px);
-  border: 1px solid ${salon.lineStrong};
-  border-bottom: 0;
-  border-radius: 10px 10px 0 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: rgba(24, 14, 10, 0.46);
+  border: 1px solid rgba(206, 158, 86, 0.22);
+  border-radius: 7px;
   overflow: hidden;
 
   ${mobile} {
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
   }
 `;
 
 const KeepsakeTab = styled("button", {
   shouldForwardProp: (prop) => prop !== "$active",
 })<{ $active: boolean }>`
-  flex: 0 0 auto;
-  display: inline-flex;
+  position: relative;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 8px 13px;
-  background: ${(p) => (p.$active ? "rgba(242, 240, 236, 0.1)" : "transparent")};
+  gap: 2px;
+  padding: 7px 8px;
+  background: ${(p) =>
+    p.$active ? "rgba(206, 158, 86, 0.06)" : "transparent"};
   border: 0;
-  border-right: 1px solid ${salon.line};
-  color: ${(p) => (p.$active ? salon.ink : salon.inkSoft)};
+  box-shadow: ${(p) =>
+    p.$active ? "inset 0 -1.5px 0 rgba(206, 158, 86, 0.65)" : "none"};
+  color: ${(p) => (p.$active ? "#f2e5d3" : salon.inkSoft)};
   font-family: ${salon.sans};
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: ${(p) => (p.$active ? 600 : 400)};
   cursor: pointer;
   white-space: nowrap;
   transition: color 0.15s ease, background 0.15s ease;
 
-  &:last-of-type {
-    border-right: 0;
+  &:not(:last-of-type)::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 22%;
+    bottom: 22%;
+    width: 1px;
+    background: rgba(230, 217, 195, 0.14);
   }
 
   &:hover {
-    color: ${salon.ink};
-    background: rgba(242, 240, 236, 0.06);
+    color: #f2e5d3;
+    background: rgba(230, 217, 195, 0.05);
   }
 
   &:focus-visible {
@@ -364,12 +463,15 @@ const KeepsakeTab = styled("button", {
   }
 
   ${mobile} {
-    padding: 9px 10px;
-    border-right: 0;
-    border-bottom: 1px solid ${salon.line};
+    padding: 6px 8px;
+    border-bottom: 1px solid rgba(230, 217, 195, 0.11);
+
+    &:not(:last-of-type)::after {
+      display: none;
+    }
 
     &:nth-of-type(odd) {
-      border-right: 1px solid ${salon.line};
+      border-right: 1px solid rgba(230, 217, 195, 0.11);
     }
 
     &:nth-of-type(n + 3) {
@@ -378,64 +480,79 @@ const KeepsakeTab = styled("button", {
   }
 `;
 
-const TabPrice = styled.span`
+const TabPrice = styled("span", {
+  shouldForwardProp: (prop) => prop !== "$active",
+})<{ $active: boolean }>`
   font-family: ${salon.mono};
-  font-size: 0.74rem;
-  color: ${salon.inkMuted};
+  font-size: 0.72rem;
+  color: ${(p) => (p.$active ? salon.accent : salon.inkMuted)};
   font-variant-numeric: tabular-nums;
 `;
 
-const DockControls = styled.div`
-  position: relative;
-  z-index: 1;
+const ToggleRow = styled.div`
   display: flex;
-  align-items: center;
-  flex-wrap: nowrap;
-  gap: 10px;
-  padding: 9px 11px;
-  background: rgba(20, 22, 26, 0.94);
-  backdrop-filter: blur(16px);
-  border: 1px solid ${salon.lineStrong};
-  border-radius: 0 10px 10px 10px;
-  box-shadow: ${salon.shadow};
-
-  ${tablet} {
-    flex-wrap: wrap;
-  }
+  flex-wrap: wrap;
+  gap: 8px;
 
   ${mobile} {
-    border-radius: 0 0 10px 10px;
-    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
   }
 `;
 
 const SegmentedGroup = styled.div`
-  display: inline-flex;
+  flex: 1 1 auto;
+  display: flex;
   align-items: center;
-  background: rgba(10, 11, 13, 0.78);
-  border: 1px solid ${salon.line};
-  border-radius: 999px;
-  padding: 2px;
-  flex-shrink: 0;
+  background: rgba(24, 14, 10, 0.54);
+  border: 1px solid rgba(206, 158, 86, 0.22);
+  border-radius: 7px;
+  padding: 2px 3px;
+  gap: 2px;
+
+  ${mobile} {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+`;
+
+const SegSlash = styled.span`
+  color: rgba(230, 217, 195, 0.24);
+  font-family: ${salon.sans};
+  font-size: 0.68rem;
+  line-height: 1;
+  user-select: none;
+  padding: 0 1px;
 `;
 
 const SegBtn = styled("button", {
-  shouldForwardProp: (prop) => prop !== "$active",
-})<{ $active: boolean }>`
-  border: 0;
-  border-radius: 999px;
-  padding: 6px 11px;
-  background: ${(p) => (p.$active ? "rgba(242, 240, 236, 0.13)" : "transparent")};
-  color: ${(p) => (p.$active ? salon.ink : salon.inkSoft)};
+  shouldForwardProp: (prop) => prop !== "$active" && prop !== "$tone",
+})<{ $active: boolean; $tone: "metal" | "mode" }>`
+  flex: 1 1 auto;
+  border: 1px solid
+    ${(p) =>
+      p.$active && p.$tone === "metal"
+        ? "rgba(206, 158, 86, 0.74)"
+        : "transparent"};
+  border-radius: 5px;
+  padding: 4px 8px;
+  background: ${(p) =>
+    !p.$active
+      ? "transparent"
+      : p.$tone === "metal"
+        ? "rgba(206, 158, 86, 0.14)"
+        : "rgba(230, 217, 195, 0.09)"};
+  color: ${(p) => (p.$active ? "#f2e5d3" : salon.inkSoft)};
   font-family: ${salon.sans};
-  font-size: 0.76rem;
+  font-size: 0.71rem;
   font-weight: ${(p) => (p.$active ? 600 : 400)};
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 
   &:hover {
-    color: ${salon.ink};
+    color: #f2e5d3;
   }
 
   &:focus-visible {
@@ -448,25 +565,27 @@ const UploadCta = styled(Link)`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 8px 16px;
+  gap: 8px;
+  width: 100%;
+  height: 38px;
+  padding: 0 18px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 7px;
   background: ${salon.accent};
   color: ${salon.accentInk};
   font-family: ${salon.sans};
-  font-size: 0.81rem;
+  font-size: 0.85rem;
   font-weight: 600;
   letter-spacing: 0.01em;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
-  flex-shrink: 0;
-  transition: background 0.18s ease, transform 0.15s ease;
+  transition: background 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
 
   &:hover {
     background: ${salon.accentHover};
     transform: translateY(-1px);
+    box-shadow: ${salon.shadowSm};
   }
 
   &:active {
@@ -477,60 +596,34 @@ const UploadCta = styled(Link)`
     outline: 2px solid ${salon.ink};
     outline-offset: 2px;
   }
-
-  ${mobile} {
-    width: 100%;
-    padding: 11px 18px;
-  }
-`;
-
-const ScrollHint = styled("a", {
-  shouldForwardProp: (prop) => prop !== "$dim",
-})<{ $dim: boolean }>`
-  justify-self: end;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding-bottom: 6px;
-  font-family: ${salon.sans};
-  font-size: 0.78rem;
-  color: ${salon.inkSoft};
-  opacity: ${(p) => (p.$dim ? 0.35 : 0.9)};
-  white-space: nowrap;
-  transition: opacity 0.25s ease, color 0.15s ease;
-
-  &:hover {
-    color: ${salon.ink};
-  }
-
-  ${tablet} {
-    display: none;
-  }
 `;
 
 const CollectionBar = styled.a`
   position: relative;
   z-index: 6;
-  height: 40px;
+  height: 48px;
   width: 100%;
-  padding: 0 28px;
+  padding: 0 clamp(24px, 4.9vw, 66px);
   display: flex;
   align-items: center;
   justify-content: flex-start;
   background: ${salon.bg};
-  border-top: 1px solid ${salon.line};
+  border-top: 1px solid ${salon.lineStrong};
   font-family: ${salon.mono};
-  font-size: 0.7rem;
-  letter-spacing: 0.14em;
-  color: ${salon.inkSoft};
+  font-size: 0.72rem;
+  letter-spacing: 0.13em;
+  color: ${salon.accent};
   transition: color 0.15s ease;
 
   &:hover {
-    color: ${salon.accent};
+    color: #f2e5d3;
   }
 
   ${mobile} {
-    padding: 0 18px;
+    height: auto;
+    min-height: 48px;
+    padding: 12px 18px;
+    line-height: 1.45;
   }
 `;
 
@@ -544,8 +637,10 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 }
 
 /**
- * Draws the calibrated champagne proofing geometry around the medallion during
- * Stage 02 (Studio Proof), animating smoothly along continuous stroke progress.
+ * Draws delicate gold-leaf studio proofing contour arcs linking the pet
+ * photograph on the left side of the paulownia tray to the solid-metal
+ * medallion on the right during Stage 02 (Studio Proof), leaving the top
+ * brass bail unobstructed.
  */
 function drawProofGuides(
   ctx: CanvasRenderingContext2D,
@@ -558,52 +653,63 @@ function drawProofGuides(
   if (alpha <= 0.01 || drawRatio <= 0.01) return;
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.strokeStyle = "rgba(218, 200, 162, 0.78)";
-  ctx.lineWidth = Math.max(1, radius * 0.006);
   ctx.lineCap = "round";
 
-  // Outer precision arc segment sweeping cleanly around the right perimeter
-  const startA = -Math.PI * 0.62;
-  const endA = startA + Math.PI * 1.18 * drawRatio;
+  const haloR = radius * 1.075;
+
+  // Split gold-leaf perimeter halo leaving top brass bail (-116deg to -64deg) completely clear
+  ctx.strokeStyle = "rgba(218, 174, 102, 0.74)";
+  ctx.lineWidth = Math.max(1.05, radius * 0.0105);
+
+  // Right-to-bottom sweep (-64deg -> +132deg)
+  const rightStart = -Math.PI * 0.355;
+  const rightEnd = rightStart + Math.PI * 1.09 * drawRatio;
   ctx.beginPath();
-  ctx.arc(cx, cy, radius * 1.12, startA, endA);
+  ctx.arc(cx, cy, haloR, rightStart, rightEnd);
   ctx.stroke();
 
-  // Secondary inner calibration ring around portrait center
-  ctx.strokeStyle = "rgba(218, 200, 162, 0.44)";
-  ctx.beginPath();
-  ctx.arc(cx + radius * 0.05, cy - radius * 0.02, radius * 0.76, -Math.PI * 0.4, -Math.PI * 0.4 + Math.PI * 1.35 * drawRatio);
-  ctx.stroke();
-
-  // Diagonal portrait calibration axis & nose-to-photo reference ray
-  const axisLen = radius * 1.24 * drawRatio;
-  ctx.strokeStyle = "rgba(218, 200, 162, 0.62)";
-  ctx.beginPath();
-  ctx.moveTo(cx + radius * 0.18, cy - axisLen);
-  ctx.lineTo(cx - radius * 0.06, cy + axisLen * 0.92);
-  ctx.stroke();
-
-  // Horizontal angled caliper ray toward source photograph
-  ctx.beginPath();
-  ctx.moveTo(cx - radius * 0.14, cy + radius * 0.06);
-  ctx.lineTo(cx + radius * 1.32 * drawRatio, cy - radius * 0.34 * drawRatio);
-  ctx.stroke();
-
-  // Upper & lower precision leader brackets
-  if (drawRatio > 0.45) {
-    const bAlpha = smoothstep(0.45, 1, drawRatio) * alpha;
-    ctx.globalAlpha = bAlpha;
-    ctx.strokeStyle = "rgba(218, 200, 162, 0.72)";
+  // Lower-left-to-upper-left sweep (+160deg -> +244deg / -116deg)
+  if (drawRatio > 0.25) {
+    const leftRatio = smoothstep(0.25, 1, drawRatio);
+    const leftStart = Math.PI * 0.89;
+    const leftEnd = leftStart + Math.PI * 0.465 * leftRatio;
     ctx.beginPath();
-    ctx.moveTo(cx + radius * 0.24, cy - radius * 0.88);
-    ctx.lineTo(cx + radius * 0.56, cy - radius * 1.26);
-    ctx.lineTo(cx + radius * 0.92, cy - radius * 1.26);
+    ctx.arc(cx, cy, haloR, leftStart, leftEnd);
     ctx.stroke();
+  }
 
+  // Graceful upper proof curve linking the pet photo corner to the medallion's outer upper-left rim
+  ctx.strokeStyle = "rgba(218, 174, 102, 0.64)";
+  ctx.lineWidth = Math.max(0.95, radius * 0.0088);
+  const startX = cx - radius * 2.08;
+  const startY = cy - radius * 0.6;
+  const ctrlX = cx - radius * 1.48;
+  const ctrlY = cy - radius * 1.06;
+  const endX = cx - radius * 1.05;
+  const endY = cy - radius * 0.42;
+  ctx.beginPath();
+  ctx.moveTo(startX, startY);
+  ctx.quadraticCurveTo(
+    ctrlX,
+    ctrlY,
+    startX + (endX - startX) * drawRatio,
+    startY + (endY - startY) * drawRatio
+  );
+  ctx.stroke();
+
+  // Delicate lower-left alignment filament across the lit paulownia bed between photo and rim
+  if (drawRatio > 0.4) {
+    const lowAlpha = smoothstep(0.4, 1, drawRatio) * alpha;
+    ctx.globalAlpha = lowAlpha;
+    ctx.strokeStyle = "rgba(218, 174, 102, 0.46)";
     ctx.beginPath();
-    ctx.moveTo(cx + radius * 0.54, cy + radius * 0.52);
-    ctx.lineTo(cx + radius * 0.88, cy + radius * 0.84);
-    ctx.lineTo(cx + radius * 1.18, cy + radius * 0.84);
+    ctx.moveTo(cx - radius * 1.46, cy + radius * 0.86);
+    ctx.quadraticCurveTo(
+      cx - radius * 1.15,
+      cy + radius * 0.96,
+      cx - radius * 0.86,
+      cy + radius * 0.78
+    );
     ctx.stroke();
   }
 
@@ -615,7 +721,7 @@ export function Hero() {
   const { designMode, setDesignMode } = useCart();
 
   const [selectedSlug, setSelectedSlug] = useState<string>("collar-tags");
-  const [selectedMetal, setSelectedMetal] = useState<MetalKey>("steel");
+  const [selectedMetal, setSelectedMetal] = useState<MetalKey>("brass");
   const [activeStage, setActiveStage] = useState<StageKey>("proof");
   const [canvasReady, setCanvasReady] = useState(false);
 
@@ -623,10 +729,11 @@ export function Hero() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   // Refs shared with the 60fps requestAnimationFrame loop (zero React re-renders per frame).
-  const targetPRef = useRef<number>(0.34); // Opens directly on Stage 02 Studio Proof
+  const targetPRef = useRef<number>(0.34); // Opens on Stage 02 Studio Proof
   const currentPRef = useRef<number>(0.34);
   const manualOverrideRef = useRef<number | null>(null);
-  const metalRef = useRef<MetalKey>("steel");
+  const metalTargetRef = useRef<number>(1); // 1 = Golden Brass, 0 = Stainless Steel
+  const metalMixRef = useRef<number>(1);
   const imgsRef = useRef<{
     base: HTMLImageElement | null;
     blank: HTMLImageElement | null;
@@ -635,17 +742,17 @@ export function Hero() {
   }>({ base: null, blank: null, brass: null, steel: null });
 
   useEffect(() => {
-    metalRef.current = selectedMetal;
+    metalTargetRef.current = selectedMetal === "brass" ? 1 : 0;
   }, [selectedMetal]);
 
-  // Preload the 4 locked studio layers for smooth 60fps canvas rendering.
+  // Preload the 4 pixel-registered paulownia tray and medallion plates.
   useEffect(() => {
     let cancelled = false;
     const sources: Record<keyof typeof imgsRef.current, string> = {
-      base: "/salon/velvet-tray-base.jpg",
-      blank: "/salon/medallion-blank.png",
-      brass: "/salon/medallion-brass.png",
-      steel: "/salon/medallion-steel.png",
+      base: "/urushi/kiri-tray-base.png",
+      blank: "/urushi/medallion-blank.png",
+      brass: "/urushi/medallion-brass.png",
+      steel: "/urushi/medallion-steel.png",
     };
 
     const entries = Object.entries(sources) as [
@@ -673,7 +780,7 @@ export function Hero() {
     };
   }, []);
 
-  // Sync scroll position inside the pinned runway to target scrub progress.
+  // Sync scroll progress inside the sticky runway to target scrub progress.
   useEffect(() => {
     const reduced =
       typeof window !== "undefined" &&
@@ -686,11 +793,10 @@ export function Hero() {
       const rect = el.getBoundingClientRect();
       const totalTravel = Math.max(
         1,
-        el.offsetHeight - Math.min(window.innerHeight, 810)
+        el.offsetHeight - Math.min(window.innerHeight - 56, 860)
       );
       const scrolled = -rect.top;
 
-      // Clear manual chapter click override once the visitor actively scrolls.
       if (scrolled > 14 && manualOverrideRef.current !== null) {
         manualOverrideRef.current = null;
       }
@@ -698,9 +804,7 @@ export function Hero() {
       if (manualOverrideRef.current !== null) return;
 
       const s = clamp01(scrolled / totalTravel);
-      // Scroll smoothly advances from Stage 02 Proof (0.34) -> Stage 03 Engraving (0.67) -> Stage 04 Twin Heirlooms (1.0).
-      const nextP = 0.34 + s * 0.66;
-      targetPRef.current = nextP;
+      targetPRef.current = 0.34 + s * 0.66;
     }
 
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -737,31 +841,36 @@ export function Hero() {
       cy: number,
       drawSize: number,
       rotRad: number,
-      shadowOpacity: number
+      shadowOpacity: number,
+      alpha = 1
     ) {
+      if (alpha <= 0.005) return;
       c.save();
+      c.globalAlpha = alpha;
       c.translate(cx, cy);
-      // Soft realistic velvet contact shadow directly under the solid metal disc
-      const discR = drawSize * 0.365;
-      const shGrad = c.createRadialGradient(
-        discR * 0.08,
-        discR * 0.16,
-        discR * 0.52,
-        discR * 0.08,
-        discR * 0.16,
-        discR * 1.24
-      );
-      shGrad.addColorStop(0, `rgba(0, 0, 0, ${0.72 * shadowOpacity})`);
-      shGrad.addColorStop(0.7, `rgba(0, 0, 0, ${0.34 * shadowOpacity})`);
-      shGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
-      c.fillStyle = shGrad;
-      c.beginPath();
-      c.arc(discR * 0.08, discR * 0.16, discR * 1.24, 0, Math.PI * 2);
-      c.fill();
+
+      // Soft warm wood-bed contact shadow directly beneath the solid-metal disc
+      const discR = drawSize * 0.43;
+      if (shadowOpacity > 0.01) {
+        const shGrad = c.createRadialGradient(
+          discR * 0.08,
+          discR * 0.14,
+          discR * 0.46,
+          discR * 0.08,
+          discR * 0.14,
+          discR * 1.18
+        );
+        shGrad.addColorStop(0, `rgba(26, 14, 7, ${0.56 * shadowOpacity})`);
+        shGrad.addColorStop(0.68, `rgba(26, 14, 7, ${0.24 * shadowOpacity})`);
+        shGrad.addColorStop(1, "rgba(26, 14, 7, 0)");
+        c.fillStyle = shGrad;
+        c.beginPath();
+        c.arc(discR * 0.08, discR * 0.14, discR * 1.18, 0, Math.PI * 2);
+        c.fill();
+      }
 
       c.rotate(rotRad);
-      // Compensate for the medallion PNG's normalized circle center (0.50, 0.547)
-      c.drawImage(img, -drawSize * 0.5, -drawSize * 0.547, drawSize, drawSize);
+      c.drawImage(img, -drawSize * 0.5, -drawSize * 0.535, drawSize, drawSize);
       c.restore();
     }
 
@@ -772,18 +881,24 @@ export function Hero() {
       if (!base || !blank || !brass || !steel) return;
 
       const target = targetPRef.current;
+      const mTarget = metalTargetRef.current;
       if (reduced) {
         currentPRef.current = target;
+        metalMixRef.current = mTarget;
       } else {
         currentPRef.current += (target - currentPRef.current) * 0.11;
         if (Math.abs(target - currentPRef.current) < 0.0004) {
           currentPRef.current = target;
         }
+        metalMixRef.current += (mTarget - metalMixRef.current) * 0.16;
+        if (Math.abs(mTarget - metalMixRef.current) < 0.001) {
+          metalMixRef.current = mTarget;
+        }
       }
 
       const p = currentPRef.current;
+      const brassWeight = metalMixRef.current;
 
-      // Update active stage pill only when crossing stage boundaries
       const nextStage: StageKey =
         p < 0.17
           ? "photo"
@@ -801,7 +916,7 @@ export function Hero() {
       const ch = canvas.height;
       ctx.clearRect(0, 0, cw, ch);
 
-      // Compute object-fit: cover rect for the 1344x756 obsidian velvet tray base
+      // Compute object-fit: cover rect for the 2016x978 paulownia tray plate
       const imgAspect = base.naturalWidth / base.naturalHeight;
       const canvasAspect = cw / ch;
       let coverW = cw;
@@ -811,15 +926,15 @@ export function Hero() {
       if (canvasAspect > imgAspect) {
         coverW = cw;
         coverH = cw / imgAspect;
-        oy = (ch - coverH) * 0.46;
+        oy = (ch - coverH) * 0.5;
       } else {
         coverH = ch;
         coverW = ch * imgAspect;
         ox = (cw - coverW) * 0.5;
       }
 
-      // Gentle horology camera push-in as the visitor scrolls deeper (1.0 -> 1.04)
-      const zoom = 1 + smoothstep(0.34, 1.0, p) * 0.04;
+      // Subtle warm camera push-in as visitor scrubs deeper through craft stages
+      const zoom = 1 + smoothstep(0.34, 1.0, p) * 0.035;
       ctx.save();
       ctx.translate(cw * 0.5, ch * 0.5);
       ctx.scale(zoom, zoom);
@@ -827,122 +942,101 @@ export function Hero() {
 
       ctx.drawImage(base, ox, oy, coverW, coverH);
 
-      // Exact medallion center & size registered to the velvet tray beside the photo
-      const baseCx = ox + coverW * 0.436;
-      const baseCy = oy + coverH * 0.445;
-      const drawSize = coverH * 0.745;
-      const discRadius = drawSize * 0.365;
+      // Registered medallion center & scale inside the right side of the paulownia tray
+      const baseCx = ox + coverW * 0.576;
+      const baseCy = oy + coverH * 0.326;
+      const drawSize = coverH * 0.312;
+      const discRadius = drawSize * 0.43;
 
-      // Transition curves across all 4 stages (zero ghosting):
-      // 0.00 -> 0.34: Blank disc -> directional diagonal sweep revealing split Brass/Steel + proof lines
-      // 0.34 -> 0.67: Proof lines retract, diagonal raking spotlight sweeps into full single solid finish
-      // 0.67 -> 1.00: Steel & Brass medallions physically glide smoothly apart on the velvet tray!
-      const etchReveal = smoothstep(0.02, 0.33, p);
+      const etchReveal = smoothstep(0.02, 0.32, p);
       const proofLinesDraw = smoothstep(0.08, 0.34, p);
       const proofLinesFade = 1 - smoothstep(0.38, 0.58, p);
-      const splitResolve = smoothstep(0.38, 0.66, p);
+      const sheenPhase = smoothstep(0.38, 0.66, p);
       const twinSplit = smoothstep(0.68, 0.98, p);
 
-      const primaryMetal = metalRef.current;
-      const leadImg = primaryMetal === "brass" ? brass : steel;
-      const secondaryImg = primaryMetal === "brass" ? steel : brass;
-
       if (twinSplit > 0.005) {
-        // STAGE 03 -> 04: Separate physical rigid-body glide of both finished medallions
-        const leftDx = -discRadius * 0.72 * twinSplit;
-        const leftDy = -discRadius * 0.06 * twinSplit;
-        const rightDx = discRadius * 0.66 * twinSplit;
-        const rightDy = discRadius * 0.1 * twinSplit;
+        // STAGE 04: Twin heirloom glide displaying solid stainless steel & golden brass together
+        const leftDx = -discRadius * 0.62 * twinSplit;
+        const leftDy = -discRadius * 0.12 * twinSplit;
+        const rightDx = discRadius * 0.42 * twinSplit;
+        const rightDy = discRadius * 0.16 * twinSplit;
+        const scale = 1 - 0.08 * twinSplit;
 
-        // Draw left-gliding stainless steel medallion first, then golden brass slightly overlapping in front
+        const backImg = brassWeight >= 0.5 ? steel : brass;
+        const frontImg = brassWeight >= 0.5 ? brass : steel;
+
         drawMedallionWithShadow(
           ctx,
-          steel,
+          backImg,
           baseCx + leftDx,
           baseCy + leftDy,
-          drawSize * (1 - 0.06 * twinSplit),
-          -0.075 * twinSplit,
-          0.95
+          drawSize * scale,
+          -0.07 * twinSplit,
+          0.9,
+          1
         );
         drawMedallionWithShadow(
           ctx,
-          brass,
+          frontImg,
           baseCx + rightDx,
           baseCy + rightDy,
-          drawSize * (1 - 0.06 * twinSplit),
-          0.055 * twinSplit,
-          1.0
+          drawSize * scale,
+          0.05 * twinSplit,
+          1.0,
+          1
         );
       } else {
-        // STAGE 01 -> 02 -> 03: Pixel-registered locked medallion on velvet
-        // 1) Base unengraved blank disc (visible when etchReveal < 1)
-        drawMedallionWithShadow(ctx, blank, baseCx, baseCy, drawSize, 0, 1.0);
+        // STAGE 01 -> 02 -> 03: Pixel-registered medallion resting on pale paulownia wood
+        drawMedallionWithShadow(ctx, blank, baseCx, baseCy, drawSize, 0, 1.0, 1);
 
         if (etchReveal > 0.004) {
-          // 2) Directional tilted laser/caliper wipe revealing engraved likeness over blank
-          const sweepX = baseCx - discRadius * 1.4 + discRadius * 2.8 * etchReveal;
+          const sweepX =
+            baseCx - discRadius * 1.35 + discRadius * 2.7 * etchReveal;
 
           ctx.save();
           ctx.beginPath();
           ctx.moveTo(baseCx - drawSize, baseCy - drawSize);
-          ctx.lineTo(sweepX + discRadius * 0.24, baseCy - drawSize);
-          ctx.lineTo(sweepX - discRadius * 0.24, baseCy + drawSize);
+          ctx.lineTo(sweepX + discRadius * 0.22, baseCy - drawSize);
+          ctx.lineTo(sweepX - discRadius * 0.22, baseCy + drawSize);
           ctx.lineTo(baseCx - drawSize, baseCy + drawSize);
           ctx.closePath();
           ctx.clip();
 
-          // Left half Golden Brass, right half Stainless Steel during Stage 02 Studio Proof;
-          // sweeps smoothly into full selected metal (leadImg) by Stage 03!
-          const splitX =
-            primaryMetal === "brass"
-              ? baseCx + discRadius * 1.45 * splitResolve
-              : baseCx - discRadius * 1.45 * splitResolve;
+          // Smooth cross-blend between Stainless Steel and Golden Brass when toggled
+          if (brassWeight < 0.995) {
+            drawMedallionWithShadow(
+              ctx,
+              steel,
+              baseCx,
+              baseCy,
+              drawSize,
+              0,
+              0,
+              1
+            );
+          }
+          if (brassWeight > 0.005) {
+            drawMedallionWithShadow(
+              ctx,
+              brass,
+              baseCx,
+              baseCy,
+              drawSize,
+              0,
+              0,
+              brassWeight
+            );
+          }
 
-          // Draw left side (Brass)
-          ctx.save();
-          ctx.beginPath();
-          ctx.moveTo(baseCx - drawSize, baseCy - drawSize);
-          ctx.lineTo(splitX + discRadius * 0.22, baseCy - drawSize);
-          ctx.lineTo(splitX - discRadius * 0.22, baseCy + drawSize);
-          ctx.lineTo(baseCx - drawSize, baseCy + drawSize);
-          ctx.closePath();
-          ctx.clip();
-          ctx.drawImage(
-            brass,
-            baseCx - drawSize * 0.5,
-            baseCy - drawSize * 0.547,
-            drawSize,
-            drawSize
-          );
-          ctx.restore();
-
-          // Draw right side (Stainless Steel)
-          ctx.save();
-          ctx.beginPath();
-          ctx.moveTo(splitX + discRadius * 0.22, baseCy - drawSize);
-          ctx.lineTo(baseCx + drawSize, baseCy - drawSize);
-          ctx.lineTo(baseCx + drawSize, baseCy + drawSize);
-          ctx.lineTo(splitX - discRadius * 0.22, baseCy + drawSize);
-          ctx.closePath();
-          ctx.clip();
-          ctx.drawImage(
-            steel,
-            baseCx - drawSize * 0.5,
-            baseCy - drawSize * 0.547,
-            drawSize,
-            drawSize
-          );
-          ctx.restore();
-
-          // Subtle luminous champagne scan beam during active 01 -> 02 sweep
+          // Warm gold-leaf scanline during Stage 01 -> 02 engraving reveal
           if (etchReveal > 0.02 && etchReveal < 0.98) {
             const beamAlpha = Math.sin(etchReveal * Math.PI) * 0.65;
             ctx.save();
-            ctx.strokeStyle = `rgba(224, 206, 168, ${beamAlpha})`;
-            ctx.lineWidth = Math.max(1.5, discRadius * 0.012);
+            ctx.strokeStyle = `rgba(232, 191, 118, ${beamAlpha})`;
+            ctx.lineWidth = Math.max(1.4, discRadius * 0.015);
             ctx.beginPath();
-            ctx.moveTo(sweepX + discRadius * 0.24, baseCy - discRadius * 1.05);
-            ctx.lineTo(sweepX - discRadius * 0.24, baseCy + discRadius * 1.05);
+            ctx.moveTo(sweepX + discRadius * 0.22, baseCy - discRadius * 1.05);
+            ctx.lineTo(sweepX - discRadius * 0.22, baseCy + discRadius * 1.05);
             ctx.stroke();
             ctx.restore();
           }
@@ -950,13 +1044,14 @@ export function Hero() {
           ctx.restore();
         }
 
-        // Subtle raking studio spotlight sweep across the disc during 02 -> 03 transition
-        if (splitResolve > 0.01 && splitResolve < 0.99) {
-          const sheenAlpha = Math.sin(splitResolve * Math.PI) * 0.28;
-          const sheenX = baseCx - discRadius * 1.3 + discRadius * 2.6 * splitResolve;
+        // Warm raking candlelit sheen sweep during Stage 02 -> 03 finish pass
+        if (sheenPhase > 0.01 && sheenPhase < 0.99) {
+          const sheenAlpha = Math.sin(sheenPhase * Math.PI) * 0.26;
+          const sheenX =
+            baseCx - discRadius * 1.3 + discRadius * 2.6 * sheenPhase;
           ctx.save();
           ctx.beginPath();
-          ctx.arc(baseCx, baseCy, discRadius * 0.98, 0, Math.PI * 2);
+          ctx.arc(baseCx, baseCy, discRadius * 0.96, 0, Math.PI * 2);
           ctx.clip();
           const grad = ctx.createLinearGradient(
             sheenX - discRadius * 0.55,
@@ -964,9 +1059,9 @@ export function Hero() {
             sheenX + discRadius * 0.55,
             baseCy + discRadius
           );
-          grad.addColorStop(0, "rgba(255, 245, 224, 0)");
-          grad.addColorStop(0.5, `rgba(255, 245, 224, ${sheenAlpha})`);
-          grad.addColorStop(1, "rgba(255, 245, 224, 0)");
+          grad.addColorStop(0, "rgba(255, 240, 212, 0)");
+          grad.addColorStop(0.5, `rgba(255, 240, 212, ${sheenAlpha})`);
+          grad.addColorStop(1, "rgba(255, 240, 212, 0)");
           ctx.fillStyle = grad;
           ctx.fillRect(
             baseCx - discRadius,
@@ -977,11 +1072,7 @@ export function Hero() {
           ctx.restore();
         }
 
-        // Keep secondary image referenced cleanly
-        void leadImg;
-        void secondaryImg;
-
-        // Animated calibrated champagne proofing guides (Stage 02)
+        // Delicate gold-leaf proofing curves connecting photo & medallion (Stage 02)
         drawProofGuides(
           ctx,
           baseCx,
@@ -1019,7 +1110,7 @@ export function Hero() {
       <StickyStage>
         <VisualLayer>
           <FallbackPlate
-            src="/salon/seq-02-proof.jpg"
+            src="/urushi/kiri-hero-fallback.png"
             alt={t("lead")}
             fetchPriority="high"
           />
@@ -1044,21 +1135,34 @@ export function Hero() {
                 $active={isActive}
                 onClick={() => handleStageSelect(stage.key, stage.progress)}
               >
-                <ChapterNum>{t(`stages.${stage.key}.num`)}</ChapterNum>
+                <ChapterNum $active={isActive}>
+                  {isActive ? <MobileSealDot aria-hidden="true" /> : null}
+                  <span>{t(`stages.${stage.key}.num`)}</span>
+                </ChapterNum>
                 <ChapterLabel $active={isActive}>
                   {t(`stages.${stage.key}.label`)}
                 </ChapterLabel>
+                <CordNode $active={isActive} aria-hidden="true">
+                  {isActive ? <MizuhikiKnotIcon width={20} height={36} /> : null}
+                </CordNode>
               </ChapterBtn>
             );
           })}
+          <RailScrollHint href="#shop" $dim={activeStage === "heirloom"}>
+            <span>{t("scrollHint")}</span>
+            <ArrowDownIcon size={12} />
+          </RailScrollHint>
         </ChapterRail>
 
         <LowerOverlay>
-          <Headline>
-            {t("titleLine1")}
-            <br />
-            {t("titleLine2")}
-          </Headline>
+          <HeroCopy>
+            <Headline>
+              {t("titleLine1")}
+              <br />
+              {t("titleLine2")}
+            </Headline>
+            <LeadCopy>{t("lead")}</LeadCopy>
+          </HeroCopy>
 
           <CommissionDock>
             <KeepsakeRow role="group" aria-label={t("dock.keepsakeAria")}>
@@ -1073,25 +1177,28 @@ export function Hero() {
                     onClick={() => setSelectedSlug(item.slug)}
                   >
                     <span>{t(`dock.${item.shortKey}`)}</span>
-                    <TabPrice>${item.price}</TabPrice>
+                    <TabPrice $active={isSelected}>${item.price}</TabPrice>
                   </KeepsakeTab>
                 );
               })}
             </KeepsakeRow>
 
-            <DockControls>
+            <ToggleRow>
               <SegmentedGroup role="group" aria-label={t("dock.metalAria")}>
                 <SegBtn
                   type="button"
                   $active={selectedMetal === "steel"}
+                  $tone="metal"
                   aria-pressed={selectedMetal === "steel"}
                   onClick={() => setSelectedMetal("steel")}
                 >
                   {t("dock.steel")}
                 </SegBtn>
+                <SegSlash aria-hidden="true">/</SegSlash>
                 <SegBtn
                   type="button"
                   $active={selectedMetal === "brass"}
+                  $tone="metal"
                   aria-pressed={selectedMetal === "brass"}
                   onClick={() => setSelectedMetal("brass")}
                 >
@@ -1103,35 +1210,33 @@ export function Hero() {
                 <SegBtn
                   type="button"
                   $active={designMode === "preview"}
+                  $tone="mode"
                   aria-pressed={designMode === "preview"}
                   onClick={() => setDesignMode("preview")}
                 >
                   {t("dock.designWithUs")}
                 </SegBtn>
+                <SegSlash aria-hidden="true">/</SegSlash>
                 <SegBtn
                   type="button"
                   $active={designMode === "skip"}
+                  $tone="mode"
                   aria-pressed={designMode === "skip"}
                   onClick={() => setDesignMode("skip")}
                 >
                   {t("dock.leaveItToUs")}
                 </SegBtn>
               </SegmentedGroup>
+            </ToggleRow>
 
-              <UploadCta
-                href={commissionHref}
-                onClick={() => setDesignMode(designMode)}
-              >
-                <span>{t("ctaPrimary")}</span>
-                <ArrowRightIcon size={14} />
-              </UploadCta>
-            </DockControls>
+            <UploadCta
+              href={commissionHref}
+              onClick={() => setDesignMode(designMode)}
+            >
+              <CameraIcon size={15} />
+              <span>{t("ctaPrimary")}</span>
+            </UploadCta>
           </CommissionDock>
-
-          <ScrollHint href="#shop" $dim={activeStage === "heirloom"}>
-            <span>{t("scrollHint")}</span>
-            <ArrowDownIcon size={13} />
-          </ScrollHint>
         </LowerOverlay>
 
         <CollectionBar href="#shop">

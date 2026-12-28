@@ -14,17 +14,17 @@ import {
  * pages, Header and Footer.
  */
 const token = {
-  ink: "#f2f0ec",
-  inkSoft: "#a7a39b",
-  line: "rgba(242, 240, 236, 0.14)",
-  lineStrong: "rgba(242, 240, 236, 0.24)",
-  gold: "#c9b896",
-  goldHover: "#d8c9aa",
-  accentInk: "#111214",
-  bgSoft: "#0f1012",
-  card: "#16181c",
-  danger: "#e27878",
-  shadowSm: "0 12px 30px -16px rgba(0, 0, 0, 0.72)",
+  ink: "#f6efe4",
+  inkSoft: "#c9b9a6",
+  line: "rgba(230, 217, 195, 0.16)",
+  lineStrong: "rgba(206, 158, 86, 0.34)",
+  gold: "#ce9e56",
+  goldHover: "#dbae69",
+  accentInk: "#1f120a",
+  bgSoft: "#211510",
+  card: "#2c1c15",
+  danger: "#e07b6b",
+  shadowSm: "0 12px 30px -16px rgba(10, 5, 2, 0.68)",
   radius: "10px",
   sans: "var(--font-sans), system-ui, sans-serif",
 };
@@ -112,7 +112,7 @@ const Label = styled.label`
 const Input = styled.input`
   padding: 12px 14px;
   border: 1px solid ${token.lineStrong};
-  border-radius: 8px;
+  border-radius: 7px;
   font-family: ${token.sans};
   font-size: 0.95rem;
   background: ${token.bgSoft};
@@ -120,7 +120,7 @@ const Input = styled.input`
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
   &::placeholder {
-    color: #7f7c75;
+    color: #a89580;
   }
 
   &:hover {
@@ -130,7 +130,7 @@ const Input = styled.input`
   &:focus {
     outline: none;
     border-color: ${token.gold};
-    box-shadow: 0 0 0 3px rgba(201, 184, 150, 0.24);
+    box-shadow: 0 0 0 3px rgba(206, 158, 86, 0.28);
   }
 `;
 
@@ -154,7 +154,7 @@ const Submit = styled.button`
   font-weight: 600;
   font-size: 0.92rem;
   padding: 12px 26px;
-  border-radius: 999px;
+  border-radius: 7px;
   cursor: pointer;
   border: 1px solid transparent;
   background: ${token.gold};
