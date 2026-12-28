@@ -28,18 +28,18 @@ const KEEPSAKES = [
 const tablet = "@media (max-width: 1160px)";
 const mobile = "@media (max-width: 720px)";
 
-// Sticky scroll runway driving continuous 60fps canvas interpolation without
-// trapping visitors in excessive empty scroll travel.
+// Sticky scroll runway driving continuous 60fps canvas interpolation across a
+// generous, unhurried horological scrub on both desktop and mobile.
 const HeroRunway = styled.section`
   position: relative;
-  height: calc(min(100svh, 810px) + 340px);
+  height: calc(clamp(600px, calc(100svh - 56px), 980px) + 1800px);
   background: ${salon.bg};
 
-  @media (prefers-reduced-motion: reduce) {
-    height: auto;
+  ${mobile} {
+    height: calc(max(calc(100svh - 56px), 620px) + 1000px);
   }
 
-  ${mobile} {
+  @media (prefers-reduced-motion: reduce) {
     height: auto;
   }
 `;
@@ -47,8 +47,7 @@ const HeroRunway = styled.section`
 const StickyStage = styled.div`
   position: sticky;
   top: 56px;
-  height: min(calc(100svh - 56px), 754px);
-  min-height: 600px;
+  height: clamp(600px, calc(100svh - 56px), 980px);
   width: 100%;
   overflow: hidden;
   display: flex;
@@ -56,12 +55,14 @@ const StickyStage = styled.div`
   justify-content: flex-end;
   background: ${salon.bg};
 
-  @media (prefers-reduced-motion: reduce) {
-    position: relative;
-    top: 0;
+  ${mobile} {
+    height: calc(100svh - 56px);
+    min-height: 540px;
+    max-height: 920px;
+    justify-content: flex-start;
   }
 
-  ${mobile} {
+  @media (prefers-reduced-motion: reduce) {
     position: relative;
     top: 0;
     height: auto;
@@ -82,7 +83,33 @@ const VisualLayer = styled.div`
     position: relative;
     inset: auto;
     width: 100%;
-    aspect-ratio: 16 / 11;
+    flex: 1 1 auto;
+    min-height: 270px;
+    max-height: 490px;
+
+    @media (max-height: 700px) {
+      min-height: 210px;
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 72px;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(15, 16, 18, 0) 0%,
+        rgba(15, 16, 18, 0.56) 100%
+      );
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ${mobile} {
+      flex: 0 0 auto;
+      height: clamp(360px, 52svh, 460px);
+    }
   }
 `;
 
@@ -161,11 +188,12 @@ const ChapterRail = styled.div`
     right: auto;
     top: auto;
     transform: none;
+    flex-shrink: 0;
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 18px;
-    gap: 8px;
+    padding: 8px 14px;
+    gap: 6px;
     border-top: 1px solid ${salon.line};
     border-bottom: 1px solid ${salon.line};
     background: ${salon.bgElevated};
@@ -173,6 +201,29 @@ const ChapterRail = styled.div`
     &::before {
       display: none;
     }
+  }
+`;
+
+const ChapterProgress = styled.span`
+  position: absolute;
+  right: 5px;
+  top: 10px;
+  bottom: 10px;
+  width: 1px;
+  background: ${salon.accent};
+  transform-origin: top center;
+  transform: scaleY(var(--p, 0.34));
+  pointer-events: none;
+
+  ${mobile} {
+    right: 0;
+    left: 0;
+    top: 0;
+    bottom: auto;
+    width: auto;
+    height: 1.5px;
+    transform-origin: left center;
+    transform: scaleX(var(--p, 0.34));
   }
 `;
 
@@ -189,7 +240,7 @@ const ChapterBtn = styled("button", {
   padding: 2px 0;
   cursor: pointer;
   text-align: right;
-  color: ${(p) => (p.$active ? salon.ink : salon.inkMuted)};
+  color: ${(p) => (p.$active ? salon.ink : salon.inkSoft)};
   transition: color 0.2s ease;
 
   &:hover {
@@ -223,6 +274,7 @@ const ChapterBtn = styled("button", {
     align-items: center;
     text-align: center;
     flex: 1;
+    padding: 2px 0;
 
     &::after {
       display: none;
@@ -230,11 +282,14 @@ const ChapterBtn = styled("button", {
   }
 `;
 
-const ChapterNum = styled.span`
+const ChapterNum = styled("span", {
+  shouldForwardProp: (prop) => prop !== "$active",
+})<{ $active?: boolean }>`
   font-family: ${salon.mono};
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   font-variant-numeric: tabular-nums;
+  color: ${(p) => (p.$active ? salon.accent : "inherit")};
 `;
 
 const ChapterLabel = styled("span", {
@@ -246,7 +301,7 @@ const ChapterLabel = styled("span", {
   white-space: nowrap;
 
   ${mobile} {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
   }
 `;
 
@@ -271,8 +326,15 @@ const LowerOverlay = styled.div`
   }
 
   ${mobile} {
-    padding: 20px 18px 68px;
+    flex-shrink: 0;
+    gap: 10px;
+    padding: 12px 16px 14px;
     background: ${salon.bg};
+
+    @media (max-height: 700px) {
+      gap: 8px;
+      padding: 10px 16px 48px;
+    }
   }
 `;
 
@@ -286,7 +348,8 @@ const Headline = styled.h1`
   text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55);
 
   ${mobile} {
-    font-size: clamp(1.95rem, 8.2vw, 2.45rem);
+    font-size: clamp(1.78rem, 7.6vw, 2.2rem);
+    line-height: 1.05;
     text-shadow: none;
   }
 `;
@@ -361,7 +424,7 @@ const KeepsakeTab = styled("button", {
   }
 
   ${mobile} {
-    padding: 9px 10px;
+    padding: 7px 10px;
     border-right: 0;
     border-bottom: 1px solid ${salon.line};
 
@@ -378,7 +441,7 @@ const KeepsakeTab = styled("button", {
 const TabPrice = styled.span`
   font-family: ${salon.mono};
   font-size: 0.74rem;
-  color: ${salon.inkMuted};
+  color: ${salon.inkSoft};
   font-variant-numeric: tabular-nums;
 `;
 
@@ -403,6 +466,8 @@ const DockControls = styled.div`
   ${mobile} {
     border-radius: 0 0 10px 10px;
     width: 100%;
+    gap: 7px;
+    padding: 8px 9px;
   }
 `;
 
@@ -414,6 +479,12 @@ const SegmentedGroup = styled.div`
   border-radius: 999px;
   padding: 2px;
   flex-shrink: 0;
+
+  ${mobile} {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 `;
 
 const SegBtn = styled("button", {
@@ -439,6 +510,12 @@ const SegBtn = styled("button", {
     outline: 2px solid ${salon.accent};
     outline-offset: 1px;
   }
+
+  ${mobile} {
+    padding: 5px 8px;
+    font-size: 0.74rem;
+    text-align: center;
+  }
 `;
 
 const UploadCta = styled(Link)`
@@ -459,11 +536,12 @@ const UploadCta = styled(Link)`
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: background 0.18s ease, transform 0.15s ease;
+  transition: background 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
 
   &:hover {
     background: ${salon.accentHover};
     transform: translateY(-1px);
+    box-shadow: ${salon.shadowSm};
   }
 
   &:active {
@@ -475,9 +553,18 @@ const UploadCta = styled(Link)`
     outline-offset: 2px;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    transition: background 0.18s ease;
+
+    &:hover,
+    &:active {
+      transform: none;
+    }
+  }
+
   ${mobile} {
     width: 100%;
-    padding: 11px 18px;
+    padding: 10px 16px;
   }
 `;
 
@@ -500,6 +587,12 @@ const ScrollHint = styled("a", {
     color: ${salon.ink};
   }
 
+  &:focus-visible {
+    outline: 2px solid ${salon.accent};
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
   ${tablet} {
     display: none;
   }
@@ -509,6 +602,7 @@ const CollectionBar = styled.a`
   position: relative;
   z-index: 6;
   height: 40px;
+  flex-shrink: 0;
   width: 100%;
   padding: 0 28px;
   display: flex;
@@ -526,8 +620,18 @@ const CollectionBar = styled.a`
     color: ${salon.accent};
   }
 
+  &:focus-visible {
+    outline: 2px solid ${salon.accent};
+    outline-offset: -2px;
+  }
+
   ${mobile} {
-    padding: 0 18px;
+    height: 36px;
+    padding: 0 16px;
+
+    @media (max-height: 700px) {
+      display: none;
+    }
   }
 `;
 
@@ -617,12 +721,15 @@ export function Hero() {
   const [canvasReady, setCanvasReady] = useState(false);
 
   const runwayRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const progressBarRef = useRef<HTMLSpanElement>(null);
 
   // Refs shared with the demand-driven 60fps canvas loop (zero React re-renders per frame).
   const targetPRef = useRef<number>(0.34); // Opens directly on Stage 02 Studio Proof
   const currentPRef = useRef<number>(0.34);
   const manualOverrideRef = useRef<number | null>(null);
+  const manualScrollYRef = useRef<number>(0);
   const metalRef = useRef<MetalKey>("steel");
   const wakeLoopRef = useRef<() => void>(() => {});
   const imgsRef = useRef<{
@@ -646,30 +753,41 @@ export function Hero() {
 
     function handleScroll() {
       const el = runwayRef.current;
-      if (!el) return;
+      const stageEl = stageRef.current;
+      if (!el || !stageEl) return;
       const rect = el.getBoundingClientRect();
-      const totalTravel = Math.max(
-        1,
-        el.offsetHeight - Math.min(window.innerHeight, 810)
-      );
-      const scrolled = -rect.top;
+      const stickyTop = 56;
+      const totalTravel = Math.max(1, el.offsetHeight - stageEl.offsetHeight);
+      const scrolled = stickyTop - rect.top;
 
-      // Clear manual chapter click override once the visitor actively scrolls.
-      if (scrolled > 14 && manualOverrideRef.current !== null) {
+      // Release manual chapter click override only after deliberate scroll movement.
+      if (
+        manualOverrideRef.current !== null &&
+        Math.abs(window.scrollY - manualScrollYRef.current) > 36
+      ) {
         manualOverrideRef.current = null;
       }
 
       if (manualOverrideRef.current !== null) return;
 
       const s = clamp01(scrolled / totalTravel);
-      // Scroll smoothly advances from Stage 02 Proof (0.34) -> Stage 03 Engraving (0.67) -> Stage 04 Twin Heirlooms (1.0).
-      const nextP = 0.34 + s * 0.66;
+      // Authored 3-beat scroll curve across the longer runway:
+      // 0.00 -> 0.44: Stage 02 Proof (0.34) -> Stage 03 Engraving (0.67)
+      // 0.44 -> 0.90: Stage 03 Engraving (0.67) -> Stage 04 Twin Heirlooms (1.00)
+      // 0.90 -> 1.00: Brief settling dwell at Twin Heirlooms before unpinning.
+      const nextP =
+        s <= 0.44
+          ? 0.34 + (s / 0.44) * 0.33
+          : s <= 0.9
+            ? 0.67 + ((s - 0.44) / 0.46) * 0.33
+            : 1;
       if (Math.abs(nextP - targetPRef.current) > 0.0001) {
         targetPRef.current = nextP;
         wakeLoopRef.current();
       }
     }
 
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -750,12 +868,15 @@ export function Hero() {
         if (Math.abs(delta) < 0.0004) {
           currentPRef.current = target;
         } else {
-          currentPRef.current += delta * 0.11;
+          currentPRef.current += delta * 0.085;
           animating = true;
         }
       }
 
       const p = currentPRef.current;
+      if (progressBarRef.current) {
+        progressBarRef.current.style.setProperty("--p", p.toFixed(4));
+      }
 
       // Update active stage pill only when crossing stage boundaries
       const nextStage: StageKey =
@@ -1055,10 +1176,34 @@ export function Hero() {
 
   const handleStageSelect = useCallback((stage: StageKey, progress: number) => {
     manualOverrideRef.current = progress;
+    manualScrollYRef.current = typeof window !== "undefined" ? window.scrollY : 0;
     targetPRef.current = progress;
     setActiveStage(stage);
     wakeLoopRef.current();
   }, []);
+
+  const handleStageKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+      let nextIndex = -1;
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+        nextIndex = (index + 1) % STAGES.length;
+      } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+        nextIndex = (index - 1 + STAGES.length) % STAGES.length;
+      } else if (e.key === "Home") {
+        nextIndex = 0;
+      } else if (e.key === "End") {
+        nextIndex = STAGES.length - 1;
+      }
+      if (nextIndex === -1) return;
+      e.preventDefault();
+      const target = STAGES[nextIndex];
+      handleStageSelect(target.key, target.progress);
+      const tablist = e.currentTarget.closest('[role="tablist"]');
+      const buttons = tablist?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+      buttons?.[nextIndex]?.focus();
+    },
+    [handleStageSelect]
+  );
 
   const metalLabel =
     selectedMetal === "steel" ? "Stainless steel" : "Golden brass";
@@ -1066,7 +1211,7 @@ export function Hero() {
 
   return (
     <HeroRunway ref={runwayRef} aria-label={t("eyebrow")}>
-      <StickyStage>
+      <StickyStage ref={stageRef}>
         <VisualLayer>
           <FallbackPlate
             src="/salon/seq-02-proof.jpg"
@@ -1084,7 +1229,8 @@ export function Hero() {
         <BottomScrim aria-hidden="true" />
 
         <ChapterRail role="tablist" aria-label="Atelier crafting stages">
-          {STAGES.map((stage) => {
+          <ChapterProgress ref={progressBarRef} aria-hidden="true" />
+          {STAGES.map((stage, index) => {
             const isActive = activeStage === stage.key;
             return (
               <ChapterBtn
@@ -1092,10 +1238,14 @@ export function Hero() {
                 type="button"
                 role="tab"
                 aria-selected={isActive}
+                tabIndex={isActive ? 0 : -1}
                 $active={isActive}
                 onClick={() => handleStageSelect(stage.key, stage.progress)}
+                onKeyDown={(e) => handleStageKeyDown(e, index)}
               >
-                <ChapterNum>{t(`stages.${stage.key}.num`)}</ChapterNum>
+                <ChapterNum $active={isActive}>
+                  {t(`stages.${stage.key}.num`)}
+                </ChapterNum>
                 <ChapterLabel $active={isActive}>
                   {t(`stages.${stage.key}.label`)}
                 </ChapterLabel>

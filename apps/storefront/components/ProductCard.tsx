@@ -42,11 +42,22 @@ const Card = styled(Link)`
     color: ${salon.ink};
   }
 
+  &:hover [data-arrow] svg {
+    transform: translateX(3px);
+  }
+
+  &:hover img {
+    transform: scale(1.03);
+    filter: contrast(1.04) brightness(1);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     transition: border-color 0.2s ease, background 0.2s ease;
 
     &:hover,
-    &:active {
+    &:active,
+    &:hover img,
+    &:hover [data-arrow] svg {
       transform: none;
     }
   }
@@ -131,6 +142,10 @@ const LinkArrow = styled.span`
   font-weight: 600;
   color: ${salon.accent};
   transition: color 0.15s ease;
+
+  svg {
+    transition: transform 0.18s ease;
+  }
 `;
 
 export function ProductCard({ product }: { product: Product }) {
