@@ -12,6 +12,7 @@
     "./env": "./src/env.ts",
     "./locales": "./src/locales.ts",
     "./db": "./src/db/index.ts",
+    "./db/preview-guard": "./src/db/preview-guard.ts",
     "./db/schema": "./src/db/schema.ts",
     "./db/orders": "./src/db/orders.ts",
     "./db/messages": "./src/db/messages.ts",

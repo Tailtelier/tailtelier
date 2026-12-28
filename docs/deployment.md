@@ -7,10 +7,7 @@ Tailtelier is organized as an npm workspaces monorepo (`apps/storefront`, `apps/
 Update the existing Vercel project when merging this change:
 
 1. **Settings → General → Root Directory:** set to `apps/storefront` (keep **Include source files outside of the Root Directory in the Build Step** enabled).
-2. **Settings → Git → Ignored Build Step:** set to:
-   ```bash
-   git diff "${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}" HEAD --quiet -- . ../../packages/shared ../../package.json ../../package-lock.json || exit 1
-   ```
+2. **Ignored Build Step:** defined by `ignoreCommand` in `apps/storefront/vercel.json`, which overrides the dashboard setting. It also always builds a redeploy of an unchanged commit, which the Preview webhook automation relies on.
    Admin-only commits will skip rebuilding the storefront; changes in `apps/storefront`, `packages/shared`, or root `package.json` / `package-lock.json` trigger a build.
 3. **Settings → Environment Variables:**
    - Do **not** set admin authentication variables (`BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `ADMIN_ALLOWED_EMAILS`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) on the storefront project.
@@ -79,7 +76,11 @@ Import `Tailtelier/tailtelier` as a **second** Vercel project:
      ```
    - Removing an email from `ADMIN_ALLOWED_EMAILS` and redeploying also blocks all existing sessions (and password reset emails) for that account immediately.
 
-## 3. Dependabot Preview Deployments
+## 3. Preview Webhooks
+
+Each storefront Preview branch gets its own Stripe sandbox webhook endpoint, signing secret, and database check. See [`preview-webhooks.md`](./preview-webhooks.md) for setup.
+
+## 4. Dependabot Preview Deployments
 
 Both `apps/storefront/vercel.json` and `apps/admin/vercel.json` set `"git": { "deploymentEnabled": { "dependabot/**": false } }` so Dependabot PRs do not automatically trigger Vercel preview builds (or Neon preview database branches) on every lockfile bump.
 

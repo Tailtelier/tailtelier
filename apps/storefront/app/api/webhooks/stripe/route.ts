@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { getWebhookSecret } from "@/lib/stripe-webhook";
 import { recordOrderFromSession } from "@tailtelier/shared/db/orders";
+import { checkPreviewDatabase } from "@tailtelier/shared/db/preview-guard";
 import { env } from "@/lib/env";
+import { sessionBelongsHere } from "@/lib/preview-scope";
 
 // Pin this route to the Node.js runtime.
 //
@@ -59,6 +61,25 @@ export async function POST(req: Request) {
       console.info(
         `[stripe-webhook] checkout.session.completed: ${session.id}`
       );
+      // Stripe fans every event out to every endpoint in the account, each
+      // validly signed with that endpoint's own secret — so a good signature
+      // does not mean the checkout started here. Acknowledge and drop the rest.
+      if (!sessionBelongsHere(session)) {
+        console.info(
+          `[stripe-webhook] ${session.id} belongs to another deployment — ignoring.`
+        );
+        break;
+      }
+      // Fail (so Stripe retries) rather than write to a database that isn't
+      // verified as this Preview's Neon branch. Always "ok" outside Previews.
+      const database = checkPreviewDatabase(env);
+      if (database !== "ok") {
+        console.error(`[stripe-webhook] Preview database ${database}.`);
+        return NextResponse.json(
+          { error: "Preview database is not verified." },
+          { status: 503 }
+        );
+      }
       try {
         await recordOrderFromSession(stripe, session.id);
       } catch (err) {

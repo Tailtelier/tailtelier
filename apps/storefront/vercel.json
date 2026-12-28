@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "[ \"$VERCEL_GIT_PREVIOUS_SHA\" = \"$VERCEL_GIT_COMMIT_SHA\" ] && exit 1; git diff \"${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}\" HEAD --quiet -- . ../../packages/shared ../../package.json ../../package-lock.json || exit 1",
   "git": {
     "deploymentEnabled": {
       "dependabot/**": false

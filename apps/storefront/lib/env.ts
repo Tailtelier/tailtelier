@@ -57,6 +57,8 @@ export const env = parseEnv({
   EMAIL_FROM: process.env.EMAIL_FROM,
   BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,
   NODE_ENV: process.env.NODE_ENV,
+  VERCEL_ENV: process.env.VERCEL_ENV,
+  PREVIEW_DATABASE_ENDPOINT_ID: process.env.PREVIEW_DATABASE_ENDPOINT_ID,
   VERCEL_BRANCH_URL: process.env.VERCEL_BRANCH_URL,
   VERCEL_URL: process.env.VERCEL_URL,
 });

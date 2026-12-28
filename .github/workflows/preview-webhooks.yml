@@ -1,0 +1,75 @@
+name: Preview webhooks
+
+# One Stripe sandbox webhook endpoint per Preview branch.
+# Setup and design: docs/preview-webhooks.md
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+  # `pull_request` doesn't run when a PR with merge conflicts is closed, so a
+  # daily sweep removes whatever that (or a failed run) leaves behind.
+  schedule:
+    - cron: "23 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: preview-webhooks-${{ github.head_ref || 'sweep' }}
+  cancel-in-progress: false
+
+env:
+  STRIPE_SANDBOX_SECRET_KEY: ${{ secrets.STRIPE_SANDBOX_SECRET_KEY }}
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+  NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+  VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
+  VERCEL_PROJECT_ID: ${{ vars.VERCEL_STOREFRONT_PROJECT_ID }}
+  NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+  GITHUB_TOKEN: ${{ github.token }}
+
+jobs:
+  manage:
+    # Forks get no secrets, and Dependabot branches get no Previews. Until the
+    # repository variable is set the feature is off and every run is skipped.
+    if: >-
+      vars.VERCEL_STOREFRONT_PROJECT_ID != '' &&
+      (github.event_name != 'pull_request' ||
+        (github.event.pull_request.head.repo.full_name == github.repository &&
+         !startsWith(github.head_ref, 'dependabot/')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # Provision with the code the Preview itself was built from: a branch that
+      # predates the webhook's isolation checks must not get an endpoint.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.action != 'closed' && github.event.pull_request.head.sha || '' }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Provision
+        if: github.event_name == 'pull_request' && github.event.action != 'closed'
+        env:
+          GIT_BRANCH: ${{ github.head_ref }}
+          GIT_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ ! -f scripts/preview-webhooks.mjs ]; then
+            echo "::notice::Branch predates Preview webhooks. Merge main into it to enable them."
+            exit 0
+          fi
+          node scripts/preview-webhooks.mjs provision
+
+      - name: Clean up
+        if: github.event_name == 'pull_request' && github.event.action == 'closed'
+        env:
+          GIT_BRANCH: ${{ github.head_ref }}
+        run: node scripts/preview-webhooks.mjs cleanup
+
+      - name: Sweep
+        if: github.event_name != 'pull_request'
+        run: node scripts/preview-webhooks.mjs sweep
