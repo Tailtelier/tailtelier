@@ -575,8 +575,8 @@
       },
       {
         "name": "urushi-canvas-damp",
-        "value": "0.092 stage lerp and 0.14 metal orbit across +1480px desktop / +1080px full-screen mobile sticky runway",
-        "purpose": "On-demand zero-flicker scroll-linked kiri-bako canvas choreography featuring a weighted 360deg 3D coin turn with extruded metallic rim, continuous zero-snap twin-metal orbital presentation, live silk progress filament, and prefers-reduced-motion snap fallback."
+        "value": "0.082 stage lerp and 0.12 metal blend across +1900px desktop / +1650px full-screen mobile sticky runway",
+        "purpose": "Demand-driven zero-flicker Paulownia & Urushi canvas choreography featuring a split Brass/Steel Stage 02 proof, weighted 360deg 3D coin turn with 14-slice machined rim, counter-curved orbital twin parting, live gold-to-cinnabar progress filament, and prefers-reduced-motion snap fallback."
       },
       {
         "name": "ledger-transition",
@@ -744,6 +744,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "72af47f9c3d76a052623923c6dd6cccc0b7710dd5f3ef7504ad9b7898d96faff"
+    "digest": "a9c1bcb24c886e52a67f2c051d71b250666867608bcca586f8063713155e0293"
   }
 }
