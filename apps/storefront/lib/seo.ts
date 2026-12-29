@@ -15,8 +15,8 @@ export const SITE_NAME = "Tailtelier";
 export const SITE_DESCRIPTION =
   "Tailtelier transforms your pet's photo into handcrafted memorial jewelry and keepsakes engraved in solid metal. Carry them with you, every day.";
 
-// Default Open Graph / Twitter share image. `icon.png` lives at the app root
-// and is served from the site root; metadataBase (set in app/layout.tsx)
+// Default Open Graph / Twitter share image. `public/icon.png` (512×512) is
+// served from the site root; metadataBase (set in app/[locale]/layout.tsx)
 // resolves this relative path to an absolute URL for crawlers.
 export const OG_IMAGE = "/icon.png";
 
