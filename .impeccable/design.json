@@ -575,8 +575,8 @@
       },
       {
         "name": "urushi-canvas-damp",
-        "value": "0.11 stage lerp and 0.16 metal cross-blend across +1280px sticky scroll runway",
-        "purpose": "On-demand zero-flicker scroll-linked kiri-bako canvas interpolation with dual-pass bevel sheen, live silk progress filament, and prefers-reduced-motion snap fallback."
+        "value": "0.092 stage lerp and 0.14 metal orbit across +1480px desktop / +1080px full-screen mobile sticky runway",
+        "purpose": "On-demand zero-flicker scroll-linked kiri-bako canvas choreography featuring a weighted 360deg 3D coin turn with extruded metallic rim, continuous zero-snap twin-metal orbital presentation, live silk progress filament, and prefers-reduced-motion snap fallback."
       },
       {
         "name": "ledger-transition",
@@ -744,6 +744,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "f85dff777b5559eb20695b501ff9438b66bbf2281fe626ce711658e9f7dcd1a4"
+    "digest": "72af47f9c3d76a052623923c6dd6cccc0b7710dd5f3ef7504ad9b7898d96faff"
   }
 }
