@@ -783,12 +783,243 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 }
 
 /**
- * Generates a cool brushed stainless-steel reverse medallion once at load time
- * from the warm lathe-brushed blank cutout so the 360-degree coin turn always
- * reveals a reverse face matching the chosen metal finish.
+ * Traces a classic, warm organic jeweler's heart silhouette centered at (cx, cy).
  */
-function createSteelReverseCanvas(
-  blank: HTMLImageElement
+function traceHeart(
+  c: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  s: number
+) {
+  c.beginPath();
+  c.moveTo(cx, cy + s * 0.84);
+  c.bezierCurveTo(
+    cx - s * 1.14,
+    cy + s * 0.14,
+    cx - s * 1.08,
+    cy - s * 0.78,
+    cx - s * 0.45,
+    cy - s * 0.82
+  );
+  c.bezierCurveTo(
+    cx - s * 0.14,
+    cy - s * 0.84,
+    cx - s * 0.02,
+    cy - s * 0.56,
+    cx,
+    cy - s * 0.4
+  );
+  c.bezierCurveTo(
+    cx + s * 0.02,
+    cy - s * 0.56,
+    cx + s * 0.14,
+    cy - s * 0.84,
+    cx + s * 0.45,
+    cy - s * 0.82
+  );
+  c.bezierCurveTo(
+    cx + s * 1.08,
+    cy - s * 0.78,
+    cx + s * 1.14,
+    cy + s * 0.14,
+    cx,
+    cy + s * 0.84
+  );
+  c.closePath();
+}
+
+/**
+ * Carves Tailtelier's signature recessed heart, serif name, and companion
+ * inscription into the brushed metal reverse using multiply-blended oxidized
+ * troughs, inner bevel shadows, and lower-right metallic rim catchlights.
+ */
+function paintReverseEngraving(
+  octx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  metal: MetalKey,
+  serifFont: string
+) {
+  const cx = w * 0.5;
+  const cy = h * 0.549;
+  const discR = w * 0.3635;
+  const isBrass = metal === "brass";
+
+  const rimCatchlight = isBrass
+    ? "rgba(255, 243, 206, 0.54)"
+    : "rgba(255, 253, 248, 0.58)";
+  const deepEtch = isBrass
+    ? "rgba(44, 31, 12, 0.86)"
+    : "rgba(22, 24, 29, 0.86)";
+  const softEtch = isBrass
+    ? "rgba(54, 39, 17, 0.74)"
+    : "rgba(30, 33, 39, 0.74)";
+  const innerShadow = isBrass
+    ? "rgba(22, 15, 5, 0.52)"
+    : "rgba(10, 12, 15, 0.54)";
+
+  // 1) Carved heart centered in upper-middle brushed field
+  const heartX = cx;
+  const heartY = cy - discR * 0.33;
+  const heartSize = discR * 0.19;
+
+  // Lower-right bevel catchlight
+  octx.save();
+  octx.translate(1.8, 2.2);
+  traceHeart(octx, heartX, heartY, heartSize);
+  octx.fillStyle = rimCatchlight;
+  octx.fill();
+  octx.restore();
+
+  // Deep oxidized recessed heart floor (multiply preserves radial lathe grain)
+  octx.save();
+  traceHeart(octx, heartX, heartY, heartSize);
+  octx.globalCompositeOperation = "multiply";
+  const heartGrad = octx.createRadialGradient(
+    heartX - heartSize * 0.25,
+    heartY - heartSize * 0.25,
+    heartSize * 0.08,
+    heartX,
+    heartY,
+    heartSize * 1.1
+  );
+  if (isBrass) {
+    heartGrad.addColorStop(0, "rgba(74, 54, 24, 0.84)");
+    heartGrad.addColorStop(0.65, "rgba(46, 32, 13, 0.9)");
+    heartGrad.addColorStop(1, "rgba(30, 20, 7, 0.94)");
+  } else {
+    heartGrad.addColorStop(0, "rgba(54, 58, 65, 0.84)");
+    heartGrad.addColorStop(0.65, "rgba(30, 33, 39, 0.9)");
+    heartGrad.addColorStop(1, "rgba(17, 19, 24, 0.94)");
+  }
+  octx.fillStyle = heartGrad;
+  octx.fill();
+
+  // Recessed inner top-left shadow wall + subtle satin laser micro-glints
+  octx.clip();
+  octx.globalCompositeOperation = "source-over";
+  octx.save();
+  octx.translate(2.0, 2.4);
+  traceHeart(octx, heartX, heartY, heartSize);
+  octx.strokeStyle = innerShadow;
+  octx.lineWidth = 4.2;
+  octx.stroke();
+  octx.restore();
+
+  // Delicate laser-peened micro-starlight flecks inside carved heart
+  const flecks = [
+    { dx: -0.34, dy: -0.26, r: 2.2, a: 0.42 },
+    { dx: 0.36, dy: -0.32, r: 2.6, a: 0.48 },
+    { dx: 0.04, dy: 0.22, r: 2.0, a: 0.36 },
+    { dx: -0.18, dy: 0.06, r: 1.3, a: 0.26 },
+    { dx: 0.24, dy: 0.04, r: 1.4, a: 0.28 },
+  ];
+  for (const fl of flecks) {
+    const fx = heartX + fl.dx * heartSize;
+    const fy = heartY + fl.dy * heartSize;
+    octx.save();
+    octx.strokeStyle = isBrass
+      ? `rgba(248, 232, 192, ${fl.a})`
+      : `rgba(238, 242, 248, ${fl.a})`;
+    octx.lineWidth = 1.1;
+    octx.lineCap = "round";
+    octx.beginPath();
+    octx.moveTo(fx - fl.r * 1.9, fy);
+    octx.lineTo(fx + fl.r * 1.9, fy);
+    octx.moveTo(fx, fy - fl.r * 1.9);
+    octx.lineTo(fx, fy + fl.r * 1.9);
+    octx.stroke();
+    octx.fillStyle = isBrass
+      ? `rgba(255, 244, 214, ${fl.a * 1.1})`
+      : `rgba(248, 250, 255, ${fl.a * 1.1})`;
+    octx.beginPath();
+    octx.arc(fx, fy, fl.r * 0.55, 0, Math.PI * 2);
+    octx.fill();
+    octx.restore();
+  }
+  octx.restore();
+
+  // Helper for 3-pass recessed laser-etched serif lettering
+  const drawRecessedText = (
+    text: string,
+    y: number,
+    fontSpec: string,
+    etchFill: string,
+    bevelOffset: number
+  ) => {
+    octx.save();
+    octx.font = fontSpec;
+    octx.textAlign = "center";
+    octx.textBaseline = "middle";
+
+    // Lower-right metallic highlight lip
+    octx.fillStyle = rimCatchlight;
+    octx.fillText(text, cx + bevelOffset, y + bevelOffset * 1.25);
+
+    // Deep oxidized groove blended over brushed radial texture
+    octx.globalCompositeOperation = "multiply";
+    octx.fillStyle = etchFill;
+    octx.fillText(text, cx, y);
+
+    // Crisp upper-left recessed shadow edge
+    octx.globalCompositeOperation = "source-over";
+    octx.fillStyle = isBrass
+      ? "rgba(26, 18, 7, 0.28)"
+      : "rgba(12, 14, 18, 0.28)";
+    octx.fillText(text, cx - bevelOffset * 0.45, y - bevelOffset * 0.5);
+    octx.restore();
+  };
+
+  // 2) Primary engraved pet name
+  const nameSize = Math.round(discR * 0.435);
+  drawRecessedText(
+    "Milo",
+    cy + discR * 0.09,
+    `400 ${nameSize}px ${serifFont}`,
+    deepEtch,
+    1.35
+  );
+
+  // 3) Delicate engraved center hairline divider
+  const ruleY = cy + discR * 0.285;
+  const ruleHalfW = discR * 0.13;
+  octx.save();
+  octx.lineCap = "round";
+  octx.strokeStyle = rimCatchlight;
+  octx.lineWidth = 1.6;
+  octx.beginPath();
+  octx.moveTo(cx - ruleHalfW, ruleY + 1.4);
+  octx.lineTo(cx + ruleHalfW, ruleY + 1.4);
+  octx.stroke();
+
+  octx.globalCompositeOperation = "multiply";
+  octx.strokeStyle = softEtch;
+  octx.lineWidth = 1.7;
+  octx.beginPath();
+  octx.moveTo(cx - ruleHalfW, ruleY);
+  octx.lineTo(cx + ruleHalfW, ruleY);
+  octx.stroke();
+  octx.restore();
+
+  // 4) Tender italic companion inscription
+  const subSize = Math.round(discR * 0.165);
+  drawRecessedText(
+    "Always loved",
+    cy + discR * 0.425,
+    `italic 400 ${subSize}px ${serifFont}`,
+    softEtch,
+    0.95
+  );
+}
+
+/**
+ * Generates an engraved reverse medallion canvas (brushed stainless steel or
+ * brushed golden brass) with Tailtelier's recessed heart and serif inscription.
+ */
+function createEngravedReverseCanvas(
+  blank: HTMLImageElement,
+  metal: MetalKey,
+  serifFont: string
 ): HTMLCanvasElement | HTMLImageElement {
   try {
     const w = blank.naturalWidth;
@@ -799,17 +1030,26 @@ function createSteelReverseCanvas(
     const octx = off.getContext("2d");
     if (!octx) return blank;
     octx.drawImage(blank, 0, 0, w, h);
-    const imgData = octx.getImageData(0, 0, w, h);
-    const data = imgData.data;
-    for (let i = 0; i < data.length; i += 4) {
-      if (data[i + 3] === 0) continue;
-      const luma = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-      const contrasted = Math.max(0, Math.min(255, 126 + (luma - 126) * 1.14));
-      data[i] = Math.round(contrasted * 0.96);
-      data[i + 1] = Math.round(contrasted * 0.985);
-      data[i + 2] = Math.min(255, Math.round(contrasted * 1.03));
+
+    if (metal === "steel") {
+      const imgData = octx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] === 0) continue;
+        const luma =
+          0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+        const contrasted = Math.max(
+          0,
+          Math.min(255, 126 + (luma - 126) * 1.14)
+        );
+        data[i] = Math.round(contrasted * 0.96);
+        data[i + 1] = Math.round(contrasted * 0.985);
+        data[i + 2] = Math.min(255, Math.round(contrasted * 1.03));
+      }
+      octx.putImageData(imgData, 0, 0);
     }
-    octx.putImageData(imgData, 0, 0);
+
+    paintReverseEngraving(octx, w, h, metal, serifFont);
     return off;
   } catch {
     return blank;
@@ -1248,6 +1488,7 @@ export function Hero() {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const progressBarRef = useRef<HTMLSpanElement>(null);
+  const headlineRef = useRef<HTMLHeadingElement>(null);
 
   // Refs shared with the demand-driven 60fps canvas loop (zero React re-renders per frame).
   const targetPRef = useRef<number>(0.34); // Opens directly on Stage 02 Studio Proof
@@ -1266,7 +1507,8 @@ export function Hero() {
   const imgsRef = useRef<{
     base: HTMLImageElement | null;
     blank: HTMLImageElement | null;
-    blankSteel: HTMLCanvasElement | HTMLImageElement | null;
+    reverseBrass: HTMLCanvasElement | HTMLImageElement | null;
+    reverseSteel: HTMLCanvasElement | HTMLImageElement | null;
     brass: HTMLImageElement | null;
     steel: HTMLImageElement | null;
     portraitPhoto: HTMLCanvasElement | null;
@@ -1274,7 +1516,8 @@ export function Hero() {
   }>({
     base: null,
     blank: null,
-    blankSteel: null,
+    reverseBrass: null,
+    reverseSteel: null,
     brass: null,
     steel: null,
     portraitPhoto: null,
@@ -1396,13 +1639,23 @@ export function Hero() {
       const {
         base,
         blank,
-        blankSteel,
+        reverseBrass,
+        reverseSteel,
         brass,
         steel,
         portraitPhoto,
         portraitVelvet,
       } = imgsRef.current;
-      if (!base || !blank || !blankSteel || !brass || !steel) return false;
+      if (
+        !base ||
+        !blank ||
+        !reverseBrass ||
+        !reverseSteel ||
+        !brass ||
+        !steel
+      ) {
+        return false;
+      }
 
       let animating = false;
 
@@ -1630,7 +1883,7 @@ export function Hero() {
       }
 
       const discRadius = drawSize * 0.3635;
-      const activeReverseImg = isBrassPrimary ? blank : blankSteel;
+      const activeReverseImg = isBrassPrimary ? reverseBrass : reverseSteel;
       const activeRimTone: RimTone = isBrassPrimary ? "brass" : "steel";
 
       // Helper that draws a single finished metal face (smoothly blending steel
@@ -1699,7 +1952,7 @@ export function Hero() {
         const secondaryTarget = isBrassPrimary ? steelTarget : brassTarget;
         const primaryImg = isBrassPrimary ? brass : steel;
         const secondaryImg = isBrassPrimary ? steel : brass;
-        const secondaryReverse = isBrassPrimary ? blankSteel : blank;
+        const secondaryReverse = isBrassPrimary ? reverseSteel : reverseBrass;
         const secondaryRim: RimTone = isBrassPrimary ? "steel" : "brass";
 
         // Companion (secondary) medallion emerges smoothly from beneath primary
@@ -1798,23 +2051,26 @@ export function Hero() {
         const introRoll = reduced ? 0 : -0.22 * (1 - introT);
         const introYaw = reduced ? 0 : -0.26 * (1 - introT);
 
-        // Full 360° horological coin turn across Stage 02 -> Stage 03
-        const turnYaw = reduced ? 0 : turnT * Math.PI * 2;
-        const turnRoll = reduced ? 0 : -0.14 * Math.sin(turnT * Math.PI * 2);
+        // Full 360° horological coin turn across Stage 02 -> Stage 03 with a
+        // subtle dwell around yaw = π so the engraved heart & name on the back
+        // stay legible as the medallion turns in warm gallery light.
+        const turnProgress = turnT + 0.068 * Math.sin(turnT * Math.PI * 2);
+        const turnYaw = reduced ? 0 : turnProgress * Math.PI * 2;
+        const turnRoll = reduced ? 0 : -0.14 * Math.sin(turnProgress * Math.PI * 2);
         const elevation = reduced ? 0 : warmTurnBloom;
         const liftScale = reduced ? 1 : 1 + elevation * 0.085;
 
         const yawRad = introYaw + turnYaw;
         const rollRad = introRoll + turnRoll;
 
-        // Metal finish resolves cleanly while coin turns through its brushed reverse
-        // (cos(yaw) < 0 around turnT = 0.5), or directly in reduced-motion mode.
-        const showSolidEngraved = reduced ? p >= 0.5 : turnT >= 0.5;
+        // Metal finish resolves cleanly while coin turns through its engraved reverse
+        // (cos(yaw) < 0 around turnProgress = 0.5), or directly in reduced-motion mode.
+        const showSolidEngraved = reduced ? p >= 0.5 : turnProgress >= 0.5;
 
         // Rim tone matches the warm champagne-gold proof edge as it turns away,
         // then transitions cleanly to the selected solid metal on the reverse.
         const rimTone: RimTone =
-          !reduced && turnT < 0.25 ? "split" : activeRimTone;
+          !reduced && turnProgress < 0.25 ? "split" : activeRimTone;
 
         // Subtle split nudge if visitor explicitly toggles Steel / Brass on Stage 02
         const proofSplitShift = userToggledMetalRef.current
@@ -1980,6 +2236,14 @@ export function Hero() {
       });
     }
 
+    function resolveSerifFont(): string {
+      if (headlineRef.current && typeof window !== "undefined") {
+        const computed = window.getComputedStyle(headlineRef.current).fontFamily;
+        if (computed) return computed;
+      }
+      return 'Georgia, "Times New Roman", serif';
+    }
+
     Promise.all([
       loadDecoded("/salon/velvet-tray-base.jpg"),
       loadDecoded("/salon/medallion-blank.png"),
@@ -1988,13 +2252,16 @@ export function Hero() {
     ])
       .then(([base, blank, brass, steel]) => {
         if (cancelled) return;
-        const blankSteel = createSteelReverseCanvas(blank);
+        const serifFont = resolveSerifFont();
+        const reverseBrass = createEngravedReverseCanvas(blank, "brass", serifFont);
+        const reverseSteel = createEngravedReverseCanvas(blank, "steel", serifFont);
         const portraitPhoto = createPortraitPhotoCanvas(base);
         const portraitVelvet = createPortraitVelvetCanvas(base);
         imgsRef.current = {
           base,
           blank,
-          blankSteel,
+          reverseBrass,
+          reverseSteel,
           brass,
           steel,
           portraitPhoto,
@@ -2007,6 +2274,23 @@ export function Hero() {
         setCanvasReady(true);
         if (stillAnimating) {
           wakeLoop();
+        }
+
+        // Re-engrave both reverse canvases once self-hosted Inria Serif finishes loading
+        if (typeof document !== "undefined" && document.fonts?.ready) {
+          document.fonts.ready
+            .then(() => {
+              if (cancelled) return;
+              const loadedSerif = resolveSerifFont();
+              imgsRef.current = {
+                ...imgsRef.current,
+                reverseBrass: createEngravedReverseCanvas(blank, "brass", loadedSerif),
+                reverseSteel: createEngravedReverseCanvas(blank, "steel", loadedSerif),
+              };
+              const needsMore = paintCurrentFrame();
+              if (needsMore) wakeLoop();
+            })
+            .catch(() => {});
         }
       })
       .catch(() => {
@@ -2121,7 +2405,7 @@ export function Hero() {
 
         <LowerOverlay>
           <HeadlineRow $mobileHidden={mobileDockOpen}>
-            <Headline>
+            <Headline ref={headlineRef}>
               {t("titleLine1")}
               <br />
               {t("titleLine2")}
