@@ -138,6 +138,58 @@ describe("evaluateAdminMfa", () => {
       })
     ).toEqual({ ok: false });
   });
+
+  it("enforces an explicit allowlist and rejects null, undefined, or unknown authMethod even when twoFactorEnabled is true", () => {
+    for (const authMethod of [null, undefined, "", "unknown", "magic_link"]) {
+      expect(
+        evaluateAdminMfa({
+          twoFactorEnabled: true,
+          authMethod,
+          hasPasskey: true,
+          hasGoogleAccount: true,
+        })
+      ).toEqual({ ok: false });
+    }
+
+    // Passkey/Google authMethod must not fall back to TOTP when the underlying
+    // factor was removed.
+    expect(
+      evaluateAdminMfa({
+        twoFactorEnabled: true,
+        authMethod: "passkey",
+        hasPasskey: false,
+        hasGoogleAccount: false,
+      })
+    ).toEqual({ ok: false });
+
+    expect(
+      evaluateAdminMfa({
+        twoFactorEnabled: true,
+        authMethod: "google",
+        hasPasskey: false,
+        hasGoogleAccount: false,
+      })
+    ).toEqual({ ok: false });
+
+    // TOTP/backup_code authMethod requires twoFactorEnabled === true.
+    expect(
+      evaluateAdminMfa({
+        twoFactorEnabled: false,
+        authMethod: "totp",
+        hasPasskey: false,
+        hasGoogleAccount: false,
+      })
+    ).toEqual({ ok: false });
+
+    expect(
+      evaluateAdminMfa({
+        twoFactorEnabled: false,
+        authMethod: "backup_code",
+        hasPasskey: false,
+        hasGoogleAccount: false,
+      })
+    ).toEqual({ ok: false });
+  });
 });
 
 describe("getAdminSession", () => {

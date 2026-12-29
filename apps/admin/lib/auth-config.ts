@@ -201,3 +201,152 @@ export function deriveAuthMethodFromContext(
   }
   return undefined;
 }
+
+export type MfaEvaluation =
+  | { ok: true; mfaMethod: AdminAuthMethod }
+  | { ok: false };
+
+/**
+ * Pure server-side MFA policy check using an explicit allowlist.
+ *
+ * Access to studio orders, customer messages, photo uploads, refunds, and
+ * authenticated account/session management requires an active session backed
+ * by a verified MFA factor:
+ * 1. WebAuthn Passkey authentication (`authMethod === "passkey"`) with at
+ *    least one registered passkey still present; OR
+ * 2. Google OAuth (`authMethod === "google"`) backed by a linked Google
+ *    account; OR
+ * 3. TOTP 2FA enabled on the user (`twoFactorEnabled === true`) AND the
+ *    session explicitly completed `"totp"` or `"backup_code"` verification.
+ *
+ * Bare password sessions (`authMethod === "password"`), `null`, `undefined`,
+ * and any unrecognized `authMethod` values NEVER satisfy MFA — preventing a
+ * stolen password or unverified session from bypassing MFA.
+ */
+export function evaluateAdminMfa(input: {
+  twoFactorEnabled: boolean;
+  authMethod: string | null | undefined;
+  hasPasskey: boolean;
+  hasGoogleAccount: boolean;
+}): MfaEvaluation {
+  const { twoFactorEnabled, authMethod, hasPasskey, hasGoogleAccount } = input;
+
+  if (authMethod === "passkey" && hasPasskey) {
+    return { ok: true, mfaMethod: "passkey" };
+  }
+
+  if (authMethod === "google" && hasGoogleAccount) {
+    return { ok: true, mfaMethod: "google" };
+  }
+
+  if (
+    twoFactorEnabled &&
+    (authMethod === "totp" || authMethod === "backup_code")
+  ) {
+    return { ok: true, mfaMethod: authMethod };
+  }
+
+  return { ok: false };
+}
+
+/**
+ * Whether an admin account already has at least one MFA factor enrolled
+ * (TOTP 2FA, a registered WebAuthn passkey, or a linked Google account).
+ */
+export function hasEnrolledAdminMfaFactor(input: {
+  twoFactorEnabled: boolean;
+  hasPasskey: boolean;
+  hasGoogleAccount: boolean;
+}): boolean {
+  return input.twoFactorEnabled || input.hasPasskey || input.hasGoogleAccount;
+}
+
+/**
+ * Better Auth paths that an active, un-MFA'd session (e.g., a password-only
+ * session before MFA completion) is always permitted to invoke:
+ * - Session inspection and sign-out
+ * - Completing authentication with an existing Passkey or Google OAuth
+ * - Public sign-in, password reset, and health/error routes
+ */
+export const MFA_PENDING_ALLOWED_AUTH_PATHS: ReadonlySet<string> = new Set([
+  "/ok",
+  "/error",
+  "/get-session",
+  "/sign-out",
+  "/sign-in/email",
+  "/sign-in/social",
+  "/callback/:id",
+  "/callback/google",
+  "/passkey/generate-authenticate-options",
+  "/passkey/verify-authentication",
+  "/request-password-reset",
+  "/reset-password/:token",
+  "/reset-password",
+]);
+
+/**
+ * Better Auth paths permitted for an un-MFA'd session ONLY during first-time
+ * MFA onboarding, when the admin account has ZERO enrolled MFA factors
+ * (`!twoFactorEnabled && !hasPasskey && !hasGoogleAccount`).
+ *
+ * Once any MFA factor exists on the account, these paths are forbidden for
+ * un-MFA'd sessions so a stolen password cannot enroll an attacker-controlled
+ * passkey or TOTP secret and elevate the session.
+ */
+export const FIRST_TIME_MFA_ENROLLMENT_AUTH_PATHS: ReadonlySet<string> =
+  new Set([
+    "/two-factor/enable",
+    "/two-factor/verify-totp",
+    "/passkey/generate-register-options",
+    "/passkey/verify-registration",
+  ]);
+
+export type UnverifiedAuthEndpointDecision =
+  | { allowed: true }
+  | { allowed: false; reason: "mfa_required" | "factor_already_enrolled" };
+
+/**
+ * Normalize a Better Auth route path by removing trailing slashes (except `/`).
+ */
+export function normalizeAuthPath(path: string | null | undefined): string {
+  if (!path) return "";
+  return path.length > 1 ? path.replace(/\/+$/, "") : path;
+}
+
+/**
+ * Pure policy decision for whether an active session that has NOT passed
+ * `evaluateAdminMfa` may invoke a given Better Auth endpoint.
+ *
+ * Uses a default-deny posture: every authenticated account/session management
+ * endpoint (password change, session listing/revocation, passkey management,
+ * 2FA disable/backup-code/TOTP-URI, account linking/unlinking, user profile
+ * mutation, etc.) is blocked until MFA is verified. First-time factor
+ * enrollment endpoints are permitted ONLY when the account has zero enrolled
+ * MFA factors.
+ */
+export function evaluateUnverifiedSessionAuthAccess(input: {
+  path: string | null | undefined;
+  twoFactorEnabled: boolean;
+  hasPasskey: boolean;
+  hasGoogleAccount: boolean;
+}): UnverifiedAuthEndpointDecision {
+  const normalizedPath = normalizeAuthPath(input.path);
+  if (MFA_PENDING_ALLOWED_AUTH_PATHS.has(normalizedPath)) {
+    return { allowed: true };
+  }
+
+  const hasEnrolledFactor = hasEnrolledAdminMfaFactor({
+    twoFactorEnabled: input.twoFactorEnabled,
+    hasPasskey: input.hasPasskey,
+    hasGoogleAccount: input.hasGoogleAccount,
+  });
+
+  if (FIRST_TIME_MFA_ENROLLMENT_AUTH_PATHS.has(normalizedPath)) {
+    if (!hasEnrolledFactor) {
+      return { allowed: true };
+    }
+    return { allowed: false, reason: "factor_already_enrolled" };
+  }
+
+  return { allowed: false, reason: "mfa_required" };
+}

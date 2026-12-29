@@ -15,6 +15,7 @@ export default async function AdminSecurityPage() {
         currentSessionId={auth.session.id}
         mfaRequired={false}
         hasPasskeyInitial={auth.hasPasskey}
+        hasGoogleAccount={auth.hasGoogleAccount}
         hasCredentialAccount={auth.hasCredentialAccount}
       />
     </>
