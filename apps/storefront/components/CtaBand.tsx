@@ -70,7 +70,7 @@ const FormCol = styled.div`
 const Fineprint = styled.p`
   font-family: ${salon.sans};
   font-size: 0.8rem;
-  color: ${salon.inkMuted};
+  color: ${salon.inkSoft};
 `;
 
 export function CtaBand() {

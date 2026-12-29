@@ -35,7 +35,7 @@ const Head = styled.div`
   flex-direction: column;
   align-items: flex-start;
   max-width: 640px;
-  margin-bottom: 48px;
+  margin-bottom: 40px;
 `;
 
 const Title = styled.h2`
@@ -63,13 +63,18 @@ const Steps = styled.ol`
 
 const Step = styled.li`
   ${revealStyles}
-  padding: 26px 22px 30px;
+  padding: 28px 24px 32px;
   border-right: 1px solid ${salon.line};
   border-bottom: 1px solid ${salon.line};
   background: ${salon.bgElevated};
   display: flex;
   flex-direction: column;
   gap: 10px;
+  transition: opacity 0.35s ease, transform 0.35s ease, background 0.2s ease;
+
+  &:hover {
+    background: ${salon.bgSoft};
+  }
 
   h3 {
     font-family: ${salon.serif};

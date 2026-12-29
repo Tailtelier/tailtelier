@@ -40,6 +40,11 @@ const Container = styled.div`
 
 const Head = styled.div`
   text-align: left;
+
+  @media (min-width: 901px) {
+    position: sticky;
+    top: 88px;
+  }
 `;
 
 const Title = styled.h2`
@@ -62,7 +67,8 @@ const Accordion = styled.div`
   summary {
     cursor: pointer;
     list-style: none;
-    padding: 20px 0;
+    min-height: 52px;
+    padding: 18px 0;
     gap: 16px;
     font-family: ${salon.serif};
     font-size: 1.18rem;

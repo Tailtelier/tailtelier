@@ -66,22 +66,25 @@ const Paragraph = styled.p`
 
 const Specs = styled.dl`
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
   margin-top: 32px;
   padding-top: 24px;
   border-top: 1px solid ${salon.line};
 
   ${mobile} {
+    gap: 14px;
+  }
+
+  @media (max-width: 359px) {
     grid-template-columns: 1fr;
-    gap: 18px;
   }
 `;
 
 const SpecItem = styled.div`
   dt {
     font-family: ${salon.serif};
-    font-size: 1.55rem;
+    font-size: clamp(1.1rem, 4.2vw, 1.55rem);
     font-weight: 400;
     color: ${salon.accent};
     font-variant-numeric: tabular-nums;
@@ -93,6 +96,10 @@ const SpecItem = styled.div`
     font-size: 0.84rem;
     line-height: 1.45;
     color: ${salon.inkSoft};
+
+    ${mobile} {
+      font-size: 0.78rem;
+    }
   }
 `;
 
@@ -134,7 +141,7 @@ const QuoteBand = styled.blockquote`
   footer {
     font-family: ${salon.sans};
     font-size: 0.84rem;
-    color: ${salon.inkMuted};
+    color: ${salon.inkSoft};
   }
 `;
 

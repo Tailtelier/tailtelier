@@ -48,6 +48,11 @@ const TopGrid = styled.div`
 
 const CopyCol = styled.div`
   ${revealStyles}
+
+  @media (min-width: 961px) {
+    position: sticky;
+    top: 88px;
+  }
 `;
 
 const Title = styled.h2`
@@ -251,15 +256,43 @@ const ActionLink = styled(Link)`
   font-family: ${salon.sans};
   font-size: 0.9rem;
   font-weight: 600;
-  transition: background 0.18s ease;
+  transition: transform 0.15s ease, background 0.18s ease, box-shadow 0.18s ease;
+
+  svg {
+    transition: transform 0.18s ease;
+  }
 
   &:hover {
     background: ${salon.accentHover};
+    transform: translateY(-1px);
+    box-shadow: ${salon.shadowSm};
+  }
+
+  &:hover svg {
+    transform: translateX(3px);
+  }
+
+  &:active {
+    transform: translateY(0);
   }
 
   &:focus-visible {
     outline: 2px solid ${salon.ink};
     outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: background 0.18s ease;
+
+    svg {
+      transition: none;
+    }
+
+    &:hover,
+    &:active,
+    &:hover svg {
+      transform: none;
+    }
   }
 `;
 

@@ -48,7 +48,7 @@ function FooterLink({ href, children }: { href: string; children: string }) {
 const FooterRoot = styled.footer`
   background: ${salon.bg};
   border-top: 1px solid ${salon.line};
-  padding: 64px 0 32px;
+  padding: 64px 0 72px;
 `;
 
 const Container = styled.div`
@@ -114,7 +114,7 @@ const Column = styled.div`
     font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.14em;
-    color: ${salon.inkMuted};
+    color: ${salon.inkSoft};
     margin-bottom: 16px;
   }
 
@@ -128,11 +128,17 @@ const Column = styled.div`
   a {
     font-size: 0.9rem;
     color: ${salon.inkSoft};
+    border-radius: 4px;
     transition: color 0.15s ease;
   }
 
   a:hover {
     color: ${salon.ink};
+  }
+
+  a:focus-visible {
+    outline: 2px solid ${salon.accent};
+    outline-offset: 3px;
   }
 `;
 
@@ -145,7 +151,7 @@ const Bottom = styled(Container)`
   border-top: 1px solid ${salon.line};
   font-family: ${salon.mono};
   font-size: 0.76rem;
-  color: ${salon.inkMuted};
+  color: ${salon.inkSoft};
 
   ${mobile} {
     flex-direction: column;
@@ -160,11 +166,17 @@ const Legal = styled.div`
 
   a {
     color: ${salon.inkSoft};
+    border-radius: 4px;
     transition: color 0.15s ease;
   }
 
   a:hover {
     color: ${salon.accent};
+  }
+
+  a:focus-visible {
+    outline: 2px solid ${salon.accent};
+    outline-offset: 3px;
   }
 `;
 
