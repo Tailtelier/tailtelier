@@ -12,7 +12,7 @@ import styled from "@emotion/styled";
  * stacks reference the next/font CSS variables set on <html> by app/layout.tsx.
  */
 const token = {
-  inkSoft: "#a7a39b",
+  inkSoft: "#6b6256",
 };
 
 /**

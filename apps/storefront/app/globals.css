@@ -1,53 +1,53 @@
 :root {
-  color-scheme: dark;
-  --bg: #0f1012;
-  --bg-elevated: #14161a;
-  --bg-soft: #191b1f;
-  --bg-hover: #21242a;
-  --card: #16181c;
-  --ink: #f2f0ec;
-  --ink-soft: #a7a39b;
-  --ink-muted: #7f7c75;
-  --line: rgba(242, 240, 236, 0.13);
-  --line-strong: rgba(242, 240, 236, 0.24);
-  --accent: #c9b896;
-  --accent-hover: #d8c9aa;
-  --accent-deep: #c9b896;
-  --accent-dim: rgba(201, 184, 150, 0.14);
-  --gold: #c9b896;
-  --gold-deep: #c9b896;
-  --steel: #b7bec6;
-  --danger: #e27878;
-  --danger-bg: rgba(226, 120, 120, 0.12);
-  --success: #82c89c;
-  --btn-primary-bg: #c9b896;
-  --btn-primary-hover: #d8c9aa;
-  --btn-primary-fg: #111214;
+  color-scheme: light;
+  --bg: #f7f3ec;
+  --bg-elevated: #fffdf9;
+  --bg-soft: #ffffff;
+  --bg-hover: #f4efe6;
+  --card: #ffffff;
+  --ink: #2b2620;
+  --ink-soft: #6b6256;
+  --ink-muted: #756b5e;
+  --line: #e6ddcf;
+  --line-strong: #d4c6b2;
+  --accent: #8a6d3f;
+  --accent-hover: #735933;
+  --accent-deep: #8a6d3f;
+  --accent-dim: rgba(176, 141, 87, 0.12);
+  --gold: #b08d57;
+  --gold-deep: #8a6d3f;
+  --steel: #9aa2a6;
+  --danger: #a6342b;
+  --danger-bg: #fbeeed;
+  --success: #246642;
+  --btn-primary-bg: #2b2620;
+  --btn-primary-hover: #1d1914;
+  --btn-primary-fg: #fffdf9;
   --btn-radius: 6px;
   --status-radius: 4px;
-  --status-pending-bg: rgba(201, 184, 150, 0.16);
-  --status-pending-fg: #e7d7b7;
-  --status-pending-bd: rgba(201, 184, 150, 0.34);
-  --status-confirmed-bg: rgba(130, 200, 156, 0.14);
-  --status-confirmed-fg: #9bdab2;
-  --status-confirmed-bd: rgba(130, 200, 156, 0.3);
-  --status-production-bg: rgba(134, 174, 224, 0.16);
-  --status-production-fg: #b4d1f4;
-  --status-production-bd: rgba(134, 174, 224, 0.32);
-  --status-shipped-bg: rgba(176, 154, 228, 0.16);
-  --status-shipped-fg: #d1c0f7;
-  --status-shipped-bd: rgba(176, 154, 228, 0.32);
-  --status-delivered-bg: rgba(130, 200, 156, 0.14);
-  --status-delivered-fg: #9bdab2;
-  --status-delivered-bd: rgba(130, 200, 156, 0.3);
-  --status-cancelled-bg: rgba(226, 120, 120, 0.14);
-  --status-cancelled-fg: #f0a1a1;
-  --status-cancelled-bd: rgba(226, 120, 120, 0.32);
-  --status-neutral-bg: rgba(242, 240, 236, 0.08);
-  --status-neutral-fg: #c2bfb8;
-  --status-neutral-bd: rgba(242, 240, 236, 0.18);
-  --shadow: 0 28px 60px -24px rgba(0, 0, 0, 0.85);
-  --shadow-sm: 0 12px 30px -16px rgba(0, 0, 0, 0.72);
+  --status-pending-bg: #fdf3e2;
+  --status-pending-fg: #855312;
+  --status-pending-bd: #e8cfa4;
+  --status-confirmed-bg: #e8f1eb;
+  --status-confirmed-fg: #1f5436;
+  --status-confirmed-bd: #bed6c7;
+  --status-production-bg: #eaeef5;
+  --status-production-fg: #26486e;
+  --status-production-bd: #c4d2e4;
+  --status-shipped-bg: #efeaf6;
+  --status-shipped-fg: #4b3975;
+  --status-shipped-bd: #d2c6e6;
+  --status-delivered-bg: #e8f1eb;
+  --status-delivered-fg: #1f5436;
+  --status-delivered-bd: #bed6c7;
+  --status-cancelled-bg: #fbeeed;
+  --status-cancelled-fg: #9c2f27;
+  --status-cancelled-bd: #eac3bf;
+  --status-neutral-bg: #f1ebe1;
+  --status-neutral-fg: #5c5348;
+  --status-neutral-bd: #ddd3c3;
+  --shadow: 0 18px 40px -24px rgba(43, 38, 32, 0.38);
+  --shadow-sm: 0 8px 24px -16px rgba(43, 38, 32, 0.34);
   --radius: 10px;
   --radius-sm: 6px;
   --radius-lg: 14px;
@@ -66,7 +66,7 @@ html { scroll-behavior: smooth; background: var(--bg); }
 }
 
 ::selection {
-  background: rgba(201, 184, 150, 0.28);
+  background: rgba(176, 141, 87, 0.24);
   color: var(--ink);
 }
 
@@ -74,7 +74,7 @@ body {
   font-family: var(--sans);
   color: var(--ink);
   background: var(--bg);
-  caret-color: var(--accent);
+  caret-color: var(--gold-deep);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   display: flex;
@@ -101,7 +101,7 @@ h1, h2, h3, h4 {
 a { color: inherit; text-decoration: none; }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 

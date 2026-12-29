@@ -38,7 +38,7 @@ const mobile = "@media (max-width: 720px)";
 const HeroRunway = styled.section`
   position: relative;
   height: calc(clamp(600px, calc(100svh - 56px), 980px) + 1900px);
-  background: ${salon.bg};
+  background: ${salon.espresso};
 
   ${mobile} {
     height: calc(calc(100svh - 56px) + 1650px);
@@ -58,7 +58,7 @@ const StickyStage = styled.div`
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  background: ${salon.bg};
+  background: ${salon.espresso};
 
   ${mobile} {
     height: calc(100svh - 56px);
@@ -85,7 +85,7 @@ const VisualLayer = styled.div`
   position: absolute;
   inset: 0 0 40px 0;
   overflow: hidden;
-  background: ${salon.bg};
+  background: ${salon.espresso};
   isolation: isolate;
   transform: translateZ(0);
 
@@ -131,33 +131,33 @@ const StageCanvas = styled("canvas", {
   pointer-events: none;
 `;
 
-// Soft lower-edge shadow scrim ensuring AAA contrast beneath headline and dock;
-// on full-screen mobile, frames top chapter rail and bottom controls while
-// leaving the central portrait medallion showcase completely unobstructed.
+// Soft lower-edge warm espresso shadow scrim ensuring AAA contrast beneath
+// headline and dock; on full-screen mobile, frames top chapter rail and bottom
+// controls while leaving the central portrait medallion showcase unobstructed.
 const BottomScrim = styled.div`
   position: absolute;
   inset: 0 0 40px 0;
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(15, 16, 18, 0.14) 0%,
-    rgba(15, 16, 18, 0) 24%,
-    rgba(15, 16, 18, 0.12) 56%,
-    rgba(15, 16, 18, 0.84) 86%,
-    rgba(15, 16, 18, 0.96) 100%
+    rgba(27, 23, 19, 0.16) 0%,
+    rgba(27, 23, 19, 0) 24%,
+    rgba(27, 23, 19, 0.14) 56%,
+    rgba(27, 23, 19, 0.84) 86%,
+    rgba(27, 23, 19, 0.96) 100%
   );
 
   ${mobile} {
     inset: 0;
     background: linear-gradient(
       180deg,
-      rgba(15, 16, 18, 0.72) 0%,
-      rgba(15, 16, 18, 0.18) 12%,
-      rgba(15, 16, 18, 0) 24%,
-      rgba(15, 16, 18, 0) 62%,
-      rgba(15, 16, 18, 0.68) 78%,
-      rgba(15, 16, 18, 0.95) 94%,
-      rgba(15, 16, 18, 0.98) 100%
+      rgba(27, 23, 19, 0.74) 0%,
+      rgba(27, 23, 19, 0.18) 12%,
+      rgba(27, 23, 19, 0) 24%,
+      rgba(27, 23, 19, 0) 62%,
+      rgba(27, 23, 19, 0.68) 78%,
+      rgba(27, 23, 19, 0.95) 94%,
+      rgba(27, 23, 19, 0.98) 100%
     );
   }
 `;
@@ -181,7 +181,7 @@ const ChapterRail = styled.div`
     top: 10px;
     bottom: 10px;
     width: 1px;
-    background: rgba(242, 240, 236, 0.18);
+    background: rgba(247, 243, 236, 0.2);
   }
 
   ${tablet} {
@@ -203,9 +203,9 @@ const ChapterRail = styled.div`
     border: 0;
     background: linear-gradient(
       180deg,
-      rgba(15, 16, 18, 0.78) 0%,
-      rgba(15, 16, 18, 0.34) 72%,
-      rgba(15, 16, 18, 0) 100%
+      rgba(27, 23, 19, 0.8) 0%,
+      rgba(27, 23, 19, 0.36) 72%,
+      rgba(27, 23, 19, 0) 100%
     );
 
     &::before {
@@ -220,7 +220,7 @@ const ChapterProgress = styled.span`
   top: 10px;
   bottom: 10px;
   width: 1px;
-  background: ${salon.accent};
+  background: ${salon.espressoGold};
   transform-origin: top center;
   transform: scaleY(var(--p, 0.34));
   pointer-events: none;
@@ -250,15 +250,15 @@ const ChapterBtn = styled("button", {
   padding: 2px 0;
   cursor: pointer;
   text-align: right;
-  color: ${(p) => (p.$active ? salon.ink : salon.inkSoft)};
+  color: ${(p) => (p.$active ? salon.espressoInk : salon.espressoSoft)};
   transition: color 0.2s ease;
 
   &:hover {
-    color: ${salon.ink};
+    color: ${salon.espressoInk};
   }
 
   &:focus-visible {
-    outline: 2px solid ${salon.accent};
+    outline: 2px solid ${salon.espressoGold};
     outline-offset: 4px;
     border-radius: 4px;
   }
@@ -272,11 +272,11 @@ const ChapterBtn = styled("button", {
     width: ${(p) => (p.$active ? "11px" : "6px")};
     height: ${(p) => (p.$active ? "11px" : "6px")};
     border-radius: 50%;
-    border: ${(p) => (p.$active ? `1.5px solid ${salon.accent}` : "none")};
+    border: ${(p) => (p.$active ? `1.5px solid ${salon.espressoGold}` : "none")};
     background: ${(p) =>
       p.$active
-        ? `radial-gradient(circle, ${salon.accent} 0 2px, #0f1012 2.4px 100%)`
-        : "rgba(242, 240, 236, 0.34)"};
+        ? `radial-gradient(circle, ${salon.espressoGold} 0 2px, ${salon.espresso} 2.4px 100%)`
+        : "rgba(247, 243, 236, 0.36)"};
     transition: background 0.2s ease, border-color 0.2s ease;
   }
 
@@ -301,7 +301,7 @@ const ChapterNum = styled("span", {
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   font-variant-numeric: tabular-nums;
-  color: ${(p) => (p.$active ? salon.accent : "inherit")};
+  color: ${(p) => (p.$active ? salon.espressoGold : "inherit")};
 `;
 
 const ChapterLabel = styled("span", {
@@ -374,14 +374,14 @@ const Headline = styled.h1`
   font-size: clamp(2.15rem, 3.25vw, 2.95rem);
   line-height: 1.04;
   letter-spacing: -0.02em;
-  color: ${salon.ink};
-  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55);
+  color: ${salon.espressoInk};
+  text-shadow: 0 2px 24px rgba(17, 13, 10, 0.62);
 
   ${mobile} {
     width: 100%;
     font-size: clamp(1.54rem, 6.4vw, 1.98rem);
     line-height: 1.05;
-    text-shadow: 0 2px 22px rgba(0, 0, 0, 0.78);
+    text-shadow: 0 2px 22px rgba(17, 13, 10, 0.82);
   }
 `;
 
@@ -396,7 +396,7 @@ const MobileScrollCue = styled("span", {
     gap: 4px;
     font-family: ${salon.sans};
     font-size: 0.73rem;
-    color: ${salon.inkSoft};
+    color: ${salon.espressoSoft};
     white-space: nowrap;
     flex-shrink: 0;
     opacity: ${(p) => (p.$hidden ? 0 : 0.88)};
@@ -430,9 +430,9 @@ const KeepsakeRow = styled.div`
   display: inline-flex;
   align-items: stretch;
   max-width: 100%;
-  background: rgba(20, 22, 26, 0.92);
+  background: rgba(38, 32, 26, 0.9);
   backdrop-filter: blur(16px);
-  border: 1px solid ${salon.lineStrong};
+  border: 1px solid ${salon.espressoLineStrong};
   border-bottom: 0;
   border-radius: 10px 10px 0 0;
   overflow: hidden;
@@ -441,7 +441,7 @@ const KeepsakeRow = styled.div`
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
-    background: rgba(18, 20, 24, 0.94);
+    background: rgba(34, 29, 24, 0.94);
   }
 `;
 
@@ -454,10 +454,10 @@ const KeepsakeTab = styled("button", {
   justify-content: center;
   gap: 5px;
   padding: 8px 13px;
-  background: ${(p) => (p.$active ? "rgba(242, 240, 236, 0.1)" : "transparent")};
+  background: ${(p) => (p.$active ? "rgba(247, 243, 236, 0.13)" : "transparent")};
   border: 0;
-  border-right: 1px solid ${salon.line};
-  color: ${(p) => (p.$active ? salon.ink : salon.inkSoft)};
+  border-right: 1px solid ${salon.espressoLine};
+  color: ${(p) => (p.$active ? salon.espressoInk : salon.espressoSoft)};
   font-family: ${salon.sans};
   font-size: 0.78rem;
   font-weight: ${(p) => (p.$active ? 600 : 400)};
@@ -470,12 +470,12 @@ const KeepsakeTab = styled("button", {
   }
 
   &:hover {
-    color: ${salon.ink};
-    background: rgba(242, 240, 236, 0.06);
+    color: ${salon.espressoInk};
+    background: rgba(247, 243, 236, 0.07);
   }
 
   &:focus-visible {
-    outline: 2px solid ${salon.accent};
+    outline: 2px solid ${salon.espressoGold};
     outline-offset: -2px;
   }
 
@@ -483,10 +483,10 @@ const KeepsakeTab = styled("button", {
     min-height: 40px;
     padding: 8px 10px;
     border-right: 0;
-    border-bottom: 1px solid ${salon.line};
+    border-bottom: 1px solid ${salon.espressoLine};
 
     &:nth-of-type(odd) {
-      border-right: 1px solid ${salon.line};
+      border-right: 1px solid ${salon.espressoLine};
     }
 
     &:nth-of-type(n + 3) {
@@ -498,7 +498,7 @@ const KeepsakeTab = styled("button", {
 const TabPrice = styled.span`
   font-family: ${salon.mono};
   font-size: 0.74rem;
-  color: ${salon.inkSoft};
+  color: ${salon.espressoMuted};
   font-variant-numeric: tabular-nums;
 `;
 
@@ -510,11 +510,11 @@ const DockControls = styled.div`
   flex-wrap: nowrap;
   gap: 10px;
   padding: 9px 11px;
-  background: rgba(20, 22, 26, 0.94);
+  background: rgba(38, 32, 26, 0.93);
   backdrop-filter: blur(16px);
-  border: 1px solid ${salon.lineStrong};
+  border: 1px solid ${salon.espressoLineStrong};
   border-radius: 0 10px 10px 10px;
-  box-shadow: ${salon.shadow};
+  box-shadow: 0 24px 56px -22px rgba(10, 8, 6, 0.72);
 
   ${tablet} {
     flex-wrap: wrap;
@@ -525,15 +525,15 @@ const DockControls = styled.div`
     width: 100%;
     gap: 8px;
     padding: 9px 10px;
-    background: rgba(18, 20, 24, 0.95);
+    background: rgba(34, 29, 24, 0.95);
   }
 `;
 
 const SegmentedGroup = styled.div`
   display: inline-flex;
   align-items: center;
-  background: rgba(10, 11, 13, 0.78);
-  border: 1px solid ${salon.line};
+  background: rgba(21, 18, 14, 0.78);
+  border: 1px solid ${salon.espressoLine};
   border-radius: 999px;
   padding: 2px;
   flex-shrink: 0;
@@ -551,8 +551,8 @@ const SegBtn = styled("button", {
   border: 0;
   border-radius: 999px;
   padding: 6px 11px;
-  background: ${(p) => (p.$active ? "rgba(242, 240, 236, 0.13)" : "transparent")};
-  color: ${(p) => (p.$active ? salon.ink : salon.inkSoft)};
+  background: ${(p) => (p.$active ? "rgba(247, 243, 236, 0.15)" : "transparent")};
+  color: ${(p) => (p.$active ? salon.espressoInk : salon.espressoSoft)};
   font-family: ${salon.sans};
   font-size: 0.76rem;
   font-weight: ${(p) => (p.$active ? 600 : 400)};
@@ -561,11 +561,11 @@ const SegBtn = styled("button", {
   transition: background 0.15s ease, color 0.15s ease;
 
   &:hover {
-    color: ${salon.ink};
+    color: ${salon.espressoInk};
   }
 
   &:focus-visible {
-    outline: 2px solid ${salon.accent};
+    outline: 2px solid ${salon.espressoGold};
     outline-offset: 1px;
   }
 
@@ -585,8 +585,8 @@ const UploadCta = styled(Link)`
   padding: 8px 16px;
   border: 0;
   border-radius: 999px;
-  background: ${salon.accent};
-  color: ${salon.accentInk};
+  background: ${salon.espressoGold};
+  color: ${salon.espressoGoldInk};
   font-family: ${salon.sans};
   font-size: 0.81rem;
   font-weight: 600;
@@ -598,9 +598,9 @@ const UploadCta = styled(Link)`
   transition: background 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
 
   &:hover {
-    background: ${salon.accentHover};
+    background: ${salon.espressoGoldHover};
     transform: translateY(-1px);
-    box-shadow: ${salon.shadowSm};
+    box-shadow: 0 10px 26px -14px rgba(10, 8, 6, 0.55);
   }
 
   &:active {
@@ -608,7 +608,7 @@ const UploadCta = styled(Link)`
   }
 
   &:focus-visible {
-    outline: 2px solid ${salon.ink};
+    outline: 2px solid ${salon.espressoInk};
     outline-offset: 2px;
   }
 
@@ -652,11 +652,11 @@ const MobileOptionsBtn = styled("button", {
   min-height: 44px;
   padding: 0 13px;
   border-radius: 999px;
-  border: 1px solid ${(p) => (p.$open ? salon.accent : salon.lineStrong)};
+  border: 1px solid ${(p) => (p.$open ? salon.espressoGold : salon.espressoLineStrong)};
   background: ${(p) =>
-    p.$open ? "rgba(26, 28, 33, 0.94)" : "rgba(18, 20, 24, 0.84)"};
+    p.$open ? "rgba(44, 37, 30, 0.95)" : "rgba(34, 29, 24, 0.86)"};
   backdrop-filter: blur(16px);
-  color: ${salon.ink};
+  color: ${salon.espressoInk};
   font-family: ${salon.sans};
   font-size: 0.78rem;
   font-weight: 500;
@@ -666,7 +666,7 @@ const MobileOptionsBtn = styled("button", {
   transition: border-color 0.18s ease, background 0.18s ease;
 
   &:focus-visible {
-    outline: 2px solid ${salon.accent};
+    outline: 2px solid ${salon.espressoGold};
     outline-offset: 2px;
   }
 `;
@@ -690,7 +690,7 @@ const ChevronWrap = styled("span", {
 })<{ $open: boolean }>`
   display: inline-flex;
   align-items: center;
-  color: ${salon.inkSoft};
+  color: ${salon.espressoSoft};
   transform: rotate(${(p) => (p.$open ? "180deg" : "0deg")});
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -717,17 +717,17 @@ const ScrollHint = styled("a", {
   padding-bottom: 6px;
   font-family: ${salon.sans};
   font-size: 0.78rem;
-  color: ${salon.inkSoft};
+  color: ${salon.espressoSoft};
   opacity: ${(p) => (p.$dim ? 0.35 : 0.9)};
   white-space: nowrap;
   transition: opacity 0.25s ease, color 0.15s ease;
 
   &:hover {
-    color: ${salon.ink};
+    color: ${salon.espressoInk};
   }
 
   &:focus-visible {
-    outline: 2px solid ${salon.accent};
+    outline: 2px solid ${salon.espressoGold};
     outline-offset: 4px;
     border-radius: 4px;
   }
@@ -747,8 +747,9 @@ const CollectionBar = styled.a`
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  background: ${salon.bg};
+  background: ${salon.bgElevated};
   border-top: 1px solid ${salon.line};
+  border-bottom: 1px solid ${salon.line};
   font-family: ${salon.mono};
   font-size: 0.7rem;
   letter-spacing: 0.14em;
@@ -1109,13 +1110,13 @@ function createPortraitPhotoCanvas(base: HTMLImageElement): HTMLCanvasElement {
     c.closePath();
   };
 
-  // Soft velvet contact shadow directly under the photographic paper print
+  // Soft warm espresso velvet contact shadow directly under the photographic print
   octx.save();
-  octx.shadowColor = "rgba(0, 0, 0, 0.85)";
+  octx.shadowColor = "rgba(11, 9, 7, 0.85)";
   octx.shadowBlur = 26;
   octx.shadowOffsetX = 4;
   octx.shadowOffsetY = 12;
-  octx.fillStyle = "rgba(12, 14, 17, 1)";
+  octx.fillStyle = "rgba(18, 15, 12, 1)";
   tracePaper(octx, pad, pad);
   octx.fill();
   octx.restore();
@@ -1749,17 +1750,17 @@ export function Hero() {
         ctx.scale(zoom, zoom);
         ctx.translate(-cw * 0.5, -ch * 0.5);
 
-        // Rich edge-to-edge obsidian velvet background
-        ctx.fillStyle = "#0b0d10";
+        // Rich edge-to-edge warm espresso velvet background
+        ctx.fillStyle = "#14110e";
         ctx.fillRect(0, 0, cw, ch);
         if (portraitVelvet) {
           ctx.save();
-          ctx.globalAlpha = 0.92;
+          ctx.globalAlpha = 0.9;
           ctx.drawImage(portraitVelvet, 0, 0, cw, ch);
           ctx.restore();
         }
 
-        // Subtle dark salon velvet perimeter vignette framing the vertical tray
+        // Subtle warm espresso velvet perimeter vignette framing the vertical tray
         const vig = ctx.createRadialGradient(
           cw * 0.5,
           ch * 0.42,
@@ -1768,9 +1769,9 @@ export function Hero() {
           ch * 0.44,
           Math.max(cw, ch) * 0.72
         );
-        vig.addColorStop(0, "rgba(22, 20, 18, 0)");
-        vig.addColorStop(0.65, "rgba(8, 9, 11, 0.28)");
-        vig.addColorStop(1, "rgba(4, 5, 7, 0.76)");
+        vig.addColorStop(0, "rgba(27, 23, 19, 0)");
+        vig.addColorStop(0.65, "rgba(20, 16, 13, 0.3)");
+        vig.addColorStop(1, "rgba(11, 9, 7, 0.78)");
         ctx.fillStyle = vig;
         ctx.fillRect(0, 0, cw, ch);
 

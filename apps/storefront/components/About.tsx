@@ -105,10 +105,11 @@ const SpecItem = styled.div`
 
 const StudyPanel = styled.div`
   ${revealStyles}
-  background: ${salon.bg};
-  border: 1px solid ${salon.lineStrong};
+  background: ${salon.card};
+  border: 1px solid ${salon.line};
   border-radius: ${salon.radius};
   overflow: hidden;
+  box-shadow: ${salon.shadowSm};
 
   ${tablet} {
     order: -1;
@@ -119,7 +120,7 @@ const StudyPhoto = styled.div`
   position: relative;
   aspect-ratio: 4 / 3;
   width: 100%;
-  background: #0a0b0d;
+  background: #efe7da;
 
   img {
     object-fit: cover;

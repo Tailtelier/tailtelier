@@ -1,21 +1,25 @@
 ---
 name: Tailtelier
-description: Two-world design system pairing the dark Geneva Salon customer storefront with the archival Registrar Ledger studio workbench.
+description: Two-world design system pairing the Warm Parchment & Espresso Atelier customer storefront with the archival Registrar Ledger studio workbench.
 colors:
-  salon-obsidian: "#0f1012"
-  salon-obsidian-elevated: "#14161a"
-  salon-smoked-slate: "#191b1f"
-  salon-card-charcoal: "#16181c"
-  salon-platinum: "#f2f0ec"
-  salon-silver-ash: "#a7a39b"
-  salon-pewter-muted: "#7f7c75"
-  salon-champagne: "#c9b896"
-  salon-champagne-hover: "#d8c9aa"
-  salon-champagne-ink: "#111214"
-  salon-rhodium-line: "rgba(242, 240, 236, 0.13)"
-  salon-rhodium-strong: "rgba(242, 240, 236, 0.24)"
-  salon-steel: "#b7bec6"
-  salon-brass: "#c9b27e"
+  salon-parchment: "#f7f3ec"
+  salon-alabaster: "#fffdf9"
+  salon-gallery-white: "#ffffff"
+  salon-linen-hover: "#f4efe6"
+  salon-espresso-ink: "#2b2620"
+  salon-espresso-hover: "#1d1914"
+  salon-espresso-stage: "#1b1713"
+  salon-espresso-end: "#3a3229"
+  salon-umber-soft: "#6b6256"
+  salon-umber-muted: "#756b5e"
+  salon-gold: "#b08d57"
+  salon-gold-deep: "#8a6d3f"
+  salon-gold-hover: "#735933"
+  salon-champagne-gold: "#d4b786"
+  salon-parchment-line: "#e6ddcf"
+  salon-parchment-strong: "#d4c6b2"
+  salon-steel: "#9aa2a6"
+  salon-brass: "#b08d57"
   ledger-alabaster: "#f3f4f1"
   ledger-sheet-white: "#ffffff"
   ledger-forest-ink: "#152822"
@@ -90,30 +94,30 @@ spacing:
   section: "96px"
 components:
   salon-button-primary:
-    backgroundColor: "{colors.salon-champagne}"
-    textColor: "{colors.salon-champagne-ink}"
+    backgroundColor: "{colors.salon-espresso-ink}"
+    textColor: "{colors.salon-alabaster}"
     rounded: "{rounded.pill}"
     padding: "11px 22px"
   salon-button-ghost:
     backgroundColor: "transparent"
-    textColor: "{colors.salon-platinum}"
+    textColor: "{colors.salon-espresso-ink}"
     rounded: "{rounded.pill}"
     padding: "11px 22px"
   salon-header:
-    backgroundColor: "{colors.salon-obsidian}"
-    textColor: "{colors.salon-platinum}"
+    backgroundColor: "{colors.salon-alabaster}"
+    textColor: "{colors.salon-espresso-ink}"
     height: "56px"
     padding: "0 28px"
   salon-card:
-    backgroundColor: "{colors.salon-card-charcoal}"
-    textColor: "{colors.salon-platinum}"
+    backgroundColor: "{colors.salon-gallery-white}"
+    textColor: "{colors.salon-espresso-ink}"
     rounded: "{rounded.salon-md}"
-    padding: "20px"
+    padding: "14px"
   salon-commission-dock:
-    backgroundColor: "{colors.salon-obsidian-elevated}"
-    textColor: "{colors.salon-platinum}"
+    backgroundColor: "{colors.salon-espresso-stage}"
+    textColor: "{colors.salon-parchment}"
     rounded: "{rounded.salon-lg}"
-    padding: "10px 12px"
+    padding: "9px 11px"
   ledger-rail:
     backgroundColor: "{colors.ledger-forest-ink}"
     textColor: "{colors.ledger-alabaster}"
@@ -145,37 +149,40 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Salon Tray & The Registrar's Ledger"**
+**Creative North Star: "The Warm Atelier & The Registrar's Ledger"**
 
-Tailtelier separates its customer storefront (`apps/storefront`) and internal workbench (`apps/admin`) into two sovereign visual worlds. The storefront uses the obsidian **Geneva Salon** ground so brushed stainless steel, golden brass, and real pet photography read like heirloom metalwork on velvet—never generic warm-cream templates or synthetic social proof.
+Tailtelier separates its customer storefront (`apps/storefront`) and internal workbench (`apps/admin`) into two sovereign visual worlds. The storefront pairs `main`'s warm sunlit **Parchment & Espresso Atelier** palette (`#f7f3ec` parchment linen, `#fffdf9` alabaster, `#ffffff` gallery cards, `#2b2620` warm espresso ink, and `#b08d57` / `#8a6d3f` antiqued gold) with two dark warm-espresso bookends: the interactive 3D velvet jewelry-tray Hero (`#1b1713`) and the closing espresso newsletter anchor card (`#2b2620` -> `#3a3229`).
 
-Inside `apps/admin`, the **Registrar Ledger** shifts to high-contrast archival paper clarity: cool alabaster grounds, crisp white sheets, a persistent deep forest-ink left rail, and tabular monospace accession identifiers built for daily proofing and fulfillment triage. Shared primitives in `packages/shared` bind to `:root` custom properties so both apps keep independent surfaces.
+Inside `apps/admin`, the **Registrar Ledger** maintains high-contrast archival paper clarity: cool alabaster grounds, crisp white sheets, a persistent deep forest-ink left rail, and tabular monospace accession identifiers built for daily proofing and fulfillment triage. Shared primitives in `packages/shared` bind to `:root` custom properties so both apps keep independent surfaces.
 
 **Key Characteristics:**
-- **Two Sovereign Worlds:** Obsidian Geneva Salon (`apps/storefront`) paired with daylight archival Registrar Ledger (`apps/admin`).
-- **Calibrated Material Accents:** Champagne (`#c9b896`) leads storefront actions; deep forest-ink (`#152822`) and ochre (`#c06c1e`) govern admin hierarchy.
+- **Two Sovereign Worlds:** Warm Parchment & Espresso Atelier (`apps/storefront`) paired with daylight archival Registrar Ledger (`apps/admin`).
+- **Calibrated Material Accents:** Espresso ink (`#2b2620`) anchors light-ground storefront CTAs while burnished gold (`#8a6d3f`) and antiqued gold (`#b08d57`) lead links, halos, and hairlines; satin champagne-gold (`#d4b786`) illuminates actions on the dark espresso velvet Hero and closing CTA band; deep forest-ink (`#152822`) and ochre (`#c06c1e`) govern admin hierarchy.
 - **Self-Hosted Typography:** All fonts load locally from `packages/shared/src/fonts/redesign/` under strict `font-src 'self'` CSP compliance.
 - **Honest Craft Signals:** Inline 1.35px hairline SVGs, real studio photography, and explicit sample/pre-launch disclosures.
 
 ## Colors
 
-Each surface uses a role-coded palette with crisp contrast on its native ground.
+Each surface uses a role-coded palette with crisp WCAG AA/AAA contrast on its native ground.
 
 ### Primary
-- **Salon Champagne** (`#c9b896`, hover `#d8c9aa`, ink `#111214`): Storefront primary pills, proofing guides, active stage reticles, and focus rings.
+- **Salon Espresso Ink** (`#2b2620`, hover `#1d1914`, ink `#fffdf9`): Primary storefront buttons, selected metal chips, customer chat bubbles, and main editorial typography (13.7:1 on `#f7f3ec`, 15.1:1 on `#ffffff`).
+- **Salon Antiqued & Burnished Gold** (`#b08d57` decorative borders/halos/dots, `#8a6d3f` text/links at >=4.5:1 AA on parchment and white, `#735933` hover): Storefront accents, active borders, step numerals, and focus rings.
+- **Salon Champagne Gold** (`#d4b786`, hover `#e2c89c`, ink `#231e18` at 8.4:1): Primary pills and active stage progress accents on the dark espresso velvet Hero (`#1b1713`) and closing espresso CTA card (`#2b2620` -> `#3a3229`).
 - **Ledger Forest Ink** (`#152822`, hover `#1e3a31`, deep `#0e1c17`): Admin 236px left rail, primary actions, shipped badges, and focus outlines.
 
 ### Secondary
 - **Ledger Ochre** (`#c06c1e`, tint `#fdf3e7`): Admin pending-proof alerts, Stage 01 nodes, and pending queue beacons.
 - **Ledger Emerald** (`#1c5e3a`) & **Ledger Crimson** (`#a12c24`, tint `#fbeeed`): Delivered completion badges vs. cancelled/refunded states and destructive actions.
-- **Salon Steel** (`#b7bec6`) & **Salon Brass** (`#c9b27e`): Storefront material swatches for brushed stainless steel and golden brass.
+- **Salon Steel** (`#9aa2a6`) & **Salon Brass** (`#b08d57`): Storefront material swatches for brushed stainless steel and golden brass.
 
 ### Neutral
-- **Salon Grounds & Inks:** Obsidian (`#0f1012`), Elevated (`#14161a`), Charcoal (`#16181c`), Smoked Slate (`#191b1f`); Platinum (`#f2f0ec`), Silver Ash (`#a7a39b`), Pewter (`#7f7c75`); Rhodium hairlines (`rgba(242, 240, 236, 0.13)` / `0.24`).
+- **Salon Grounds & Inks:** Parchment (`#f7f3ec`), Alabaster (`#fffdf9`), Gallery White (`#ffffff`), Linen Hover (`#f4efe6`); Espresso Ink (`#2b2620`), Warm Umber (`#6b6256`), Muted Umber (`#756b5e`); Warm Hairlines (`#e6ddcf` / `#d4c6b2`).
+- **Salon Velvet Showcase Bookends:** Espresso Stage (`#1b1713`), Espresso Card (`#2b2620` -> `#3a3229`), Parchment Cream (`#f7f3ec`), Warm Sand (`#dfd6c7`), Muted Sand (`#c7baa6`).
 - **Ledger Grounds & Inks:** Alabaster (`#f3f4f1`), White (`#ffffff`), Sage Tint (`#e4ece7`), Hairline (`#d4dbd5`), Ink (`#14211c`), Soft Ink (`#52615a`).
 
 ### Named Rules
-**The Two-World Sovereignty Rule.** Storefront (`apps/storefront`) stays strictly dark Geneva Salon (`#0f1012` / `#c9b896`) and Admin (`apps/admin`) stays strictly daylight Registrar Ledger (`#f3f4f1` / `#152822`); shared components consume `:root` variables rather than hardcoding either palette.
+**The Two-World Sovereignty Rule.** Storefront (`apps/storefront`) uses Warm Parchment & Espresso Atelier (`#f7f3ec` / `#fffdf9` / `#2b2620` / `#b08d57` with warm espresso velvet Hero & CTA bookends) and Admin (`apps/admin`) stays strictly daylight Registrar Ledger (`#f3f4f1` / `#152822`); shared components consume `:root` variables rather than hardcoding either palette.
 
 **The Registrar Triad Rule.** Inside `apps/admin`, status semantics map exclusively to ochre (awaiting proof), forest/sage/emerald (active and delivered), and crimson (cancelled/refunded)—never generic SaaS blue or purple pills.
 
@@ -196,7 +203,7 @@ Each surface uses a role-coded palette with crisp contrast on its native ground.
 
 ## Layout
 
-- **Storefront:** `.container` caps at `1240px` (`28px` gutters, `18px` below `640px`). Sticky `56px` 3-column header collapses below `860px`. Hero scroll runway (`calc(min(100svh, 810px) + 340px)`) drives a 60fps damped `<canvas>` stage, `ChapterRail` (`50px` gap), and `LowerOverlay` (`minmax(368px, 27.6vw) auto minmax(112px, 1fr)`, collapsing at `1160px`, 2×2 mobile tabs below `720px` with `68px` bottom clearance).
+- **Storefront:** `.container` caps at `1240px` (`28px` gutters, `18px` below `640px`). Sticky `56px` 3-column frosted alabaster header collapses below `860px`. Extended sticky Hero scroll runway (`+1900px` desktop, `+1650px` full-screen portrait mobile) drives a 60fps damped 3D coin-turn `<canvas>` stage with recessed back-of-tag heart/name engraving, `ChapterRail`, `LowerOverlay`, and an alabaster `CollectionBar` bridging into alternating `#f7f3ec` / `#fffdf9` gallery bands.
 - **Admin:** `AdminWorkbench` pairs a persistent `236px` sticky forest-ink rail (`>= 980px`) with an alabaster canvas (`max-width: 1180px`, `28px 32px 64px` padding), collapsing to a sticky horizontal top bar below `980px` (`20px 16px 48px` below `640px`).
 - **Spacing Rhythm:** `8px`, `12px`, `16px`, `24px`, `28px`, `64px` (mobile sections), `96px` (desktop sections).
 
@@ -205,26 +212,26 @@ Each surface uses a role-coded palette with crisp contrast on its native ground.
 Both worlds rely on crisp `1px` hairlines and tonal stepping before shadows.
 
 ### Shadow Vocabulary
-- **Salon Hover (`--shadow-sm`):** `0 12px 30px -16px rgba(0, 0, 0, 0.72)` — hovered primary pills.
-- **Salon Overlay (`--shadow`):** `0 28px 60px -24px rgba(0, 0, 0, 0.85)` — cart drawer and floating dock.
+- **Salon Hover (`--shadow-sm`):** `0 8px 24px -16px rgba(43, 38, 32, 0.34)` — hovered primary pills, resting photo panels, and order forms.
+- **Salon Overlay (`--shadow`):** `0 18px 40px -24px rgba(43, 38, 32, 0.38)` — hovered keepsake cards, gallery frames, and cart drawer.
 - **Ledger Sheet (`--shadow-sm`):** `0 1px 3px rgba(20, 33, 28, 0.06), 0 1px 2px rgba(20, 33, 28, 0.04)` — resting order sheets.
 - **Ledger Elevated (`--shadow`):** `0 12px 30px -18px rgba(20, 33, 28, 0.24)` — split auth panels.
 
 ### Named Rules
-**The Hairline Before Shadow Rule.** Separate adjacent bands, cards, and rows with `1px` hairlines (`rgba(242, 240, 236, 0.13)` in Salon, `#d4dbd5` in Ledger) first, reserving shadows for overlays and hover lift.
+**The Hairline Before Shadow Rule.** Separate adjacent bands, cards, and rows with `1px` hairlines (`#e6ddcf` in Storefront, `#d4dbd5` in Ledger) first, reserving warm shadows for overlays, photo frames, and hover lift.
 
 ## Shapes
 
-- **Storefront:** Full pills (`999px`) for CTA buttons and segmented metal/mode toggles; `6px` small controls, `10px` cards, `14px` dock and frames.
+- **Storefront:** Full pills (`999px`) for CTA buttons and segmented metal/mode toggles; `6px` small controls, `10px` cards, `14px` gallery frames and closing espresso CTA card.
 - **Admin:** Crisp utilitarian corners (`4px` badges/panels/rails, `6px` buttons/inputs/sheets, `8px` auth wrapper).
 - **Borders & Icons:** Uniform `1px` perimeter borders on rounded panels (never one-sided `border-left` accent bars); inline hairline `<svg>` icons (`strokeWidth="1.35"`–`1.5`) in `apps/storefront/components/ui/Icons.tsx`.
 
 ## Components
 
-- **Salon Buttons (`salon-button-primary`, `salon-button-ghost`):** Champagne `#c9b896` pill (`#111214` text, hover `#d8c9aa` `-1px` lift, `2px` focus ring, `0.45` disabled opacity) and translucent rhodium-bordered ghost pill (`#c9b896` hover).
-- **Salon Header & Pre-Launch Bar (`salon-header`):** Sticky `56px` obsidian glass bar (`Tailtelier`, centered links, `EN / ES / 繁中`, `Bag [0]`) paired with a single-line `42px` fixed bottom `PreviewNotice` hairline bar.
-- **Hero Commission Dock (`salon-commission-dock`):** Two-tier dark dock (keepsake tabs without underlines + steel/brass & design-mode toggles + `Upload Pet Photo` CTA) beside the 4-step `ChapterRail` with a concentric champagne active reticle.
-- **Salon Keepsake Cards (`salon-card`):** `#16181c` cards (`10px` radius, `1px` rhodium border) framing studio photography, title, concise description, monospace price, and hairline-arrow `Customize` link.
+- **Salon Buttons (`salon-button-primary`, `salon-button-ghost`):** Deep warm espresso `#2b2620` pill (`#fffdf9` text, hover `#1d1914` `-1px` lift, `2px` burnished-gold focus ring, `0.45` disabled opacity) and parchment-bordered ghost pill (`#b08d57` hover border, `#8a6d3f` hover text).
+- **Salon Header & Pre-Launch Bar (`salon-header`):** Sticky `56px` frosted alabaster bar (`rgba(255, 253, 249, 0.94)`, `#e6ddcf` border, `Tailtelier`, centered links, `EN / ES / 繁中`, `Bag [0]`) paired with a single-line fixed bottom frosted-alabaster `PreviewNotice` hairline bar.
+- **Hero Commission Dock (`salon-commission-dock`):** Two-tier warm espresso frosted dock (`rgba(38, 32, 26, 0.90–0.93)`) on the dark espresso velvet showcase stage pairing keepsake tabs with steel/brass & design-mode toggles and satin champagne-gold `#d4b786` CTA (`#231e18` ink), beside the 4-step `ChapterRail` and above the alabaster `CollectionBar`.
+- **Salon Keepsake Cards (`salon-card`):** Crisp `#ffffff` cards (`10px` radius, `1px` `#e6ddcf` border, `#b08d57` gold hover border with warm espresso shadow) framing real studio photography on warm parchment wells, title, concise description, monospace price, and hairline-arrow `Customize` link.
 - **Registrar Rail & Queue Panel (`ledger-rail`):** `236px` `#152822` desktop rail (`Orders`/`Audit`/`Security` with `#e4ece7` active pill, honest `"Pending (this page)"` panel with uniform ochre border and `6px` beacon dot, operator MFA badge, `Sign out`).
 - **Registrar Sheets & Actions (`ledger-sheet`, `ledger-button-primary`):** `#ffffff` `6px` ledger sheets (`#d4dbd5` border) with `#152822` primary buttons (`#1e3a31` hover) and semantic `<h1>` auth panels.
 - **Inline 5-Node Fulfillment Rail (`ledger-fulfillment-rail`):** Compact row and expanded header progress rail (`Pending → Confirmed → Crafting → Shipped → Delivered`) encoded in the Registrar triad.
@@ -233,14 +240,15 @@ Both worlds rely on crisp `1px` hairlines and tonal stepping before shadows.
 ## Do's and Don'ts
 
 ### Do:
-- **Do** preserve the strict Two-World boundary: obsidian `#0f1012` + champagne `#c9b896` in `apps/storefront`, alabaster `#f3f4f1` + forest-ink `#152822` in `apps/admin`.
+- **Do** preserve the Two-World boundary: Warm Parchment & Espresso Atelier (`#f7f3ec` / `#fffdf9` / `#2b2620` / `#b08d57`, with dark espresso `#1b1713` velvet Hero & `#2b2620` closing CTA bookends) in `apps/storefront`, and cool alabaster `#f3f4f1` + forest-ink `#152822` in `apps/admin`.
+- **Do** preserve WCAG AA/AAA text contrast on light grounds: use `#2b2620` + `#fffdf9` for primary light-ground buttons, `#8a6d3f` (never raw `#b08d57`) for gold text/links on `#f7f3ec`/`#ffffff`, and `#d4b786` + `#231e18` for gold pills on dark espresso showcase surfaces.
 - **Do** colocate styles in Emotion `@emotion/styled` without component selectors (`${OtherComp}`), keeping `globals.css` to `:root` tokens and base defaults.
 - **Do** load all fonts locally from `packages/shared/src/fonts/redesign/` via `next/font/local` to honor `font-src 'self'`.
 - **Do** keep UI icons as consistent inline hairline SVGs (`strokeWidth="1.35"`–`1.5`) and guard motion with `@media (prefers-reduced-motion: reduce)`.
 - **Do** verify `en`, `es`, and `zh-TW` layouts (2-line hero headline balance and zero `390px` horizontal overflow).
 
 ### Don't:
-- **Don't** mix retired warm-cream/Fraunces tokens (`#f7f3ec`, `#fffdf9`, `#2b2620`) or generic SaaS blue/purple status pills into either app.
+- **Don't** place white text on `#b08d57` gold pills (insufficient contrast) or introduce cool blue-black `#0f1012` / generic SaaS blue or purple pills into either app.
 - **Don't** add uppercase eyebrow kickers above section `<h2>` headings, decorative `01 / KEEPSAKE` badges, or monospace on prose captions.
 - **Don't** put a one-sided `border-left` accent bar on a rounded container—use uniform borders, tonal tints, or `6px` circular beacons.
 - **Don't** invent testimonials, ratings, order counts, or turnaround promises; label illustrative proof previews and pre-launch status honestly.

@@ -1,52 +1,52 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
     <radialGradient id="sbg" cx="50%" cy="40%" r="72%">
-      <stop offset="0%" stop-color="#1e2026"/>
-      <stop offset="62%" stop-color="#101215"/>
-      <stop offset="100%" stop-color="#090a0c"/>
+      <stop offset="0%" stop-color="#3a3229"/>
+      <stop offset="58%" stop-color="#2b2620"/>
+      <stop offset="100%" stop-color="#1c1814"/>
     </radialGradient>
     <radialGradient id="sglow" cx="50%" cy="55%" r="48%">
-      <stop offset="0%" stop-color="rgba(201,184,150,0.16)"/>
-      <stop offset="100%" stop-color="rgba(201,184,150,0)"/>
+      <stop offset="0%" stop-color="rgba(176,141,87,0.2)"/>
+      <stop offset="100%" stop-color="rgba(176,141,87,0)"/>
     </radialGradient>
     <radialGradient id="sshadow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="rgba(0,0,0,0.72)"/>
-      <stop offset="76%" stop-color="rgba(0,0,0,0.42)"/>
-      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+      <stop offset="0%" stop-color="rgba(14,11,8,0.72)"/>
+      <stop offset="76%" stop-color="rgba(14,11,8,0.4)"/>
+      <stop offset="100%" stop-color="rgba(14,11,8,0)"/>
     </radialGradient>
     <linearGradient id="sbrass" x1="12%" y1="10%" x2="62%" y2="92%">
-      <stop offset="0%" stop-color="#f3e3be"/>
-      <stop offset="35%" stop-color="#d8be89"/>
-      <stop offset="72%" stop-color="#b89b62"/>
-      <stop offset="100%" stop-color="#876d3f"/>
+      <stop offset="0%" stop-color="#f1dfb6"/>
+      <stop offset="36%" stop-color="#d4b786"/>
+      <stop offset="72%" stop-color="#b08d57"/>
+      <stop offset="100%" stop-color="#8a6d3f"/>
     </linearGradient>
     <linearGradient id="ssteel" x1="40%" y1="8%" x2="90%" y2="92%">
-      <stop offset="0%" stop-color="#f4f6f9"/>
-      <stop offset="36%" stop-color="#cfd5dd"/>
-      <stop offset="74%" stop-color="#a1a9b3"/>
-      <stop offset="100%" stop-color="#6e7680"/>
+      <stop offset="0%" stop-color="#f5f4f1"/>
+      <stop offset="36%" stop-color="#cfd4d6"/>
+      <stop offset="74%" stop-color="#9aa2a6"/>
+      <stop offset="100%" stop-color="#6c7377"/>
     </linearGradient>
     <linearGradient id="sbail" x1="15%" y1="0%" x2="85%" y2="100%">
-      <stop offset="0%" stop-color="#f4e5c3"/>
-      <stop offset="50%" stop-color="#c9b27e"/>
-      <stop offset="100%" stop-color="#8b7143"/>
+      <stop offset="0%" stop-color="#f1dfb6"/>
+      <stop offset="50%" stop-color="#c4a36d"/>
+      <stop offset="100%" stop-color="#8a6d3f"/>
     </linearGradient>
     <linearGradient id="sheen" x1="18%" y1="12%" x2="82%" y2="88%">
       <stop offset="0%" stop-color="rgba(255,250,240,0.28)"/>
       <stop offset="38%" stop-color="rgba(255,250,240,0)"/>
-      <stop offset="70%" stop-color="rgba(10,11,13,0.12)"/>
-      <stop offset="100%" stop-color="rgba(10,11,13,0.28)"/>
+      <stop offset="70%" stop-color="rgba(27,23,19,0.12)"/>
+      <stop offset="100%" stop-color="rgba(27,23,19,0.28)"/>
     </linearGradient>
     <radialGradient id="sheart" cx="42%" cy="38%" r="72%">
-      <stop offset="0%" stop-color="#22252b"/>
-      <stop offset="68%" stop-color="#111317"/>
-      <stop offset="100%" stop-color="#0a0b0d"/>
+      <stop offset="0%" stop-color="#383027"/>
+      <stop offset="68%" stop-color="#241f1a"/>
+      <stop offset="100%" stop-color="#181410"/>
     </radialGradient>
     <clipPath id="sdisc"><circle cx="256" cy="286" r="184"/></clipPath>
   </defs>
   <rect width="512" height="512" rx="112" fill="url(#sbg)"/>
   <rect width="512" height="512" rx="112" fill="url(#sglow)"/>
-  <rect x="6" y="6" width="500" height="500" rx="108" fill="none" stroke="rgba(201,184,150,0.28)" stroke-width="8"/>
+  <rect x="6" y="6" width="500" height="500" rx="108" fill="none" stroke="rgba(212,183,134,0.34)" stroke-width="8"/>
   <circle cx="262" cy="304" r="208" fill="url(#sshadow)"/>
   <path d="M 218 116 C 218 38, 294 38, 294 116" fill="none" stroke="url(#sbail)" stroke-width="26" stroke-linecap="round"/>
   <g clip-path="url(#sdisc)">
@@ -55,11 +55,11 @@
     <circle cx="256" cy="286" r="184" fill="url(#sheen)"/>
     <line x1="280" y1="0" x2="232" y2="512" stroke="rgba(255,250,240,0.44)" stroke-width="3"/>
   </g>
-  <circle cx="256" cy="286" r="166" fill="none" stroke="rgba(15,16,18,0.28)" stroke-width="7"/>
+  <circle cx="256" cy="286" r="166" fill="none" stroke="rgba(27,23,19,0.3)" stroke-width="7"/>
   <circle cx="256" cy="286" r="162.5" fill="none" stroke="rgba(255,250,238,0.34)" stroke-width="2.5"/>
   <circle cx="256" cy="286" r="182" fill="none" stroke="rgba(255,248,232,0.38)" stroke-width="4"/>
   <circle cx="256" cy="135.5" r="15" fill="rgba(255,248,234,0.4)"/>
-  <circle cx="256" cy="134" r="15" fill="#0f1012"/>
-  <path d="M 259.5 372.6 C 163.7 313.8, 168.8 236.5, 221.7 233.1 C 247.7 231.4, 257.8 255.0, 259.5 268.4 C 261.2 255.0, 271.3 231.4, 297.3 233.1 C 350.2 236.5, 355.3 313.8, 259.5 372.6 Z" fill="rgba(255,249,236,0.52)"/>
+  <circle cx="256" cy="134" r="15" fill="#221d18"/>
+  <path d="M 259.5 372.6 C 163.7 313.8, 168.8 236.5, 221.7 233.1 C 247.7 231.4, 257.8 255.0, 259.5 268.4 C 261.2 255.0, 271.3 231.4, 297.3 233.1 C 350.2 236.5, 355.3 313.8, 259.5 372.6 Z" fill="rgba(255,250,240,0.54)"/>
   <path d="M 256.0 368.6 C 160.2 309.8, 165.3 232.5, 218.2 229.1 C 244.2 227.4, 254.3 251.0, 256.0 264.4 C 257.7 251.0, 267.8 227.4, 293.8 229.1 C 346.7 232.5, 351.8 309.8, 256.0 368.6 Z" fill="url(#sheart)"/>
 </svg>

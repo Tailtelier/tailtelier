@@ -12,8 +12,8 @@ import { Breadcrumb } from "@/components/ui/Breadcrumb";
  * the storefront without relying on globals.css custom properties.
  */
 const token = {
-  ink: "#f2f0ec",
-  inkSoft: "#a7a39b",
+  ink: "#2b2620",
+  inkSoft: "#6b6256",
   serif: "var(--font-display), Georgia, serif",
 };
 

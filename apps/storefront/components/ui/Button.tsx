@@ -68,15 +68,15 @@ const buttonStyles = ({ variant = "primary", size = "md" }: ButtonStyleProps) =>
         &:hover:not(:disabled) {
           border-color: ${salon.accent};
           color: ${salon.accent};
-          background: rgba(201, 184, 150, 0.06);
+          background: rgba(176, 141, 87, 0.08);
         }
       `
     : css`
-        background: ${salon.accent};
-        color: ${salon.accentInk};
+        background: ${salon.btnBg};
+        color: ${salon.btnInk};
 
         &:hover:not(:disabled) {
-          background: ${salon.accentHover};
+          background: ${salon.btnHover};
           box-shadow: ${salon.shadowSm};
         }
       `}

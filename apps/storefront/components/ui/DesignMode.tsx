@@ -135,7 +135,7 @@ export const DesignDialog = styled.dialog`
   box-shadow: var(--shadow);
 
   &::backdrop {
-    background: rgba(8, 9, 11, 0.72);
+    background: rgba(43, 38, 32, 0.48);
   }
 
   h2 {

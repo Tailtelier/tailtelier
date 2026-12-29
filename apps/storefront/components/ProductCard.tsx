@@ -16,17 +16,17 @@ const Card = styled(Link)`
   ${revealStyles}
   display: flex;
   flex-direction: column;
-  background: ${salon.bgSoft};
+  background: ${salon.card};
   border: 1px solid ${salon.line};
   border-radius: ${salon.radius};
   padding: 14px;
   transition: opacity 0.35s ease, transform 0.2s ease, border-color 0.2s ease,
-    background 0.2s ease;
+    box-shadow 0.22s ease;
 
   &:hover {
     transform: translateY(-4px);
-    border-color: rgba(201, 184, 150, 0.42);
-    background: ${salon.bgHover};
+    border-color: ${salon.gold};
+    box-shadow: ${salon.shadow};
   }
 
   &:active {
@@ -48,11 +48,10 @@ const Card = styled(Link)`
 
   &:hover img {
     transform: scale(1.03);
-    filter: contrast(1.04) brightness(1);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    transition: border-color 0.2s ease, background 0.2s ease;
+    transition: border-color 0.2s ease, box-shadow 0.22s ease;
 
     &:hover,
     &:active,
@@ -69,8 +68,8 @@ const MediaFrame = styled.div`
   border-radius: ${salon.radiusSm};
   overflow: hidden;
   margin-bottom: 16px;
-  background: #0b0c0e;
-  border: 1px solid rgba(242, 240, 236, 0.08);
+  background: radial-gradient(circle at 35% 30%, #fffaf2, #ece2d2);
+  border: 1px solid ${salon.line};
   display: flex;
   align-items: center;
   justify-content: center;
@@ -83,8 +82,7 @@ const MediaFrame = styled.div`
 
   img {
     object-fit: cover;
-    filter: contrast(1.03) brightness(0.95);
-    transition: transform 0.4s ease, filter 0.3s ease;
+    transition: transform 0.4s ease;
   }
 
   @media (prefers-reduced-motion: reduce) {
