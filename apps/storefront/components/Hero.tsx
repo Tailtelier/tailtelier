@@ -849,9 +849,9 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 }
 
 /**
- * Generates a cool brushed stainless-steel reverse medallion once at load time
- * from the warm lathe-brushed blank cutout so the 360-degree coin turn always
- * reveals a reverse face matching the chosen metal finish.
+ * Generates a warm-lit satin-brushed stainless-steel reverse tag once at load
+ * time from the flat brushed brass blank cutout so the 360-degree turn always
+ * reveals a reverse face matching the chosen metal finish seamlessly.
  */
 function createSteelReverseCanvas(
   blank: HTMLImageElement
@@ -869,11 +869,15 @@ function createSteelReverseCanvas(
     const data = imgData.data;
     for (let i = 0; i < data.length; i += 4) {
       if (data[i + 3] === 0) continue;
-      const luma = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-      const contrasted = Math.max(0, Math.min(255, 126 + (luma - 126) * 1.14));
-      data[i] = Math.round(contrasted * 0.975);
-      data[i + 1] = Math.round(contrasted * 0.985);
-      data[i + 2] = Math.min(255, Math.round(contrasted * 1.0));
+      // Recover calibrated neutral luminance from warm brass (r≈1.11*L, g≈0.945*L, b≈0.63*L)
+      const neutralL = (data[i] / 1.11 + data[i + 1] / 0.945) * 0.5;
+      const contrasted = Math.max(
+        0,
+        Math.min(255, 132 + (neutralL - 140) * 1.15)
+      );
+      data[i] = Math.min(255, Math.round(contrasted * 1.004));
+      data[i + 1] = Math.min(255, Math.round(contrasted * 0.996));
+      data[i + 2] = Math.min(255, Math.round(contrasted * 0.98));
     }
     octx.putImageData(imgData, 0, 0);
     return off;
@@ -1424,8 +1428,8 @@ function drawMedallion3D(
 
   ctx.rotate(rollRad);
 
-  // Physical thickness of the solid machined metal coin edge
-  const thickness = discR * 0.145;
+  // Physical thickness of the solid flat brushed metal collar tag edge (~2mm)
+  const thickness = discR * 0.115;
   const xNear = (showingBack ? -0.5 : 0.5) * thickness * sinY;
   const xFar = -xNear;
 
@@ -1964,14 +1968,14 @@ export function Hero() {
         size: number
       ) => {
         if (metalBlend <= 0.01) {
-          c.drawImage(steel, -size * 0.5, -size * 0.547, size, size);
+          c.drawImage(steel, -size * 0.5, -size * 0.549, size, size);
         } else if (metalBlend >= 0.99) {
-          c.drawImage(brass, -size * 0.5, -size * 0.547, size, size);
+          c.drawImage(brass, -size * 0.5, -size * 0.549, size, size);
         } else {
-          c.drawImage(steel, -size * 0.5, -size * 0.547, size, size);
+          c.drawImage(steel, -size * 0.5, -size * 0.549, size, size);
           c.save();
           c.globalAlpha *= metalBlend;
-          c.drawImage(brass, -size * 0.5, -size * 0.547, size, size);
+          c.drawImage(brass, -size * 0.5, -size * 0.549, size, size);
           c.restore();
         }
       };
@@ -2080,7 +2084,7 @@ export function Hero() {
         // Draw secondary FIRST (underneath), primary LAST (on top — zero color snap!)
         drawMedallion3D(ctx, {
           frontDraw: (c, size) => {
-            c.drawImage(secondaryImg, -size * 0.5, -size * 0.547, size, size);
+            c.drawImage(secondaryImg, -size * 0.5, -size * 0.549, size, size);
           },
           backImg: secondaryReverse,
           cx: secX,
@@ -2100,7 +2104,7 @@ export function Hero() {
 
         drawMedallion3D(ctx, {
           frontDraw: (c, size) => {
-            c.drawImage(primaryImg, -size * 0.5, -size * 0.547, size, size);
+            c.drawImage(primaryImg, -size * 0.5, -size * 0.549, size, size);
           },
           backImg: activeReverseImg,
           cx: priX,
@@ -2163,7 +2167,7 @@ export function Hero() {
 
             // Stage 01 -> 02: Blank disc -> diagonal gold-leaf etch sweep into Brass/Steel proof
             if (etchReveal < 0.999) {
-              c.drawImage(blank, -size * 0.5, -size * 0.547, size, size);
+              c.drawImage(blank, -size * 0.5, -size * 0.549, size, size);
             }
 
             if (etchReveal > 0.004) {
@@ -2189,7 +2193,7 @@ export function Hero() {
               c.lineTo(-size, size);
               c.closePath();
               c.clip();
-              c.drawImage(brass, -size * 0.5, -size * 0.547, size, size);
+              c.drawImage(brass, -size * 0.5, -size * 0.549, size, size);
               c.restore();
 
               // Right side Stainless Steel
@@ -2201,7 +2205,7 @@ export function Hero() {
               c.lineTo(proofSplitShift - r * 0.22, size);
               c.closePath();
               c.clip();
-              c.drawImage(steel, -size * 0.5, -size * 0.547, size, size);
+              c.drawImage(steel, -size * 0.5, -size * 0.549, size, size);
               c.restore();
 
               // Warm gold-leaf caliper scan beam during active 01 -> 02 etch sweep
