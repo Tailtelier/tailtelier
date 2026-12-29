@@ -65,7 +65,7 @@ const Step = styled("li", {
   shouldForwardProp: (prop) => prop !== "$featured",
 })<{ $featured?: boolean }>`
   ${revealStyles}
-  padding: 26px 22px 30px;
+  padding: 28px 22px 32px;
   border-right: 1px solid ${salon.line};
   border-bottom: 1px solid ${salon.line};
   background: ${(p) => (p.$featured ? salon.card : salon.bgElevated)};
@@ -74,18 +74,24 @@ const Step = styled("li", {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: ${salon.card};
+  }
 
   h3 {
     font-family: ${salon.serif};
     font-weight: 400;
-    font-size: 1.2rem;
+    font-size: 1.22rem;
+    line-height: 1.2;
     color: ${salon.ink};
   }
 
   p {
     font-family: ${salon.sans};
     font-size: 0.88rem;
-    line-height: 1.6;
+    line-height: 1.62;
     color: ${salon.inkSoft};
   }
 `;

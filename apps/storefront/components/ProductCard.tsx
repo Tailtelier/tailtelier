@@ -20,17 +20,14 @@ const Card = styled(Link)`
   border: 1px solid ${salon.line};
   border-radius: ${salon.radius};
   padding: 14px;
-  transition: opacity 0.35s ease, transform 0.2s ease, border-color 0.2s ease,
-    background 0.2s ease;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease,
+    background 0.22s ease, box-shadow 0.26s ease;
 
   &:hover {
-    transform: translateY(-4px);
-    border-color: rgba(206, 158, 86, 0.48);
+    border-color: rgba(206, 158, 86, 0.5);
     background: ${salon.bgHover};
-  }
-
-  &:active {
-    transform: translateY(-1px);
+    box-shadow: ${salon.shadowSm};
   }
 
   &:focus-visible {
@@ -38,15 +35,24 @@ const Card = styled(Link)`
     outline-offset: 2px;
   }
 
+  &:hover [data-media-img] {
+    transform: scale(1.035);
+    filter: contrast(1.04) brightness(1);
+  }
+
   &:hover [data-arrow] {
-    color: ${salon.ink};
+    color: #f2e5d3;
+  }
+
+  &:hover [data-arrow-icon] {
+    transform: translateX(3px);
   }
 
   @media (prefers-reduced-motion: reduce) {
     transition: border-color 0.2s ease, background 0.2s ease;
 
-    &:hover,
-    &:active {
+    &:hover [data-media-img],
+    &:hover [data-arrow-icon] {
       transform: none;
     }
   }
@@ -73,7 +79,7 @@ const MediaFrame = styled.div`
   img {
     object-fit: cover;
     filter: contrast(1.03) brightness(0.95);
-    transition: transform 0.4s ease, filter 0.3s ease;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), filter 0.35s ease;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -130,7 +136,16 @@ const LinkArrow = styled.span`
   font-size: 0.82rem;
   font-weight: 600;
   color: ${salon.accent};
-  transition: color 0.15s ease;
+  transition: color 0.18s ease;
+`;
+
+const ArrowWrap = styled.span`
+  display: inline-flex;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 `;
 
 export function ProductCard({ product }: { product: Product }) {
@@ -144,6 +159,7 @@ export function ProductCard({ product }: { product: Product }) {
       <MediaFrame>
         {cover && !imgFailed ? (
           <Image
+            data-media-img
             src={cover.src}
             alt={cover.alt}
             fill
@@ -160,7 +176,9 @@ export function ProductCard({ product }: { product: Product }) {
         <Price>{t("priceFrom", { price: product.priceFrom })}</Price>
         <LinkArrow data-arrow>
           <span>{customizeLabel}</span>
-          <ArrowRightIcon size={13} />
+          <ArrowWrap data-arrow-icon aria-hidden="true">
+            <ArrowRightIcon size={13} />
+          </ArrowWrap>
         </LinkArrow>
       </Meta>
     </Card>

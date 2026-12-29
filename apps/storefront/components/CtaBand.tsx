@@ -38,6 +38,7 @@ const Inner = styled.div`
   background: ${salon.bgSoft};
   border: 1px solid ${salon.lineStrong};
   border-radius: ${salon.radius};
+  box-shadow: inset 0 1px 0 rgba(206, 158, 86, 0.22), ${salon.shadowSm};
 
   @media (max-width: 860px) {
     grid-template-columns: 1fr;

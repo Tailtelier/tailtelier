@@ -56,10 +56,16 @@ const SubmitButton = styled.button`
   white-space: nowrap;
   background: ${salon.accent};
   color: ${salon.accentInk};
-  transition: background 0.18s ease;
+  transition: background 0.18s ease, transform 0.16s ease, box-shadow 0.2s ease;
 
   &:hover:not(:disabled) {
     background: ${salon.accentHover};
+    transform: translateY(-1px);
+    box-shadow: ${salon.shadowSm};
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
   }
 
   &:focus-visible {
@@ -70,6 +76,12 @@ const SubmitButton = styled.button`
   &:disabled {
     cursor: default;
     opacity: 0.85;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:hover:not(:disabled) {
+      transform: none;
+    }
   }
 
   @media (max-width: 520px) {

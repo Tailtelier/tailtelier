@@ -190,7 +190,6 @@ const CorrespondenceRow = styled("div", {
       ? `
     border-left: 2px solid #b5833e;
     padding-left: 13px;
-    margin-left: 2px;
   `
       : ""}
 
@@ -233,6 +232,11 @@ const PhotoCard = styled.figure`
   border: 1px solid ${salon.line};
   border-radius: ${salon.radius};
   overflow: hidden;
+  transition: border-color 0.22s ease;
+
+  &:hover {
+    border-color: rgba(206, 158, 86, 0.36);
+  }
 `;
 
 const PhotoBox = styled.div`
@@ -247,11 +251,11 @@ const PhotoBox = styled.div`
 `;
 
 const PhotoCaption = styled.figcaption`
-  padding: 12px 16px;
+  padding: 13px 16px;
   border-top: 1px solid ${salon.line};
   font-family: ${salon.sans};
   font-size: 0.82rem;
-  line-height: 1.45;
+  line-height: 1.48;
   color: ${salon.inkSoft};
 `;
 
@@ -259,7 +263,7 @@ const ActionLink = styled(Link)`
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: 22px;
+  margin-top: 24px;
   padding: 12px 24px;
   border-radius: 7px;
   background: ${salon.accent};
@@ -267,15 +271,27 @@ const ActionLink = styled(Link)`
   font-family: ${salon.sans};
   font-size: 0.9rem;
   font-weight: 600;
-  transition: background 0.18s ease;
+  transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.2s ease;
 
   &:hover {
     background: ${salon.accentHover};
+    transform: translateY(-1px);
+    box-shadow: ${salon.shadowSm};
+  }
+
+  &:active {
+    transform: translateY(0);
   }
 
   &:focus-visible {
     outline: 2px solid ${salon.ink};
     outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:hover {
+      transform: none;
+    }
   }
 `;
 
