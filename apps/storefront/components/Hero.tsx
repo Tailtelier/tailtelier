@@ -883,6 +883,238 @@ function createSteelReverseCanvas(
 }
 
 /**
+ * Resolves the loaded display serif font family (Caladea) for offscreen canvas
+ * engraving so the reverse medallion typography matches the storefront wordmark.
+ */
+function resolveEngravingSerifFamily(): string {
+  if (typeof window === "undefined") return "Georgia, serif";
+  const resolved = getComputedStyle(document.body).getPropertyValue(
+    "--font-display"
+  );
+  const trimmed = resolved.trim();
+  return trimmed ? `${trimmed}, Georgia, serif` : "Caladea, Georgia, serif";
+}
+
+/**
+ * Traces a classic warm heirloom heart centered at (0, 0) with half-size `s`.
+ */
+function traceEngravedHeart(c: CanvasRenderingContext2D, s: number) {
+  c.beginPath();
+  c.moveTo(0, s * 0.88);
+  c.bezierCurveTo(
+    -s * 0.16,
+    s * 0.62,
+    -s * 1.06,
+    s * 0.14,
+    -s * 1.02,
+    -s * 0.34
+  );
+  c.bezierCurveTo(
+    -s * 0.99,
+    -s * 0.86,
+    -s * 0.36,
+    -s * 0.96,
+    0,
+    -s * 0.44
+  );
+  c.bezierCurveTo(
+    s * 0.36,
+    -s * 0.96,
+    s * 0.99,
+    -s * 0.86,
+    s * 1.02,
+    -s * 0.34
+  );
+  c.bezierCurveTo(
+    s * 1.06,
+    s * 0.14,
+    s * 0.16,
+    s * 0.62,
+    0,
+    s * 0.88
+  );
+  c.closePath();
+}
+
+/**
+ * Draws a tiny 4-point hand-engraved star fleck inside the recessed heart,
+ * echoing Tailtelier's signature studio reverse engraving.
+ */
+function drawTinyStarFleck(
+  c: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  arm: number
+) {
+  c.beginPath();
+  c.moveTo(x, y - arm);
+  c.quadraticCurveTo(x, y, x + arm, y);
+  c.quadraticCurveTo(x, y, x, y + arm);
+  c.quadraticCurveTo(x, y, x - arm, y);
+  c.quadraticCurveTo(x, y, x, y - arm);
+  c.closePath();
+  c.fill();
+}
+
+/**
+ * Synthesizes a physically recessed laser-etched reverse medallion plate
+ * (heart motif + serif pet name + keepsake line) onto the radial lathe-brushed
+ * brass or stainless-steel blank while keeping the Stage 01 front blank pure.
+ */
+function createEngravedReverseCanvas(
+  source: HTMLImageElement | HTMLCanvasElement,
+  tone: MetalKey
+): HTMLCanvasElement | HTMLImageElement {
+  try {
+    const w =
+      source instanceof HTMLImageElement ? source.naturalWidth : source.width;
+    const h =
+      source instanceof HTMLImageElement ? source.naturalHeight : source.height;
+    const off = document.createElement("canvas");
+    off.width = w;
+    off.height = h;
+    const c = off.getContext("2d");
+    if (!c) return source;
+
+    c.drawImage(source, 0, 0, w, h);
+
+    const cx = w * 0.5;
+    const cy = h * 0.549;
+    const r = w * 0.3635;
+    const isBrass = tone === "brass";
+
+    const lipHighlight = isBrass
+      ? "rgba(255, 246, 222, 0.46)"
+      : "rgba(255, 255, 255, 0.5)";
+    const cavityDark = isBrass
+      ? "rgba(46, 29, 11, 0.88)"
+      : "rgba(32, 32, 30, 0.86)";
+    const cavitySoft = isBrass
+      ? "rgba(62, 40, 17, 0.78)"
+      : "rgba(44, 44, 42, 0.76)";
+    const cavityTopShadow = isBrass
+      ? "rgba(22, 12, 4, 0.45)"
+      : "rgba(12, 12, 12, 0.44)";
+    const fleckBright = isBrass
+      ? "rgba(235, 206, 146, 0.74)"
+      : "rgba(224, 224, 220, 0.76)";
+
+    const serifFamily = resolveEngravingSerifFamily();
+    const lipDx = r * 0.0065;
+    const lipDy = r * 0.0075;
+
+    // 1) Deeply laser-etched heart motif centered above the pet name
+    const heartY = cy - r * 0.34;
+    const heartS = r * 0.145;
+
+    // Bright lower-right machined bevel catchlight
+    c.save();
+    c.translate(cx + lipDx, heartY + lipDy);
+    c.fillStyle = lipHighlight;
+    traceEngravedHeart(c, heartS);
+    c.fill();
+    c.restore();
+
+    // Recessed satin oxidized heart cavity (multiply lets brushed grain breathe through)
+    c.save();
+    c.translate(cx, heartY);
+    c.globalCompositeOperation = "multiply";
+    const heartGrad = c.createLinearGradient(0, -heartS, 0, heartS);
+    heartGrad.addColorStop(
+      0,
+      isBrass ? "rgba(38, 24, 9, 0.9)" : "rgba(28, 28, 26, 0.88)"
+    );
+    heartGrad.addColorStop(
+      1,
+      isBrass ? "rgba(68, 46, 20, 0.82)" : "rgba(52, 52, 50, 0.8)"
+    );
+    c.fillStyle = heartGrad;
+    traceEngravedHeart(c, heartS);
+    c.fill();
+    c.restore();
+
+    // Crisp incised upper rim shadow & delicate atelier sparkle flecks inside heart
+    c.save();
+    c.translate(cx, heartY);
+    traceEngravedHeart(c, heartS);
+    c.strokeStyle = cavityTopShadow;
+    c.lineWidth = Math.max(1.2, r * 0.007);
+    c.stroke();
+    c.clip();
+    c.fillStyle = fleckBright;
+    drawTinyStarFleck(c, -heartS * 0.4, -heartS * 0.16, heartS * 0.19);
+    drawTinyStarFleck(c, heartS * 0.34, -heartS * 0.24, heartS * 0.23);
+    drawTinyStarFleck(c, heartS * 0.06, heartS * 0.32, heartS * 0.17);
+    c.beginPath();
+    c.arc(-heartS * 0.12, -heartS * 0.02, heartS * 0.045, 0, Math.PI * 2);
+    c.arc(heartS * 0.42, heartS * 0.16, heartS * 0.04, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+
+    // 2) Sculptural serif pet name ("Milo") with physical recessed bevel
+    const nameY = cy + r * 0.11;
+    const nameSize = Math.round(r * 0.335);
+    c.save();
+    c.font = `400 ${nameSize}px ${serifFamily}`;
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+
+    // Lower-right bevel catchlight
+    c.fillStyle = lipHighlight;
+    c.fillText("Milo", cx + lipDx, nameY + lipDy);
+
+    // Multiply oxidized engraving cut
+    c.globalCompositeOperation = "multiply";
+    c.fillStyle = cavityDark;
+    c.fillText("Milo", cx, nameY);
+    c.strokeStyle = cavityTopShadow;
+    c.lineWidth = Math.max(0.8, r * 0.0032);
+    c.strokeText("Milo", cx, nameY);
+    c.restore();
+
+    // 3) Subtle etched hairline flourish rule separating name and inscription
+    const ruleY = cy + r * 0.29;
+    const ruleHalf = r * 0.17;
+    c.save();
+    c.lineCap = "round";
+    c.strokeStyle = lipHighlight;
+    c.lineWidth = Math.max(1, r * 0.0045);
+    c.beginPath();
+    c.moveTo(cx - ruleHalf + lipDx * 0.6, ruleY + lipDy * 0.7);
+    c.lineTo(cx + ruleHalf + lipDx * 0.6, ruleY + lipDy * 0.7);
+    c.stroke();
+
+    c.globalCompositeOperation = "multiply";
+    c.strokeStyle = cavitySoft;
+    c.beginPath();
+    c.moveTo(cx - ruleHalf, ruleY);
+    c.lineTo(cx + ruleHalf, ruleY);
+    c.stroke();
+    c.restore();
+
+    // 4) Loving keepsake inscription ("Always by my side")
+    const noteY = cy + r * 0.46;
+    const noteSize = Math.round(r * 0.115);
+    c.save();
+    c.font = `italic 400 ${noteSize}px ${serifFamily}`;
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+
+    c.fillStyle = lipHighlight;
+    c.fillText("Always by my side", cx + lipDx * 0.75, noteY + lipDy * 0.75);
+
+    c.globalCompositeOperation = "multiply";
+    c.fillStyle = cavitySoft;
+    c.fillText("Always by my side", cx, noteY);
+    c.restore();
+
+    return off;
+  } catch {
+    return source;
+  }
+}
+
+/**
  * Extracts the authentic cream-bordered pet photograph print from the Urushi
  * studio tray plate along its measured paper contour and casts a soft warm
  * espresso shadow, keeping zero diagonal tray-rail artifacts on mobile portrait.
@@ -1341,7 +1573,8 @@ export function Hero() {
   const imgsRef = useRef<{
     base: HTMLImageElement | null;
     blank: HTMLImageElement | null;
-    blankSteel: HTMLCanvasElement | HTMLImageElement | null;
+    backBrass: HTMLCanvasElement | HTMLImageElement | null;
+    backSteel: HTMLCanvasElement | HTMLImageElement | null;
     brass: HTMLImageElement | null;
     steel: HTMLImageElement | null;
     portraitPhoto: HTMLCanvasElement | null;
@@ -1349,7 +1582,8 @@ export function Hero() {
   }>({
     base: null,
     blank: null,
-    blankSteel: null,
+    backBrass: null,
+    backSteel: null,
     brass: null,
     steel: null,
     portraitPhoto: null,
@@ -1473,13 +1707,23 @@ export function Hero() {
       const {
         base,
         blank,
-        blankSteel,
+        backBrass,
+        backSteel,
         brass,
         steel,
         portraitPhoto,
         portraitVelvet,
       } = imgsRef.current;
-      if (!base || !blank || !blankSteel || !brass || !steel) return false;
+      if (
+        !base ||
+        !blank ||
+        !backBrass ||
+        !backSteel ||
+        !brass ||
+        !steel
+      ) {
+        return false;
+      }
 
       let animating = false;
 
@@ -1552,7 +1796,11 @@ export function Hero() {
       const proofLinesDraw = smoothstep(0.08, 0.34, p);
       const proofLinesFade = 1 - smoothstep(0.35, 0.47, p);
       const turnRaw = clamp01((p - 0.35) / 0.31);
-      const turnT = smoothstep(0, 1, turnRaw);
+      const turnMidDwell =
+        turnRaw < 0.5
+          ? 0.5 * smoothstep(0, 0.5, turnRaw)
+          : 0.5 + 0.5 * smoothstep(0.5, 1, turnRaw);
+      const turnT = lerp(smoothstep(0, 1, turnRaw), turnMidDwell, 0.55);
       const twinSplit = smoothstep(0.68, 0.98, p);
       const warmTurnBloom = reduced ? 0 : Math.sin(turnT * Math.PI);
       const twinLift = reduced ? 0 : Math.sin(twinSplit * Math.PI);
@@ -1706,7 +1954,7 @@ export function Hero() {
       }
 
       const discRadius = drawSize * 0.3635;
-      const activeReverseImg = isBrassPrimary ? blank : blankSteel;
+      const activeReverseImg = isBrassPrimary ? backBrass : backSteel;
       const activeRimTone: RimTone = isBrassPrimary ? "brass" : "steel";
 
       // Helper drawing a single finished metal face (smoothly cross-fading steel
@@ -1775,7 +2023,7 @@ export function Hero() {
         const secondaryTarget = isBrassPrimary ? steelTarget : brassTarget;
         const primaryImg = isBrassPrimary ? brass : steel;
         const secondaryImg = isBrassPrimary ? steel : brass;
-        const secondaryReverse = isBrassPrimary ? blankSteel : blank;
+        const secondaryReverse = isBrassPrimary ? backSteel : backBrass;
         const secondaryRim: RimTone = isBrassPrimary ? "steel" : "brass";
 
         // Companion (secondary) medallion emerges smoothly from beneath primary
@@ -2067,12 +2315,15 @@ export function Hero() {
       .then(([base, blank, brass, steel]) => {
         if (cancelled) return;
         const blankSteel = createSteelReverseCanvas(blank);
+        const backBrass = createEngravedReverseCanvas(blank, "brass");
+        const backSteel = createEngravedReverseCanvas(blankSteel, "steel");
         const portraitPhoto = createPortraitPhotoCanvas(base);
         const portraitVelvet = createPortraitVelvetCanvas(base);
         imgsRef.current = {
           base,
           blank,
-          blankSteel,
+          backBrass,
+          backSteel,
           brass,
           steel,
           portraitPhoto,
@@ -2085,6 +2336,22 @@ export function Hero() {
         setCanvasReady(true);
         if (stillAnimating) {
           wakeLoop();
+        }
+
+        // Rebake reverse engraving once local Caladea serif finishes loading
+        if (typeof document !== "undefined" && document.fonts?.ready) {
+          document.fonts.ready.then(() => {
+            if (cancelled) return;
+            imgsRef.current.backBrass = createEngravedReverseCanvas(
+              blank,
+              "brass"
+            );
+            imgsRef.current.backSteel = createEngravedReverseCanvas(
+              blankSteel,
+              "steel"
+            );
+            paintCurrentFrame();
+          });
         }
       })
       .catch(() => {
