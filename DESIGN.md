@@ -114,8 +114,8 @@ components:
     rounded: "{rounded.salon-md}"
     padding: "14px"
   salon-commission-dock:
-    backgroundColor: "{colors.salon-espresso-stage}"
-    textColor: "{colors.salon-parchment}"
+    backgroundColor: "{colors.salon-alabaster}"
+    textColor: "{colors.salon-espresso-ink}"
     rounded: "{rounded.salon-lg}"
     padding: "9px 11px"
   ledger-rail:
@@ -149,15 +149,15 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Warm Atelier & The Registrar's Ledger"**
+**Creative North Star: "The Sunlit Atelier & The Registrar's Ledger"**
 
-Tailtelier separates its customer storefront (`apps/storefront`) and internal workbench (`apps/admin`) into two sovereign visual worlds. The storefront pairs `main`'s warm sunlit **Parchment & Espresso Atelier** palette (`#f7f3ec` parchment linen, `#fffdf9` alabaster, `#ffffff` gallery cards, `#2b2620` warm espresso ink, and `#b08d57` / `#8a6d3f` antiqued gold) with two dark warm-espresso bookends: the interactive 3D velvet jewelry-tray Hero (`#1b1713`) and the closing espresso newsletter anchor card (`#2b2620` -> `#3a3229`).
+Tailtelier separates its customer storefront (`apps/storefront`) and internal workbench (`apps/admin`) into two sovereign visual worlds. The storefront uses `main`'s warm sunlit **Parchment & Espresso Atelier** palette (`#f7f3ec` parchment linen, `#fffdf9` alabaster, `#ffffff` gallery cards, `#2b2620` warm espresso ink, and `#b08d57` / `#8a6d3f` antiqued gold) end-to-end—opening on a sunlit oatmeal-parchment suede and hand-stitched espresso leather jeweler's presentation tray for the interactive 3D medallion hero, flowing through alternating `#f7f3ec` / `#fffdf9` gallery bands, and anchoring at the foot with `main`'s dark warm-espresso newsletter card (`#2b2620` -> `#3a3229`).
 
 Inside `apps/admin`, the **Registrar Ledger** maintains high-contrast archival paper clarity: cool alabaster grounds, crisp white sheets, a persistent deep forest-ink left rail, and tabular monospace accession identifiers built for daily proofing and fulfillment triage. Shared primitives in `packages/shared` bind to `:root` custom properties so both apps keep independent surfaces.
 
 **Key Characteristics:**
 - **Two Sovereign Worlds:** Warm Parchment & Espresso Atelier (`apps/storefront`) paired with daylight archival Registrar Ledger (`apps/admin`).
-- **Calibrated Material Accents:** Espresso ink (`#2b2620`) anchors light-ground storefront CTAs while burnished gold (`#8a6d3f`) and antiqued gold (`#b08d57`) lead links, halos, and hairlines; satin champagne-gold (`#d4b786`) illuminates actions on the dark espresso velvet Hero and closing CTA band; deep forest-ink (`#152822`) and ochre (`#c06c1e`) govern admin hierarchy.
+- **Calibrated Material Accents:** Espresso ink (`#2b2620`) anchors storefront primary CTAs while burnished gold (`#8a6d3f`) and antiqued gold (`#b08d57`) lead links, proofing drafting lines, halos, and hairlines; satin champagne-gold (`#d4b786`) illuminates the closing espresso CTA band; deep forest-ink (`#152822`) and ochre (`#c06c1e`) govern admin hierarchy.
 - **Self-Hosted Typography:** All fonts load locally from `packages/shared/src/fonts/redesign/` under strict `font-src 'self'` CSP compliance.
 - **Honest Craft Signals:** Inline 1.35px hairline SVGs, real studio photography, and explicit sample/pre-launch disclosures.
 
@@ -166,9 +166,9 @@ Inside `apps/admin`, the **Registrar Ledger** maintains high-contrast archival p
 Each surface uses a role-coded palette with crisp WCAG AA/AAA contrast on its native ground.
 
 ### Primary
-- **Salon Espresso Ink** (`#2b2620`, hover `#1d1914`, ink `#fffdf9`): Primary storefront buttons, selected metal chips, customer chat bubbles, and main editorial typography (13.7:1 on `#f7f3ec`, 15.1:1 on `#ffffff`).
-- **Salon Antiqued & Burnished Gold** (`#b08d57` decorative borders/halos/dots, `#8a6d3f` text/links at >=4.5:1 AA on parchment and white, `#735933` hover): Storefront accents, active borders, step numerals, and focus rings.
-- **Salon Champagne Gold** (`#d4b786`, hover `#e2c89c`, ink `#231e18` at 8.4:1): Primary pills and active stage progress accents on the dark espresso velvet Hero (`#1b1713`) and closing espresso CTA card (`#2b2620` -> `#3a3229`).
+- **Salon Espresso Ink** (`#2b2620`, hover `#1d1914`, ink `#fffdf9`): Primary storefront buttons (including Hero `Upload Pet Photo`), selected metal chips, customer chat bubbles, and main editorial typography (13.7:1 on `#f7f3ec`, 15.1:1 on `#ffffff`).
+- **Salon Antiqued & Burnished Gold** (`#b08d57` decorative borders/halos/dots, `#8a6d3f` text/links/caliper lines at >=4.5:1 AA on parchment and white, `#735933` hover): Storefront accents, active borders, step numerals, and focus rings.
+- **Salon Champagne Gold** (`#d4b786`, hover `#e2c89c`, ink `#231e18` at 8.4:1): Primary newsletter pill on the dark warm-espresso closing CTA card (`#2b2620` -> `#3a3229`).
 - **Ledger Forest Ink** (`#152822`, hover `#1e3a31`, deep `#0e1c17`): Admin 236px left rail, primary actions, shipped badges, and focus outlines.
 
 ### Secondary
@@ -178,11 +178,11 @@ Each surface uses a role-coded palette with crisp WCAG AA/AAA contrast on its na
 
 ### Neutral
 - **Salon Grounds & Inks:** Parchment (`#f7f3ec`), Alabaster (`#fffdf9`), Gallery White (`#ffffff`), Linen Hover (`#f4efe6`); Espresso Ink (`#2b2620`), Warm Umber (`#6b6256`), Muted Umber (`#756b5e`); Warm Hairlines (`#e6ddcf` / `#d4c6b2`).
-- **Salon Velvet Showcase Bookends:** Espresso Stage (`#1b1713`), Espresso Card (`#2b2620` -> `#3a3229`), Parchment Cream (`#f7f3ec`), Warm Sand (`#dfd6c7`), Muted Sand (`#c7baa6`).
+- **Salon Espresso Anchor Card:** Espresso Card (`#2b2620` -> `#3a3229`), Parchment Cream (`#f7f3ec`), Warm Sand (`#dfd6c7`), Muted Sand (`#c7baa6`).
 - **Ledger Grounds & Inks:** Alabaster (`#f3f4f1`), White (`#ffffff`), Sage Tint (`#e4ece7`), Hairline (`#d4dbd5`), Ink (`#14211c`), Soft Ink (`#52615a`).
 
 ### Named Rules
-**The Two-World Sovereignty Rule.** Storefront (`apps/storefront`) uses Warm Parchment & Espresso Atelier (`#f7f3ec` / `#fffdf9` / `#2b2620` / `#b08d57` with warm espresso velvet Hero & CTA bookends) and Admin (`apps/admin`) stays strictly daylight Registrar Ledger (`#f3f4f1` / `#152822`); shared components consume `:root` variables rather than hardcoding either palette.
+**The Two-World Sovereignty Rule.** Storefront (`apps/storefront`) uses Warm Parchment & Espresso Atelier (`#f7f3ec` / `#fffdf9` / `#2b2620` / `#b08d57` with a sunlit oatmeal-suede & espresso-leather Hero tray and dark espresso closing CTA card) and Admin (`apps/admin`) stays strictly daylight Registrar Ledger (`#f3f4f1` / `#152822`); shared components consume `:root` variables rather than hardcoding either palette.
 
 **The Registrar Triad Rule.** Inside `apps/admin`, status semantics map exclusively to ochre (awaiting proof), forest/sage/emerald (active and delivered), and crimson (cancelled/refunded)—never generic SaaS blue or purple pills.
 
@@ -230,7 +230,7 @@ Both worlds rely on crisp `1px` hairlines and tonal stepping before shadows.
 
 - **Salon Buttons (`salon-button-primary`, `salon-button-ghost`):** Deep warm espresso `#2b2620` pill (`#fffdf9` text, hover `#1d1914` `-1px` lift, `2px` burnished-gold focus ring, `0.45` disabled opacity) and parchment-bordered ghost pill (`#b08d57` hover border, `#8a6d3f` hover text).
 - **Salon Header & Pre-Launch Bar (`salon-header`):** Sticky `56px` frosted alabaster bar (`rgba(255, 253, 249, 0.94)`, `#e6ddcf` border, `Tailtelier`, centered links, `EN / ES / 繁中`, `Bag [0]`) paired with a single-line fixed bottom frosted-alabaster `PreviewNotice` hairline bar.
-- **Hero Commission Dock (`salon-commission-dock`):** Two-tier warm espresso frosted dock (`rgba(38, 32, 26, 0.90–0.93)`) on the dark espresso velvet showcase stage pairing keepsake tabs with steel/brass & design-mode toggles and satin champagne-gold `#d4b786` CTA (`#231e18` ink), beside the 4-step `ChapterRail` and above the alabaster `CollectionBar`.
+- **Hero Commission Dock (`salon-commission-dock`):** Two-tier frosted alabaster dock (`rgba(255, 253, 249, 0.92–0.95)`) over the sunlit oatmeal-suede and espresso-leather presentation tray pairing keepsake tabs with steel/brass & design-mode toggles and a deep espresso `#2b2620` CTA (`#fffdf9` ink), beside the frosted alabaster 4-step `ChapterRail` capsule and above the alabaster `CollectionBar`.
 - **Salon Keepsake Cards (`salon-card`):** Crisp `#ffffff` cards (`10px` radius, `1px` `#e6ddcf` border, `#b08d57` gold hover border with warm espresso shadow) framing real studio photography on warm parchment wells, title, concise description, monospace price, and hairline-arrow `Customize` link.
 - **Registrar Rail & Queue Panel (`ledger-rail`):** `236px` `#152822` desktop rail (`Orders`/`Audit`/`Security` with `#e4ece7` active pill, honest `"Pending (this page)"` panel with uniform ochre border and `6px` beacon dot, operator MFA badge, `Sign out`).
 - **Registrar Sheets & Actions (`ledger-sheet`, `ledger-button-primary`):** `#ffffff` `6px` ledger sheets (`#d4dbd5` border) with `#152822` primary buttons (`#1e3a31` hover) and semantic `<h1>` auth panels.
@@ -240,8 +240,8 @@ Both worlds rely on crisp `1px` hairlines and tonal stepping before shadows.
 ## Do's and Don'ts
 
 ### Do:
-- **Do** preserve the Two-World boundary: Warm Parchment & Espresso Atelier (`#f7f3ec` / `#fffdf9` / `#2b2620` / `#b08d57`, with dark espresso `#1b1713` velvet Hero & `#2b2620` closing CTA bookends) in `apps/storefront`, and cool alabaster `#f3f4f1` + forest-ink `#152822` in `apps/admin`.
-- **Do** preserve WCAG AA/AAA text contrast on light grounds: use `#2b2620` + `#fffdf9` for primary light-ground buttons, `#8a6d3f` (never raw `#b08d57`) for gold text/links on `#f7f3ec`/`#ffffff`, and `#d4b786` + `#231e18` for gold pills on dark espresso showcase surfaces.
+- **Do** preserve the Two-World boundary: Warm Parchment & Espresso Atelier (`#f7f3ec` / `#fffdf9` / `#2b2620` / `#b08d57`, with sunlit oatmeal-suede & espresso-leather Hero tray and `#2b2620` closing CTA card) in `apps/storefront`, and cool alabaster `#f3f4f1` + forest-ink `#152822` in `apps/admin`.
+- **Do** preserve WCAG AA/AAA text contrast on light grounds: use `#2b2620` + `#fffdf9` for primary light-ground buttons, `#8a6d3f` (never raw `#b08d57`) for gold text/links/drafting lines on `#f7f3ec`/`#ffffff`, and `#d4b786` + `#231e18` for gold pills on the dark espresso closing CTA card.
 - **Do** colocate styles in Emotion `@emotion/styled` without component selectors (`${OtherComp}`), keeping `globals.css` to `:root` tokens and base defaults.
 - **Do** load all fonts locally from `packages/shared/src/fonts/redesign/` via `next/font/local` to honor `font-src 'self'`.
 - **Do** keep UI icons as consistent inline hairline SVGs (`strokeWidth="1.35"`–`1.5`) and guard motion with `@media (prefers-reduced-motion: reduce)`.

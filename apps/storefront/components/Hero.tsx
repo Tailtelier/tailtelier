@@ -38,7 +38,7 @@ const mobile = "@media (max-width: 720px)";
 const HeroRunway = styled.section`
   position: relative;
   height: calc(clamp(600px, calc(100svh - 56px), 980px) + 1900px);
-  background: ${salon.espresso};
+  background: ${salon.bg};
 
   ${mobile} {
     height: calc(calc(100svh - 56px) + 1650px);
@@ -58,7 +58,7 @@ const StickyStage = styled.div`
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  background: ${salon.espresso};
+  background: ${salon.bg};
 
   ${mobile} {
     height: calc(100svh - 56px);
@@ -85,7 +85,7 @@ const VisualLayer = styled.div`
   position: absolute;
   inset: 0 0 40px 0;
   overflow: hidden;
-  background: ${salon.espresso};
+  background: ${salon.bg};
   isolation: isolate;
   transform: translateZ(0);
 
@@ -131,33 +131,34 @@ const StageCanvas = styled("canvas", {
   pointer-events: none;
 `;
 
-// Soft lower-edge warm espresso shadow scrim ensuring AAA contrast beneath
-// headline and dock; on full-screen mobile, frames top chapter rail and bottom
-// controls while leaving the central portrait medallion showcase unobstructed.
+// Soft lower-edge warm parchment veil ensuring AAA contrast beneath the deep
+// espresso headline and frosted alabaster dock while keeping the central sunlit
+// suede tray and solid-metal medallions completely unobstructed.
 const BottomScrim = styled.div`
   position: absolute;
   inset: 0 0 40px 0;
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(27, 23, 19, 0.16) 0%,
-    rgba(27, 23, 19, 0) 24%,
-    rgba(27, 23, 19, 0.14) 56%,
-    rgba(27, 23, 19, 0.84) 86%,
-    rgba(27, 23, 19, 0.96) 100%
+    rgba(247, 243, 236, 0.08) 0%,
+    rgba(247, 243, 236, 0) 20%,
+    rgba(247, 243, 236, 0) 56%,
+    rgba(247, 243, 236, 0.8) 83%,
+    rgba(247, 243, 236, 0.96) 96%,
+    rgba(247, 243, 236, 1) 100%
   );
 
   ${mobile} {
     inset: 0;
     background: linear-gradient(
       180deg,
-      rgba(27, 23, 19, 0.74) 0%,
-      rgba(27, 23, 19, 0.18) 12%,
-      rgba(27, 23, 19, 0) 24%,
-      rgba(27, 23, 19, 0) 62%,
-      rgba(27, 23, 19, 0.68) 78%,
-      rgba(27, 23, 19, 0.95) 94%,
-      rgba(27, 23, 19, 0.98) 100%
+      rgba(255, 253, 249, 0.88) 0%,
+      rgba(255, 253, 249, 0.36) 13%,
+      rgba(247, 243, 236, 0) 24%,
+      rgba(247, 243, 236, 0) 60%,
+      rgba(247, 243, 236, 0.74) 77%,
+      rgba(247, 243, 236, 0.96) 92%,
+      rgba(247, 243, 236, 1) 100%
     );
   }
 `;
@@ -171,22 +172,34 @@ const ChapterRail = styled.div`
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 50px;
-  padding-right: 20px;
+  gap: 44px;
+  padding: 16px 32px 16px 16px;
+  background: rgba(255, 253, 249, 0.86);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(212, 198, 178, 0.78);
+  border-radius: 12px;
+  box-shadow: 0 14px 36px -22px rgba(43, 38, 32, 0.28);
 
   &::before {
     content: "";
     position: absolute;
-    right: 5px;
-    top: 10px;
-    bottom: 10px;
+    right: 17px;
+    top: 24px;
+    bottom: 24px;
     width: 1px;
-    background: rgba(247, 243, 236, 0.2);
+    background: ${salon.lineStrong};
   }
 
   ${tablet} {
     right: 16px;
-    gap: 34px;
+    gap: 32px;
+    padding: 14px 30px 14px 14px;
+
+    &::before {
+      right: 15px;
+      top: 22px;
+      bottom: 22px;
+    }
   }
 
   ${mobile} {
@@ -201,11 +214,14 @@ const ChapterRail = styled.div`
     padding: 6px 12px 10px;
     gap: 4px;
     border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
     background: linear-gradient(
       180deg,
-      rgba(27, 23, 19, 0.8) 0%,
-      rgba(27, 23, 19, 0.36) 72%,
-      rgba(27, 23, 19, 0) 100%
+      rgba(255, 253, 249, 0.92) 0%,
+      rgba(255, 253, 249, 0.56) 72%,
+      rgba(255, 253, 249, 0) 100%
     );
 
     &::before {
@@ -216,14 +232,20 @@ const ChapterRail = styled.div`
 
 const ChapterProgress = styled.span`
   position: absolute;
-  right: 5px;
-  top: 10px;
-  bottom: 10px;
+  right: 17px;
+  top: 24px;
+  bottom: 24px;
   width: 1px;
-  background: ${salon.espressoGold};
+  background: ${salon.accent};
   transform-origin: top center;
   transform: scaleY(var(--p, 0.34));
   pointer-events: none;
+
+  ${tablet} {
+    right: 15px;
+    top: 22px;
+    bottom: 22px;
+  }
 
   ${mobile} {
     right: 0;
@@ -250,15 +272,15 @@ const ChapterBtn = styled("button", {
   padding: 2px 0;
   cursor: pointer;
   text-align: right;
-  color: ${(p) => (p.$active ? salon.espressoInk : salon.espressoSoft)};
+  color: ${(p) => (p.$active ? salon.ink : salon.inkSoft)};
   transition: color 0.2s ease;
 
   &:hover {
-    color: ${salon.espressoInk};
+    color: ${salon.ink};
   }
 
   &:focus-visible {
-    outline: 2px solid ${salon.espressoGold};
+    outline: 2px solid ${salon.accent};
     outline-offset: 4px;
     border-radius: 4px;
   }
@@ -272,11 +294,11 @@ const ChapterBtn = styled("button", {
     width: ${(p) => (p.$active ? "11px" : "6px")};
     height: ${(p) => (p.$active ? "11px" : "6px")};
     border-radius: 50%;
-    border: ${(p) => (p.$active ? `1.5px solid ${salon.espressoGold}` : "none")};
+    border: ${(p) => (p.$active ? `1.5px solid ${salon.accent}` : "none")};
     background: ${(p) =>
       p.$active
-        ? `radial-gradient(circle, ${salon.espressoGold} 0 2px, ${salon.espresso} 2.4px 100%)`
-        : "rgba(247, 243, 236, 0.36)"};
+        ? `radial-gradient(circle, ${salon.accent} 0 2px, ${salon.bgElevated} 2.4px 100%)`
+        : salon.lineStrong};
     transition: background 0.2s ease, border-color 0.2s ease;
   }
 
@@ -301,7 +323,7 @@ const ChapterNum = styled("span", {
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   font-variant-numeric: tabular-nums;
-  color: ${(p) => (p.$active ? salon.espressoGold : "inherit")};
+  color: ${(p) => (p.$active ? salon.accent : "inherit")};
 `;
 
 const ChapterLabel = styled("span", {
@@ -374,14 +396,14 @@ const Headline = styled.h1`
   font-size: clamp(2.15rem, 3.25vw, 2.95rem);
   line-height: 1.04;
   letter-spacing: -0.02em;
-  color: ${salon.espressoInk};
-  text-shadow: 0 2px 24px rgba(17, 13, 10, 0.62);
+  color: ${salon.ink};
+  text-shadow: 0 1px 18px rgba(247, 243, 236, 0.92);
 
   ${mobile} {
     width: 100%;
     font-size: clamp(1.54rem, 6.4vw, 1.98rem);
     line-height: 1.05;
-    text-shadow: 0 2px 22px rgba(17, 13, 10, 0.82);
+    text-shadow: 0 1px 16px rgba(247, 243, 236, 0.96);
   }
 `;
 
@@ -396,10 +418,10 @@ const MobileScrollCue = styled("span", {
     gap: 4px;
     font-family: ${salon.sans};
     font-size: 0.73rem;
-    color: ${salon.espressoSoft};
+    color: ${salon.inkSoft};
     white-space: nowrap;
     flex-shrink: 0;
-    opacity: ${(p) => (p.$hidden ? 0 : 0.88)};
+    opacity: ${(p) => (p.$hidden ? 0 : 0.92)};
     transform: translateY(${(p) => (p.$hidden ? "4px" : "0")});
     transition: opacity 0.28s ease, transform 0.28s ease;
     pointer-events: none;
@@ -430,9 +452,9 @@ const KeepsakeRow = styled.div`
   display: inline-flex;
   align-items: stretch;
   max-width: 100%;
-  background: rgba(38, 32, 26, 0.9);
+  background: rgba(255, 253, 249, 0.92);
   backdrop-filter: blur(16px);
-  border: 1px solid ${salon.espressoLineStrong};
+  border: 1px solid ${salon.lineStrong};
   border-bottom: 0;
   border-radius: 10px 10px 0 0;
   overflow: hidden;
@@ -441,7 +463,7 @@ const KeepsakeRow = styled.div`
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
-    background: rgba(34, 29, 24, 0.94);
+    background: rgba(255, 253, 249, 0.96);
   }
 `;
 
@@ -454,10 +476,10 @@ const KeepsakeTab = styled("button", {
   justify-content: center;
   gap: 5px;
   padding: 8px 13px;
-  background: ${(p) => (p.$active ? "rgba(247, 243, 236, 0.13)" : "transparent")};
+  background: ${(p) => (p.$active ? "rgba(176, 141, 87, 0.14)" : "transparent")};
   border: 0;
-  border-right: 1px solid ${salon.espressoLine};
-  color: ${(p) => (p.$active ? salon.espressoInk : salon.espressoSoft)};
+  border-right: 1px solid ${salon.line};
+  color: ${(p) => (p.$active ? salon.ink : salon.inkSoft)};
   font-family: ${salon.sans};
   font-size: 0.78rem;
   font-weight: ${(p) => (p.$active ? 600 : 400)};
@@ -470,12 +492,12 @@ const KeepsakeTab = styled("button", {
   }
 
   &:hover {
-    color: ${salon.espressoInk};
-    background: rgba(247, 243, 236, 0.07);
+    color: ${salon.ink};
+    background: ${salon.bgHover};
   }
 
   &:focus-visible {
-    outline: 2px solid ${salon.espressoGold};
+    outline: 2px solid ${salon.accent};
     outline-offset: -2px;
   }
 
@@ -483,10 +505,10 @@ const KeepsakeTab = styled("button", {
     min-height: 40px;
     padding: 8px 10px;
     border-right: 0;
-    border-bottom: 1px solid ${salon.espressoLine};
+    border-bottom: 1px solid ${salon.line};
 
     &:nth-of-type(odd) {
-      border-right: 1px solid ${salon.espressoLine};
+      border-right: 1px solid ${salon.line};
     }
 
     &:nth-of-type(n + 3) {
@@ -498,7 +520,7 @@ const KeepsakeTab = styled("button", {
 const TabPrice = styled.span`
   font-family: ${salon.mono};
   font-size: 0.74rem;
-  color: ${salon.espressoMuted};
+  color: ${salon.inkMuted};
   font-variant-numeric: tabular-nums;
 `;
 
@@ -510,11 +532,11 @@ const DockControls = styled.div`
   flex-wrap: nowrap;
   gap: 10px;
   padding: 9px 11px;
-  background: rgba(38, 32, 26, 0.93);
+  background: rgba(255, 253, 249, 0.95);
   backdrop-filter: blur(16px);
-  border: 1px solid ${salon.espressoLineStrong};
+  border: 1px solid ${salon.lineStrong};
   border-radius: 0 10px 10px 10px;
-  box-shadow: 0 24px 56px -22px rgba(10, 8, 6, 0.72);
+  box-shadow: ${salon.shadow};
 
   ${tablet} {
     flex-wrap: wrap;
@@ -525,15 +547,15 @@ const DockControls = styled.div`
     width: 100%;
     gap: 8px;
     padding: 9px 10px;
-    background: rgba(34, 29, 24, 0.95);
+    background: rgba(255, 253, 249, 0.97);
   }
 `;
 
 const SegmentedGroup = styled.div`
   display: inline-flex;
   align-items: center;
-  background: rgba(21, 18, 14, 0.78);
-  border: 1px solid ${salon.espressoLine};
+  background: ${salon.bg};
+  border: 1px solid ${salon.line};
   border-radius: 999px;
   padding: 2px;
   flex-shrink: 0;
@@ -551,21 +573,23 @@ const SegBtn = styled("button", {
   border: 0;
   border-radius: 999px;
   padding: 6px 11px;
-  background: ${(p) => (p.$active ? "rgba(247, 243, 236, 0.15)" : "transparent")};
-  color: ${(p) => (p.$active ? salon.espressoInk : salon.espressoSoft)};
+  background: ${(p) => (p.$active ? salon.card : "transparent")};
+  box-shadow: ${(p) =>
+    p.$active ? "0 1px 3px rgba(43, 38, 32, 0.14)" : "none"};
+  color: ${(p) => (p.$active ? salon.ink : salon.inkSoft)};
   font-family: ${salon.sans};
   font-size: 0.76rem;
   font-weight: ${(p) => (p.$active ? 600 : 400)};
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 
   &:hover {
-    color: ${salon.espressoInk};
+    color: ${salon.ink};
   }
 
   &:focus-visible {
-    outline: 2px solid ${salon.espressoGold};
+    outline: 2px solid ${salon.accent};
     outline-offset: 1px;
   }
 
@@ -585,8 +609,8 @@ const UploadCta = styled(Link)`
   padding: 8px 16px;
   border: 0;
   border-radius: 999px;
-  background: ${salon.espressoGold};
-  color: ${salon.espressoGoldInk};
+  background: ${salon.btnBg};
+  color: ${salon.btnInk};
   font-family: ${salon.sans};
   font-size: 0.81rem;
   font-weight: 600;
@@ -598,9 +622,9 @@ const UploadCta = styled(Link)`
   transition: background 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
 
   &:hover {
-    background: ${salon.espressoGoldHover};
+    background: ${salon.btnHover};
     transform: translateY(-1px);
-    box-shadow: 0 10px 26px -14px rgba(10, 8, 6, 0.55);
+    box-shadow: ${salon.shadowSm};
   }
 
   &:active {
@@ -608,7 +632,7 @@ const UploadCta = styled(Link)`
   }
 
   &:focus-visible {
-    outline: 2px solid ${salon.espressoInk};
+    outline: 2px solid ${salon.accent};
     outline-offset: 2px;
   }
 
@@ -652,11 +676,11 @@ const MobileOptionsBtn = styled("button", {
   min-height: 44px;
   padding: 0 13px;
   border-radius: 999px;
-  border: 1px solid ${(p) => (p.$open ? salon.espressoGold : salon.espressoLineStrong)};
-  background: ${(p) =>
-    p.$open ? "rgba(44, 37, 30, 0.95)" : "rgba(34, 29, 24, 0.86)"};
+  border: 1px solid ${(p) => (p.$open ? salon.gold : salon.lineStrong)};
+  background: rgba(255, 253, 249, 0.94);
   backdrop-filter: blur(16px);
-  color: ${salon.espressoInk};
+  color: ${salon.ink};
+  box-shadow: ${salon.shadowSm};
   font-family: ${salon.sans};
   font-size: 0.78rem;
   font-weight: 500;
@@ -666,7 +690,7 @@ const MobileOptionsBtn = styled("button", {
   transition: border-color 0.18s ease, background 0.18s ease;
 
   &:focus-visible {
-    outline: 2px solid ${salon.espressoGold};
+    outline: 2px solid ${salon.accent};
     outline-offset: 2px;
   }
 `;
@@ -682,7 +706,7 @@ const MetalDot = styled("span", {
     p.$metal === "brass"
       ? `linear-gradient(135deg, #e5d2a3 0%, ${salon.brass} 100%)`
       : `linear-gradient(135deg, #dfe4ea 0%, ${salon.steel} 100%)`};
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 0 0 1px rgba(43, 38, 32, 0.22);
 `;
 
 const ChevronWrap = styled("span", {
@@ -690,7 +714,7 @@ const ChevronWrap = styled("span", {
 })<{ $open: boolean }>`
   display: inline-flex;
   align-items: center;
-  color: ${salon.espressoSoft};
+  color: ${salon.inkSoft};
   transform: rotate(${(p) => (p.$open ? "180deg" : "0deg")});
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -717,17 +741,17 @@ const ScrollHint = styled("a", {
   padding-bottom: 6px;
   font-family: ${salon.sans};
   font-size: 0.78rem;
-  color: ${salon.espressoSoft};
-  opacity: ${(p) => (p.$dim ? 0.35 : 0.9)};
+  color: ${salon.inkSoft};
+  opacity: ${(p) => (p.$dim ? 0.35 : 0.92)};
   white-space: nowrap;
   transition: opacity 0.25s ease, color 0.15s ease;
 
   &:hover {
-    color: ${salon.espressoInk};
+    color: ${salon.ink};
   }
 
   &:focus-visible {
-    outline: 2px solid ${salon.espressoGold};
+    outline: 2px solid ${salon.accent};
     outline-offset: 4px;
     border-radius: 4px;
   }
@@ -1110,13 +1134,13 @@ function createPortraitPhotoCanvas(base: HTMLImageElement): HTMLCanvasElement {
     c.closePath();
   };
 
-  // Soft warm espresso velvet contact shadow directly under the photographic print
+  // Soft warm daylight contact shadow directly under the photographic print
   octx.save();
-  octx.shadowColor = "rgba(11, 9, 7, 0.85)";
-  octx.shadowBlur = 26;
+  octx.shadowColor = "rgba(43, 34, 24, 0.34)";
+  octx.shadowBlur = 20;
   octx.shadowOffsetX = 4;
-  octx.shadowOffsetY = 12;
-  octx.fillStyle = "rgba(18, 15, 12, 1)";
+  octx.shadowOffsetY = 9;
+  octx.fillStyle = "rgba(245, 240, 232, 1)";
   tracePaper(octx, pad, pad);
   octx.fill();
   octx.restore();
@@ -1132,22 +1156,23 @@ function createPortraitPhotoCanvas(base: HTMLImageElement): HTMLCanvasElement {
 }
 
 /**
- * Samples pure interior obsidian velvet texture (zero leather rail edges)
- * so full-screen portrait mobile gets seamless dark suede grain corner-to-corner.
+ * Samples pure interior sunlit oatmeal-parchment suede texture (zero leather
+ * rail or inner wall edges) so full-screen portrait mobile gets seamless warm
+ * linen-suede grain corner-to-corner.
  */
 function createPortraitVelvetCanvas(base: HTMLImageElement): HTMLCanvasElement {
   const off = document.createElement("canvas");
   off.width = 300;
-  off.height = 340;
+  off.height = 310;
   const octx = off.getContext("2d");
   if (!octx) return off;
-  octx.drawImage(base, 350, 150, 300, 340, 0, 0, 300, 340);
+  octx.drawImage(base, 360, 250, 300, 310, 0, 0, 300, 310);
   return off;
 }
 
 /**
- * Draws a restrained, warm overhead gallery lamp light pool on the dark velvet
- * surface beneath the solid-metal medallions.
+ * Draws a restrained, warm sunlit ivory-champagne reflection pool on the suede
+ * tray beneath the solid-metal medallions as they lift and turn.
  */
 function drawWarmAmbientPool(
   ctx: CanvasRenderingContext2D,
@@ -1159,12 +1184,12 @@ function drawWarmAmbientPool(
 ) {
   if (intensity <= 0.005) return;
   ctx.save();
-  const r = Math.round(lerp(206, 224, warmth));
-  const g = Math.round(lerp(196, 188, warmth));
-  const b = Math.round(lerp(178, 136, warmth));
+  const r = Math.round(lerp(255, 255, warmth));
+  const g = Math.round(lerp(252, 244, warmth));
+  const b = Math.round(lerp(245, 222, warmth));
   const grad = ctx.createRadialGradient(cx, cy, radius * 0.12, cx, cy, radius);
   grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${intensity})`);
-  grad.addColorStop(0.52, `rgba(${r}, ${g}, ${b}, ${intensity * 0.36})`);
+  grad.addColorStop(0.54, `rgba(${r}, ${g}, ${b}, ${intensity * 0.42})`);
   grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
   ctx.fillStyle = grad;
   ctx.beginPath();
@@ -1174,9 +1199,9 @@ function drawWarmAmbientPool(
 }
 
 /**
- * Draws the calibrated champagne proofing geometry around the medallion during
- * Stage 02 (Studio Proof), adapting its reference ray to connect cleanly toward
- * the source pet photograph on both desktop and portrait mobile.
+ * Draws calibrated burnished-gold jeweler proofing geometry around the medallion
+ * during Stage 02 (Studio Proof), adapting its reference ray to connect cleanly
+ * toward the source pet photograph on both desktop and portrait mobile.
  */
 function drawProofGuides(
   ctx: CanvasRenderingContext2D,
@@ -1191,7 +1216,7 @@ function drawProofGuides(
   if (alpha <= 0.01 || drawRatio <= 0.01) return;
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.lineWidth = Math.max(1, radius * 0.006);
+  ctx.lineWidth = Math.max(1.15, radius * 0.0065);
   ctx.lineCap = "round";
 
   // Concentric orbiting arcs
@@ -1199,14 +1224,14 @@ function drawProofGuides(
   ctx.translate(cx, cy);
   ctx.rotate(orbitRad);
 
-  ctx.strokeStyle = "rgba(218, 200, 162, 0.78)";
+  ctx.strokeStyle = "rgba(122, 93, 49, 0.78)";
   const startA = -Math.PI * 0.62;
   const endA = startA + Math.PI * 1.18 * drawRatio;
   ctx.beginPath();
   ctx.arc(0, 0, radius * 1.12, startA, endA);
   ctx.stroke();
 
-  ctx.strokeStyle = "rgba(218, 200, 162, 0.44)";
+  ctx.strokeStyle = "rgba(138, 109, 63, 0.46)";
   ctx.beginPath();
   ctx.arc(
     radius * 0.05,
@@ -1219,7 +1244,7 @@ function drawProofGuides(
 
   // Diagonal portrait calibration axis
   const axisLen = radius * 1.24 * drawRatio;
-  ctx.strokeStyle = "rgba(218, 200, 162, 0.62)";
+  ctx.strokeStyle = "rgba(122, 93, 49, 0.64)";
   ctx.beginPath();
   ctx.moveTo(radius * 0.18, -axisLen);
   ctx.lineTo(-radius * 0.06, axisLen * 0.92);
@@ -1227,7 +1252,7 @@ function drawProofGuides(
   ctx.restore();
 
   // Angled caliper ray connecting portrait center toward the source photograph
-  ctx.strokeStyle = "rgba(218, 200, 162, 0.62)";
+  ctx.strokeStyle = "rgba(122, 93, 49, 0.64)";
   ctx.beginPath();
   if (photoTarget) {
     const startX = cx - radius * 0.08;
@@ -1246,7 +1271,7 @@ function drawProofGuides(
   if (drawRatio > 0.45) {
     const bAlpha = smoothstep(0.45, 1, drawRatio) * alpha;
     ctx.globalAlpha = bAlpha;
-    ctx.strokeStyle = "rgba(218, 200, 162, 0.72)";
+    ctx.strokeStyle = "rgba(122, 93, 49, 0.74)";
     if (photoTarget) {
       ctx.beginPath();
       ctx.moveTo(cx - radius * 0.48, cy - radius * 0.96);
@@ -1334,21 +1359,21 @@ function drawMedallion3D(ctx: CanvasRenderingContext2D, opts: Medallion3DOptions
   ctx.globalAlpha = alpha;
   ctx.translate(cx, cy);
 
-  // 1) Soft velvet contact shadow that deepens and widens subtly on lift
-  //    and compresses horizontally as the coin turns edge-on.
+  // 1) Soft warm daylight contact shadow on the oatmeal suede that widens subtly
+  //    on lift and compresses horizontally as the coin turns edge-on.
   ctx.save();
-  const shX = discR * (0.08 + elevation * 0.11);
-  const shY = discR * (0.15 + elevation * 0.2);
-  const shRadius = discR * (1.23 + elevation * 0.18);
+  const shX = discR * (0.07 + elevation * 0.11);
+  const shY = discR * (0.13 + elevation * 0.19);
+  const shRadius = discR * (1.2 + elevation * 0.18);
   const shScaleX = Math.max(0.36, 0.36 + 0.64 * absCos);
   ctx.translate(shX, shY);
   ctx.scale(shScaleX, 1);
   const shGrad = ctx.createRadialGradient(0, 0, shRadius * 0.42, 0, 0, shRadius);
-  const coreAlpha = (0.72 - elevation * 0.16) * shadowOpacity;
-  const midAlpha = (0.34 - elevation * 0.04) * shadowOpacity;
-  shGrad.addColorStop(0, `rgba(0, 0, 0, ${coreAlpha})`);
-  shGrad.addColorStop(0.68, `rgba(0, 0, 0, ${midAlpha})`);
-  shGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+  const coreAlpha = (0.42 - elevation * 0.12) * shadowOpacity;
+  const midAlpha = (0.19 - elevation * 0.04) * shadowOpacity;
+  shGrad.addColorStop(0, `rgba(43, 34, 24, ${coreAlpha})`);
+  shGrad.addColorStop(0.68, `rgba(43, 34, 24, ${midAlpha})`);
+  shGrad.addColorStop(1, "rgba(43, 34, 24, 0)");
   ctx.fillStyle = shGrad;
   ctx.beginPath();
   ctx.arc(0, 0, shRadius, 0, Math.PI * 2);
@@ -1750,28 +1775,39 @@ export function Hero() {
         ctx.scale(zoom, zoom);
         ctx.translate(-cw * 0.5, -ch * 0.5);
 
-        // Rich edge-to-edge warm espresso velvet background
-        ctx.fillStyle = "#14110e";
+        // Warm edge-to-edge sunlit oatmeal-parchment suede background (mirrored
+        // seamlessly at 1:1 grain aspect so suede nap stays crisp and fine)
+        ctx.fillStyle = "#e6dccb";
         ctx.fillRect(0, 0, cw, ch);
         if (portraitVelvet) {
           ctx.save();
-          ctx.globalAlpha = 0.9;
-          ctx.drawImage(portraitVelvet, 0, 0, cw, ch);
+          ctx.globalAlpha = 0.96;
+          const tileH = Math.ceil(
+            cw * (portraitVelvet.height / portraitVelvet.width)
+          );
+          ctx.drawImage(portraitVelvet, 0, 0, cw, tileH);
+          if (tileH < ch) {
+            ctx.save();
+            ctx.translate(0, tileH * 2);
+            ctx.scale(1, -1);
+            ctx.drawImage(portraitVelvet, 0, 0, cw, tileH);
+            ctx.restore();
+          }
           ctx.restore();
         }
 
-        // Subtle warm espresso velvet perimeter vignette framing the vertical tray
+        // Delicate sunlit warm-parchment perimeter vignette framing the vertical tray
         const vig = ctx.createRadialGradient(
           cw * 0.5,
           ch * 0.42,
           Math.min(cw, ch) * 0.16,
           cw * 0.5,
           ch * 0.44,
-          Math.max(cw, ch) * 0.72
+          Math.max(cw, ch) * 0.76
         );
-        vig.addColorStop(0, "rgba(27, 23, 19, 0)");
-        vig.addColorStop(0.65, "rgba(20, 16, 13, 0.3)");
-        vig.addColorStop(1, "rgba(11, 9, 7, 0.78)");
+        vig.addColorStop(0, "rgba(255, 251, 243, 0.16)");
+        vig.addColorStop(0.62, "rgba(196, 178, 152, 0.08)");
+        vig.addColorStop(1, "rgba(138, 118, 92, 0.28)");
         ctx.fillStyle = vig;
         ctx.fillRect(0, 0, cw, ch);
 
@@ -1780,13 +1816,13 @@ export function Hero() {
         const portraitRadius = Math.min(cw * 0.34, ch * 0.192);
         drawSize = portraitRadius / 0.3635;
 
-        // Warm overhead gallery spotlight pool on velvet behind the medallion
+        // Soft warm daylight reflection pool on the suede behind the medallion
         drawWarmAmbientPool(
           ctx,
           baseCx,
           baseCy,
           portraitRadius * 2.25,
-          0.11 + warmTurnBloom * 0.095 + twinSplit * 0.04,
+          0.14 + warmTurnBloom * 0.12 + twinSplit * 0.06,
           0.55 + metalBlend * 0.45
         );
 
