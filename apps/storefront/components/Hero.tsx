@@ -1356,8 +1356,8 @@ function drawMedallion3D(ctx: CanvasRenderingContext2D, opts: Medallion3DOptions
 
   ctx.rotate(rollRad);
 
-  // Physical thickness of the solid machined metal coin edge
-  const thickness = discR * 0.145;
+  // Physical thickness of the solid laser-cut flat collar tag edge
+  const thickness = discR * 0.115;
   const xNear = (showingBack ? -0.5 : 0.5) * thickness * sinY;
   const xFar = -xNear;
 
@@ -1964,15 +1964,11 @@ export function Hero() {
           baseCy +
           secondaryTarget.dy * twinSplit +
           secondaryTarget.perpY * twinLift;
-        const secScale = lerp(0.88, secondaryTarget.scale, twinSplit);
-        const secAlpha = reduced ? 1 : smoothstep(0.015, 0.15, twinSplit);
+        const secScale = lerp(0.9, secondaryTarget.scale, twinSplit);
+        const secAlpha = reduced ? 1 : smoothstep(0.03, 0.16, twinSplit);
         const secRot = reduced
           ? secondaryTarget.rot
-          : lerp(
-              secondaryTarget.rot > 0 ? 0.36 : -0.36,
-              secondaryTarget.rot,
-              twinSplit
-            );
+          : secondaryTarget.rot * twinSplit;
         const secYaw = reduced
           ? 0
           : (isBrassPrimary ? 0.38 : -0.38) * twinLift;
@@ -2134,10 +2130,13 @@ export function Hero() {
               c.drawImage(steel, -size * 0.5, -size * 0.547, size, size);
               c.restore();
 
-              // Warm champagne laser/caliper scan beam during active 01 -> 02 etch sweep
-              if (etchReveal > 0.02 && etchReveal < 0.98) {
+              // Warm champagne laser/caliper scan beam clipped strictly to the metal disc
+              if (etchReveal > 0.04 && etchReveal < 0.96) {
                 const beamAlpha = Math.sin(etchReveal * Math.PI) * 0.72;
                 c.save();
+                c.beginPath();
+                c.arc(0, 0, r * 0.99, 0, Math.PI * 2);
+                c.clip();
                 c.strokeStyle = `rgba(228, 206, 162, ${beamAlpha})`;
                 c.lineWidth = Math.max(1.5, r * 0.013);
                 c.beginPath();
