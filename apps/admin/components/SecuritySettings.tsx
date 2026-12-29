@@ -300,6 +300,8 @@ export function SecuritySettings({
   currentSessionId,
   mfaRequired,
   hasPasskeyInitial,
+  hasGoogleAccount = false,
+  googleEnabled = true,
   hasCredentialAccount,
   returnTo = "/orders",
 }: {
@@ -307,10 +309,15 @@ export function SecuritySettings({
   currentSessionId: string;
   mfaRequired: boolean;
   hasPasskeyInitial: boolean;
+  hasGoogleAccount?: boolean;
+  googleEnabled?: boolean;
   hasCredentialAccount: boolean;
   returnTo?: string;
 }) {
   const router = useRouter();
+  const hasExistingMfa =
+    user.twoFactorEnabled || hasPasskeyInitial || hasGoogleAccount;
+  const requireExistingMfaVerification = mfaRequired && hasExistingMfa;
 
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(
     user.twoFactorEnabled
@@ -329,11 +336,16 @@ export function SecuritySettings({
 
   // Passkey state
   const [passkeys, setPasskeys] = useState<PasskeyRecord[]>([]);
-  const [passkeysLoading, setPasskeysLoading] = useState(true);
+  const [passkeysLoading, setPasskeysLoading] = useState(!mfaRequired);
   const [passkeyName, setPasskeyName] = useState("");
   const [passkeyBusy, setPasskeyBusy] = useState(false);
   const [passkeyError, setPasskeyError] = useState<string | null>(null);
   const [passkeyNotice, setPasskeyNotice] = useState<string | null>(null);
+
+  // Google re-verification & sign-out state (used when mfaRequired with existing factors)
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const [googleError, setGoogleError] = useState<string | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
 
   // Change password state
   const [currentPassword, setCurrentPassword] = useState("");
@@ -346,7 +358,7 @@ export function SecuritySettings({
 
   // Sessions state
   const [sessions, setSessions] = useState<SessionRecord[]>([]);
-  const [sessionsLoading, setSessionsLoading] = useState(true);
+  const [sessionsLoading, setSessionsLoading] = useState(!mfaRequired);
   const [sessionsBusy, setSessionsBusy] = useState(false);
   const [sessionsError, setSessionsError] = useState<string | null>(null);
 
@@ -384,9 +396,14 @@ export function SecuritySettings({
   }, []);
 
   useEffect(() => {
+    // Un-MFA'd sessions on `/mfa-setup` are blocked server-side from listing
+    // sessions or passkeys until MFA is verified.
+    if (mfaRequired) {
+      return;
+    }
     loadPasskeys();
     loadSessions();
-  }, [loadPasskeys, loadSessions]);
+  }, [mfaRequired, loadPasskeys, loadSessions]);
 
   async function handleStartTotpEnrollment(e: FormEvent) {
     e.preventDefault();
@@ -542,7 +559,7 @@ export function SecuritySettings({
   }
 
   async function handleVerifyExistingPasskey() {
-    if (passkeyBusy) return;
+    if (passkeyBusy || googleBusy || signingOut) return;
     setPasskeyBusy(true);
     setPasskeyError(null);
     try {
@@ -559,6 +576,40 @@ export function SecuritySettings({
       setPasskeyError("Passkey verification failed on this device.");
     } finally {
       setPasskeyBusy(false);
+    }
+  }
+
+  async function handleVerifyWithGoogle() {
+    if (googleBusy || passkeyBusy || signingOut) return;
+    setGoogleBusy(true);
+    setGoogleError(null);
+    try {
+      const res = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: returnTo,
+        errorCallbackURL: "/login?error=oauth",
+      });
+      if (res?.error) {
+        setGoogleError(
+          res.error.message || "Google sign-in could not be started."
+        );
+        setGoogleBusy(false);
+      }
+    } catch {
+      setGoogleError("Google sign-in could not be started.");
+      setGoogleBusy(false);
+    }
+  }
+
+  async function handleSignOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await authClient.signOut();
+    } finally {
+      router.push("/login");
+      router.refresh();
+      setSigningOut(false);
     }
   }
 
@@ -698,13 +749,76 @@ export function SecuritySettings({
     ? extractSecretFromTotpUri(pendingTotpUri)
     : null;
 
+  if (requireExistingMfaVerification) {
+    const canVerifyGoogle = hasGoogleAccount && googleEnabled;
+    const verificationBusy = passkeyBusy || googleBusy || signingOut;
+    return (
+      <Container>
+        <PageTitle>Verify your identity</PageTitle>
+        <Subtle>
+          Signed in as <strong>{user.email}</strong>. Multi-factor
+          authentication is already enabled on this account.
+        </Subtle>
+
+        <Stack>
+          <Card>
+            <CardHeader>
+              <SectionTitle>MFA verification required</SectionTitle>
+            </CardHeader>
+            <Subtle>
+              Your password-only session cannot access studio orders or modify
+              security settings.{" "}
+              {hasPasskeyInitial || canVerifyGoogle
+                ? "Verify with an existing factor below, or sign out to sign in another way."
+                : "Sign out and sign back in with your existing authenticator app or recovery method."}
+            </Subtle>
+
+            <ActionRow>
+              {hasPasskeyInitial && (
+                <Button
+                  type="button"
+                  onClick={handleVerifyExistingPasskey}
+                  disabled={verificationBusy}
+                >
+                  {passkeyBusy ? "Verifying…" : "Verify with existing Passkey"}
+                </Button>
+              )}
+              {canVerifyGoogle && (
+                <Button
+                  type="button"
+                  variant={hasPasskeyInitial ? "ghost" : "primary"}
+                  onClick={handleVerifyWithGoogle}
+                  disabled={verificationBusy}
+                >
+                  {googleBusy ? "Redirecting…" : "Sign in with Google"}
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={handleSignOut}
+                disabled={verificationBusy}
+              >
+                {signingOut ? "Signing out…" : "Sign out"}
+              </Button>
+            </ActionRow>
+
+            {passkeyError && <ErrorText role="alert">{passkeyError}</ErrorText>}
+            {googleError && <ErrorText role="alert">{googleError}</ErrorText>}
+          </Card>
+        </Stack>
+      </Container>
+    );
+  }
+
   return (
     <Container>
       <PageTitle>{mfaRequired ? "Set up MFA" : "Account security"}</PageTitle>
       <Subtle>
-        Signed in as <strong>{user.email}</strong>. Manage{" "}
-        {!mfaRequired && hasCredentialAccount ? "your password, " : ""}
-        authenticator app 2FA, WebAuthn passkeys, and active sessions.
+        Signed in as <strong>{user.email}</strong>.{" "}
+        {mfaRequired
+          ? "Enroll an authenticator app (TOTP) or a WebAuthn passkey to unlock the studio admin portal."
+          : `Manage ${hasCredentialAccount ? "your password, " : ""}authenticator app 2FA, WebAuthn passkeys, and active sessions.`}
       </Subtle>
 
       <Stack>
@@ -715,15 +829,6 @@ export function SecuritySettings({
               or a WebAuthn passkey before accessing studio orders, customer
               messages, or refunds.
             </p>
-            {hasPasskeyInitial && (
-              <Button
-                type="button"
-                onClick={handleVerifyExistingPasskey}
-                disabled={passkeyBusy}
-              >
-                {passkeyBusy ? "Verifying…" : "Verify with existing Passkey"}
-              </Button>
-            )}
           </Banner>
         )}
 
@@ -848,7 +953,7 @@ export function SecuritySettings({
             </div>
           )}
 
-          {twoFactorEnabled && (
+          {!mfaRequired && twoFactorEnabled && (
             <FormRow onSubmit={handleRegenerateBackupCodes}>
               {hasCredentialAccount && (
                 <Field>
@@ -945,14 +1050,16 @@ export function SecuritySettings({
                         : ""}
                     </span>
                   </ItemMeta>
-                  <Button
-                    type="button"
-                    variant="danger"
-                    disabled={passkeyBusy}
-                    onClick={() => handleDeletePasskey(pk.id)}
-                  >
-                    Remove
-                  </Button>
+                  {!mfaRequired && (
+                    <Button
+                      type="button"
+                      variant="danger"
+                      disabled={passkeyBusy}
+                      onClick={() => handleDeletePasskey(pk.id)}
+                    >
+                      Remove
+                    </Button>
+                  )}
                 </ListItem>
               ))}
             </List>
@@ -1044,66 +1151,70 @@ export function SecuritySettings({
         )}
 
         {/* Active Server-Side Sessions */}
-        <Card>
-          <CardHeader>
-            <SectionTitle>Active sessions</SectionTitle>
-            {sessions.length > 1 && (
-              <Button
-                type="button"
-                variant="danger"
-                disabled={sessionsBusy}
-                onClick={handleRevokeOtherSessions}
-              >
-                Revoke all other sessions
-              </Button>
+        {!mfaRequired && (
+          <Card>
+            <CardHeader>
+              <SectionTitle>Active sessions</SectionTitle>
+              {sessions.length > 1 && (
+                <Button
+                  type="button"
+                  variant="danger"
+                  disabled={sessionsBusy}
+                  onClick={handleRevokeOtherSessions}
+                >
+                  Revoke all other sessions
+                </Button>
+              )}
+            </CardHeader>
+            <Subtle>
+              Sessions are stored server-side in Postgres with cookie caching
+              disabled, so revoking a session takes effect immediately.
+            </Subtle>
+
+            {sessionsError && <ErrorText role="alert">{sessionsError}</ErrorText>}
+
+            {sessionsLoading ? (
+              <Subtle style={{ marginTop: 14 }}>Loading active sessions…</Subtle>
+            ) : sessions.length === 0 ? (
+              <Subtle style={{ marginTop: 14 }}>
+                No active sessions found.
+              </Subtle>
+            ) : (
+              <List>
+                {sessions.map((s) => {
+                  const isCurrent = s.id === currentSessionId;
+                  return (
+                    <ListItem key={s.id}>
+                      <ItemMeta>
+                        <strong>
+                          {isCurrent ? "Current session" : "Active session"}
+                          {s.ipAddress ? ` · ${s.ipAddress}` : ""}
+                        </strong>
+                        <span>
+                          {summarizeUserAgent(s.userAgent)} · Signed in{" "}
+                          {formatDateTime(s.createdAt)} · Expires{" "}
+                          {formatDateTime(s.expiresAt)}
+                        </span>
+                      </ItemMeta>
+                      {isCurrent ? (
+                        <StatusPill active>Current</StatusPill>
+                      ) : (
+                        <Button
+                          type="button"
+                          variant="danger"
+                          disabled={sessionsBusy}
+                          onClick={() => handleRevokeSession(s.token)}
+                        >
+                          Revoke
+                        </Button>
+                      )}
+                    </ListItem>
+                  );
+                })}
+              </List>
             )}
-          </CardHeader>
-          <Subtle>
-            Sessions are stored server-side in Postgres with cookie caching
-            disabled, so revoking a session takes effect immediately.
-          </Subtle>
-
-          {sessionsError && <ErrorText role="alert">{sessionsError}</ErrorText>}
-
-          {sessionsLoading ? (
-            <Subtle style={{ marginTop: 14 }}>Loading active sessions…</Subtle>
-          ) : sessions.length === 0 ? (
-            <Subtle style={{ marginTop: 14 }}>No active sessions found.</Subtle>
-          ) : (
-            <List>
-              {sessions.map((s) => {
-                const isCurrent = s.id === currentSessionId;
-                return (
-                  <ListItem key={s.id}>
-                    <ItemMeta>
-                      <strong>
-                        {isCurrent ? "Current session" : "Active session"}
-                        {s.ipAddress ? ` · ${s.ipAddress}` : ""}
-                      </strong>
-                      <span>
-                        {summarizeUserAgent(s.userAgent)} · Signed in{" "}
-                        {formatDateTime(s.createdAt)} · Expires{" "}
-                        {formatDateTime(s.expiresAt)}
-                      </span>
-                    </ItemMeta>
-                    {isCurrent ? (
-                      <StatusPill active>Current</StatusPill>
-                    ) : (
-                      <Button
-                        type="button"
-                        variant="danger"
-                        disabled={sessionsBusy}
-                        onClick={() => handleRevokeSession(s.token)}
-                      >
-                        Revoke
-                      </Button>
-                    )}
-                  </ListItem>
-                );
-              })}
-            </List>
-          )}
-        </Card>
+          </Card>
+        )}
       </Stack>
     </Container>
   );

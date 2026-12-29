@@ -21,7 +21,9 @@ const mocks = vi.hoisted(() => ({
     },
     signIn: {
       passkey: vi.fn(),
+      social: vi.fn(),
     },
+    signOut: vi.fn(),
     changePassword: vi.fn(),
     listSessions: vi.fn(),
     revokeSession: vi.fn(),
@@ -70,6 +72,18 @@ beforeEach(() => {
   });
   mocks.authClient.passkey.addPasskey.mockResolvedValue({
     data: { id: "pk1", name: "MacBook Touch ID" },
+    error: null,
+  });
+  mocks.authClient.signIn.passkey.mockResolvedValue({
+    data: { session: { id: "sess_pk" } },
+    error: null,
+  });
+  mocks.authClient.signIn.social.mockResolvedValue({
+    data: { url: "https://accounts.google.com/o/oauth2/v2/auth" },
+    error: null,
+  });
+  mocks.authClient.signOut.mockResolvedValue({
+    data: { success: true },
     error: null,
   });
   mocks.authClient.changePassword.mockResolvedValue({
@@ -326,5 +340,167 @@ describe("SecuritySettings change password flow", () => {
       expect(screen.getByRole("alert")).toHaveTextContent("Invalid password");
     });
     expect(mocks.router.refresh).not.toHaveBeenCalled();
+  });
+});
+
+describe("SecuritySettings MFA verification & /mfa-setup hardening (TAIL-55)", () => {
+  it("hides active sessions and skips listSessions/listUserPasskeys during first-time /mfa-setup", () => {
+    render(
+      <SecuritySettings
+        user={USER}
+        currentSessionId="sess_1"
+        mfaRequired
+        hasPasskeyInitial={false}
+        hasGoogleAccount={false}
+        hasCredentialAccount
+      />
+    );
+
+    expect(
+      screen.getByRole("heading", { name: "Set up MFA" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Set up authenticator app" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Register passkey" })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Active sessions" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Password" })
+    ).not.toBeInTheDocument();
+    expect(mocks.authClient.listSessions).not.toHaveBeenCalled();
+    expect(mocks.authClient.passkey.listUserPasskeys).not.toHaveBeenCalled();
+  });
+
+  it("shows ONLY existing-factor verification prompt when mfaRequired and user already has a Passkey", async () => {
+    const user = userEvent.setup();
+    render(
+      <SecuritySettings
+        user={USER}
+        currentSessionId="sess_1"
+        mfaRequired
+        hasPasskeyInitial
+        hasGoogleAccount={false}
+        hasCredentialAccount
+        returnTo="/orders/ord_1"
+      />
+    );
+
+    expect(
+      screen.getByRole("heading", { name: "Verify your identity" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Verify with existing Passkey" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Sign in with Google" })
+    ).not.toBeInTheDocument();
+
+    // Enrollment and management sections must all be hidden.
+    expect(
+      screen.queryByRole("button", { name: "Set up authenticator app" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Register passkey" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Password" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Active sessions" })
+    ).not.toBeInTheDocument();
+    expect(mocks.authClient.listSessions).not.toHaveBeenCalled();
+    expect(mocks.authClient.passkey.listUserPasskeys).not.toHaveBeenCalled();
+
+    await user.click(
+      screen.getByRole("button", { name: "Verify with existing Passkey" })
+    );
+    await waitFor(() => {
+      expect(mocks.authClient.signIn.passkey).toHaveBeenCalledTimes(1);
+      expect(mocks.router.push).toHaveBeenCalledWith("/orders/ord_1");
+      expect(mocks.router.refresh).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it("shows ONLY Google verification and Sign out when mfaRequired and user already has Google OAuth", async () => {
+    const user = userEvent.setup();
+    render(
+      <SecuritySettings
+        user={USER}
+        currentSessionId="sess_1"
+        mfaRequired
+        hasPasskeyInitial={false}
+        hasGoogleAccount
+        googleEnabled
+        hasCredentialAccount
+        returnTo="/orders"
+      />
+    );
+
+    expect(
+      screen.getByRole("heading", { name: "Verify your identity" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Sign in with Google" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Verify with existing Passkey" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Set up authenticator app" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Register passkey" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Active sessions" })
+    ).not.toBeInTheDocument();
+    expect(mocks.authClient.listSessions).not.toHaveBeenCalled();
+    expect(mocks.authClient.passkey.listUserPasskeys).not.toHaveBeenCalled();
+
+    await user.click(
+      screen.getByRole("button", { name: "Sign in with Google" })
+    );
+    await waitFor(() => {
+      expect(mocks.authClient.signIn.social).toHaveBeenCalledWith({
+        provider: "google",
+        callbackURL: "/orders",
+        errorCallbackURL: "/login?error=oauth",
+      });
+    });
+  });
+
+  it("offers both Passkey and Google verification plus Sign out when both exist, and handles Sign out", async () => {
+    const user = userEvent.setup();
+    render(
+      <SecuritySettings
+        user={USER}
+        currentSessionId="sess_1"
+        mfaRequired
+        hasPasskeyInitial
+        hasGoogleAccount
+        googleEnabled
+        hasCredentialAccount
+      />
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Verify with existing Passkey" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Sign in with Google" })
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Sign out" }));
+    await waitFor(() => {
+      expect(mocks.authClient.signOut).toHaveBeenCalledTimes(1);
+      expect(mocks.router.push).toHaveBeenCalledWith("/login");
+      expect(mocks.router.refresh).toHaveBeenCalledTimes(1);
+    });
   });
 });

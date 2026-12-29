@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { AdminTopBar } from "@/components/AdminTopBar";
 import { SecuritySettings } from "@/components/SecuritySettings";
+import { env, isGoogleOAuthConfigured } from "@/lib/env";
 import { safeReturnTo } from "@/lib/return-to";
 import { getAdminSession } from "@/lib/session";
 
@@ -40,6 +41,8 @@ export default async function MfaSetupPage({
         currentSessionId={auth.session.id}
         mfaRequired
         hasPasskeyInitial={auth.hasPasskey}
+        hasGoogleAccount={auth.hasGoogleAccount}
+        googleEnabled={isGoogleOAuthConfigured(env)}
         hasCredentialAccount={auth.hasCredentialAccount}
         returnTo={returnTo}
       />

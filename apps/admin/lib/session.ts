@@ -5,7 +5,14 @@ import { getDb } from "@tailtelier/shared/db";
 import { adminAccounts, adminPasskeys } from "@tailtelier/shared/db/schema";
 import { env, isAdminAuthConfigured } from "@/lib/env";
 import { getAuthOrNull } from "@/lib/auth";
-import { isEmailAllowlisted, type AdminAuthMethod } from "@/lib/auth-config";
+import {
+  evaluateAdminMfa,
+  isEmailAllowlisted,
+  type AdminAuthMethod,
+  type MfaEvaluation,
+} from "@/lib/auth-config";
+
+export { evaluateAdminMfa, type MfaEvaluation };
 
 export type AdminUserSummary = {
   id: string;
@@ -42,58 +49,6 @@ export type AdminSessionResult =
       hasGoogleAccount: boolean;
       hasCredentialAccount: boolean;
     };
-
-export type MfaEvaluation =
-  | { ok: true; mfaMethod: AdminAuthMethod }
-  | { ok: false };
-
-/**
- * Pure server-side MFA policy check.
- *
- * Access to studio orders, customer messages, photo uploads, and refunds
- * requires an authenticated session backed by MFA:
- * 1. TOTP 2FA enabled on the user (`twoFactorEnabled === true`) AND the
- *    session was not created via a bare password sign-in; OR
- * 2. WebAuthn Passkey authentication (`authMethod === "passkey"`) with at
- *    least one registered passkey still present; OR
- * 3. Google OAuth (`authMethod === "google"`) backed by an allowlisted Google
- *    account.
- *
- * A password-only session (`authMethod === "password"`) NEVER satisfies MFA,
- * even if the user already has a passkey enrolled — preventing a stolen
- * password from bypassing passkey MFA.
- */
-export function evaluateAdminMfa(input: {
-  twoFactorEnabled: boolean;
-  authMethod: string | null | undefined;
-  hasPasskey: boolean;
-  hasGoogleAccount: boolean;
-}): MfaEvaluation {
-  const { twoFactorEnabled, authMethod, hasPasskey, hasGoogleAccount } = input;
-
-  // Bare password-only sessions must always complete a second factor or
-  // re-authenticate with a passkey.
-  if (authMethod === "password") {
-    return { ok: false };
-  }
-
-  if (authMethod === "passkey" && hasPasskey) {
-    return { ok: true, mfaMethod: "passkey" };
-  }
-
-  if (authMethod === "google" && hasGoogleAccount) {
-    return { ok: true, mfaMethod: "google" };
-  }
-
-  if (twoFactorEnabled) {
-    return {
-      ok: true,
-      mfaMethod: authMethod === "backup_code" ? "backup_code" : "totp",
-    };
-  }
-
-  return { ok: false };
-}
 
 /**
  * Resolve and validate the current admin session directly against Neon

@@ -1,5 +1,9 @@
 import { betterAuth, type BetterAuthOptions } from "better-auth";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import {
+  APIError,
+  createAuthMiddleware,
+  getSessionFromCtx,
+} from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { twoFactor } from "better-auth/plugins/two-factor";
@@ -30,9 +34,14 @@ import {
   ADMIN_RATE_LIMIT_RULES,
   ADMIN_SESSION_TTL_SECONDS,
   ADMIN_SESSION_UPDATE_AGE_SECONDS,
+  MFA_PENDING_ALLOWED_AUTH_PATHS,
   deriveAuthMethodFromContext,
+  evaluateAdminMfa,
+  evaluateUnverifiedSessionAuthAccess,
   getAdminCookieConfig,
+  hasEnrolledAdminMfaFactor,
   isEmailAllowlisted,
+  normalizeAuthPath,
 } from "@/lib/auth-config";
 import { ADMIN_IP_ADDRESS_HEADERS } from "@/lib/client-ip";
 
@@ -51,6 +60,120 @@ export const adminAuthDrizzleSchema = {
 };
 
 type DbInstance = ReturnType<typeof getDb>;
+
+export type AdminMfaFactors = {
+  hasPasskey: boolean;
+  hasGoogleAccount: boolean;
+};
+
+export type ActiveAuthSessionLike = {
+  session: {
+    id: string;
+    authMethod?: string | null;
+  };
+  user: {
+    id: string;
+    email?: string | null;
+    twoFactorEnabled?: boolean | null;
+  };
+};
+
+/**
+ * Look up an admin account's enrolled non-TOTP MFA factors (WebAuthn passkeys
+ * and linked Google accounts) directly from Postgres.
+ */
+export async function loadAdminMfaFactors(
+  db: DbInstance,
+  userId: string
+): Promise<AdminMfaFactors> {
+  const [passkeys, accounts] = await Promise.all([
+    db
+      .select({ id: adminPasskeys.id })
+      .from(adminPasskeys)
+      .where(eq(adminPasskeys.userId, userId))
+      .limit(1),
+    db
+      .select({ providerId: adminAccounts.providerId })
+      .from(adminAccounts)
+      .where(eq(adminAccounts.userId, userId)),
+  ]);
+
+  return {
+    hasPasskey: passkeys.length > 0,
+    hasGoogleAccount: accounts.some((a) => a.providerId === "google"),
+  };
+}
+
+/**
+ * Enforce MFA on Better Auth `/api/auth/*` endpoints for active sessions.
+ *
+ * - Requests without an active session (e.g., anonymous sign-in or TOTP/backup
+ *   code sign-in challenges backed by Better Auth's `two_factor` cookie) pass
+ *   through untouched.
+ * - Active sessions whose user was removed from `ADMIN_ALLOWED_EMAILS` are
+ *   blocked from all non-public auth endpoints (except `/sign-out` and
+ *   `/get-session`).
+ * - Active sessions that have NOT completed MFA (`evaluateAdminMfa` returns
+ *   `{ ok: false }`) are blocked from all account/session management endpoints,
+ *   and are also blocked from enrolling new MFA factors once the account
+ *   already has any enrolled factor (TOTP, Passkey, or linked Google account).
+ */
+export async function enforceAuthEndpointMfa(params: {
+  path: string | null | undefined;
+  activeSession: ActiveAuthSessionLike | null | undefined;
+  allowedEmails: readonly string[];
+  loadFactors: (userId: string) => Promise<AdminMfaFactors>;
+}): Promise<void> {
+  const { path, activeSession, allowedEmails, loadFactors } = params;
+  const normalizedPath = normalizeAuthPath(path);
+
+  if (MFA_PENDING_ALLOWED_AUTH_PATHS.has(normalizedPath)) {
+    return;
+  }
+
+  if (!activeSession?.session || !activeSession?.user) {
+    return;
+  }
+
+  if (!isEmailAllowlisted(activeSession.user.email, allowedEmails)) {
+    throw new APIError("FORBIDDEN", {
+      message:
+        "This email address is not authorized for Tailtelier Studio Admin.",
+    });
+  }
+
+  const twoFactorEnabled = Boolean(activeSession.user.twoFactorEnabled);
+  const { hasPasskey, hasGoogleAccount } = await loadFactors(
+    activeSession.user.id
+  );
+
+  const mfa = evaluateAdminMfa({
+    twoFactorEnabled,
+    authMethod: activeSession.session.authMethod,
+    hasPasskey,
+    hasGoogleAccount,
+  });
+
+  if (mfa.ok) {
+    return;
+  }
+
+  const decision = evaluateUnverifiedSessionAuthAccess({
+    path: normalizedPath,
+    twoFactorEnabled,
+    hasPasskey,
+    hasGoogleAccount,
+  });
+
+  if (!decision.allowed) {
+    throw new APIError("FORBIDDEN", {
+      message:
+        decision.reason === "factor_already_enrolled"
+          ? "MFA verification with your existing factor is required before enrolling or modifying security settings."
+          : "MFA verification is required before managing account or session settings.",
+    });
+  }
+}
 
 export type SendPasswordResetEmailFn = (args: {
   to: string;
@@ -249,6 +372,45 @@ export function buildAuthOptions(params: {
               });
             }
 
+            // Defense-in-depth: never let an un-MFA'd existing session mint a
+            // newly elevated replacement session via enrollment endpoints if
+            // the account already has an enrolled MFA factor.
+            const existingSession = context?.context?.session as
+              | ActiveAuthSessionLike
+              | null
+              | undefined;
+            if (
+              existingSession?.session &&
+              existingSession.user &&
+              (context?.path === "/two-factor/verify-totp" ||
+                context?.path === "/passkey/verify-registration")
+            ) {
+              const priorTwoFactorEnabled = Boolean(
+                existingSession.user.twoFactorEnabled
+              );
+              const { hasPasskey, hasGoogleAccount } =
+                await loadAdminMfaFactors(db, existingSession.user.id);
+              const priorMfa = evaluateAdminMfa({
+                twoFactorEnabled: priorTwoFactorEnabled,
+                authMethod: existingSession.session.authMethod,
+                hasPasskey,
+                hasGoogleAccount,
+              });
+              if (
+                !priorMfa.ok &&
+                hasEnrolledAdminMfaFactor({
+                  twoFactorEnabled: priorTwoFactorEnabled,
+                  hasPasskey,
+                  hasGoogleAccount,
+                })
+              ) {
+                throw new APIError("FORBIDDEN", {
+                  message:
+                    "MFA verification with your existing factor is required before enrolling a new MFA factor.",
+                });
+              }
+            }
+
             const authMethod = deriveAuthMethodFromContext(context);
             if (authMethod) {
               return {
@@ -263,6 +425,37 @@ export function buildAuthOptions(params: {
       },
     },
     hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        const normalizedPath = normalizeAuthPath(ctx.path);
+        if (MFA_PENDING_ALLOWED_AUTH_PATHS.has(normalizedPath)) {
+          return;
+        }
+
+        const sessionCtx =
+          !ctx.headers && ctx.request
+            ? { ...ctx, headers: ctx.request.headers }
+            : ctx;
+        const activeSession =
+          (ctx.context.session as ActiveAuthSessionLike | null | undefined) ??
+          (await getSessionFromCtx<
+            { twoFactorEnabled?: boolean | null },
+            { authMethod?: string | null }
+          >(sessionCtx, {
+            disableCookieCache: true,
+            disableRefresh: true,
+          }));
+
+        if (!activeSession?.session || !activeSession?.user) {
+          return;
+        }
+
+        await enforceAuthEndpointMfa({
+          path: normalizedPath,
+          activeSession,
+          allowedEmails: config.ADMIN_ALLOWED_EMAILS,
+          loadFactors: (userId) => loadAdminMfaFactors(db, userId),
+        });
+      }),
       after: createAuthMiddleware(async (ctx) => {
         if (
           ctx.path !== "/two-factor/verify-totp" &&
@@ -284,6 +477,43 @@ export function buildAuthOptions(params: {
         if (!sessionId) {
           return;
         }
+
+        // Defense-in-depth: when called with an existing session (as opposed to
+        // a 2FA sign-in challenge where `ctx.context.session` is null), never
+        // elevate an un-MFA'd session if the account already had an enrolled
+        // MFA factor or if the endpoint was `/two-factor/verify-backup-code`.
+        const existingSession = ctx.context.session as
+          | ActiveAuthSessionLike
+          | null
+          | undefined;
+        if (existingSession?.session && existingSession.user) {
+          const priorTwoFactorEnabled = Boolean(
+            existingSession.user.twoFactorEnabled
+          );
+          const { hasPasskey, hasGoogleAccount } = await loadAdminMfaFactors(
+            db,
+            existingSession.user.id
+          );
+          const priorMfa = evaluateAdminMfa({
+            twoFactorEnabled: priorTwoFactorEnabled,
+            authMethod: existingSession.session.authMethod,
+            hasPasskey,
+            hasGoogleAccount,
+          });
+          if (!priorMfa.ok) {
+            if (
+              ctx.path === "/two-factor/verify-backup-code" ||
+              hasEnrolledAdminMfaFactor({
+                twoFactorEnabled: priorTwoFactorEnabled,
+                hasPasskey,
+                hasGoogleAccount,
+              })
+            ) {
+              return;
+            }
+          }
+        }
+
         const method =
           ctx.path === "/two-factor/verify-backup-code"
             ? "backup_code"
@@ -308,16 +538,57 @@ export function buildAuthOptions(params: {
         },
         registration: {
           // Enrolling a passkey requires user verification (`userVerification:
-          // "required"`), so once registration succeeds we elevate the active
-          // session's `authMethod` to `"passkey"` without forcing a re-login.
+          // "required"`), so during first-time MFA onboarding (zero enrolled
+          // factors) we elevate the active session's `authMethod` to
+          // `"passkey"` without forcing a re-login. As defense-in-depth, refuse
+          // to register or elevate if an un-MFA'd session belongs to an account
+          // that already has an enrolled MFA factor.
           afterVerification: async ({ ctx }) => {
-            const sessionId = ctx.context.session?.session?.id;
-            if (sessionId) {
-              await db
-                .update(adminSessions)
-                .set({ authMethod: "passkey", updatedAt: new Date() })
-                .where(eq(adminSessions.id, sessionId));
+            const activeSession = ctx.context.session as
+              | ActiveAuthSessionLike
+              | null
+              | undefined;
+            const sessionId = activeSession?.session?.id;
+            const userId = activeSession?.user?.id;
+            if (!sessionId || !userId) {
+              return;
             }
+
+            const twoFactorEnabled = Boolean(
+              activeSession.user.twoFactorEnabled
+            );
+            const { hasPasskey, hasGoogleAccount } = await loadAdminMfaFactors(
+              db,
+              userId
+            );
+            const mfa = evaluateAdminMfa({
+              twoFactorEnabled,
+              authMethod: activeSession.session.authMethod,
+              hasPasskey,
+              hasGoogleAccount,
+            });
+
+            if (mfa.ok) {
+              return;
+            }
+
+            if (
+              hasEnrolledAdminMfaFactor({
+                twoFactorEnabled,
+                hasPasskey,
+                hasGoogleAccount,
+              })
+            ) {
+              throw new APIError("FORBIDDEN", {
+                message:
+                  "MFA verification with your existing factor is required before registering a passkey.",
+              });
+            }
+
+            await db
+              .update(adminSessions)
+              .set({ authMethod: "passkey", updatedAt: new Date() })
+              .where(eq(adminSessions.id, sessionId));
           },
         },
       }),
