@@ -157,6 +157,7 @@
   "process": {
     "eyebrow": "工坊工序",
     "title": "從一張照片到長久陪伴的金屬。",
+    "titleRich": "從一張照片到<em>長久陪伴的金屬。</em>",
     "steps": {
       "upload": {
         "title": "上傳照片",
@@ -208,6 +209,8 @@
   "about": {
     "eyebrow": "材質與初心",
     "title": "為日常相伴，也為靜謐懷念而生。",
+    "titleRich": "為日常相伴，也為<em>靜謐懷念</em>而生。",
+    "macroSpecTag": "實心拉絲金屬 · 手工修整背面",
     "paragraph1": "手機相簿裡的照片容易被時間淹沒。我們創立 Tailtelier，希望毛孩獨一無二的神情——微垂的耳朵、熟悉的眼神——能化作掌心裡沉穩真實的份量。",
     "paragraph2": "每一件作品皆於接單後刻於實心不鏽鋼或實心黃銅之上，不使用塑膠印製或脆弱鍍層。無論是慶祝當下的陪伴，或紀念已經離開的家人，我們都以同樣的靜心對待。",
     "quote": "照片會沉睡在相簿裡，實心金屬卻能長久留在掌心。",
@@ -229,6 +232,7 @@
   "faq": {
     "eyebrow": "工坊說明",
     "title": "常見問題與規格",
+    "titleRich": "常見問題與<em>規格</em>",
     "items": {
       "photo": {
         "q": "什麼樣的照片最適合雕刻？",
@@ -254,6 +258,7 @@
   },
   "ctaBand": {
     "title": "工坊開放通知",
+    "titleRich": "工坊<em>開放通知</em>",
     "lead": "留下您的電子郵件，在 Tailtelier 正式開放訂製與推出新作時第一時間收到通知。",
     "finePrint": "正式上線前預覽 · 隨時可取消訂閱。"
   },
@@ -276,8 +281,18 @@
   "homeShop": {
     "eyebrow": "工坊典藏系列",
     "title": "四款實心金屬形制。",
+    "titleRich": "四款<em>實心金屬</em>形制。",
     "subtitle": "每一件作品皆以您的照片為起點，提供拉絲不鏽鋼與實心黃銅兩種材質，接單後手工細修完成。",
-    "viewAll": "瀏覽完整系列"
+    "viewAll": "瀏覽完整系列",
+    "stageAria": "互動紀念品展示台",
+    "selectorAria": "選擇紀念品形制",
+    "compareAll": "並排比較 4 款",
+    "replayShowcase": "逐款細看",
+    "allFormsLabel": "全系列 04 款",
+    "steel": "實心不鏽鋼",
+    "brass": "實心黃銅",
+    "metalAria": "切換金屬材質",
+    "pinAria": "檢視 {num} {name}"
   },
   "productDetail": {
     "breadcrumbAriaLabel": "麵包屑導覽",
@@ -734,8 +749,12 @@
   "proofing": {
     "eyebrow": "專屬刻前校稿",
     "title": "在落刀之前，先看見牠的神韻。",
+    "titleRich": "在落刀之前，<em>先看見牠的神韻。</em>",
     "lead": "選擇「與我們一同設計」，訂單成立後將開啟專屬工坊對話頁。我們會先呈現雕刻預覽，與您反覆微調細節，直到您點頭確認才動工。",
     "demoLabel": "專屬訂單校稿對話示意",
+    "specThread": "規格 00 · 專屬校稿對話",
+    "specCompare": "規格 01 · 神韻還原對照",
+    "specMacro": "規格 02 · 立體深雕肌理",
     "modePreviewTitle": "與我們一同設計",
     "modePreviewDesc": "訂單自校稿階段起步，您可在專屬頁面與工坊雙向溝通、檢視預覽圖，確認無誤後才開始雕刻。",
     "modeSkipTitle": "全權交給工坊",

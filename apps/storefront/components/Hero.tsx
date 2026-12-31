@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { keyframes } from "@emotion/react";
 import styled from "@emotion/styled";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -163,22 +164,62 @@ const BottomScrim = styled.div`
   }
 `;
 
-const ChapterRail = styled.div`
+const captionFade = keyframes`
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+`;
+
+const ChapterRailWrap = styled.div`
   position: absolute;
   right: 28px;
-  top: 44%;
+  top: 41%;
   transform: translateY(-50%);
   z-index: 6;
+  width: 204px;
+  display: flex;
+  flex-direction: column;
+  background: rgba(255, 253, 249, 0.88);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(212, 198, 178, 0.82);
+  border-radius: 10px;
+  box-shadow: 0 14px 36px -22px rgba(43, 38, 32, 0.28);
+
+  ${tablet} {
+    right: 18px;
+    width: 186px;
+  }
+
+  ${mobile} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: auto;
+    transform: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 253, 249, 0.94) 0%,
+      rgba(255, 253, 249, 0.68) 76%,
+      rgba(255, 253, 249, 0) 100%
+    );
+  }
+`;
+
+const ChapterRail = styled.div`
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 44px;
+  gap: 28px;
   padding: 16px 32px 16px 16px;
-  background: rgba(255, 253, 249, 0.86);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(212, 198, 178, 0.78);
-  border-radius: 12px;
-  box-shadow: 0 14px 36px -22px rgba(43, 38, 32, 0.28);
 
   &::before {
     content: "";
@@ -191,8 +232,7 @@ const ChapterRail = styled.div`
   }
 
   ${tablet} {
-    right: 16px;
-    gap: 32px;
+    gap: 24px;
     padding: 14px 30px 14px 14px;
 
     &::before {
@@ -203,26 +243,11 @@ const ChapterRail = styled.div`
   }
 
   ${mobile} {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    transform: none;
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    padding: 6px 12px 10px;
+    padding: 6px 12px 6px;
     gap: 4px;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-    backdrop-filter: none;
-    background: linear-gradient(
-      180deg,
-      rgba(255, 253, 249, 0.92) 0%,
-      rgba(255, 253, 249, 0.56) 72%,
-      rgba(255, 253, 249, 0) 100%
-    );
 
     &::before {
       display: none;
@@ -273,7 +298,7 @@ const ChapterBtn = styled("button", {
   cursor: pointer;
   text-align: right;
   color: ${(p) => (p.$active ? salon.ink : salon.inkSoft)};
-  transition: color 0.2s ease;
+  transition: color 0.24s ${salon.ease};
 
   &:hover {
     color: ${salon.ink};
@@ -299,7 +324,7 @@ const ChapterBtn = styled("button", {
       p.$active
         ? `radial-gradient(circle, ${salon.accent} 0 2px, ${salon.bgElevated} 2.4px 100%)`
         : salon.lineStrong};
-    transition: background 0.2s ease, border-color 0.2s ease;
+    transition: background 0.24s ${salon.ease}, border-color 0.24s ${salon.ease};
   }
 
   ${mobile} {
@@ -339,30 +364,65 @@ const ChapterLabel = styled("span", {
   }
 `;
 
+const ChapterCaptionBand = styled.div`
+  border-top: 1px solid ${salon.line};
+  padding: 12px 32px 14px 16px;
+  text-align: right;
+  min-height: 68px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+
+  ${tablet} {
+    padding: 10px 30px 12px 14px;
+    min-height: 64px;
+  }
+
+  ${mobile} {
+    border-top: 1px solid rgba(230, 221, 207, 0.72);
+    padding: 6px 14px 10px;
+    min-height: auto;
+    text-align: center;
+    justify-content: center;
+  }
+`;
+
+const ChapterCaptionText = styled.p`
+  margin: 0;
+  font-family: ${salon.sans};
+  font-size: 0.74rem;
+  line-height: 1.48;
+  color: ${salon.inkSoft};
+  animation: ${captionFade} 0.36s ${salon.ease} both;
+
+  ${mobile} {
+    font-size: 0.71rem;
+    line-height: 1.38;
+    max-width: 320px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+`;
+
 const LowerOverlay = styled.div`
   position: relative;
   z-index: 5;
   width: 100%;
-  padding: 0 28px 20px;
-  display: grid;
-  grid-template-columns: minmax(368px, 27.6vw) auto minmax(112px, 1fr);
-  align-items: end;
-  gap: 24px;
-
-  & > * {
-    min-width: 0;
-  }
+  max-width: ${salon.maxw};
+  margin: 0 auto;
+  padding: 0 28px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 
   ${tablet} {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-    padding: 0 20px 20px;
+    gap: 14px;
+    padding: 0 20px 18px;
   }
 
   ${mobile} {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
     gap: 10px;
     padding: 0 16px 52px;
     background: transparent;
@@ -380,7 +440,7 @@ const HeadlineRow = styled("div", {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 12px;
+  gap: 24px;
 
   ${mobile} {
     display: ${(p) => (p.$mobileHidden ? "none" : "flex")};
@@ -393,16 +453,25 @@ const HeadlineRow = styled("div", {
 const Headline = styled.h1`
   font-family: ${salon.serif};
   font-weight: 400;
-  font-size: clamp(2.15rem, 3.25vw, 2.95rem);
-  line-height: 1.04;
-  letter-spacing: -0.02em;
+  font-size: clamp(2.65rem, 3.95vw, 3.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.022em;
   color: ${salon.ink};
-  text-shadow: 0 1px 18px rgba(247, 243, 236, 0.92);
+  text-shadow: 0 1px 20px rgba(247, 243, 236, 0.94);
+
+  em {
+    font-style: italic;
+    color: ${salon.accent};
+
+    &:lang(zh-TW) {
+      font-style: normal;
+    }
+  }
 
   ${mobile} {
     width: 100%;
-    font-size: clamp(1.54rem, 6.4vw, 1.98rem);
-    line-height: 1.05;
+    font-size: clamp(1.72rem, 7vw, 2.2rem);
+    line-height: 1.04;
     text-shadow: 0 1px 16px rgba(247, 243, 236, 0.96);
   }
 `;
@@ -422,8 +491,7 @@ const MobileScrollCue = styled("span", {
     white-space: nowrap;
     flex-shrink: 0;
     opacity: ${(p) => (p.$hidden ? 0 : 0.92)};
-    transform: translateY(${(p) => (p.$hidden ? "4px" : "0")});
-    transition: opacity 0.28s ease, transform 0.28s ease;
+    transition: opacity 0.28s ${salon.ease};
     pointer-events: none;
   }
 `;
@@ -431,80 +499,111 @@ const MobileScrollCue = styled("span", {
 const CommissionDock = styled("div", {
   shouldForwardProp: (prop) => prop !== "$mobileOpen",
 })<{ $mobileOpen: boolean }>`
-  justify-self: start;
+  width: 100%;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  width: fit-content;
-  max-width: 100%;
-  min-width: 0;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 0;
+  padding: 0 10px 0 16px;
+  min-height: 54px;
+  background: rgba(255, 253, 249, 0.91);
+  backdrop-filter: blur(18px);
+  border: 1px solid ${salon.lineStrong};
+  border-radius: 10px;
+  box-shadow: ${salon.shadow};
+
+  ${tablet} {
+    flex-wrap: wrap;
+    padding: 0;
+    min-height: auto;
+  }
 
   ${mobile} {
-    width: 100%;
-    align-items: stretch;
     display: ${(p) => (p.$mobileOpen ? "flex" : "none")};
+    flex-direction: column;
+    padding: 0;
+    background: rgba(255, 253, 249, 0.96);
   }
 `;
 
 const KeepsakeRow = styled.div`
-  position: relative;
-  z-index: 2;
   display: inline-flex;
   align-items: stretch;
-  max-width: 100%;
-  background: rgba(255, 253, 249, 0.92);
-  backdrop-filter: blur(16px);
-  border: 1px solid ${salon.lineStrong};
-  border-bottom: 0;
-  border-radius: 10px 10px 0 0;
-  overflow: hidden;
+  gap: 4px;
+  flex-shrink: 0;
+
+  ${tablet} {
+    width: 100%;
+    padding: 0 12px;
+    border-bottom: 1px solid ${salon.line};
+    justify-content: space-between;
+  }
 
   ${mobile} {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
-    background: rgba(255, 253, 249, 0.96);
+    gap: 0;
+    padding: 0;
+    border-bottom: 1px solid ${salon.line};
   }
 `;
 
 const KeepsakeTab = styled("button", {
   shouldForwardProp: (prop) => prop !== "$active",
 })<{ $active: boolean }>`
+  position: relative;
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  padding: 8px 13px;
-  background: ${(p) => (p.$active ? "rgba(176, 141, 87, 0.14)" : "transparent")};
+  padding: 15px 10px;
+  background: transparent;
   border: 0;
-  border-right: 1px solid ${salon.line};
   color: ${(p) => (p.$active ? salon.ink : salon.inkSoft)};
   font-family: ${salon.sans};
   font-size: 0.78rem;
   font-weight: ${(p) => (p.$active ? 600 : 400)};
   cursor: pointer;
   white-space: nowrap;
-  transition: color 0.15s ease, background 0.15s ease;
+  transition: color 0.22s ${salon.ease};
 
-  &:last-of-type {
-    border-right: 0;
+  &::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 0;
+    height: 2px;
+    background: ${(p) => (p.$active ? salon.accent : salon.lineStrong)};
+    transform: scaleX(${(p) => (p.$active ? 1 : 0)});
+    transform-origin: center;
+    transition: transform 0.3s ${salon.ease}, background 0.22s ${salon.ease};
   }
 
   &:hover {
     color: ${salon.ink};
-    background: ${salon.bgHover};
+
+    &::after {
+      transform: scaleX(1);
+    }
   }
 
   &:focus-visible {
     outline: 2px solid ${salon.accent};
-    outline-offset: -2px;
+    outline-offset: -3px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      transition: none;
+    }
   }
 
   ${mobile} {
-    min-height: 40px;
-    padding: 8px 10px;
-    border-right: 0;
+    min-height: 42px;
+    padding: 10px 8px;
     border-bottom: 1px solid ${salon.line};
 
     &:nth-of-type(odd) {
@@ -514,88 +613,140 @@ const KeepsakeTab = styled("button", {
     &:nth-of-type(n + 3) {
       border-bottom: 0;
     }
+
+    &::after {
+      left: 14px;
+      right: 14px;
+    }
   }
 `;
 
 const TabPrice = styled.span`
   font-family: ${salon.mono};
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   color: ${salon.inkMuted};
   font-variant-numeric: tabular-nums;
 `;
 
-const DockControls = styled.div`
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  flex-wrap: nowrap;
-  gap: 10px;
-  padding: 9px 11px;
-  background: rgba(255, 253, 249, 0.95);
-  backdrop-filter: blur(16px);
-  border: 1px solid ${salon.lineStrong};
-  border-radius: 0 10px 10px 10px;
-  box-shadow: ${salon.shadow};
+const BarDivider = styled.span`
+  align-self: center;
+  width: 1px;
+  height: 22px;
+  background: ${salon.line};
+  margin: 0 6px;
+  flex-shrink: 0;
 
   ${tablet} {
-    flex-wrap: wrap;
-  }
-
-  ${mobile} {
-    border-radius: 0 0 10px 10px;
-    width: 100%;
-    gap: 8px;
-    padding: 9px 10px;
-    background: rgba(255, 253, 249, 0.97);
+    display: none;
   }
 `;
 
-const SegmentedGroup = styled.div`
+const DockControls = styled.div`
+  display: contents;
+
+  ${tablet} {
+    display: flex;
+    width: 100%;
+    padding: 8px 12px;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  ${mobile} {
+    display: flex;
+    padding: 10px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+`;
+
+const UnderlineGroup = styled.div`
   display: inline-flex;
-  align-items: center;
-  background: ${salon.bg};
-  border: 1px solid ${salon.line};
-  border-radius: 999px;
-  padding: 2px;
+  align-items: stretch;
+  gap: 2px;
   flex-shrink: 0;
+
+  ${tablet} {
+    align-items: center;
+    gap: 4px;
+  }
 
   ${mobile} {
     width: 100%;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-bottom: 1px solid ${salon.line};
+    padding-bottom: 4px;
+
+    &:last-of-type {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
   }
 `;
 
-const SegBtn = styled("button", {
+const UnderlineBtn = styled("button", {
   shouldForwardProp: (prop) => prop !== "$active",
 })<{ $active: boolean }>`
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   border: 0;
-  border-radius: 999px;
-  padding: 6px 11px;
-  background: ${(p) => (p.$active ? salon.card : "transparent")};
-  box-shadow: ${(p) =>
-    p.$active ? "0 1px 3px rgba(43, 38, 32, 0.14)" : "none"};
+  padding: 15px 9px;
+  background: transparent;
   color: ${(p) => (p.$active ? salon.ink : salon.inkSoft)};
   font-family: ${salon.sans};
   font-size: 0.76rem;
   font-weight: ${(p) => (p.$active ? 600 : 400)};
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  transition: color 0.22s ${salon.ease};
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 9px;
+    right: 9px;
+    bottom: 0;
+    height: 2px;
+    background: ${(p) => (p.$active ? salon.accent : salon.lineStrong)};
+    transform: scaleX(${(p) => (p.$active ? 1 : 0)});
+    transform-origin: center;
+    transition: transform 0.3s ${salon.ease}, background 0.22s ${salon.ease};
+  }
 
   &:hover {
     color: ${salon.ink};
+
+    &::after {
+      transform: scaleX(1);
+    }
   }
 
   &:focus-visible {
     outline: 2px solid ${salon.accent};
-    outline-offset: 1px;
+    outline-offset: -3px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      transition: none;
+    }
+  }
+
+  ${tablet} {
+    padding: 8px 9px;
   }
 
   ${mobile} {
-    min-height: 36px;
-    padding: 6px 8px;
+    min-height: 38px;
+    padding: 8px 6px;
     font-size: 0.75rem;
     text-align: center;
   }
@@ -606,49 +757,41 @@ const UploadCta = styled(Link)`
   align-items: center;
   justify-content: center;
   gap: 7px;
-  padding: 8px 16px;
+  padding: 9px 17px;
   border: 0;
   border-radius: 999px;
   background: ${salon.btnBg};
   color: ${salon.btnInk};
   font-family: ${salon.sans};
-  font-size: 0.81rem;
+  font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.01em;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: background 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+  transition: background 0.22s ${salon.ease}, box-shadow 0.22s ${salon.ease};
 
   &:hover {
     background: ${salon.btnHover};
-    transform: translateY(-1px);
     box-shadow: ${salon.shadowSm};
-  }
-
-  &:active {
-    transform: translateY(0);
   }
 
   &:focus-visible {
     outline: 2px solid ${salon.accent};
     outline-offset: 2px;
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: background 0.18s ease;
-
-    &:hover,
-    &:active {
-      transform: none;
-    }
-  }
 `;
 
 const DesktopCtaSlot = styled.div`
   display: inline-flex;
+  align-items: center;
+  margin-left: 12px;
   flex-shrink: 0;
+
+  ${tablet} {
+    margin-left: auto;
+  }
 
   ${mobile} {
     display: none;
@@ -687,7 +830,7 @@ const MobileOptionsBtn = styled("button", {
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
-  transition: border-color 0.18s ease, background 0.18s ease;
+  transition: border-color 0.22s ${salon.ease}, background 0.22s ${salon.ease};
 
   &:focus-visible {
     outline: 2px solid ${salon.accent};
@@ -716,7 +859,7 @@ const ChevronWrap = styled("span", {
   align-items: center;
   color: ${salon.inkSoft};
   transform: rotate(${(p) => (p.$open ? "180deg" : "0deg")});
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.24s ${salon.ease};
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
@@ -734,17 +877,17 @@ const MobileUploadCta = styled(UploadCta)`
 const ScrollHint = styled("a", {
   shouldForwardProp: (prop) => prop !== "$dim",
 })<{ $dim: boolean }>`
-  justify-self: end;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding-bottom: 6px;
+  padding-bottom: 4px;
   font-family: ${salon.sans};
   font-size: 0.78rem;
   color: ${salon.inkSoft};
-  opacity: ${(p) => (p.$dim ? 0.35 : 0.92)};
+  opacity: ${(p) => (p.$dim ? 0.38 : 0.92)};
   white-space: nowrap;
-  transition: opacity 0.25s ease, color 0.15s ease;
+  flex-shrink: 0;
+  transition: opacity 0.28s ${salon.ease}, color 0.2s ${salon.ease};
 
   &:hover {
     color: ${salon.ink};
@@ -756,7 +899,7 @@ const ScrollHint = styled("a", {
     border-radius: 4px;
   }
 
-  ${tablet} {
+  ${mobile} {
     display: none;
   }
 `;
@@ -2414,39 +2557,50 @@ export function Hero() {
 
         <BottomScrim aria-hidden="true" />
 
-        <ChapterRail role="tablist" aria-label="Atelier crafting stages">
-          <ChapterProgress ref={progressBarRef} aria-hidden="true" />
-          {STAGES.map((stage, index) => {
-            const isActive = activeStage === stage.key;
-            return (
-              <ChapterBtn
-                key={stage.key}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                tabIndex={isActive ? 0 : -1}
-                $active={isActive}
-                onClick={() => handleStageSelect(stage.key, stage.progress)}
-                onKeyDown={(e) => handleStageKeyDown(e, index)}
-              >
-                <ChapterNum $active={isActive}>
-                  {t(`stages.${stage.key}.num`)}
-                </ChapterNum>
-                <ChapterLabel $active={isActive}>
-                  {t(`stages.${stage.key}.label`)}
-                </ChapterLabel>
-              </ChapterBtn>
-            );
-          })}
-        </ChapterRail>
+        <ChapterRailWrap>
+          <ChapterRail role="tablist" aria-label="Atelier crafting stages">
+            <ChapterProgress ref={progressBarRef} aria-hidden="true" />
+            {STAGES.map((stage, index) => {
+              const isActive = activeStage === stage.key;
+              return (
+                <ChapterBtn
+                  key={stage.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  tabIndex={isActive ? 0 : -1}
+                  $active={isActive}
+                  onClick={() => handleStageSelect(stage.key, stage.progress)}
+                  onKeyDown={(e) => handleStageKeyDown(e, index)}
+                >
+                  <ChapterNum $active={isActive}>
+                    {t(`stages.${stage.key}.num`)}
+                  </ChapterNum>
+                  <ChapterLabel $active={isActive}>
+                    {t(`stages.${stage.key}.label`)}
+                  </ChapterLabel>
+                </ChapterBtn>
+              );
+            })}
+          </ChapterRail>
+          <ChapterCaptionBand aria-live="polite">
+            <ChapterCaptionText key={activeStage}>
+              {t(`stages.${activeStage}.caption`)}
+            </ChapterCaptionText>
+          </ChapterCaptionBand>
+        </ChapterRailWrap>
 
         <LowerOverlay>
           <HeadlineRow $mobileHidden={mobileDockOpen}>
             <Headline ref={headlineRef}>
               {t("titleLine1")}
               <br />
-              {t("titleLine2")}
+              <em>{t("titleLine2")}</em>
             </Headline>
+            <ScrollHint href="#shop" $dim={activeStage === "heirloom"}>
+              <span>{t("scrollHint")}</span>
+              <ArrowDownIcon size={13} />
+            </ScrollHint>
             <MobileScrollCue
               $hidden={activeStage === "engraving" || activeStage === "heirloom"}
               aria-hidden="true"
@@ -2475,44 +2629,50 @@ export function Hero() {
               })}
             </KeepsakeRow>
 
+            <BarDivider aria-hidden="true" />
+
             <DockControls>
-              <SegmentedGroup role="group" aria-label={t("dock.metalAria")}>
-                <SegBtn
+              <UnderlineGroup role="group" aria-label={t("dock.metalAria")}>
+                <UnderlineBtn
                   type="button"
                   $active={selectedMetal === "steel"}
                   aria-pressed={selectedMetal === "steel"}
                   onClick={() => handleMetalChange("steel")}
                 >
-                  {t("dock.steel")}
-                </SegBtn>
-                <SegBtn
+                  <MetalDot $metal="steel" aria-hidden="true" />
+                  <span>{t("dock.steel")}</span>
+                </UnderlineBtn>
+                <UnderlineBtn
                   type="button"
                   $active={selectedMetal === "brass"}
                   aria-pressed={selectedMetal === "brass"}
                   onClick={() => handleMetalChange("brass")}
                 >
-                  {t("dock.brass")}
-                </SegBtn>
-              </SegmentedGroup>
+                  <MetalDot $metal="brass" aria-hidden="true" />
+                  <span>{t("dock.brass")}</span>
+                </UnderlineBtn>
+              </UnderlineGroup>
 
-              <SegmentedGroup role="group" aria-label={t("dock.modeAria")}>
-                <SegBtn
+              <BarDivider aria-hidden="true" />
+
+              <UnderlineGroup role="group" aria-label={t("dock.modeAria")}>
+                <UnderlineBtn
                   type="button"
                   $active={designMode === "preview"}
                   aria-pressed={designMode === "preview"}
                   onClick={() => setDesignMode("preview")}
                 >
                   {t("dock.designWithUs")}
-                </SegBtn>
-                <SegBtn
+                </UnderlineBtn>
+                <UnderlineBtn
                   type="button"
                   $active={designMode === "skip"}
                   aria-pressed={designMode === "skip"}
                   onClick={() => setDesignMode("skip")}
                 >
                   {t("dock.leaveItToUs")}
-                </SegBtn>
-              </SegmentedGroup>
+                </UnderlineBtn>
+              </UnderlineGroup>
 
               <DesktopCtaSlot>
                 <UploadCta
@@ -2551,11 +2711,6 @@ export function Hero() {
               <ArrowRightIcon size={14} />
             </MobileUploadCta>
           </MobileActionBar>
-
-          <ScrollHint href="#shop" $dim={activeStage === "heirloom"}>
-            <span>{t("scrollHint")}</span>
-            <ArrowDownIcon size={13} />
-          </ScrollHint>
         </LowerOverlay>
 
         <CollectionBar href="#shop">

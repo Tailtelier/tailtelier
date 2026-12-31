@@ -48,9 +48,18 @@ const Inner = styled.div`
 const Title = styled.h2`
   font-family: ${salon.serif};
   font-weight: 400;
-  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  font-size: clamp(1.85rem, 3vw, 2.45rem);
   color: ${salon.espressoInk};
   margin-bottom: 10px;
+
+  em {
+    font-style: italic;
+    color: ${salon.espressoGold};
+
+    &:lang(zh-TW) {
+      font-style: normal;
+    }
+  }
 `;
 
 const Lead = styled.p`
@@ -80,7 +89,11 @@ export function CtaBand() {
       <Container>
         <Inner>
           <div>
-            <Title>{t("title")}</Title>
+            <Title>
+              {t.rich("titleRich", {
+                em: (chunks) => <em>{chunks}</em>,
+              })}
+            </Title>
             <Lead>{t("lead")}</Lead>
           </div>
           <FormCol>

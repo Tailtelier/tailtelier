@@ -50,8 +50,17 @@ const Head = styled.div`
 const Title = styled.h2`
   font-family: ${salon.serif};
   font-weight: 400;
-  font-size: clamp(2rem, 3.6vw, 2.8rem);
+  font-size: clamp(1.9rem, 3vw, 2.55rem);
   color: ${salon.ink};
+
+  em {
+    font-style: italic;
+    color: ${salon.accent};
+
+    &:lang(zh-TW) {
+      font-style: normal;
+    }
+  }
 `;
 
 const Accordion = styled.div`
@@ -77,7 +86,7 @@ const Accordion = styled.div`
     display: flex;
     justify-content: space-between;
     align-items: center;
-    transition: color 0.15s ease;
+    transition: color 0.2s ${salon.ease};
   }
 
   summary:hover {
@@ -99,7 +108,7 @@ const Accordion = styled.div`
     align-items: center;
     justify-content: center;
     color: ${salon.accent};
-    transition: transform 0.2s ease;
+    transition: transform 0.28s ${salon.ease};
   }
 
   details[open] summary [data-faq-icon] {
@@ -127,7 +136,11 @@ export function Faq() {
     <Section id="faq">
       <Container>
         <Head>
-          <Title>{t("title")}</Title>
+          <Title>
+            {t.rich("titleRich", {
+              em: (chunks) => <em>{chunks}</em>,
+            })}
+          </Title>
         </Head>
         <Accordion>
           {FAQS.map((item) => (

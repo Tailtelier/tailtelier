@@ -19,11 +19,11 @@ const NoticeBar = styled.aside`
   right: 0;
   bottom: 0;
   z-index: 60;
-  background: rgba(255, 253, 249, 0.94);
+  background: rgba(255, 253, 249, 0.95);
   backdrop-filter: blur(12px);
-  border-top: 1px solid ${salon.line};
+  border-top: 1px solid ${salon.lineStrong};
   box-shadow: 0 -8px 24px -16px rgba(43, 38, 32, 0.16);
-  padding: 8px 28px;
+  padding: 8px 20px;
 
   ${mobile} {
     padding: 8px 14px;
@@ -31,12 +31,12 @@ const NoticeBar = styled.aside`
 `;
 
 const Inner = styled.div`
-  max-width: ${salon.maxw};
+  max-width: 1320px;
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
 
   ${mobile} {
     gap: 10px;
@@ -45,31 +45,35 @@ const Inner = styled.div`
 
 const Copy = styled.div`
   display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: baseline;
+  gap: 8px;
   min-width: 0;
+  flex: 1 1 auto;
 
   strong {
     font-family: ${salon.sans};
-    font-size: 0.78rem;
+    font-size: 0.74rem;
     font-weight: 600;
     color: ${salon.ink};
     white-space: nowrap;
+    flex-shrink: 0;
   }
 
   p {
     margin: 0;
     color: ${salon.inkSoft};
     font-family: ${salon.sans};
-    font-size: 0.76rem;
+    font-size: 0.73rem;
     line-height: 1.4;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   ${mobile} {
+    align-items: center;
+    overflow: hidden;
+
     strong {
+      flex: 1 1 auto;
+      min-width: 0;
       font-size: 0.72rem;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -89,6 +93,7 @@ const Copy = styled.div`
 `;
 
 const Dot = styled.span`
+  align-self: center;
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -106,15 +111,16 @@ const Controls = styled.div`
 const DismissBtn = styled.button`
   border: 1px solid rgba(176, 141, 87, 0.36);
   border-radius: 999px;
-  background: rgba(176, 141, 87, 0.12);
+  background: ${salon.accentDim};
   color: ${salon.accent};
   font-family: ${salon.sans};
-  font-size: 0.72rem;
+  font-size: 0.71rem;
   font-weight: 600;
-  padding: 4px 11px;
+  padding: 4px 10px;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition: background 0.2s ${salon.ease}, color 0.2s ${salon.ease},
+    border-color 0.2s ${salon.ease};
 
   &:hover {
     background: ${salon.btnBg};

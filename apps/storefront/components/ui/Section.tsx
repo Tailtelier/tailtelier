@@ -24,8 +24,17 @@ export const SectionHead = styled("div", {
   h2 {
     font-family: ${salon.serif};
     font-weight: 400;
-    font-size: clamp(2rem, 3.6vw, 2.9rem);
+    font-size: clamp(1.9rem, 3vw, 2.55rem);
     color: ${salon.ink};
+
+    em {
+      font-style: italic;
+      color: ${salon.accent};
+
+      &:lang(zh-TW) {
+        font-style: normal;
+      }
+    }
   }
 `;
 

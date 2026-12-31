@@ -157,6 +157,7 @@
   "process": {
     "eyebrow": "Secuencia del Taller",
     "title": "De una fotografía a metal duradero.",
+    "titleRich": "De una fotografía a <em>metal duradero.</em>",
     "steps": {
       "upload": {
         "title": "Sube una foto",
@@ -208,6 +209,8 @@
   "about": {
     "eyebrow": "Integridad Material",
     "title": "Hecho para el uso diario y el recuerdo sereno.",
+    "titleRich": "Hecho para el uso diario y el <em>recuerdo sereno.</em>",
+    "macroSpecTag": "METAL MACIZO CEPILLADO · REVERSO ACABADO A MANO",
     "paragraph1": "Una foto querida puede perderse en el teléfono. Creamos Tailtelier para que la expresión exacta de tu compañero viva en metal sólido, cerca de tu mano.",
     "paragraph2": "Cada pieza se graba bajo pedido en acero inoxidable o latón dorado macizo, nunca plástico ni baños frágiles. Ya sea para celebrar a quien duerme a tus pies o recordar a quien extrañas, trabajamos sin prisas.",
     "quote": "Una foto se pierde en el bolsillo. El metal sólido permanece en tu mano.",
@@ -229,6 +232,7 @@
   "faq": {
     "eyebrow": "Notas del Taller",
     "title": "Preguntas y especificaciones",
+    "titleRich": "Preguntas y <em>especificaciones</em>",
     "items": {
       "photo": {
         "q": "¿Qué tipo de foto funciona mejor?",
@@ -254,6 +258,7 @@
   },
   "ctaBand": {
     "title": "Avisos del taller",
+    "titleRich": "Avisos del <em>taller</em>",
     "lead": "Deja tu correo para enterarte de la apertura de encargos y novedades de Tailtelier.",
     "finePrint": "Vista previa previa al lanzamiento · Puedes darte de baja cuando quieras."
   },
@@ -276,8 +281,18 @@
   "homeShop": {
     "eyebrow": "La Colección del Taller",
     "title": "Cuatro formas en metal macizo.",
+    "titleRich": "Cuatro formas en <em>metal macizo.</em>",
     "subtitle": "Cada pieza parte de tu fotografía, disponible en acero inoxidable cepillado o latón dorado, y se termina a mano bajo pedido.",
-    "viewAll": "Ver catálogo completo"
+    "viewAll": "Ver catálogo completo",
+    "stageAria": "Exhibición interactiva de recuerdos",
+    "selectorAria": "Seleccionar forma de pieza",
+    "compareAll": "Comparar las 4",
+    "replayShowcase": "Ver una por una",
+    "allFormsLabel": "LAS 04 FORMAS",
+    "steel": "Acero inoxidable",
+    "brass": "Latón dorado",
+    "metalAria": "Cambiar acabado metálico",
+    "pinAria": "Inspeccionar {num} {name}"
   },
   "productDetail": {
     "breadcrumbAriaLabel": "Ruta de navegación",
@@ -734,8 +749,12 @@
   "proofing": {
     "eyebrow": "Pruebas Colaborativas",
     "title": "Ve su retrato antes de cortar el metal.",
+    "titleRich": "Ve su retrato <em>antes de cortar el metal.</em>",
     "lead": "Con Diseña con nosotros, tu pedido abre un hilo privado con el taller donde compartimos la prueba de grabado y ajustamos cada detalle hasta tu aprobación.",
     "demoLabel": "Vista ilustrativa del hilo de pruebas",
+    "specThread": "ESPEC. 00 · HILO DE PRUEBA",
+    "specCompare": "ESPEC. 01 · ESTUDIO DE RETRATO",
+    "specMacro": "ESPEC. 02 · RELIEVE PROFUNDO",
     "modePreviewTitle": "Diseña con nosotros",
     "modePreviewDesc": "Tu pedido comienza en etapa de prueba. Intercambia mensajes e imágenes en tu página privada: nada se graba hasta que lo apruebes.",
     "modeSkipTitle": "Déjalo en nuestras manos",

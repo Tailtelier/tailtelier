@@ -48,4 +48,5 @@ export const salon = {
   serif: "var(--font-display), Georgia, serif",
   sans: "var(--font-sans), system-ui, -apple-system, sans-serif",
   mono: "var(--font-mono), ui-monospace, SFMono-Regular, monospace",
+  ease: "cubic-bezier(0.22, 1, 0.36, 1)",
 } as const;

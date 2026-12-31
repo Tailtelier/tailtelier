@@ -13,18 +13,15 @@ import { usePathname } from "next/navigation";
  * behavior live in one place.
  */
 export const revealStyles = css`
-  opacity: 0.96;
-  transform: translateY(10px);
-  transition: opacity 0.35s ease, transform 0.35s ease;
+  opacity: 0.62;
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1);
 
   &.is-visible {
     opacity: 1;
-    transform: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
     opacity: 1;
-    transform: none;
     transition: none;
   }
 `;
@@ -61,8 +58,8 @@ export function Reveal() {
       },
       { threshold: 0.05 }
     );
-    els.forEach((el, i) => {
-      el.style.transitionDelay = `${(i % 4) * 0.06}s`;
+    els.forEach((el) => {
+      el.style.transitionDelay = "0s";
       io.observe(el);
     });
     return () => io.disconnect();

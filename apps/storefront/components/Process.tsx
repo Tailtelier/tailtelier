@@ -41,8 +41,17 @@ const Head = styled.div`
 const Title = styled.h2`
   font-family: ${salon.serif};
   font-weight: 400;
-  font-size: clamp(2rem, 3.6vw, 2.85rem);
+  font-size: clamp(1.9rem, 3vw, 2.55rem);
   color: ${salon.ink};
+
+  em {
+    font-style: italic;
+    color: ${salon.accent};
+
+    &:lang(zh-TW) {
+      font-style: normal;
+    }
+  }
 `;
 
 const Steps = styled.ol`
@@ -70,7 +79,7 @@ const Step = styled.li`
   display: flex;
   flex-direction: column;
   gap: 10px;
-  transition: opacity 0.35s ease, transform 0.35s ease, background 0.2s ease;
+  transition: opacity 0.48s ${salon.ease}, background 0.25s ${salon.ease};
 
   &:hover {
     background: ${salon.bgSoft};
@@ -106,7 +115,11 @@ export function Process() {
     <Section id="process">
       <Container>
         <Head>
-          <Title>{t("title")}</Title>
+          <Title>
+            {t.rich("titleRich", {
+              em: (chunks) => <em>{chunks}</em>,
+            })}
+          </Title>
         </Head>
         <Steps>
           {STEP_KEYS.map((key, i) => (

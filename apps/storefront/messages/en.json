@@ -157,6 +157,7 @@
   "process": {
     "eyebrow": "Atelier Sequence",
     "title": "From one photograph to solid metal.",
+    "titleRich": "From one photograph to <em>solid metal.</em>",
     "steps": {
       "upload": {
         "title": "Upload a photo",
@@ -208,6 +209,8 @@
   "about": {
     "eyebrow": "Material Integrity",
     "title": "Built for daily wear and quiet remembrance.",
+    "titleRich": "Built for daily wear and <em>quiet remembrance.</em>",
+    "macroSpecTag": "SOLID BRUSHED METAL · HAND-FINISHED REVERSE",
     "paragraph1": "A favorite photograph can get buried in a camera roll. We built Tailtelier so a companion's exact expression — a tilted ear, a familiar gaze — can live as something solid in your palm or close to your collar.",
     "paragraph2": "Every piece is engraved to order in solid stainless steel or golden brass, never printed plastic or fragile plating. Whether celebrating a dog who sleeps at your feet or honoring one you miss every day, nothing is rushed.",
     "quote": "A photograph fades in a camera roll. Solid metal stays in your hand.",
@@ -229,6 +232,7 @@
   "faq": {
     "eyebrow": "Atelier Notes",
     "title": "Questions & specifications",
+    "titleRich": "Questions & <em>specifications</em>",
     "items": {
       "photo": {
         "q": "What kind of photo works best?",
@@ -254,6 +258,7 @@
   },
   "ctaBand": {
     "title": "Private studio dispatches",
+    "titleRich": "Private studio <em>dispatches</em>",
     "lead": "Leave your email for launch availability and quiet studio notes as Tailtelier opens commissions.",
     "finePrint": "Pre-launch preview · Unsubscribe anytime."
   },
@@ -276,8 +281,18 @@
   "homeShop": {
     "eyebrow": "The Salon Collection",
     "title": "Four solid-metal forms.",
+    "titleRich": "Four <em>solid-metal</em> forms.",
     "subtitle": "Each keepsake begins with your photograph, is offered in brushed stainless steel or golden brass, and is hand-finished to order.",
-    "viewAll": "Explore full catalog"
+    "viewAll": "Explore full catalog",
+    "stageAria": "Interactive keepsake showcase",
+    "selectorAria": "Select keepsake form",
+    "compareAll": "Compare all 4",
+    "replayShowcase": "Inspect individually",
+    "allFormsLabel": "ALL 04 FORMS",
+    "steel": "Stainless Steel",
+    "brass": "Golden Brass",
+    "metalAria": "Switch metal finish",
+    "pinAria": "Inspect {num} {name}"
   },
   "productDetail": {
     "breadcrumbAriaLabel": "Breadcrumb",
@@ -734,8 +749,12 @@
   "proofing": {
     "eyebrow": "Collaborative Proofing",
     "title": "See the likeness before metal is cut.",
+    "titleRich": "See the likeness <em>before metal is cut.</em>",
     "lead": "Most custom keepsakes leave you guessing until a box arrives. With Design with Us, your order opens a private studio thread where we share your engraved portrait proof and refine every contour until you sign off.",
     "demoLabel": "Illustrative proof thread preview",
+    "specThread": "SPEC 00 · PROOFING THREAD",
+    "specCompare": "SPEC 01 · LIKENESS STUDY",
+    "specMacro": "SPEC 02 · MICRO-RELIEF DEPTH",
     "modePreviewTitle": "Design with Us",
     "modePreviewDesc": "Your order starts in proofing. Exchange messages and preview images directly on your private order page — nothing is engraved until you approve.",
     "modeSkipTitle": "Leave It to Us",
