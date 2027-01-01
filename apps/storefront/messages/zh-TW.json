@@ -135,6 +135,37 @@
       "brass": "實心黃銅",
       "designWithUs": "與我們一同設計",
       "leaveItToUs": "全權交給工坊"
+    },
+    "pieces": {
+      "railAria": "系列飾品導覽",
+      "pinsAria": "點選展示盤上的飾品檢視",
+      "customize": "客製化",
+      "flipReverse": "背面雕刻",
+      "flipFront": "正面肖像",
+      "collarTag": {
+        "num": "01",
+        "name": "項圈名牌",
+        "short": "項圈名牌",
+        "spec": "Ø 30mm · 雙面雕刻 · 附實心雙圈"
+      },
+      "keychain": {
+        "num": "02",
+        "name": "鑰匙圈",
+        "short": "鑰匙圈",
+        "spec": "實心金屬吊牌 · 加強鍊條與扁平鑰匙圈"
+      },
+      "necklace": {
+        "num": "03",
+        "name": "項鍊",
+        "short": "項鍊",
+        "spec": "Ø 20mm 墜飾 · 16–20 吋可調細方鍊"
+      },
+      "bracelet": {
+        "num": "04",
+        "name": "手鍊",
+        "short": "手鍊",
+        "spec": "雙耳精雕吊牌 · 細緻可調式手鍊"
+      }
     }
   },
   "valueStrip": {
@@ -271,7 +302,10 @@
   },
   "productCard": {
     "priceFrom": "${price} 起",
-    "customize": "客製化 →"
+    "customize": "客製化 →",
+    "metalAria": "選擇 {name} 的金屬材質",
+    "steel": "實心不鏽鋼",
+    "brass": "實心黃銅"
   },
   "homeShop": {
     "eyebrow": "工坊典藏系列",

@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { ButtonLink } from "@/components/ui/Button";
-import { Section, SectionHead, SectionSub } from "@/components/ui/Section";
+import { SectionHead, SectionSub } from "@/components/ui/Section";
+import { HomeShopSection } from "@/components/ui/ShopSections";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductCarousel } from "@/components/ui/ProductCarousel";
 import { ShopAll } from "@/components/ui/ShopAll";
@@ -11,15 +12,19 @@ export async function Shop() {
   const t = await getTranslations("homeShop");
   const products = await getLocalizedProducts(locale);
   return (
-    <Section id="shop">
+    <HomeShopSection id="shop">
       <div className="container">
         <SectionHead $align="left">
           <h2>{t("title")}</h2>
           <SectionSub>{t("subtitle")}</SectionSub>
         </SectionHead>
         <ProductCarousel>
-          {products.map((p) => (
-            <ProductCard key={p.slug} product={p} />
+          {products.map((p, idx) => (
+            <ProductCard
+              key={p.slug}
+              product={p}
+              indexNum={String(idx + 1).padStart(2, "0")}
+            />
           ))}
         </ProductCarousel>
         <ShopAll>
@@ -28,6 +33,6 @@ export async function Shop() {
           </ButtonLink>
         </ShopAll>
       </div>
-    </Section>
+    </HomeShopSection>
   );
 }

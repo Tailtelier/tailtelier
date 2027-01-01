@@ -36,3 +36,12 @@ export const ShopList = styled(Section)`
     padding-top: 8px;
   }
 `;
+
+/** Home-page #shop band transitioning smoothly out of the pinned scroll stage. */
+export const HomeShopSection = styled(Section)`
+  padding-top: 32px;
+
+  ${mobile} {
+    padding-top: 24px;
+  }
+`;

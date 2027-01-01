@@ -17,6 +17,8 @@ export type Product = {
    * decorative `icon` everywhere, so the gallery never shows a broken image.
    */
   images?: ProductImage[];
+  /** Indices into `images` corresponding to Stainless Steel and Golden Brass previews. */
+  metalImageIndex?: { steel: number; brass: number };
   icon: ReactNode;
 };
 
@@ -59,6 +61,7 @@ export const products: Product[] = [
         alt: 'A contour-cut collar tag with a terrier portrait and the engraving "My name is Zeke", on a black leather collar.',
       },
     ],
+    metalImageIndex: { steel: 0, brass: 2 },
     icon: (
       <svg viewBox="0 0 80 80" aria-hidden="true">
         <circle cx="40" cy="44" r="26" fill="none" stroke="currentColor" strokeWidth="2" />
@@ -145,6 +148,7 @@ export const products: Product[] = [
         alt: 'A round cut-out keychain with a French bulldog portrait and the name "Luna", shown in stainless steel and brass.',
       },
     ],
+    metalImageIndex: { steel: 0, brass: 9 },
     icon: (
       <svg viewBox="0 0 80 80" aria-hidden="true">
         <circle cx="40" cy="34" r="22" fill="none" stroke="currentColor" strokeWidth="2" />
@@ -211,6 +215,7 @@ export const products: Product[] = [
         alt: 'A gold heart-outline name pendant engraved "Elia".',
       },
     ],
+    metalImageIndex: { steel: 0, brass: 1 },
     icon: (
       <svg viewBox="0 0 80 80" aria-hidden="true">
         <path d="M16 18c0 18 11 30 24 30s24-12 24-30" fill="none" stroke="currentColor" strokeWidth="2" />
@@ -261,6 +266,7 @@ export const products: Product[] = [
         alt: "A gold infinity name bracelet worn on a wrist.",
       },
     ],
+    metalImageIndex: { steel: 0, brass: 1 },
     icon: (
       <svg viewBox="0 0 80 80" aria-hidden="true">
         <ellipse cx="40" cy="40" rx="30" ry="20" fill="none" stroke="currentColor" strokeWidth="2" />

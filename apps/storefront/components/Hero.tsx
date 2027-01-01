@@ -4,44 +4,75 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import styled from "@emotion/styled";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { useCart } from "@/components/hooks/useCart";
 import {
-  ArrowDownIcon,
-  ArrowRightIcon,
-  ChevronDownIcon,
-} from "@/components/ui/Icons";
+  useOptionalAtelierShowcase,
+  type AtelierMetal,
+  type AtelierPieceSlug,
+} from "@/components/context/AtelierShowcaseContext";
+import { ArrowDownIcon, ArrowRightIcon } from "@/components/ui/Icons";
 import { salon } from "./salonTokens";
 
-type StageKey = "photo" | "proof" | "engraving" | "heirloom";
-type MetalKey = "steel" | "brass";
-type RimTone = "steel" | "brass" | "split";
+type MetalKey = AtelierMetal;
+type RimTone = "steel" | "brass";
 
-const STAGES: { key: StageKey; progress: number }[] = [
-  { key: "photo", progress: 0 },
-  { key: "proof", progress: 0.34 },
-  { key: "engraving", progress: 0.67 },
-  { key: "heirloom", progress: 1 },
-];
+interface PieceDef {
+  index: number;
+  num: string;
+  slug: AtelierPieceSlug;
+  i18nKey: "collarTag" | "keychain" | "necklace" | "bracelet";
+  price: number;
+  /** Scroll runway progress [0..1] where this piece is centered. */
+  scrollStop: number;
+}
 
-const KEEPSAKES = [
-  { slug: "collar-tags", shortKey: "tagsShort", price: 49 },
-  { slug: "keychains", shortKey: "keychainsShort", price: 44 },
-  { slug: "necklaces", shortKey: "necklacesShort", price: 69 },
-  { slug: "bracelets", shortKey: "braceletsShort", price: 59 },
+const PIECES: readonly PieceDef[] = [
+  {
+    index: 0,
+    num: "01",
+    slug: "collar-tags",
+    i18nKey: "collarTag",
+    price: 49,
+    scrollStop: 0.0,
+  },
+  {
+    index: 1,
+    num: "02",
+    slug: "keychains",
+    i18nKey: "keychain",
+    price: 44,
+    scrollStop: 0.3,
+  },
+  {
+    index: 2,
+    num: "03",
+    slug: "necklaces",
+    i18nKey: "necklace",
+    price: 69,
+    scrollStop: 0.56,
+  },
+  {
+    index: 3,
+    num: "04",
+    slug: "bracelets",
+    i18nKey: "bracelet",
+    price: 59,
+    scrollStop: 0.77,
+  },
 ] as const;
 
-const tablet = "@media (max-width: 1160px)";
+const tablet = "@media (max-width: 1120px)";
 const mobile = "@media (max-width: 720px)";
 
-// Sticky scroll runway driving continuous 60fps canvas interpolation across an
-// unhurried horological scrub on both desktop and full-screen mobile.
+// Single pinned scroll runway driving continuous 60fps canvas scrub across
+// 4 product piece states (01 Collar Tag -> 02 Keychain -> 03 Necklace -> 04 Bracelet)
+// followed by a seamless 4-column formation exit directly into #shop.
 const HeroRunway = styled.section`
   position: relative;
-  height: calc(clamp(600px, calc(100svh - 56px), 980px) + 1900px);
+  height: calc(clamp(620px, calc(100svh - 56px), 960px) + 2150px);
   background: ${salon.bg};
 
   ${mobile} {
-    height: calc(calc(100svh - 56px) + 1650px);
+    height: calc(calc(100svh - 56px) + 1700px);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -52,46 +83,39 @@ const HeroRunway = styled.section`
 const StickyStage = styled.div`
   position: sticky;
   top: 56px;
-  height: clamp(600px, calc(100svh - 56px), 980px);
+  height: clamp(620px, calc(100svh - 56px), 960px);
   width: 100%;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
   background: ${salon.bg};
+  --exit: 0;
+  --p: 0;
 
   ${mobile} {
     height: calc(100svh - 56px);
-    min-height: 520px;
+    min-height: 540px;
     max-height: none;
-    justify-content: flex-end;
   }
 
   @media (prefers-reduced-motion: reduce) {
     position: relative;
     top: 0;
-    height: clamp(600px, calc(100svh - 56px), 900px);
-    min-height: 540px;
-    max-height: none;
+    height: clamp(600px, calc(100svh - 56px), 880px);
+    min-height: 560px;
 
     ${mobile} {
       height: calc(100svh - 56px);
-      min-height: 540px;
+      min-height: 560px;
     }
   }
 `;
 
 const VisualLayer = styled.div`
   position: absolute;
-  inset: 0 0 40px 0;
+  inset: 0;
   overflow: hidden;
   background: ${salon.bg};
   isolation: isolate;
   transform: translateZ(0);
-
-  ${mobile} {
-    inset: 0;
-  }
 `;
 
 const FallbackPicture = styled.picture`
@@ -103,20 +127,16 @@ const FallbackPicture = styled.picture`
   pointer-events: none;
 `;
 
-const FallbackPlate = styled.img`
+const FallbackTray = styled.img`
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 46%;
+  object-position: center center;
   display: block;
   user-select: none;
   pointer-events: none;
-
-  ${mobile} {
-    object-position: center center;
-  }
 `;
 
 const StageCanvas = styled("canvas", {
@@ -131,54 +151,256 @@ const StageCanvas = styled("canvas", {
   pointer-events: none;
 `;
 
-// Soft lower-edge warm parchment veil ensuring AAA contrast beneath the deep
-// espresso headline and frosted alabaster dock while keeping the central sunlit
-// suede tray and solid-metal medallions completely unobstructed.
-const BottomScrim = styled.div`
+// Soft parchment feather at the very bottom edge so the tray dissolves
+// seamlessly into #shop below without an abrupt seam or hard bar.
+const StageEdgeVeil = styled.div`
   position: absolute;
-  inset: 0 0 40px 0;
+  inset: 0;
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(247, 243, 236, 0.08) 0%,
-    rgba(247, 243, 236, 0) 20%,
-    rgba(247, 243, 236, 0) 56%,
-    rgba(247, 243, 236, 0.8) 83%,
-    rgba(247, 243, 236, 0.96) 96%,
+    rgba(247, 243, 236, 0.16) 0%,
+    rgba(247, 243, 236, 0) 14%,
+    rgba(247, 243, 236, 0) 82%,
+    rgba(247, 243, 236, 0.72) 94%,
     rgba(247, 243, 236, 1) 100%
   );
+`;
+
+// Editorial top-left title lockup over the sunlit upper-left parchment linen margin.
+const HeadlineWrap = styled.div`
+  position: absolute;
+  top: 22px;
+  left: 28px;
+  z-index: 6;
+  max-width: 340px;
+  pointer-events: none;
+  opacity: calc(1 - var(--exit, 0));
+  transform: translate3d(0, calc(var(--exit, 0) * -10px), 0);
+
+  ${tablet} {
+    top: 18px;
+    left: 20px;
+    max-width: 280px;
+  }
 
   ${mobile} {
-    inset: 0;
-    background: linear-gradient(
-      180deg,
-      rgba(255, 253, 249, 0.88) 0%,
-      rgba(255, 253, 249, 0.36) 13%,
-      rgba(247, 243, 236, 0) 24%,
-      rgba(247, 243, 236, 0) 60%,
-      rgba(247, 243, 236, 0.74) 77%,
-      rgba(247, 243, 236, 0.96) 92%,
-      rgba(247, 243, 236, 1) 100%
-    );
+    top: 62px;
+    left: 16px;
+    right: 16px;
+    max-width: none;
   }
 `;
 
-const ChapterRail = styled.div`
+const Headline = styled.h1`
+  font-family: ${salon.serif};
+  font-weight: 400;
+  font-size: clamp(1.85rem, 2.3vw, 2.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: ${salon.ink};
+  text-shadow: 0 1px 16px rgba(247, 243, 236, 0.92);
+
+  ${tablet} {
+    font-size: clamp(1.5rem, 2.15vw, 2.05rem);
+  }
+
+  ${mobile} {
+    font-size: clamp(1.5rem, 5.8vw, 1.85rem);
+    line-height: 1.06;
+  }
+`;
+
+// Interactive pin layer spanning the sticky stage; individual circular pins
+// track each animated piece's live coordinates via GPU translate3d transforms.
+const PinsLayer = styled("div", {
+  shouldForwardProp: (prop) => prop !== "$exiting" && prop !== "$ready",
+})<{ $exiting: boolean; $ready: boolean }>`
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  opacity: ${(p) => (p.$ready ? "calc(1 - var(--exit, 0) * 1.15)" : "0")};
+  transition: opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  visibility: ${(p) => (p.$exiting ? "hidden" : "visible")};
+`;
+
+const PinButton = styled("button", {
+  shouldForwardProp: (prop) =>
+    prop !== "$active" && prop !== "$exiting",
+})<{ $active: boolean; $exiting: boolean }>`
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: ${(p) => (p.$exiting ? "none" : "auto")};
+  -webkit-tap-highlight-color: transparent;
+  will-change: transform;
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:focus-visible [data-pin-disc] {
+    outline: 2px solid ${salon.accent};
+    outline-offset: 3px;
+  }
+
+  &:hover [data-pin-disc],
+  &:focus-visible [data-pin-disc] {
+    border-color: ${salon.gold};
+    background: ${salon.ink};
+    color: ${salon.bgElevated};
+  }
+
+  &:hover [data-pin-ring],
+  &:focus-visible [data-pin-ring] {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  &:hover [data-pin-tip],
+  &:focus-visible [data-pin-tip] {
+    opacity: 1;
+    transform: translate3d(0, -50%, 0);
+  }
+`;
+
+const PinRing = styled("span", {
+  shouldForwardProp: (prop) => prop !== "$active",
+})<{ $active: boolean }>`
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid ${salon.gold};
+  opacity: ${(p) => (p.$active ? 1 : 0)};
+  transform: scale(${(p) => (p.$active ? 1 : 0.86)});
+  transition: opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity 0.16s ease;
+    transform: none;
+  }
+`;
+
+const PinDisc = styled("span", {
+  shouldForwardProp: (prop) => prop !== "$active",
+})<{ $active: boolean }>`
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: ${salon.mono};
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid
+    ${(p) => (p.$active ? salon.ink : "rgba(212, 198, 178, 0.92)")};
+  background: ${(p) =>
+    p.$active ? salon.ink : "rgba(255, 253, 249, 0.9)"};
+  backdrop-filter: blur(12px);
+  color: ${(p) => (p.$active ? salon.bgElevated : salon.ink)};
+  box-shadow: ${(p) =>
+    p.$active
+      ? "0 8px 20px -10px rgba(43, 38, 32, 0.52)"
+      : "0 6px 16px -10px rgba(43, 38, 32, 0.32)"};
+  transition: background 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+
+  ${mobile} {
+    width: 30px;
+    height: 30px;
+    font-size: 0.68rem;
+  }
+`;
+
+// Quiet hover tooltip anchored cleanly to the right of each pin on desktop.
+const PinTooltip = styled("span", {
+  shouldForwardProp: (prop) => prop !== "$alignLeft",
+})<{ $alignLeft: boolean }>`
+  position: absolute;
+  top: 50%;
+  ${(p) => (p.$alignLeft ? "right: calc(100% + 6px);" : "left: calc(100% + 6px);")}
+  transform: translate3d(
+    ${(p) => (p.$alignLeft ? "4px" : "-4px")},
+    -50%,
+    0
+  );
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.94);
+  backdrop-filter: blur(14px);
+  border: 1px solid ${salon.lineStrong};
+  box-shadow: ${salon.shadowSm};
+  color: ${salon.ink};
+  font-family: ${salon.sans};
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+
+  ${mobile} {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity 0.14s ease;
+    transform: translate3d(0, -50%, 0);
+  }
+`;
+
+const PinTipPrice = styled.span`
+  font-family: ${salon.mono};
+  font-size: 0.7rem;
+  color: ${salon.accent};
+  font-variant-numeric: tabular-nums;
+`;
+
+// Right-side vertical selector rail (echoing the reference right-edge rail in
+// Tailtelier's translucent parchment & hairline vocabulary).
+const SelectorRail = styled("div", {
+  shouldForwardProp: (prop) => prop !== "$exiting",
+})<{ $exiting: boolean }>`
   position: absolute;
   right: 28px;
-  top: 44%;
-  transform: translateY(-50%);
-  z-index: 6;
+  top: 50%;
+  transform: translate3d(0, calc(-50% + var(--exit, 0) * 14px), 0);
+  z-index: 8;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 44px;
-  padding: 16px 32px 16px 16px;
+  gap: 24px;
+  padding: 16px 34px 16px 16px;
   background: rgba(255, 253, 249, 0.86);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(212, 198, 178, 0.78);
-  border-radius: 12px;
-  box-shadow: 0 14px 36px -22px rgba(43, 38, 32, 0.28);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(212, 198, 178, 0.84);
+  border-radius: ${salon.radius};
+  box-shadow: 0 14px 36px -22px rgba(43, 38, 32, 0.26);
+  opacity: calc(1 - var(--exit, 0));
+  pointer-events: ${(p) => (p.$exiting ? "none" : "auto")};
 
   &::before {
     content: "";
@@ -192,7 +414,7 @@ const ChapterRail = styled.div`
 
   ${tablet} {
     right: 16px;
-    gap: 32px;
+    gap: 20px;
     padding: 14px 30px 14px 14px;
 
     &::before {
@@ -203,7 +425,6 @@ const ChapterRail = styled.div`
   }
 
   ${mobile} {
-    position: absolute;
     top: 0;
     left: 0;
     right: 0;
@@ -211,18 +432,13 @@ const ChapterRail = styled.div`
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    padding: 6px 12px 10px;
+    padding: 4px 10px 8px;
     gap: 4px;
     border: 0;
+    border-bottom: 1px solid ${salon.line};
     border-radius: 0;
     box-shadow: none;
-    backdrop-filter: none;
-    background: linear-gradient(
-      180deg,
-      rgba(255, 253, 249, 0.92) 0%,
-      rgba(255, 253, 249, 0.56) 72%,
-      rgba(255, 253, 249, 0) 100%
-    );
+    background: rgba(255, 253, 249, 0.92);
 
     &::before {
       display: none;
@@ -230,7 +446,7 @@ const ChapterRail = styled.div`
   }
 `;
 
-const ChapterProgress = styled.span`
+const RailProgress = styled.span`
   position: absolute;
   right: 17px;
   top: 24px;
@@ -238,7 +454,7 @@ const ChapterProgress = styled.span`
   width: 1px;
   background: ${salon.accent};
   transform-origin: top center;
-  transform: scaleY(var(--p, 0.34));
+  transform: scaleY(var(--p, 0));
   pointer-events: none;
 
   ${tablet} {
@@ -248,18 +464,18 @@ const ChapterProgress = styled.span`
   }
 
   ${mobile} {
-    right: 0;
     left: 0;
-    top: 0;
-    bottom: auto;
+    right: 0;
+    top: auto;
+    bottom: -1px;
     width: auto;
     height: 1.5px;
     transform-origin: left center;
-    transform: scaleX(var(--p, 0.34));
+    transform: scaleX(var(--p, 0));
   }
 `;
 
-const ChapterBtn = styled("button", {
+const RailBtn = styled("button", {
   shouldForwardProp: (prop) => prop !== "$active",
 })<{ $active: boolean }>`
   position: relative;
@@ -273,7 +489,7 @@ const ChapterBtn = styled("button", {
   cursor: pointer;
   text-align: right;
   color: ${(p) => (p.$active ? salon.ink : salon.inkSoft)};
-  transition: color 0.2s ease;
+  transition: color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
   &:hover {
     color: ${salon.ink};
@@ -288,7 +504,7 @@ const ChapterBtn = styled("button", {
   &::after {
     content: "";
     position: absolute;
-    right: ${(p) => (p.$active ? "-20px" : "-18px")};
+    right: ${(p) => (p.$active ? "-22px" : "-20px")};
     top: 50%;
     transform: translateY(-50%);
     width: ${(p) => (p.$active ? "11px" : "6px")};
@@ -302,12 +518,18 @@ const ChapterBtn = styled("button", {
     transition: background 0.2s ease, border-color 0.2s ease;
   }
 
+  ${tablet} {
+    &::after {
+      right: ${(p) => (p.$active ? "-20px" : "-18px")};
+    }
+  }
+
   ${mobile} {
     align-items: center;
     justify-content: center;
     text-align: center;
     flex: 1;
-    min-height: 44px;
+    min-height: 40px;
     padding: 4px 2px;
 
     &::after {
@@ -316,9 +538,15 @@ const ChapterBtn = styled("button", {
   }
 `;
 
-const ChapterNum = styled("span", {
+const RailMeta = styled.span`
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+`;
+
+const RailNum = styled("span", {
   shouldForwardProp: (prop) => prop !== "$active",
-})<{ $active?: boolean }>`
+})<{ $active: boolean }>`
   font-family: ${salon.mono};
   font-size: 0.72rem;
   letter-spacing: 0.06em;
@@ -326,263 +554,210 @@ const ChapterNum = styled("span", {
   color: ${(p) => (p.$active ? salon.accent : "inherit")};
 `;
 
-const ChapterLabel = styled("span", {
+const RailPrice = styled.span`
+  font-family: ${salon.mono};
+  font-size: 0.68rem;
+  color: ${salon.inkMuted};
+  font-variant-numeric: tabular-nums;
+
+  ${mobile} {
+    display: none;
+  }
+`;
+
+const RailLabel = styled("span", {
   shouldForwardProp: (prop) => prop !== "$active",
 })<{ $active: boolean }>`
   font-family: ${salon.sans};
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: ${(p) => (p.$active ? 600 : 400)};
   white-space: nowrap;
 
   ${mobile} {
-    font-size: 0.69rem;
+    font-size: 0.7rem;
   }
 `;
 
-const LowerOverlay = styled.div`
-  position: relative;
-  z-index: 5;
-  width: 100%;
-  padding: 0 28px 20px;
-  display: grid;
-  grid-template-columns: minmax(368px, 27.6vw) auto minmax(112px, 1fr);
-  align-items: end;
-  gap: 24px;
-
-  & > * {
-    min-width: 0;
-  }
-
-  ${tablet} {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-    padding: 0 20px 20px;
-  }
-
-  ${mobile} {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-    padding: 0 16px 52px;
-    background: transparent;
-
-    @media (max-height: 700px) {
-      gap: 8px;
-      padding: 0 14px 48px;
-    }
-  }
-`;
-
-const HeadlineRow = styled("div", {
-  shouldForwardProp: (prop) => prop !== "$mobileHidden",
-})<{ $mobileHidden: boolean }>`
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-
-  ${mobile} {
-    display: ${(p) => (p.$mobileHidden ? "none" : "flex")};
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 5px;
-  }
-`;
-
-const Headline = styled.h1`
-  font-family: ${salon.serif};
-  font-weight: 400;
-  font-size: clamp(2.15rem, 3.25vw, 2.95rem);
-  line-height: 1.04;
-  letter-spacing: -0.02em;
-  color: ${salon.ink};
-  text-shadow: 0 1px 18px rgba(247, 243, 236, 0.92);
-
-  ${mobile} {
-    width: 100%;
-    font-size: clamp(1.54rem, 6.4vw, 1.98rem);
-    line-height: 1.05;
-    text-shadow: 0 1px 16px rgba(247, 243, 236, 0.96);
-  }
-`;
-
-const MobileScrollCue = styled("span", {
-  shouldForwardProp: (prop) => prop !== "$hidden",
-})<{ $hidden: boolean }>`
-  display: none;
-
-  ${mobile} {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-family: ${salon.sans};
-    font-size: 0.73rem;
-    color: ${salon.inkSoft};
-    white-space: nowrap;
-    flex-shrink: 0;
-    opacity: ${(p) => (p.$hidden ? 0 : 0.92)};
-    transform: translateY(${(p) => (p.$hidden ? "4px" : "0")});
-    transition: opacity 0.28s ease, transform 0.28s ease;
-    pointer-events: none;
-  }
-`;
-
-const CommissionDock = styled("div", {
-  shouldForwardProp: (prop) => prop !== "$mobileOpen",
-})<{ $mobileOpen: boolean }>`
-  justify-self: start;
+// Floating translucent bottom-left info card with hairline borders, metal
+// finish switcher, reverse engraving toggle (on Collar Tag), and Customize CTA.
+const InfoCard = styled("aside", {
+  shouldForwardProp: (prop) => prop !== "$exiting",
+})<{ $exiting: boolean }>`
+  position: absolute;
+  left: 28px;
+  bottom: 54px;
+  z-index: 8;
+  width: min(416px, calc(100% - 56px));
+  padding: 16px 18px;
+  border-radius: ${salon.radius};
+  background: rgba(255, 253, 249, 0.88);
+  backdrop-filter: blur(18px);
+  border: 1px solid ${salon.lineStrong};
+  box-shadow: ${salon.shadow};
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  width: fit-content;
-  max-width: 100%;
+  gap: 12px;
+  opacity: calc(1 - var(--exit, 0));
+  transform: translate3d(0, calc(var(--exit, 0) * 18px), 0);
+  pointer-events: ${(p) => (p.$exiting ? "none" : "auto")};
+
+  ${tablet} {
+    left: 20px;
+    bottom: 52px;
+    width: min(368px, calc(100% - 40px));
+  }
+
+  ${mobile} {
+    left: 12px;
+    right: 12px;
+    bottom: 50px;
+    width: auto;
+    padding: 12px 14px;
+    gap: 10px;
+  }
+`;
+
+const CardTop = styled.div`
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+`;
+
+const CardTitleGroup = styled.div`
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
   min-width: 0;
-
-  ${mobile} {
-    width: 100%;
-    align-items: stretch;
-    display: ${(p) => (p.$mobileOpen ? "flex" : "none")};
-  }
 `;
 
-const KeepsakeRow = styled.div`
-  position: relative;
-  z-index: 2;
-  display: inline-flex;
-  align-items: stretch;
-  max-width: 100%;
-  background: rgba(255, 253, 249, 0.92);
-  backdrop-filter: blur(16px);
-  border: 1px solid ${salon.lineStrong};
-  border-bottom: 0;
-  border-radius: 10px 10px 0 0;
+const CardNum = styled.span`
+  font-family: ${salon.mono};
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: ${salon.accent};
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+`;
+
+const CardTitle = styled.h2`
+  font-family: ${salon.serif};
+  font-weight: 400;
+  font-size: 1.48rem;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: ${salon.ink};
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
 
   ${mobile} {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
-    background: rgba(255, 253, 249, 0.96);
+    font-size: 1.24rem;
   }
 `;
 
-const KeepsakeTab = styled("button", {
-  shouldForwardProp: (prop) => prop !== "$active",
-})<{ $active: boolean }>`
-  flex: 0 0 auto;
+const CardPriceWrap = styled.div`
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 8px 13px;
-  background: ${(p) => (p.$active ? "rgba(176, 141, 87, 0.14)" : "transparent")};
-  border: 0;
-  border-right: 1px solid ${salon.line};
-  color: ${(p) => (p.$active ? salon.ink : salon.inkSoft)};
+  gap: 8px;
+  flex-shrink: 0;
+`;
+
+const CardPrice = styled.span`
+  font-family: ${salon.mono};
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: ${salon.ink};
+  font-variant-numeric: tabular-nums;
+`;
+
+const FlipToggle = styled("button", {
+  shouldForwardProp: (prop) => prop !== "$active",
+})<{ $active: boolean }>`
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid ${(p) => (p.$active ? salon.gold : salon.lineStrong)};
+  background: ${(p) =>
+    p.$active ? "rgba(176, 141, 87, 0.14)" : "rgba(247, 243, 236, 0.72)"};
+  color: ${(p) => (p.$active ? salon.accent : salon.inkSoft)};
   font-family: ${salon.sans};
-  font-size: 0.78rem;
-  font-weight: ${(p) => (p.$active ? 600 : 400)};
+  font-size: 0.7rem;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-  transition: color 0.15s ease, background 0.15s ease;
-
-  &:last-of-type {
-    border-right: 0;
-  }
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
 
   &:hover {
+    border-color: ${salon.gold};
     color: ${salon.ink};
-    background: ${salon.bgHover};
   }
 
   &:focus-visible {
     outline: 2px solid ${salon.accent};
-    outline-offset: -2px;
+    outline-offset: 2px;
   }
+`;
+
+const CardSpec = styled.p`
+  font-family: ${salon.sans};
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: ${salon.inkSoft};
 
   ${mobile} {
-    min-height: 40px;
-    padding: 8px 10px;
-    border-right: 0;
-    border-bottom: 1px solid ${salon.line};
-
-    &:nth-of-type(odd) {
-      border-right: 1px solid ${salon.line};
-    }
-
-    &:nth-of-type(n + 3) {
-      border-bottom: 0;
-    }
+    font-size: 0.77rem;
   }
 `;
 
-const TabPrice = styled.span`
-  font-family: ${salon.mono};
-  font-size: 0.74rem;
-  color: ${salon.inkMuted};
-  font-variant-numeric: tabular-nums;
+const CardDivider = styled.div`
+  height: 1px;
+  background: ${salon.line};
+  width: 100%;
 `;
 
-const DockControls = styled.div`
-  position: relative;
-  z-index: 1;
+const CardActions = styled.div`
   display: flex;
   align-items: center;
-  flex-wrap: nowrap;
+  justify-content: space-between;
   gap: 10px;
-  padding: 9px 11px;
-  background: rgba(255, 253, 249, 0.95);
-  backdrop-filter: blur(16px);
-  border: 1px solid ${salon.lineStrong};
-  border-radius: 0 10px 10px 10px;
-  box-shadow: ${salon.shadow};
-
-  ${tablet} {
-    flex-wrap: wrap;
-  }
+  flex-wrap: wrap;
 
   ${mobile} {
-    border-radius: 0 0 10px 10px;
-    width: 100%;
     gap: 8px;
-    padding: 9px 10px;
-    background: rgba(255, 253, 249, 0.97);
   }
 `;
 
-const SegmentedGroup = styled.div`
+const MetalToggle = styled.div`
   display: inline-flex;
   align-items: center;
-  background: ${salon.bg};
-  border: 1px solid ${salon.line};
-  border-radius: 999px;
   padding: 2px;
+  border-radius: 999px;
+  background: rgba(247, 243, 236, 0.92);
+  border: 1px solid ${salon.line};
   flex-shrink: 0;
-
-  ${mobile} {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 `;
 
-const SegBtn = styled("button", {
+const MetalBtn = styled("button", {
   shouldForwardProp: (prop) => prop !== "$active",
 })<{ $active: boolean }>`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   border: 0;
   border-radius: 999px;
-  padding: 6px 11px;
+  padding: 6px 10px;
   background: ${(p) => (p.$active ? salon.card : "transparent")};
   box-shadow: ${(p) =>
     p.$active ? "0 1px 3px rgba(43, 38, 32, 0.14)" : "none"};
   color: ${(p) => (p.$active ? salon.ink : salon.inkSoft)};
   font-family: ${salon.sans};
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: ${(p) => (p.$active ? 600 : 400)};
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  transition: background 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.18s ease, box-shadow 0.18s ease;
 
   &:hover {
     color: ${salon.ink};
@@ -594,32 +769,43 @@ const SegBtn = styled("button", {
   }
 
   ${mobile} {
-    min-height: 36px;
-    padding: 6px 8px;
-    font-size: 0.75rem;
-    text-align: center;
+    padding: 6px 9px;
+    font-size: 0.72rem;
   }
 `;
 
-const UploadCta = styled(Link)`
+const SwatchDot = styled("span", {
+  shouldForwardProp: (prop) => prop !== "$metal",
+})<{ $metal: MetalKey }>`
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: ${(p) =>
+    p.$metal === "brass"
+      ? `linear-gradient(135deg, ${salon.espressoGold} 0%, ${salon.brass} 100%)`
+      : `linear-gradient(135deg, ${salon.bg} 0%, ${salon.steel} 100%)`};
+  box-shadow: inset 0 0 0 1px rgba(43, 38, 32, 0.22);
+`;
+
+const CustomizeCta = styled(Link)`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 8px 16px;
-  border: 0;
+  gap: 6px;
+  padding: 8px 15px;
   border-radius: 999px;
   background: ${salon.btnBg};
   color: ${salon.btnInk};
   font-family: ${salon.sans};
-  font-size: 0.81rem;
+  font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.01em;
   text-decoration: none;
-  cursor: pointer;
   white-space: nowrap;
-  flex-shrink: 0;
-  transition: background 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+  margin-left: auto;
+  transition: background 0.18s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.2s ease;
 
   &:hover {
     background: ${salon.btnHover};
@@ -646,150 +832,40 @@ const UploadCta = styled(Link)`
   }
 `;
 
-const DesktopCtaSlot = styled.div`
-  display: inline-flex;
-  flex-shrink: 0;
-
-  ${mobile} {
-    display: none;
-  }
-`;
-
-const MobileActionBar = styled.div`
-  display: none;
-
-  ${mobile} {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-  }
-`;
-
-const MobileOptionsBtn = styled("button", {
-  shouldForwardProp: (prop) => prop !== "$open",
-})<{ $open: boolean }>`
+const ScrollCue = styled("a", {
+  shouldForwardProp: (prop) => prop !== "$exiting",
+})<{ $exiting: boolean }>`
+  position: absolute;
+  right: 28px;
+  bottom: 58px;
+  z-index: 6;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 0 13px;
+  gap: 6px;
+  padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid ${(p) => (p.$open ? salon.gold : salon.lineStrong)};
-  background: rgba(255, 253, 249, 0.94);
-  backdrop-filter: blur(16px);
-  color: ${salon.ink};
-  box-shadow: ${salon.shadowSm};
+  background: rgba(255, 253, 249, 0.82);
+  backdrop-filter: blur(12px);
+  border: 1px solid ${salon.line};
   font-family: ${salon.sans};
-  font-size: 0.78rem;
-  font-weight: 500;
+  font-size: 0.76rem;
+  color: ${salon.inkSoft};
   white-space: nowrap;
-  flex-shrink: 0;
-  cursor: pointer;
-  transition: border-color 0.18s ease, background 0.18s ease;
+  opacity: calc((1 - var(--exit, 0)) * 0.92);
+  pointer-events: ${(p) => (p.$exiting ? "none" : "auto")};
+  transition: color 0.16s ease, border-color 0.16s ease;
+
+  &:hover {
+    color: ${salon.ink};
+    border-color: ${salon.gold};
+  }
 
   &:focus-visible {
     outline: 2px solid ${salon.accent};
     outline-offset: 2px;
   }
-`;
-
-const MetalDot = styled("span", {
-  shouldForwardProp: (prop) => prop !== "$metal",
-})<{ $metal: MetalKey }>`
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  background: ${(p) =>
-    p.$metal === "brass"
-      ? `linear-gradient(135deg, #e5d2a3 0%, ${salon.brass} 100%)`
-      : `linear-gradient(135deg, #dfe4ea 0%, ${salon.steel} 100%)`};
-  box-shadow: inset 0 0 0 1px rgba(43, 38, 32, 0.22);
-`;
-
-const ChevronWrap = styled("span", {
-  shouldForwardProp: (prop) => prop !== "$open",
-})<{ $open: boolean }>`
-  display: inline-flex;
-  align-items: center;
-  color: ${salon.inkSoft};
-  transform: rotate(${(p) => (p.$open ? "180deg" : "0deg")});
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
-`;
-
-const MobileUploadCta = styled(UploadCta)`
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 44px;
-  padding: 10px 14px;
-  font-size: 0.82rem;
-`;
-
-const ScrollHint = styled("a", {
-  shouldForwardProp: (prop) => prop !== "$dim",
-})<{ $dim: boolean }>`
-  justify-self: end;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding-bottom: 6px;
-  font-family: ${salon.sans};
-  font-size: 0.78rem;
-  color: ${salon.inkSoft};
-  opacity: ${(p) => (p.$dim ? 0.35 : 0.92)};
-  white-space: nowrap;
-  transition: opacity 0.25s ease, color 0.15s ease;
-
-  &:hover {
-    color: ${salon.ink};
-  }
-
-  &:focus-visible {
-    outline: 2px solid ${salon.accent};
-    outline-offset: 4px;
-    border-radius: 4px;
-  }
 
   ${tablet} {
-    display: none;
-  }
-`;
-
-const CollectionBar = styled.a`
-  position: relative;
-  z-index: 6;
-  height: 40px;
-  flex-shrink: 0;
-  width: 100%;
-  padding: 0 28px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  background: ${salon.bgElevated};
-  border-top: 1px solid ${salon.line};
-  border-bottom: 1px solid ${salon.line};
-  font-family: ${salon.mono};
-  font-size: 0.7rem;
-  letter-spacing: 0.14em;
-  color: ${salon.inkSoft};
-  transition: color 0.15s ease;
-
-  &:hover {
-    color: ${salon.accent};
-  }
-
-  &:focus-visible {
-    outline: 2px solid ${salon.accent};
-    outline-offset: -2px;
-  }
-
-  ${mobile} {
     display: none;
   }
 `;
@@ -805,6 +881,11 @@ function lerp(a: number, b: number, t: number): number {
 function smoothstep(edge0: number, edge1: number, x: number): number {
   const t = clamp01((x - edge0) / (edge1 - edge0));
   return t * t * (3 - 2 * t);
+}
+
+function easeOutCubic(t: number): number {
+  const u = 1 - clamp01(t);
+  return 1 - u * u * u;
 }
 
 /**
@@ -855,8 +936,7 @@ function traceHeart(
 
 /**
  * Carves Tailtelier's signature recessed heart, serif name, and companion
- * inscription into the brushed metal reverse using multiply-blended oxidized
- * troughs, inner bevel shadows, and lower-right metallic rim catchlights.
+ * inscription into the brushed metal Collar Tag reverse.
  */
 function paintReverseEngraving(
   octx: CanvasRenderingContext2D,
@@ -883,12 +963,10 @@ function paintReverseEngraving(
     ? "rgba(22, 15, 5, 0.52)"
     : "rgba(10, 12, 15, 0.54)";
 
-  // 1) Carved heart centered in upper-middle brushed field
   const heartX = cx;
   const heartY = cy - discR * 0.33;
   const heartSize = discR * 0.19;
 
-  // Lower-right bevel catchlight
   octx.save();
   octx.translate(1.8, 2.2);
   traceHeart(octx, heartX, heartY, heartSize);
@@ -896,7 +974,6 @@ function paintReverseEngraving(
   octx.fill();
   octx.restore();
 
-  // Deep oxidized recessed heart floor (multiply preserves radial lathe grain)
   octx.save();
   traceHeart(octx, heartX, heartY, heartSize);
   octx.globalCompositeOperation = "multiply";
@@ -920,7 +997,6 @@ function paintReverseEngraving(
   octx.fillStyle = heartGrad;
   octx.fill();
 
-  // Recessed inner top-left shadow wall + subtle satin laser micro-glints
   octx.clip();
   octx.globalCompositeOperation = "source-over";
   octx.save();
@@ -930,41 +1006,8 @@ function paintReverseEngraving(
   octx.lineWidth = 4.2;
   octx.stroke();
   octx.restore();
-
-  // Delicate laser-peened micro-starlight flecks inside carved heart
-  const flecks = [
-    { dx: -0.34, dy: -0.26, r: 2.2, a: 0.42 },
-    { dx: 0.36, dy: -0.32, r: 2.6, a: 0.48 },
-    { dx: 0.04, dy: 0.22, r: 2.0, a: 0.36 },
-    { dx: -0.18, dy: 0.06, r: 1.3, a: 0.26 },
-    { dx: 0.24, dy: 0.04, r: 1.4, a: 0.28 },
-  ];
-  for (const fl of flecks) {
-    const fx = heartX + fl.dx * heartSize;
-    const fy = heartY + fl.dy * heartSize;
-    octx.save();
-    octx.strokeStyle = isBrass
-      ? `rgba(248, 232, 192, ${fl.a})`
-      : `rgba(238, 242, 248, ${fl.a})`;
-    octx.lineWidth = 1.1;
-    octx.lineCap = "round";
-    octx.beginPath();
-    octx.moveTo(fx - fl.r * 1.9, fy);
-    octx.lineTo(fx + fl.r * 1.9, fy);
-    octx.moveTo(fx, fy - fl.r * 1.9);
-    octx.lineTo(fx, fy + fl.r * 1.9);
-    octx.stroke();
-    octx.fillStyle = isBrass
-      ? `rgba(255, 244, 214, ${fl.a * 1.1})`
-      : `rgba(248, 250, 255, ${fl.a * 1.1})`;
-    octx.beginPath();
-    octx.arc(fx, fy, fl.r * 0.55, 0, Math.PI * 2);
-    octx.fill();
-    octx.restore();
-  }
   octx.restore();
 
-  // Helper for 3-pass recessed laser-etched serif lettering
   const drawRecessedText = (
     text: string,
     y: number,
@@ -976,17 +1019,11 @@ function paintReverseEngraving(
     octx.font = fontSpec;
     octx.textAlign = "center";
     octx.textBaseline = "middle";
-
-    // Lower-right metallic highlight lip
     octx.fillStyle = rimCatchlight;
     octx.fillText(text, cx + bevelOffset, y + bevelOffset * 1.25);
-
-    // Deep oxidized groove blended over brushed radial texture
     octx.globalCompositeOperation = "multiply";
     octx.fillStyle = etchFill;
     octx.fillText(text, cx, y);
-
-    // Crisp upper-left recessed shadow edge
     octx.globalCompositeOperation = "source-over";
     octx.fillStyle = isBrass
       ? "rgba(26, 18, 7, 0.28)"
@@ -995,7 +1032,6 @@ function paintReverseEngraving(
     octx.restore();
   };
 
-  // 2) Primary engraved pet name
   const nameSize = Math.round(discR * 0.435);
   drawRecessedText(
     "Milo",
@@ -1005,7 +1041,6 @@ function paintReverseEngraving(
     1.35
   );
 
-  // 3) Delicate engraved center hairline divider
   const ruleY = cy + discR * 0.285;
   const ruleHalfW = discR * 0.13;
   octx.save();
@@ -1016,7 +1051,6 @@ function paintReverseEngraving(
   octx.moveTo(cx - ruleHalfW, ruleY + 1.4);
   octx.lineTo(cx + ruleHalfW, ruleY + 1.4);
   octx.stroke();
-
   octx.globalCompositeOperation = "multiply";
   octx.strokeStyle = softEtch;
   octx.lineWidth = 1.7;
@@ -1026,7 +1060,6 @@ function paintReverseEngraving(
   octx.stroke();
   octx.restore();
 
-  // 4) Tender italic companion inscription
   const subSize = Math.round(discR * 0.165);
   drawRecessedText(
     "Always loved",
@@ -1037,10 +1070,6 @@ function paintReverseEngraving(
   );
 }
 
-/**
- * Generates an engraved reverse medallion canvas (brushed stainless steel or
- * brushed golden brass) with Tailtelier's recessed heart and serif inscription.
- */
 function createEngravedReverseCanvas(
   blank: HTMLImageElement,
   metal: MetalKey,
@@ -1081,99 +1110,18 @@ function createEngravedReverseCanvas(
   }
 }
 
-/**
- * Extracts the authentic cream-bordered pet photograph print from the studio
- * tray plate along its measured paper contour and casts a soft velvet shadow,
- * keeping zero diagonal tray-rail artifacts on the full-screen portrait canvas.
- */
-function createPortraitPhotoCanvas(base: HTMLImageElement): HTMLCanvasElement {
-  const sx = 678;
-  const sy = 138;
-  const sw = 352;
-  const sh = 342;
-  const pad = 28;
-
+/** Samples pure interior sunlit oatmeal-parchment suede for portrait mobile. */
+function createPortraitSuedeCanvas(tray: HTMLImageElement): HTMLCanvasElement {
   const off = document.createElement("canvas");
-  off.width = sw + pad * 2;
-  off.height = sh + pad * 2;
+  off.width = 480;
+  off.height = 380;
   const octx = off.getContext("2d");
   if (!octx) return off;
-
-  // Measured paper print vertices relative to (sx, sy) with slight natural curl
-  const tracePaper = (c: CanvasRenderingContext2D, ox: number, oy: number) => {
-    const tl = { x: 758 - sx + ox, y: 161 - sy + oy };
-    const tr = { x: 1003 - sx + ox, y: 182 - sy + oy };
-    const br = { x: 966 - sx + ox, y: 449 - sy + oy };
-    const bl = { x: 703 - sx + ox, y: 426 - sy + oy };
-    c.beginPath();
-    c.moveTo(tl.x, tl.y);
-    c.quadraticCurveTo(
-      (tl.x + tr.x) * 0.5,
-      (tl.y + tr.y) * 0.5 + 8,
-      tr.x,
-      tr.y
-    );
-    c.quadraticCurveTo(
-      (tr.x + br.x) * 0.5 - 3,
-      (tr.y + br.y) * 0.5,
-      br.x,
-      br.y
-    );
-    c.quadraticCurveTo(
-      (br.x + bl.x) * 0.5,
-      (br.y + bl.y) * 0.5 + 6,
-      bl.x,
-      bl.y
-    );
-    c.quadraticCurveTo(
-      (bl.x + tl.x) * 0.5 + 4,
-      (bl.y + tl.y) * 0.5,
-      tl.x,
-      tl.y
-    );
-    c.closePath();
-  };
-
-  // Soft warm daylight contact shadow directly under the photographic print
-  octx.save();
-  octx.shadowColor = "rgba(43, 34, 24, 0.34)";
-  octx.shadowBlur = 20;
-  octx.shadowOffsetX = 4;
-  octx.shadowOffsetY = 9;
-  octx.fillStyle = "rgba(245, 240, 232, 1)";
-  tracePaper(octx, pad, pad);
-  octx.fill();
-  octx.restore();
-
-  // Crisp photographic print clipped cleanly to its exact bowed paper border
-  octx.save();
-  tracePaper(octx, pad, pad);
-  octx.clip();
-  octx.drawImage(base, sx, sy, sw, sh, pad, pad, sw, sh);
-  octx.restore();
-
+  octx.drawImage(tray, 340, 210, 480, 380, 0, 0, 480, 380);
   return off;
 }
 
-/**
- * Samples pure interior sunlit oatmeal-parchment suede texture (zero leather
- * rail or inner wall edges) so full-screen portrait mobile gets seamless warm
- * linen-suede grain corner-to-corner.
- */
-function createPortraitVelvetCanvas(base: HTMLImageElement): HTMLCanvasElement {
-  const off = document.createElement("canvas");
-  off.width = 300;
-  off.height = 310;
-  const octx = off.getContext("2d");
-  if (!octx) return off;
-  octx.drawImage(base, 360, 250, 300, 310, 0, 0, 300, 310);
-  return off;
-}
-
-/**
- * Draws a restrained, warm sunlit ivory-champagne reflection pool on the suede
- * tray beneath the solid-metal medallions as they lift and turn.
- */
+/** Draws a subtle warm ambient light pool on the suede beneath the active piece. */
 function drawWarmAmbientPool(
   ctx: CanvasRenderingContext2D,
   cx: number,
@@ -1182,15 +1130,14 @@ function drawWarmAmbientPool(
   intensity: number,
   warmth: number
 ) {
-  if (intensity <= 0.005) return;
+  if (intensity <= 0.004) return;
   ctx.save();
-  const r = Math.round(lerp(255, 255, warmth));
   const g = Math.round(lerp(252, 244, warmth));
-  const b = Math.round(lerp(245, 222, warmth));
-  const grad = ctx.createRadialGradient(cx, cy, radius * 0.12, cx, cy, radius);
-  grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${intensity})`);
-  grad.addColorStop(0.54, `rgba(${r}, ${g}, ${b}, ${intensity * 0.42})`);
-  grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+  const b = Math.round(lerp(244, 220, warmth));
+  const grad = ctx.createRadialGradient(cx, cy, radius * 0.1, cx, cy, radius);
+  grad.addColorStop(0, `rgba(255, ${g}, ${b}, ${intensity})`);
+  grad.addColorStop(0.55, `rgba(255, ${g}, ${b}, ${intensity * 0.4})`);
+  grad.addColorStop(1, `rgba(255, ${g}, ${b}, 0)`);
   ctx.fillStyle = grad;
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -1199,180 +1146,188 @@ function drawWarmAmbientPool(
 }
 
 /**
- * Draws calibrated burnished-gold jeweler proofing geometry around the medallion
- * during Stage 02 (Studio Proof), adapting its reference ray to connect cleanly
- * toward the source pet photograph on both desktop and portrait mobile.
+ * Draws fine burnished-gold jeweler calibration arcs & hairline ticks around
+ * whichever piece is currently focused, echoing Tailtelier's precision craft.
  */
-function drawProofGuides(
+function drawFocusHalo(
   ctx: CanvasRenderingContext2D,
   cx: number,
   cy: number,
   radius: number,
-  alpha: number,
-  drawRatio: number,
-  orbitRad: number,
-  photoTarget?: { x: number; y: number }
+  focusWeight: number,
+  angleOffset: number
 ) {
-  if (alpha <= 0.01 || drawRatio <= 0.01) return;
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  ctx.lineWidth = Math.max(1.15, radius * 0.0065);
-  ctx.lineCap = "round";
-
-  // Concentric orbiting arcs
+  if (focusWeight <= 0.03) return;
   ctx.save();
   ctx.translate(cx, cy);
-  ctx.rotate(orbitRad);
+  ctx.globalAlpha = focusWeight * 0.78;
+  ctx.strokeStyle = "#8a6d3f";
+  ctx.lineWidth = Math.max(1.05, radius * 0.011);
+  ctx.lineCap = "round";
 
-  ctx.strokeStyle = "rgba(122, 93, 49, 0.78)";
-  const startA = -Math.PI * 0.62;
-  const endA = startA + Math.PI * 1.18 * drawRatio;
+  const ringR = radius * 1.15;
+  const span = Math.PI * 0.68 * focusWeight;
+
+  ctx.save();
+  ctx.rotate(angleOffset);
   ctx.beginPath();
-  ctx.arc(0, 0, radius * 1.12, startA, endA);
+  ctx.arc(0, 0, ringR, -Math.PI * 0.74, -Math.PI * 0.74 + span);
   ctx.stroke();
 
-  ctx.strokeStyle = "rgba(138, 109, 63, 0.46)";
   ctx.beginPath();
-  ctx.arc(
-    radius * 0.05,
-    -radius * 0.02,
-    radius * 0.76,
-    -Math.PI * 0.4,
-    -Math.PI * 0.4 + Math.PI * 1.35 * drawRatio
-  );
+  ctx.arc(0, 0, ringR, Math.PI * 0.26, Math.PI * 0.26 + span);
   ctx.stroke();
 
-  // Diagonal portrait calibration axis
-  const axisLen = radius * 1.24 * drawRatio;
-  ctx.strokeStyle = "rgba(122, 93, 49, 0.64)";
-  ctx.beginPath();
-  ctx.moveTo(radius * 0.18, -axisLen);
-  ctx.lineTo(-radius * 0.06, axisLen * 0.92);
-  ctx.stroke();
+  // Four subtle hair-thin precision caliper ticks
+  ctx.globalAlpha = focusWeight * 0.52;
+  const tickAngles = [
+    -Math.PI * 0.74,
+    Math.PI * 0.26,
+    -Math.PI * 0.74 + span,
+    Math.PI * 0.26 + span,
+  ];
+  for (const a of tickAngles) {
+    const ca = Math.cos(a);
+    const sa = Math.sin(a);
+    ctx.beginPath();
+    ctx.moveTo(ca * (ringR - 3), sa * (ringR - 3));
+    ctx.lineTo(ca * (ringR + 6), sa * (ringR + 6));
+    ctx.stroke();
+  }
   ctx.restore();
+  ctx.restore();
+}
 
-  // Angled caliper ray connecting portrait center toward the source photograph
-  ctx.strokeStyle = "rgba(122, 93, 49, 0.64)";
-  ctx.beginPath();
-  if (photoTarget) {
-    const startX = cx - radius * 0.08;
-    const startY = cy + radius * 0.04;
-    const endX = lerp(startX, photoTarget.x, drawRatio);
-    const endY = lerp(startY, photoTarget.y, drawRatio);
-    ctx.moveTo(startX, startY);
-    ctx.lineTo(endX, endY);
+/** Draws crossfaded Steel/Brass image pair with zero geometry shift. */
+function drawMetalPair(
+  ctx: CanvasRenderingContext2D,
+  steelImg: CanvasImageSource,
+  brassImg: CanvasImageSource,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  metalBlend: number
+) {
+  if (metalBlend <= 0.01) {
+    ctx.drawImage(steelImg, x, y, w, h);
+  } else if (metalBlend >= 0.99) {
+    ctx.drawImage(brassImg, x, y, w, h);
   } else {
-    ctx.moveTo(cx - radius * 0.14, cy + radius * 0.06);
-    ctx.lineTo(cx + radius * 1.32 * drawRatio, cy - radius * 0.34 * drawRatio);
+    ctx.drawImage(steelImg, x, y, w, h);
+    ctx.save();
+    ctx.globalAlpha *= metalBlend;
+    ctx.drawImage(brassImg, x, y, w, h);
+    ctx.restore();
   }
-  ctx.stroke();
+}
 
-  // Upper & lower precision leader brackets
-  if (drawRatio > 0.45) {
-    const bAlpha = smoothstep(0.45, 1, drawRatio) * alpha;
-    ctx.globalAlpha = bAlpha;
-    ctx.strokeStyle = "rgba(122, 93, 49, 0.74)";
-    if (photoTarget) {
-      ctx.beginPath();
-      ctx.moveTo(cx - radius * 0.48, cy - radius * 0.96);
-      ctx.lineTo(cx - radius * 0.74, cy - radius * 1.2);
-      ctx.lineTo(cx - radius * 1.04, cy - radius * 1.2);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(cx + radius * 0.5, cy + radius * 0.66);
-      ctx.lineTo(cx + radius * 0.78, cy + radius * 0.94);
-      ctx.lineTo(cx + radius * 1.04, cy + radius * 0.94);
-      ctx.stroke();
-    } else {
-      ctx.beginPath();
-      ctx.moveTo(cx + radius * 0.24, cy - radius * 0.88);
-      ctx.lineTo(cx + radius * 0.56, cy - radius * 1.26);
-      ctx.lineTo(cx + radius * 0.92, cy - radius * 1.26);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(cx + radius * 0.54, cy + radius * 0.52);
-      ctx.lineTo(cx + radius * 0.88, cy + radius * 0.84);
-      ctx.lineTo(cx + radius * 1.18, cy + radius * 0.84);
-      ctx.stroke();
-    }
-  }
-
+/** Draws a calibrated diagonal metallic catchlight clipped to an engraved disc. */
+function drawDiscSheen(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  discR: number,
+  intensity: number,
+  sheenPos: number
+) {
+  if (intensity <= 0.008) return;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.beginPath();
+  ctx.arc(0, 0, discR * 0.98, 0, Math.PI * 2);
+  ctx.clip();
+  const bandX = sheenPos * discR * 1.2;
+  const spec = ctx.createLinearGradient(
+    bandX - discR * 0.65,
+    -discR,
+    bandX + discR * 0.65,
+    discR
+  );
+  spec.addColorStop(0, "rgba(255, 246, 226, 0)");
+  spec.addColorStop(0.5, `rgba(255, 245, 222, ${intensity})`);
+  spec.addColorStop(1, "rgba(255, 246, 226, 0)");
+  ctx.fillStyle = spec;
+  ctx.fillRect(-discR, -discR, discR * 2, discR * 2);
   ctx.restore();
 }
 
 interface Medallion3DOptions {
-  frontDraw: (
-    c: CanvasRenderingContext2D,
-    drawSize: number,
-    discR: number
-  ) => void;
-  backImg: CanvasImageSource;
+  steelFront: CanvasImageSource;
+  brassFront: CanvasImageSource;
+  steelBack: CanvasImageSource;
+  brassBack: CanvasImageSource;
+  metalBlend: number;
   cx: number;
   cy: number;
   drawSize: number;
   rollRad: number;
   yawRad: number;
   elevation: number;
-  shadowOpacity: number;
   rimTone: RimTone;
-  sheenIntensity?: number;
-  sheenPos?: number;
-  alpha?: number;
+  sheenIntensity: number;
+  sheenPos: number;
+  alpha: number;
 }
 
 /**
- * Renders a tactile 3D solid-metal medallion with foreshortened Y-axis coin
- * turn, extruded machined rim thickness, elevation-responsive velvet shadow,
- * and warm gallery specular catchlight. At yaw = 0, roll = 0, elevation = 0,
- * it stays pixel-registered to the static studio plate for zero-flicker load.
+ * Renders the solid-metal Collar Tag disc with foreshortened 3D Y-axis coin turn,
+ * machined extruded rim thickness, elevation-responsive daylight shadow on suede,
+ * and seamless Steel <-> Brass crossfading on both portrait front and engraved back.
  */
-function drawMedallion3D(ctx: CanvasRenderingContext2D, opts: Medallion3DOptions) {
+function drawCollarMedallion3D(
+  ctx: CanvasRenderingContext2D,
+  opts: Medallion3DOptions
+) {
   const {
-    frontDraw,
-    backImg,
+    steelFront,
+    brassFront,
+    steelBack,
+    brassBack,
+    metalBlend,
     cx,
     cy,
     drawSize,
     rollRad,
     yawRad,
     elevation,
-    shadowOpacity,
     rimTone,
-    sheenIntensity = 0,
-    sheenPos = 0,
-    alpha = 1,
+    sheenIntensity,
+    sheenPos,
+    alpha,
   } = opts;
 
   if (alpha <= 0.004) return;
-
   const discR = drawSize * 0.3635;
   const cosY = Math.cos(yawRad);
   const sinY = Math.sin(yawRad);
   const absCos = Math.abs(cosY);
   const absSin = Math.abs(sinY);
-  const scaleX = Math.max(0.024, absCos);
+  const scaleX = Math.max(0.028, absCos);
   const showingBack = cosY < 0;
 
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(cx, cy);
 
-  // 1) Soft warm daylight contact shadow on the oatmeal suede that widens subtly
-  //    on lift and compresses horizontally as the coin turns edge-on.
+  // Soft warm daylight contact shadow on oatmeal suede
   ctx.save();
-  const shX = discR * (0.07 + elevation * 0.11);
-  const shY = discR * (0.13 + elevation * 0.19);
-  const shRadius = discR * (1.2 + elevation * 0.18);
+  const shX = discR * (0.08 + elevation * 0.12);
+  const shY = discR * (0.14 + elevation * 0.18);
+  const shRadius = discR * (1.18 + elevation * 0.18);
   const shScaleX = Math.max(0.36, 0.36 + 0.64 * absCos);
   ctx.translate(shX, shY);
   ctx.scale(shScaleX, 1);
-  const shGrad = ctx.createRadialGradient(0, 0, shRadius * 0.42, 0, 0, shRadius);
-  const coreAlpha = (0.42 - elevation * 0.12) * shadowOpacity;
-  const midAlpha = (0.19 - elevation * 0.04) * shadowOpacity;
-  shGrad.addColorStop(0, `rgba(43, 34, 24, ${coreAlpha})`);
-  shGrad.addColorStop(0.68, `rgba(43, 34, 24, ${midAlpha})`);
+  const shGrad = ctx.createRadialGradient(
+    0,
+    0,
+    shRadius * 0.4,
+    0,
+    0,
+    shRadius
+  );
+  shGrad.addColorStop(0, `rgba(43, 34, 24, ${0.38 - elevation * 0.1})`);
+  shGrad.addColorStop(0.68, `rgba(43, 34, 24, ${0.16 - elevation * 0.04})`);
   shGrad.addColorStop(1, "rgba(43, 34, 24, 0)");
   ctx.fillStyle = shGrad;
   ctx.beginPath();
@@ -1382,12 +1337,11 @@ function drawMedallion3D(ctx: CanvasRenderingContext2D, opts: Medallion3DOptions
 
   ctx.rotate(rollRad);
 
-  // Physical thickness of the solid machined metal coin edge
   const thickness = discR * 0.145;
   const xNear = (showingBack ? -0.5 : 0.5) * thickness * sinY;
   const xFar = -xNear;
 
-  // 2) Extruded machined solid-metal rim visible during any 3D yaw turn
+  // Machined solid-metal extruded coin edge during any 3D turn
   if (absSin > 0.022) {
     const rimGrad = ctx.createLinearGradient(0, -discR, 0, discR);
     if (rimTone === "brass") {
@@ -1397,190 +1351,332 @@ function drawMedallion3D(ctx: CanvasRenderingContext2D, opts: Medallion3DOptions
       rimGrad.addColorStop(0.64, "#bc9d62");
       rimGrad.addColorStop(0.84, "#6f5730");
       rimGrad.addColorStop(1, "#2f2412");
-    } else if (rimTone === "steel") {
+    } else {
       rimGrad.addColorStop(0, "#3d4249");
       rimGrad.addColorStop(0.24, "#949ca6");
       rimGrad.addColorStop(0.45, "#f2eee6");
       rimGrad.addColorStop(0.64, "#99a1ab");
       rimGrad.addColorStop(0.84, "#575d66");
       rimGrad.addColorStop(1, "#25292e");
-    } else {
-      rimGrad.addColorStop(0, "#4d3d22");
-      rimGrad.addColorStop(0.24, "#b09563");
-      rimGrad.addColorStop(0.45, "#f6e6c0");
-      rimGrad.addColorStop(0.66, "#b69b67");
-      rimGrad.addColorStop(0.86, "#6b5632");
-      rimGrad.addColorStop(1, "#2e2414");
     }
-
-    const slices = 14;
+    const slices = 12;
     ctx.fillStyle = rimGrad;
     for (let i = 0; i <= slices; i++) {
-      const f = i / slices;
-      const sx = lerp(xFar, xNear, f);
+      const sx = lerp(xFar, xNear, i / slices);
       ctx.beginPath();
       ctx.ellipse(sx, 0, discR * scaleX, discR * 0.996, 0, 0, Math.PI * 2);
       ctx.fill();
     }
-
-    // Subtle warm gallery bevel catchlight along the leading milled edge
-    ctx.save();
-    ctx.strokeStyle =
-      rimTone === "steel"
-        ? `rgba(248, 244, 236, ${0.34 * absSin})`
-        : `rgba(255, 241, 206, ${0.42 * absSin})`;
-    ctx.lineWidth = Math.max(1, discR * 0.011);
-    ctx.beginPath();
-    ctx.ellipse(xNear, 0, discR * scaleX, discR * 0.992, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
   }
 
-  // 3) Visible coin face (front engraved portrait or lathe-brushed reverse)
+  // Visible face (engraved front portrait or recessed "Milo" reverse)
   ctx.save();
   ctx.translate(xNear, 0);
   ctx.scale(scaleX, 1);
 
   if (!showingBack) {
-    frontDraw(ctx, drawSize, discR);
+    drawMetalPair(
+      ctx,
+      steelFront,
+      brassFront,
+      -drawSize * 0.5,
+      -drawSize * 0.547,
+      drawSize,
+      drawSize,
+      metalBlend
+    );
   } else {
-    ctx.drawImage(
-      backImg,
+    drawMetalPair(
+      ctx,
+      steelBack,
+      brassBack,
       -drawSize * 0.5,
       -drawSize * 0.549,
       drawSize,
-      drawSize
+      drawSize,
+      metalBlend
     );
   }
 
-  // 4) Warm directional Fresnel sheen + subtle perspective depth shading
-  const totalSheen = Math.min(0.46, sheenIntensity + absSin * 0.24);
-  if (totalSheen > 0.01 || absSin > 0.03) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(0, 0, discR * 0.99, 0, Math.PI * 2);
-    ctx.clip();
-
-    if (absSin > 0.03) {
-      // Gentle studio side-shading so angled faces feel physically lit
-      const limbGrad = ctx.createLinearGradient(-discR, 0, discR, 0);
-      const darkEdge = `rgba(10, 9, 8, ${0.22 * absSin})`;
-      const warmEdge = `rgba(255, 240, 210, ${0.14 * absSin})`;
-      if (sinY >= 0) {
-        limbGrad.addColorStop(0, darkEdge);
-        limbGrad.addColorStop(0.55, "rgba(0, 0, 0, 0)");
-        limbGrad.addColorStop(1, warmEdge);
-      } else {
-        limbGrad.addColorStop(0, warmEdge);
-        limbGrad.addColorStop(0.45, "rgba(0, 0, 0, 0)");
-        limbGrad.addColorStop(1, darkEdge);
-      }
-      ctx.fillStyle = limbGrad;
-      ctx.fillRect(-discR, -discR, discR * 2, discR * 2);
-    }
-
-    if (totalSheen > 0.01) {
-      const bandX = sheenPos * discR * 1.15;
-      const specGrad = ctx.createLinearGradient(
-        bandX - discR * 0.62,
-        -discR,
-        bandX + discR * 0.62,
-        discR
-      );
-      specGrad.addColorStop(0, "rgba(255, 245, 224, 0)");
-      specGrad.addColorStop(0.5, `rgba(255, 244, 218, ${totalSheen})`);
-      specGrad.addColorStop(1, "rgba(255, 245, 224, 0)");
-      ctx.fillStyle = specGrad;
-      ctx.fillRect(-discR, -discR, discR * 2, discR * 2);
-    }
-    ctx.restore();
+  const totalSheen = Math.min(0.42, sheenIntensity + absSin * 0.22);
+  if (totalSheen > 0.01) {
+    drawDiscSheen(ctx, 0, 0, discR, totalSheen, sheenPos);
   }
 
   ctx.restore();
   ctx.restore();
 }
 
+interface CutoutPieceOptions {
+  steelImg: HTMLImageElement;
+  brassImg: HTMLImageElement;
+  metalBlend: number;
+  cx: number;
+  cy: number;
+  size: number;
+  rotation: number;
+  elevation: number;
+  alpha: number;
+  discNormX: number;
+  discNormY: number;
+  discNormR: number;
+  sheenIntensity: number;
+  sheenPos: number;
+  shadowOval?: { rx: number; ry: number; offsetY: number };
+}
+
+/**
+ * Draws a photographed studio piece cutout (Keychain, Necklace, or Bracelet)
+ * with realistic warm daylight contact shadow on suede, smooth Steel <-> Brass
+ * crossfade, and directional catchlight across its engraved medallion face.
+ */
+function drawStudioPiece(
+  ctx: CanvasRenderingContext2D,
+  opts: CutoutPieceOptions
+) {
+  const {
+    steelImg,
+    brassImg,
+    metalBlend,
+    cx,
+    cy,
+    size,
+    rotation,
+    elevation,
+    alpha,
+    discNormX,
+    discNormY,
+    discNormR,
+    sheenIntensity,
+    sheenPos,
+    shadowOval,
+  } = opts;
+  if (alpha <= 0.004) return;
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(cx, cy);
+  ctx.rotate(rotation);
+
+  // Soft warm daylight contact shadow anchored beneath the piece mass
+  const discX = (discNormX - 0.5) * size;
+  const discY = (discNormY - 0.5) * size;
+  const discR = discNormR * size;
+
+  ctx.save();
+  const shShiftX = size * (0.016 + elevation * 0.022);
+  const shShiftY = size * (0.024 + elevation * 0.032);
+  if (shadowOval) {
+    ctx.translate(shShiftX, shadowOval.offsetY * size + shShiftY);
+    ctx.scale(shadowOval.rx, shadowOval.ry);
+    const sg = ctx.createRadialGradient(0, 0, 0.2, 0, 0, size * 0.45);
+    sg.addColorStop(0, `rgba(43, 34, 24, ${0.26 - elevation * 0.06})`);
+    sg.addColorStop(0.65, `rgba(43, 34, 24, ${0.1 - elevation * 0.02})`);
+    sg.addColorStop(1, "rgba(43, 34, 24, 0)");
+    ctx.fillStyle = sg;
+    ctx.beginPath();
+    ctx.arc(0, 0, size * 0.45, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // Crisp localized shadow directly under the solid engraved disc
+  ctx.save();
+  ctx.translate(
+    discX + discR * (0.1 + elevation * 0.14),
+    discY + discR * (0.15 + elevation * 0.2)
+  );
+  const dg = ctx.createRadialGradient(0, 0, discR * 0.3, 0, 0, discR * 1.28);
+  dg.addColorStop(0, `rgba(43, 34, 24, ${0.36 - elevation * 0.08})`);
+  dg.addColorStop(0.68, `rgba(43, 34, 24, ${0.14 - elevation * 0.03})`);
+  dg.addColorStop(1, "rgba(43, 34, 24, 0)");
+  ctx.fillStyle = dg;
+  ctx.beginPath();
+  ctx.arc(0, 0, discR * 1.28, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Draw crisp steel/brass studio cutout
+  drawMetalPair(
+    ctx,
+    steelImg,
+    brassImg,
+    -size * 0.5,
+    -size * 0.5,
+    size,
+    size,
+    metalBlend
+  );
+
+  // Calibrated directional catchlight across the engraved medallion
+  if (sheenIntensity > 0.008) {
+    drawDiscSheen(ctx, discX, discY, discR, sheenIntensity, sheenPos);
+  }
+
+  ctx.restore();
+}
+
 export function Hero() {
   const t = useTranslations("hero");
-  const { designMode, setDesignMode } = useCart();
+  const showcase = useOptionalAtelierShowcase();
 
-  const [selectedSlug, setSelectedSlug] = useState<string>("collar-tags");
-  const [selectedMetal, setSelectedMetal] = useState<MetalKey>("steel");
-  const [activeStage, setActiveStage] = useState<StageKey>("proof");
-  const [canvasReady, setCanvasReady] = useState(false);
-  const [mobileDockOpen, setMobileDockOpen] = useState(false);
+  const [localMetal, setLocalMetal] = useState<MetalKey>("steel");
+  const selectedMetal: MetalKey = showcase ? showcase.metal : localMetal;
+
+  const [activeIndex, setActiveIndex] = useState<number>(0);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [showReverse, setShowReverse] = useState<boolean>(false);
+  const [isExiting, setIsExiting] = useState<boolean>(false);
+  const [canvasReady, setCanvasReady] = useState<boolean>(false);
 
   const runwayRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const progressBarRef = useRef<HTMLSpanElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
+  const pinRefs = useRef<(HTMLButtonElement | null)[]>([null, null, null, null]);
 
-  // Refs shared with the demand-driven 60fps canvas loop (zero React re-renders per frame).
-  const targetPRef = useRef<number>(0.34); // Opens directly on Stage 02 Studio Proof
-  const currentPRef = useRef<number>(0.34);
-  const manualOverrideRef = useRef<number | null>(null);
-  const manualScrollYRef = useRef<number>(0);
-  const dockOpenScrollYRef = useRef<number>(0);
+  // Demand-driven 60fps animation refs (zero React re-renders per scroll frame)
+  const scrollTargetRef = useRef<number>(0);
+  const scrollCurrentRef = useRef<number>(0);
+  const scrollPieceIndexRef = useRef<number>(0);
+  const hoverIndexRef = useRef<number | null>(null);
+  const lockedIndexRef = useRef<number | null>(null);
+  const lockedScrollYRef = useRef<number>(0);
+
+  const focusWeightsRef = useRef<[number, number, number, number]>([1, 0, 0, 0]);
+  const pieceSheenRef = useRef<[number, number, number, number]>([0, 0, 0, 0]);
 
   const metalRef = useRef<MetalKey>("steel");
-  const targetMetalBlendRef = useRef<number>(0); // 0 = steel, 1 = brass
+  const targetMetalBlendRef = useRef<number>(0);
   const currentMetalBlendRef = useRef<number>(0);
-  const userToggledMetalRef = useRef<boolean>(false);
   const metalSheenRef = useRef<number>(0);
+
+  const reverseTargetRef = useRef<number>(0);
+  const reverseCurrentRef = useRef<number>(0);
 
   const wakeLoopRef = useRef<() => void>(() => {});
   const imgsRef = useRef<{
-    base: HTMLImageElement | null;
-    blank: HTMLImageElement | null;
-    reverseBrass: HTMLCanvasElement | HTMLImageElement | null;
+    tray: HTMLImageElement | null;
+    portraitSuede: HTMLCanvasElement | null;
+    collarStrapSteel: HTMLImageElement | null;
+    collarStrapBrass: HTMLImageElement | null;
+    medallionSteel: HTMLImageElement | null;
+    medallionBrass: HTMLImageElement | null;
+    medallionBlank: HTMLImageElement | null;
     reverseSteel: HTMLCanvasElement | HTMLImageElement | null;
-    brass: HTMLImageElement | null;
-    steel: HTMLImageElement | null;
-    portraitPhoto: HTMLCanvasElement | null;
-    portraitVelvet: HTMLCanvasElement | null;
+    reverseBrass: HTMLCanvasElement | HTMLImageElement | null;
+    keychainSteel: HTMLImageElement | null;
+    keychainBrass: HTMLImageElement | null;
+    necklaceSteel: HTMLImageElement | null;
+    necklaceBrass: HTMLImageElement | null;
+    braceletSteel: HTMLImageElement | null;
+    braceletBrass: HTMLImageElement | null;
   }>({
-    base: null,
-    blank: null,
-    reverseBrass: null,
+    tray: null,
+    portraitSuede: null,
+    collarStrapSteel: null,
+    collarStrapBrass: null,
+    medallionSteel: null,
+    medallionBrass: null,
+    medallionBlank: null,
     reverseSteel: null,
-    brass: null,
-    steel: null,
-    portraitPhoto: null,
-    portraitVelvet: null,
+    reverseBrass: null,
+    keychainSteel: null,
+    keychainBrass: null,
+    necklaceSteel: null,
+    necklaceBrass: null,
+    braceletSteel: null,
+    braceletBrass: null,
   });
 
-  const handleMetalChange = useCallback((nextMetal: MetalKey) => {
-    setSelectedMetal((prev) => {
-      if (prev !== nextMetal) {
-        userToggledMetalRef.current = true;
-        metalSheenRef.current = 1;
-      }
-      return nextMetal;
-    });
-  }, []);
+  // Sync shared showcase active slug whenever activeIndex changes
+  useEffect(() => {
+    const piece = PIECES[activeIndex] ?? PIECES[0];
+    showcase?.setActiveSlug(piece.slug);
+  }, [activeIndex, showcase]);
 
+  // Sync metal finish across canvas and context
   useEffect(() => {
     metalRef.current = selectedMetal;
     targetMetalBlendRef.current = selectedMetal === "brass" ? 1 : 0;
     wakeLoopRef.current();
   }, [selectedMetal]);
 
-  // Close mobile options sheet on Escape key
+  // Sync manual reverse-engraving inspection toggle for Collar Tag
   useEffect(() => {
-    if (!mobileDockOpen) return;
-    dockOpenScrollYRef.current =
-      typeof window !== "undefined" ? window.scrollY : 0;
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        setMobileDockOpen(false);
-      }
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [mobileDockOpen]);
+    reverseTargetRef.current = showReverse && activeIndex === 0 ? 1 : 0;
+    wakeLoopRef.current();
+  }, [showReverse, activeIndex]);
 
-  // Sync scroll position inside the pinned runway to target scrub progress.
+  const handleMetalChange = useCallback(
+    (nextMetal: MetalKey) => {
+      if (nextMetal !== metalRef.current) {
+        metalSheenRef.current = 1;
+      }
+      if (showcase) {
+        showcase.setMetal(nextMetal);
+      } else {
+        setLocalMetal(nextMetal);
+      }
+      wakeLoopRef.current();
+    },
+    [showcase]
+  );
+
+  // Immediately highlight piece on pin or rail hover (zero scroll jump)
+  const handlePieceHover = useCallback((idx: number | null) => {
+    hoverIndexRef.current = idx;
+    setHoveredIndex(idx);
+    if (idx !== null) {
+      pieceSheenRef.current[idx] = 0.9;
+      setActiveIndex(idx);
+    } else {
+      const fallback = lockedIndexRef.current ?? scrollPieceIndexRef.current;
+      setActiveIndex(fallback);
+    }
+    wakeLoopRef.current();
+  }, []);
+
+  // Select piece on pin or rail click: smoothly glide stage focus & progress
+  // without yanking the browser scrollbar out from under the sticky viewport.
+  const handlePieceSelect = useCallback((idx: number) => {
+    const piece = PIECES[idx] ?? PIECES[0];
+    lockedIndexRef.current = idx;
+    hoverIndexRef.current = null;
+    setHoveredIndex(null);
+    setActiveIndex(idx);
+    if (idx !== 0) setShowReverse(false);
+    pieceSheenRef.current[idx] = 1;
+    lockedScrollYRef.current =
+      typeof window !== "undefined" ? window.scrollY : 0;
+    scrollTargetRef.current = piece.scrollStop;
+    wakeLoopRef.current();
+  }, []);
+
+  const handleRailKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+      let nextIndex = -1;
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+        nextIndex = (index + 1) % PIECES.length;
+      } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+        nextIndex = (index - 1 + PIECES.length) % PIECES.length;
+      } else if (e.key === "Home") {
+        nextIndex = 0;
+      } else if (e.key === "End") {
+        nextIndex = PIECES.length - 1;
+      }
+      if (nextIndex === -1) return;
+      e.preventDefault();
+      handlePieceSelect(nextIndex);
+      const tablist = e.currentTarget.closest('[role="tablist"]');
+      const buttons =
+        tablist?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+      buttons?.[nextIndex]?.focus();
+    },
+    [handlePieceSelect]
+  );
+
+  // Sync window scroll inside the pinned runway -> target progress [0..1]
   useEffect(() => {
     const reduced =
       typeof window !== "undefined" &&
@@ -1591,39 +1687,25 @@ export function Hero() {
       const el = runwayRef.current;
       const stageEl = stageRef.current;
       if (!el || !stageEl) return;
+
       const rect = el.getBoundingClientRect();
       const stickyTop = 56;
       const totalTravel = Math.max(1, el.offsetHeight - stageEl.offsetHeight);
       const scrolled = stickyTop - rect.top;
-
-      // Collapse mobile configurator sheet once visitor scrolls intentionally
-      if (Math.abs(window.scrollY - dockOpenScrollYRef.current) > 48) {
-        setMobileDockOpen((open) => (open ? false : open));
-      }
-
-      // Release manual chapter click override only after deliberate scroll movement.
-      if (
-        manualOverrideRef.current !== null &&
-        Math.abs(window.scrollY - manualScrollYRef.current) > 36
-      ) {
-        manualOverrideRef.current = null;
-      }
-
-      if (manualOverrideRef.current !== null) return;
-
       const s = clamp01(scrolled / totalTravel);
-      // Authored 3-beat scroll curve across the extended runway:
-      // 0.00 -> 0.50: Stage 02 Proof (0.34) -> Stage 03 Engraving (0.67) — full 360° solid-metal turn
-      // 0.50 -> 0.91: Stage 03 Engraving (0.67) -> Stage 04 Twin Heirlooms (1.00) — seamless orbital parting
-      // 0.91 -> 1.00: Settling dwell at Twin Heirlooms before unpinning into the collection.
-      const nextP =
-        s <= 0.5
-          ? 0.34 + (s / 0.5) * 0.33
-          : s <= 0.91
-            ? 0.67 + ((s - 0.5) / 0.41) * 0.33
-            : 1;
-      if (Math.abs(nextP - targetPRef.current) > 0.0001) {
-        targetPRef.current = nextP;
+
+      // Release manual click lock once the visitor scrolls deliberately.
+      if (
+        lockedIndexRef.current !== null &&
+        Math.abs(window.scrollY - lockedScrollYRef.current) > 36
+      ) {
+        lockedIndexRef.current = null;
+      }
+
+      if (lockedIndexRef.current !== null) return;
+
+      if (Math.abs(s - scrollTargetRef.current) > 0.0001) {
+        scrollTargetRef.current = s;
         wakeLoopRef.current();
       }
     }
@@ -1633,9 +1715,7 @@ export function Hero() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Preload & decode all studio layers, generate cached steel-reverse & portrait
-  // layers once, synchronously paint frame 0 before revealing canvas, and run a
-  // demand-driven 60fps loop with zero blank-frame flashes on load or resize.
+  // Preload all studio assets and run the demand-driven 60fps canvas + pin-tracking loop
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -1645,11 +1725,14 @@ export function Hero() {
     let cancelled = false;
     let layersLoaded = false;
     let rafId = 0;
-    let lastStage: StageKey = "proof";
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let lastReportedIndex = 0;
+    let lastReportedExiting = false;
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
 
-    function syncCanvasSize() {
-      if (!canvas) return;
+    function syncCanvasSize(): number {
+      if (!canvas) return 1;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
       const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
@@ -1657,59 +1740,59 @@ export function Hero() {
         canvas.width = w;
         canvas.height = h;
       }
+      return dpr;
     }
 
     function paintCurrentFrame(): boolean {
       if (!canvas || !ctx || !layersLoaded) return false;
-      syncCanvasSize();
-      const {
-        base,
-        blank,
-        reverseBrass,
-        reverseSteel,
-        brass,
-        steel,
-        portraitPhoto,
-        portraitVelvet,
-      } = imgsRef.current;
+      const dpr = syncCanvasSize();
+      const imgs = imgsRef.current;
       if (
-        !base ||
-        !blank ||
-        !reverseBrass ||
-        !reverseSteel ||
-        !brass ||
-        !steel
+        !imgs.tray ||
+        !imgs.collarStrapSteel ||
+        !imgs.collarStrapBrass ||
+        !imgs.medallionSteel ||
+        !imgs.medallionBrass ||
+        !imgs.reverseSteel ||
+        !imgs.reverseBrass ||
+        !imgs.keychainSteel ||
+        !imgs.keychainBrass ||
+        !imgs.necklaceSteel ||
+        !imgs.necklaceBrass ||
+        !imgs.braceletSteel ||
+        !imgs.braceletBrass
       ) {
         return false;
       }
 
       let animating = false;
 
-      // 1) Damped scroll/chapter progress
-      const target = targetPRef.current;
+      // 1) Damped scroll progress [0..1] (smooth exponential ease-out, zero bounce)
+      const sTarget = scrollTargetRef.current;
       if (reduced) {
-        currentPRef.current = target;
+        scrollCurrentRef.current = sTarget;
       } else {
-        const delta = target - currentPRef.current;
-        if (Math.abs(delta) < 0.00035) {
-          currentPRef.current = target;
+        const sDelta = sTarget - scrollCurrentRef.current;
+        if (Math.abs(sDelta) < 0.0003) {
+          scrollCurrentRef.current = sTarget;
         } else {
-          currentPRef.current += delta * 0.082;
+          scrollCurrentRef.current += sDelta * 0.095;
           animating = true;
         }
       }
+      const s = scrollCurrentRef.current;
 
-      // 2) Smooth metal blend + warm catchlight decay on metal switch
-      const targetMetal = targetMetalBlendRef.current;
+      // 2) Smooth Steel <-> Brass blend + specular catchlight decay
+      const mTarget = targetMetalBlendRef.current;
       if (reduced) {
-        currentMetalBlendRef.current = targetMetal;
+        currentMetalBlendRef.current = mTarget;
         metalSheenRef.current = 0;
       } else {
-        const mDelta = targetMetal - currentMetalBlendRef.current;
+        const mDelta = mTarget - currentMetalBlendRef.current;
         if (Math.abs(mDelta) < 0.002) {
-          currentMetalBlendRef.current = targetMetal;
+          currentMetalBlendRef.current = mTarget;
         } else {
-          currentMetalBlendRef.current += mDelta * 0.12;
+          currentMetalBlendRef.current += mDelta * 0.13;
           animating = true;
         }
         if (metalSheenRef.current > 0.01) {
@@ -1719,28 +1802,80 @@ export function Hero() {
           metalSheenRef.current = 0;
         }
       }
-
-      const p = currentPRef.current;
       const metalBlend = currentMetalBlendRef.current;
-      const primaryMetal = metalRef.current;
-      const isBrassPrimary = primaryMetal === "brass";
 
-      if (progressBarRef.current) {
-        progressBarRef.current.style.setProperty("--p", p.toFixed(4));
+      // 3) Smooth manual reverse flip interpolation for Collar Tag
+      const rTarget = reverseTargetRef.current;
+      if (reduced) {
+        reverseCurrentRef.current = rTarget;
+      } else {
+        const rDelta = rTarget - reverseCurrentRef.current;
+        if (Math.abs(rDelta) < 0.002) {
+          reverseCurrentRef.current = rTarget;
+        } else {
+          reverseCurrentRef.current += rDelta * 0.155;
+          animating = true;
+        }
       }
 
-      // Update active stage tab only when crossing stage boundaries
-      const nextStage: StageKey =
-        p < 0.17
-          ? "photo"
-          : p < 0.5
-            ? "proof"
-            : p < 0.83
-              ? "engraving"
-              : "heirloom";
-      if (nextStage !== lastStage) {
-        lastStage = nextStage;
-        setActiveStage(nextStage);
+      // 4) Determine active piece index from scroll beats (0..0.84) & exit (0.84..1.0)
+      const scrollIdx =
+        s < 0.23 ? 0 : s < 0.46 ? 1 : s < 0.68 ? 2 : 3;
+      scrollPieceIndexRef.current = scrollIdx;
+
+      const exitRaw = reduced ? 0 : smoothstep(0.84, 1.0, s);
+      const exitEase = easeOutCubic(exitRaw);
+
+      const effectiveFocusIdx =
+        hoverIndexRef.current ?? lockedIndexRef.current ?? scrollIdx;
+
+      if (
+        hoverIndexRef.current === null &&
+        lockedIndexRef.current === null &&
+        effectiveFocusIdx !== lastReportedIndex
+      ) {
+        lastReportedIndex = effectiveFocusIdx;
+        setActiveIndex(effectiveFocusIdx);
+      } else if (effectiveFocusIdx !== lastReportedIndex) {
+        lastReportedIndex = effectiveFocusIdx;
+      }
+
+      const exitingNow = exitRaw > 0.55;
+      if (exitingNow !== lastReportedExiting) {
+        lastReportedExiting = exitingNow;
+        setIsExiting(exitingNow);
+      }
+
+      // 5) Smooth per-piece focus weights & hover catchlights
+      const fw = focusWeightsRef.current;
+      const ps = pieceSheenRef.current;
+      for (let i = 0; i < 4; i++) {
+        const wTarget = exitRaw > 0.35 ? 0 : i === effectiveFocusIdx ? 1 : 0;
+        if (reduced) {
+          fw[i] = wTarget;
+          ps[i] = 0;
+        } else {
+          const wd = wTarget - fw[i];
+          if (Math.abs(wd) < 0.002) {
+            fw[i] = wTarget;
+          } else {
+            fw[i] += wd * 0.12;
+            animating = true;
+          }
+          if (ps[i] > 0.01) {
+            ps[i] *= 0.9;
+            animating = true;
+          } else {
+            ps[i] = 0;
+          }
+        }
+      }
+
+      // Update CSS custom properties on StickyStage directly (zero React churn)
+      if (stageRef.current) {
+        const railP = clamp01(s / 0.82);
+        stageRef.current.style.setProperty("--p", railP.toFixed(4));
+        stageRef.current.style.setProperty("--exit", exitRaw.toFixed(4));
       }
 
       const cw = canvas.width;
@@ -1749,478 +1884,404 @@ export function Hero() {
       const isPortrait = canvasAspect < 0.92;
       ctx.clearRect(0, 0, cw, ch);
 
-      // Core choreography curves across [0, 1]
-      const etchReveal = smoothstep(0.02, 0.33, p);
-      const proofLinesDraw = smoothstep(0.08, 0.34, p);
-      const proofLinesFade = 1 - smoothstep(0.35, 0.47, p);
-      const turnRaw = clamp01((p - 0.35) / 0.31);
-      const turnT = smoothstep(0, 1, turnRaw);
-      const twinSplit = smoothstep(0.68, 0.98, p);
-      const warmTurnBloom = reduced ? 0 : Math.sin(turnT * Math.PI);
-      const twinLift = reduced ? 0 : Math.sin(twinSplit * Math.PI);
+      // Cover coordinates for atelier-tray-clean.jpg on desktop
+      const imgAspect = imgs.tray.naturalWidth / imgs.tray.naturalHeight;
+      let coverW = cw;
+      let coverH = ch;
+      let ox = 0;
+      let oy = 0;
+      if (canvasAspect > imgAspect) {
+        coverW = cw;
+        coverH = cw / imgAspect;
+        oy = (ch - coverH) * 0.5;
+      } else {
+        coverH = ch;
+        coverW = ch * imgAspect;
+        ox = (cw - coverW) * 0.5;
+      }
 
-      // Determine camera, tray backdrop, and medallion registration per orientation
-      let baseCx: number;
-      let baseCy: number;
-      let drawSize: number;
-      let photoTarget: { x: number; y: number } | undefined;
+      // Subtle, deliberate horology camera zoom on scroll (suppressed while hovering pins
+      // so pins never slide out from under the cursor)
+      const scrollCameraZoom = reduced
+        ? 1
+        : 1 + smoothstep(0.0, 0.82, s) * 0.028 * (1 - exitEase);
 
+      ctx.save();
+      ctx.translate(cw * 0.5, ch * 0.5);
+      ctx.scale(scrollCameraZoom, scrollCameraZoom);
+      ctx.translate(-cw * 0.5, -ch * 0.5);
+
+      // Draw sunlit parchment & oatmeal suede presentation tray
       if (isPortrait) {
-        // ============================================================
-        // PORTRAIT FULL-SCREEN MOBILE CHOREOGRAPHY
-        // ============================================================
-        const zoom = reduced ? 1 : 1 + smoothstep(0.34, 1.0, p) * 0.045;
-        ctx.save();
-        ctx.translate(cw * 0.5, ch * 0.5);
-        ctx.scale(zoom, zoom);
-        ctx.translate(-cw * 0.5, -ch * 0.5);
-
-        // Warm edge-to-edge sunlit oatmeal-parchment suede background (mirrored
-        // seamlessly at 1:1 grain aspect so suede nap stays crisp and fine)
         ctx.fillStyle = "#e6dccb";
         ctx.fillRect(0, 0, cw, ch);
-        if (portraitVelvet) {
+        if (imgs.portraitSuede) {
           ctx.save();
           ctx.globalAlpha = 0.96;
           const tileH = Math.ceil(
-            cw * (portraitVelvet.height / portraitVelvet.width)
+            cw * (imgs.portraitSuede.height / imgs.portraitSuede.width)
           );
-          ctx.drawImage(portraitVelvet, 0, 0, cw, tileH);
+          ctx.drawImage(imgs.portraitSuede, 0, 0, cw, tileH);
           if (tileH < ch) {
             ctx.save();
             ctx.translate(0, tileH * 2);
             ctx.scale(1, -1);
-            ctx.drawImage(portraitVelvet, 0, 0, cw, tileH);
+            ctx.drawImage(imgs.portraitSuede, 0, 0, cw, tileH);
             ctx.restore();
           }
           ctx.restore();
         }
-
-        // Delicate sunlit warm-parchment perimeter vignette framing the vertical tray
         const vig = ctx.createRadialGradient(
           cw * 0.5,
-          ch * 0.42,
-          Math.min(cw, ch) * 0.16,
+          ch * 0.44,
+          Math.min(cw, ch) * 0.14,
           cw * 0.5,
           ch * 0.44,
-          Math.max(cw, ch) * 0.76
+          Math.max(cw, ch) * 0.78
         );
-        vig.addColorStop(0, "rgba(255, 251, 243, 0.16)");
+        vig.addColorStop(0, "rgba(255, 251, 243, 0.18)");
         vig.addColorStop(0.62, "rgba(196, 178, 152, 0.08)");
-        vig.addColorStop(1, "rgba(138, 118, 92, 0.28)");
+        vig.addColorStop(1, "rgba(138, 118, 92, 0.24)");
         ctx.fillStyle = vig;
         ctx.fillRect(0, 0, cw, ch);
+      } else {
+        ctx.drawImage(imgs.tray, ox, oy, coverW, coverH);
+      }
 
-        baseCx = cw * 0.5;
-        baseCy = ch * 0.43;
-        const portraitRadius = Math.min(cw * 0.34, ch * 0.192);
-        drawSize = portraitRadius / 0.3635;
+      // Soft warm parchment wash rising during exit transition into #shop
+      if (exitEase > 0.005) {
+        ctx.save();
+        ctx.fillStyle = `rgba(247, 243, 236, ${(exitEase * 0.96).toFixed(3)})`;
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.restore();
+      }
 
-        // Soft warm daylight reflection pool on the suede behind the medallion
-        drawWarmAmbientPool(
-          ctx,
-          baseCx,
-          baseCy,
-          portraitRadius * 2.25,
-          0.14 + warmTurnBloom * 0.12 + twinSplit * 0.06,
-          0.55 + metalBlend * 0.45
-        );
+      // ================================================================
+      // COMPUTE LIVE POSITIONS FOR ALL 4 EMBEDDED PRODUCT PIECES
+      // ================================================================
+      const unit = isPortrait ? Math.min(cw, ch * 0.68) : coverH;
+      const toScreen = (x: number, y: number) => ({
+        x: cw * 0.5 + (x - cw * 0.5) * scrollCameraZoom,
+        y: ch * 0.5 + (y - ch * 0.5) * scrollCameraZoom,
+      });
 
-        // Real pet photograph print resting in the upper portrait space,
-        // gliding gently upward as the macro medallion turn takes center stage
-        if (portraitPhoto) {
-          const toProof = smoothstep(0.0, 0.34, p);
-          const toEngrave = smoothstep(0.35, 0.58, p);
-          const toHeirloom = smoothstep(0.72, 0.98, p);
+      // --- 01 COLLAR TAG (Focal centerpiece seated cleanly inside the sunlit suede well) ---
+      const collarRestX = isPortrait ? cw * 0.305 : ox + coverW * 0.352;
+      const collarRestY = isPortrait ? ch * 0.415 : oy + coverH * 0.525;
+      const collarExitX = isPortrait ? cw * 0.16 : cw * 0.165;
+      const collarExitY = isPortrait ? ch * 0.64 : ch * 0.585;
+      const collarCx = lerp(collarRestX, collarExitX, exitEase);
+      const collarCy =
+        lerp(collarRestY, collarExitY, exitEase) -
+        (reduced ? 0 : fw[0] * unit * 0.01);
+      const collarTagSize =
+        unit *
+        lerp(isPortrait ? 0.32 : 0.328, isPortrait ? 0.21 : 0.248, exitEase) *
+        (reduced ? 1 : 1 + fw[0] * 0.05);
+      const collarDiscR = collarTagSize * 0.3635;
 
-          const px =
-            cw *
-            (lerp(0.56, 0.72, toProof) +
-              toEngrave * 0.04 -
-              toHeirloom * 0.015);
-          const py =
-            ch *
-            (lerp(0.225, 0.215, toProof) -
-              toEngrave * 0.032 +
-              toHeirloom * 0.01);
-          const photoBaseW = Math.min(cw * 0.45, ch * 0.235);
-          const photoW =
-            photoBaseW *
-            lerp(1.0, 0.84, toProof) *
-            lerp(1.0, 0.86, toEngrave) *
-            lerp(1.0, 1.06, toHeirloom);
-          const photoH = photoW * (portraitPhoto.height / portraitPhoto.width);
-          const photoRot = lerp(0.055, 0.095, toProof);
-          const photoAlpha =
-            lerp(0.96, 0.91, toProof) *
-              lerp(1.0, 0.24, toEngrave) +
-            toHeirloom * 0.32;
+      // Collar Tag 3D coin turn: gentle weighted 360° turn across Beat 01 scroll
+      // settling face-forward (2π) before Beat 02, OR 180° flip on manual toggle.
+      const beat1TurnRaw = clamp01((s - 0.03) / 0.18);
+      const beat1Turn = smoothstep(0, 1, beat1TurnRaw);
+      const scrollCollarYaw = reduced
+        ? 0
+        : (beat1Turn + 0.05 * Math.sin(beat1Turn * Math.PI * 2)) * Math.PI * 2;
+      const manualCollarYaw = reverseCurrentRef.current * Math.PI;
+      const collarYaw =
+        manualCollarYaw > 0.01 ? manualCollarYaw : scrollCollarYaw;
+      const collarRoll = reduced ? 0 : -0.04 * Math.sin(collarYaw);
+
+      // --- 02 KEYCHAIN ---
+      const keyRestX = isPortrait ? cw * 0.725 : ox + coverW * 0.548;
+      const keyRestY = isPortrait ? ch * 0.355 : oy + coverH * 0.405;
+      const keyExitX = isPortrait ? cw * 0.385 : cw * 0.385;
+      const keyExitY = isPortrait ? ch * 0.59 : ch * 0.535;
+      const keyCx = lerp(keyRestX, keyExitX, exitEase);
+      const keyCy =
+        lerp(keyRestY, keyExitY, exitEase) -
+        (reduced ? 0 : fw[1] * unit * 0.014);
+      const keySize =
+        unit *
+        lerp(isPortrait ? 0.39 : 0.41, isPortrait ? 0.28 : 0.33, exitEase) *
+        (reduced ? 1 : 1 + fw[1] * 0.08);
+      const keyDiscCx = keyCx + (0.503 - 0.5) * keySize;
+      const keyDiscCy = keyCy + (0.76 - 0.5) * keySize;
+      const keyDiscR = 0.189 * keySize;
+
+      // --- 03 NECKLACE ---
+      const neckRestX = isPortrait ? cw * 0.73 : ox + coverW * 0.715;
+      const neckRestY = isPortrait ? ch * 0.57 : oy + coverH * 0.448;
+      const neckExitX = isPortrait ? cw * 0.61 : cw * 0.595;
+      const neckExitY = isPortrait ? ch * 0.59 : ch * 0.525;
+      const neckCx = lerp(neckRestX, neckExitX, exitEase);
+      const neckCy =
+        lerp(neckRestY, neckExitY, exitEase) -
+        (reduced ? 0 : fw[2] * unit * 0.014);
+      const neckSize =
+        unit *
+        lerp(isPortrait ? 0.42 : 0.44, isPortrait ? 0.3 : 0.34, exitEase) *
+        (reduced ? 1 : 1 + fw[2] * 0.085);
+      const neckDiscCx = neckCx;
+      const neckDiscCy = neckCy + (0.836 - 0.5) * neckSize;
+      const neckDiscR = 0.12 * neckSize;
+
+      // --- 04 BRACELET ---
+      const braceRestX = isPortrait ? cw * 0.305 : ox + coverW * 0.562;
+      const braceRestY = isPortrait ? ch * 0.6 : oy + coverH * 0.695;
+      const braceExitX = isPortrait ? cw * 0.835 : cw * 0.825;
+      const braceExitY = isPortrait ? ch * 0.63 : ch * 0.595;
+      const braceCx = lerp(braceRestX, braceExitX, exitEase);
+      const braceCy =
+        lerp(braceRestY, braceExitY, exitEase) -
+        (reduced ? 0 : fw[3] * unit * 0.013);
+      const braceSize =
+        unit *
+        lerp(isPortrait ? 0.39 : 0.4, isPortrait ? 0.27 : 0.305, exitEase) *
+        (reduced ? 1 : 1 + fw[3] * 0.085);
+      const braceDiscCx = braceCx + (0.504 - 0.5) * braceSize;
+      const braceDiscCy = braceCy + (0.648 - 0.5) * braceSize;
+      const braceDiscR = 0.128 * braceSize;
+
+      // Paint active piece LAST so its elevation & specular ring sit cleanly on top
+      const drawOrder = [0, 1, 2, 3].sort((a, b) => fw[a] - fw[b]);
+      const globalSheen = metalSheenRef.current;
+      const activeRim: RimTone = metalRef.current === "brass" ? "brass" : "steel";
+
+      for (const idx of drawOrder) {
+        const wFocus = fw[idx];
+        const pieceAlpha =
+          exitEase > 0.01
+            ? lerp(0.92 + wFocus * 0.08, 0.96, exitEase)
+            : 0.84 + wFocus * 0.16;
+        const localSheen = Math.min(0.36, globalSheen * 0.28 + ps[idx] * 0.24);
+        const sheenPos =
+          globalSheen > 0.05
+            ? (1 - globalSheen) * 2 - 1
+            : (1 - ps[idx]) * 1.8 - 0.9;
+
+        if (idx === 0) {
+          // 01 Collar Tag: warm ambient suede pool + focus halo + leather collar strap + 3D engraved tag
+          drawWarmAmbientPool(
+            ctx,
+            collarCx,
+            collarCy,
+            collarDiscR * 2.15,
+            (0.08 + wFocus * 0.12) * (1 - exitEase * 0.6),
+            0.45 + metalBlend * 0.55
+          );
+          drawFocusHalo(
+            ctx,
+            collarCx,
+            collarCy,
+            collarDiscR,
+            wFocus * (1 - exitEase),
+            s * 0.4
+          );
+
+          // Leather collar strap & brushed metal D-ring / split-ring holding the tag
+          const strapSize = collarTagSize * 1.32;
+          const strapCx = collarCx;
+          const strapCy = collarCy - collarTagSize * 0.59;
 
           ctx.save();
-          ctx.translate(px, py);
-          ctx.rotate(photoRot);
-          ctx.globalAlpha = clamp01(photoAlpha);
-          ctx.drawImage(
-            portraitPhoto,
-            -photoW * 0.5,
-            -photoH * 0.5,
-            photoW,
-            photoH
+          ctx.globalAlpha = pieceAlpha;
+          // Soft daylight shadow beneath leather collar strap
+          ctx.save();
+          ctx.translate(strapCx + strapSize * 0.012, strapCy + strapSize * 0.02);
+          ctx.scale(1.65, 0.42);
+          const strapSh = ctx.createRadialGradient(
+            0,
+            0,
+            strapSize * 0.08,
+            0,
+            0,
+            strapSize * 0.34
+          );
+          strapSh.addColorStop(0, "rgba(43, 34, 24, 0.24)");
+          strapSh.addColorStop(0.7, "rgba(43, 34, 24, 0.08)");
+          strapSh.addColorStop(1, "rgba(43, 34, 24, 0)");
+          ctx.fillStyle = strapSh;
+          ctx.beginPath();
+          ctx.arc(0, 0, strapSize * 0.34, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          drawMetalPair(
+            ctx,
+            imgs.collarStrapSteel,
+            imgs.collarStrapBrass,
+            strapCx - strapSize * 0.5,
+            strapCy - strapSize * 0.5,
+            strapSize,
+            strapSize,
+            metalBlend
           );
           ctx.restore();
 
-          photoTarget = { x: px - photoW * 0.12, y: py + photoH * 0.04 };
-        }
-      } else {
-        // ============================================================
-        // DESKTOP LANDSCAPE GENEVA SALON TRAY CHOREOGRAPHY
-        // ============================================================
-        const imgAspect = base.naturalWidth / base.naturalHeight;
-        let coverW = cw;
-        let coverH = ch;
-        let ox = 0;
-        let oy = 0;
-        if (canvasAspect > imgAspect) {
-          coverW = cw;
-          coverH = cw / imgAspect;
-          oy = (ch - coverH) * 0.46;
-        } else {
-          coverH = ch;
-          coverW = ch * imgAspect;
-          ox = (cw - coverW) * 0.5;
-        }
-
-        // Gentle horology camera push-in (1.0 -> 1.052) as scroll deepens;
-        // exact 1.0 at p = 0.34 for pixel-identical initial handoff.
-        const zoom = reduced ? 1 : 1 + smoothstep(0.34, 1.0, p) * 0.052;
-        ctx.save();
-        ctx.translate(cw * 0.5, ch * 0.5);
-        ctx.scale(zoom, zoom);
-        ctx.translate(-cw * 0.5, -ch * 0.5);
-
-        ctx.drawImage(base, ox, oy, coverW, coverH);
-
-        baseCx = ox + coverW * 0.436;
-        baseCy = oy + coverH * 0.445;
-        drawSize = coverH * 0.745;
-
-        // Warm salon spotlight glow builds gently during the turn and twin parting
-        // (stays 0 at p = 0.34 so landing frame stays pixel-identical to seq-02-proof.jpg)
-        const desktopWarmth = warmTurnBloom * 0.14 + twinSplit * 0.09;
-        if (desktopWarmth > 0.005) {
+          // 3D Solid-Metal Collar Tag medallion clipped into the split-ring
+          drawCollarMedallion3D(ctx, {
+            steelFront: imgs.medallionSteel,
+            brassFront: imgs.medallionBrass,
+            steelBack: imgs.reverseSteel,
+            brassBack: imgs.reverseBrass,
+            metalBlend,
+            cx: collarCx,
+            cy: collarCy,
+            drawSize: collarTagSize,
+            rollRad: collarRoll,
+            yawRad: collarYaw,
+            elevation: reduced ? 0 : wFocus * 0.45 + Math.abs(Math.sin(collarYaw)) * 0.35,
+            rimTone: activeRim,
+            sheenIntensity: localSheen,
+            sheenPos:
+              Math.abs(Math.sin(collarYaw)) > 0.08
+                ? Math.sin(collarYaw) * 0.85
+                : sheenPos,
+            alpha: pieceAlpha,
+          });
+        } else if (idx === 1) {
+          // 02 Keychain
           drawWarmAmbientPool(
             ctx,
-            baseCx,
-            baseCy,
-            drawSize * 0.88,
-            desktopWarmth,
-            0.5 + metalBlend * 0.5
+            keyDiscCx,
+            keyDiscCy,
+            keyDiscR * 2.2,
+            (0.05 + wFocus * 0.13) * (1 - exitEase * 0.6),
+            0.45 + metalBlend * 0.55
           );
-        }
-      }
-
-      const discRadius = drawSize * 0.3635;
-      const activeReverseImg = isBrassPrimary ? reverseBrass : reverseSteel;
-      const activeRimTone: RimTone = isBrassPrimary ? "brass" : "steel";
-
-      // Helper that draws a single finished metal face (smoothly blending steel
-      // and brass when the visitor toggles finish so switches feel velvety).
-      const drawSelectedSolidFront = (
-        c: CanvasRenderingContext2D,
-        size: number
-      ) => {
-        if (metalBlend <= 0.01) {
-          c.drawImage(steel, -size * 0.5, -size * 0.547, size, size);
-        } else if (metalBlend >= 0.99) {
-          c.drawImage(brass, -size * 0.5, -size * 0.547, size, size);
-        } else {
-          c.drawImage(steel, -size * 0.5, -size * 0.547, size, size);
-          c.save();
-          c.globalAlpha *= metalBlend;
-          c.drawImage(brass, -size * 0.5, -size * 0.547, size, size);
-          c.restore();
-        }
-      };
-
-      if (twinSplit > 0.002) {
-        // ============================================================
-        // STAGE 03 -> 04: SEAMLESS ORBITAL TWIN PARTING (ZERO COLOR SNAP)
-        // Primary (currently selected) metal ALWAYS remains on top and glides
-        // continuously from center; the companion metal emerges smoothly from
-        // underneath along a counter-curved horological arc.
-        // ============================================================
-        const steelTarget = isPortrait
-          ? {
-              dx: -cw * 0.155,
-              dy: -ch * 0.095,
-              rot: -0.165,
-              scale: 0.84,
-              perpX: -cw * 0.04,
-              perpY: ch * 0.035,
-            }
-          : {
-              dx: -discRadius * 0.82,
-              dy: -discRadius * 0.085,
-              rot: -0.165,
-              scale: 0.935,
-              perpX: -discRadius * 0.06,
-              perpY: -discRadius * 0.14,
-            };
-
-        const brassTarget = isPortrait
-          ? {
-              dx: cw * 0.155,
-              dy: ch * 0.095,
-              rot: 0.14,
-              scale: 0.86,
-              perpX: cw * 0.04,
-              perpY: -ch * 0.035,
-            }
-          : {
-              dx: discRadius * 0.75,
-              dy: discRadius * 0.11,
-              rot: 0.13,
-              scale: 0.945,
-              perpX: discRadius * 0.06,
-              perpY: discRadius * 0.14,
-            };
-
-        const primaryTarget = isBrassPrimary ? brassTarget : steelTarget;
-        const secondaryTarget = isBrassPrimary ? steelTarget : brassTarget;
-        const primaryImg = isBrassPrimary ? brass : steel;
-        const secondaryImg = isBrassPrimary ? steel : brass;
-        const secondaryReverse = isBrassPrimary ? reverseSteel : reverseBrass;
-        const secondaryRim: RimTone = isBrassPrimary ? "steel" : "brass";
-
-        // Companion (secondary) medallion emerges smoothly from beneath primary
-        const secX =
-          baseCx +
-          secondaryTarget.dx * twinSplit +
-          secondaryTarget.perpX * twinLift;
-        const secY =
-          baseCy +
-          secondaryTarget.dy * twinSplit +
-          secondaryTarget.perpY * twinLift;
-        const secScale = lerp(0.88, secondaryTarget.scale, twinSplit);
-        const secAlpha = reduced ? 1 : smoothstep(0.015, 0.15, twinSplit);
-        const secRot = reduced
-          ? secondaryTarget.rot
-          : lerp(
-              secondaryTarget.rot > 0 ? 0.36 : -0.36,
-              secondaryTarget.rot,
-              twinSplit
-            );
-        const secYaw = reduced
-          ? 0
-          : (isBrassPrimary ? 0.38 : -0.38) * twinLift;
-
-        // Primary (front) medallion stays continuously on top from p = 0.67 -> 1.0
-        const priX =
-          baseCx +
-          primaryTarget.dx * twinSplit +
-          primaryTarget.perpX * twinLift;
-        const priY =
-          baseCy +
-          primaryTarget.dy * twinSplit +
-          primaryTarget.perpY * twinLift;
-        const priScale =
-          lerp(1.0, primaryTarget.scale, twinSplit) +
-          (reduced ? 0 : twinLift * 0.032);
-        const priRot = primaryTarget.rot * twinSplit;
-        const priYaw = reduced
-          ? 0
-          : (isBrassPrimary ? -0.24 : 0.24) * twinLift;
-
-        // Subtle warm velvet light pool beneath the emerging companion medallion
-        if (!reduced && secAlpha > 0.05) {
+          drawFocusHalo(
+            ctx,
+            keyDiscCx,
+            keyDiscCy,
+            keyDiscR,
+            wFocus * (1 - exitEase),
+            s * 0.5 + 0.6
+          );
+          drawStudioPiece(ctx, {
+            steelImg: imgs.keychainSteel,
+            brassImg: imgs.keychainBrass,
+            metalBlend,
+            cx: keyCx,
+            cy: keyCy,
+            size: keySize,
+            rotation: lerp(-0.04, 0, exitEase),
+            elevation: reduced ? 0 : wFocus * 0.65,
+            alpha: pieceAlpha,
+            discNormX: 0.503,
+            discNormY: 0.76,
+            discNormR: 0.189,
+            sheenIntensity: localSheen,
+            sheenPos,
+            shadowOval: { rx: 0.44, ry: 0.92, offsetY: -0.02 },
+          });
+        } else if (idx === 2) {
+          // 03 Necklace
           drawWarmAmbientPool(
             ctx,
-            secX,
-            secY,
-            discRadius * 1.4,
-            0.09 * twinSplit,
-            isBrassPrimary ? 0.25 : 0.85
+            neckDiscCx,
+            neckDiscCy,
+            neckDiscR * 2.4,
+            (0.05 + wFocus * 0.14) * (1 - exitEase * 0.6),
+            0.45 + metalBlend * 0.55
           );
+          drawFocusHalo(
+            ctx,
+            neckDiscCx,
+            neckDiscCy,
+            neckDiscR,
+            wFocus * (1 - exitEase),
+            s * 0.5 + 1.2
+          );
+          drawStudioPiece(ctx, {
+            steelImg: imgs.necklaceSteel,
+            brassImg: imgs.necklaceBrass,
+            metalBlend,
+            cx: neckCx,
+            cy: neckCy,
+            size: neckSize,
+            rotation: lerp(0.03, 0, exitEase),
+            elevation: reduced ? 0 : wFocus * 0.65,
+            alpha: pieceAlpha,
+            discNormX: 0.5,
+            discNormY: 0.836,
+            discNormR: 0.12,
+            sheenIntensity: localSheen,
+            sheenPos,
+            shadowOval: { rx: 0.42, ry: 0.9, offsetY: -0.05 },
+          });
+        } else {
+          // 04 Bracelet
+          drawWarmAmbientPool(
+            ctx,
+            braceDiscCx,
+            braceDiscCy,
+            braceDiscR * 2.4,
+            (0.05 + wFocus * 0.14) * (1 - exitEase * 0.6),
+            0.45 + metalBlend * 0.55
+          );
+          drawFocusHalo(
+            ctx,
+            braceDiscCx,
+            braceDiscCy,
+            braceDiscR,
+            wFocus * (1 - exitEase),
+            s * 0.5 + 1.8
+          );
+          drawStudioPiece(ctx, {
+            steelImg: imgs.braceletSteel,
+            brassImg: imgs.braceletBrass,
+            metalBlend,
+            cx: braceCx,
+            cy: braceCy,
+            size: braceSize,
+            rotation: lerp(-0.02, 0, exitEase),
+            elevation: reduced ? 0 : wFocus * 0.65,
+            alpha: pieceAlpha,
+            discNormX: 0.504,
+            discNormY: 0.648,
+            discNormR: 0.128,
+            sheenIntensity: localSheen,
+            sheenPos,
+            shadowOval: { rx: 0.88, ry: 0.55, offsetY: -0.02 },
+          });
         }
-
-        // Draw secondary FIRST (underneath), primary LAST (on top — zero color snap!)
-        drawMedallion3D(ctx, {
-          frontDraw: (c, size) => {
-            c.drawImage(secondaryImg, -size * 0.5, -size * 0.547, size, size);
-          },
-          backImg: secondaryReverse,
-          cx: secX,
-          cy: secY,
-          drawSize: drawSize * secScale,
-          rollRad: secRot,
-          yawRad: secYaw,
-          elevation: reduced ? 0 : twinLift * 0.35,
-          shadowOpacity: 0.94,
-          rimTone: secondaryRim,
-          sheenIntensity: reduced ? 0 : twinLift * 0.16,
-          sheenPos: isBrassPrimary ? -0.4 + twinSplit * 0.9 : 0.4 - twinSplit * 0.9,
-          alpha: secAlpha,
-        });
-
-        drawMedallion3D(ctx, {
-          frontDraw: (c, size) => {
-            c.drawImage(primaryImg, -size * 0.5, -size * 0.547, size, size);
-          },
-          backImg: activeReverseImg,
-          cx: priX,
-          cy: priY,
-          drawSize: drawSize * priScale,
-          rollRad: priRot,
-          yawRad: priYaw,
-          elevation: reduced ? 0 : twinLift * 0.52,
-          shadowOpacity: 1.0,
-          rimTone: activeRimTone,
-          sheenIntensity:
-            (reduced ? 0 : twinLift * 0.14) + metalSheenRef.current * 0.22,
-          sheenPos: (twinSplit - 0.5) * 1.4,
-          alpha: 1,
-        });
-      } else {
-        // ============================================================
-        // STAGE 01 -> 02 (PROOF) -> 03 (WEIGHTED 360° SOLID-METAL TURN)
-        // ============================================================
-        const introT = smoothstep(0.0, 0.33, p);
-        const introRoll = reduced ? 0 : -0.22 * (1 - introT);
-        const introYaw = reduced ? 0 : -0.26 * (1 - introT);
-
-        // Full 360° horological coin turn across Stage 02 -> Stage 03 with a
-        // subtle dwell around yaw = π so the engraved heart & name on the back
-        // stay legible as the medallion turns in warm gallery light.
-        const turnProgress = turnT + 0.068 * Math.sin(turnT * Math.PI * 2);
-        const turnYaw = reduced ? 0 : turnProgress * Math.PI * 2;
-        const turnRoll = reduced ? 0 : -0.14 * Math.sin(turnProgress * Math.PI * 2);
-        const elevation = reduced ? 0 : warmTurnBloom;
-        const liftScale = reduced ? 1 : 1 + elevation * 0.085;
-
-        const yawRad = introYaw + turnYaw;
-        const rollRad = introRoll + turnRoll;
-
-        // Metal finish resolves cleanly while coin turns through its engraved reverse
-        // (cos(yaw) < 0 around turnProgress = 0.5), or directly in reduced-motion mode.
-        const showSolidEngraved = reduced ? p >= 0.5 : turnProgress >= 0.5;
-
-        // Rim tone matches the warm champagne-gold proof edge as it turns away,
-        // then transitions cleanly to the selected solid metal on the reverse.
-        const rimTone: RimTone =
-          !reduced && turnProgress < 0.25 ? "split" : activeRimTone;
-
-        // Subtle split nudge if visitor explicitly toggles Steel / Brass on Stage 02
-        const proofSplitShift = userToggledMetalRef.current
-          ? lerp(-0.34, 0.34, metalBlend) * discRadius
-          : 0;
-
-        // Smooth warm catchlight riding across the turning coin or metal toggle
-        const turnSheen = reduced
-          ? 0
-          : Math.sin(turnT * Math.PI) * 0.18 +
-            Math.abs(Math.sin(turnYaw)) * 0.08;
-        const toggleSheen = metalSheenRef.current * 0.28;
-
-        drawMedallion3D(ctx, {
-          frontDraw: (c, size, r) => {
-            if (showSolidEngraved) {
-              drawSelectedSolidFront(c, size);
-              return;
-            }
-
-            // Stage 01 -> 02: Blank disc -> diagonal champagne etch sweep into Brass/Steel proof
-            if (etchReveal < 0.999) {
-              c.drawImage(blank, -size * 0.5, -size * 0.547, size, size);
-            }
-
-            if (etchReveal > 0.004) {
-              const sweepX = -r * 1.4 + r * 2.8 * etchReveal;
-
-              c.save();
-              if (etchReveal < 0.999) {
-                c.beginPath();
-                c.moveTo(-size, -size);
-                c.lineTo(sweepX + r * 0.24, -size);
-                c.lineTo(sweepX - r * 0.24, size);
-                c.lineTo(-size, size);
-                c.closePath();
-                c.clip();
-              }
-
-              // Left side Golden Brass
-              c.save();
-              c.beginPath();
-              c.moveTo(-size, -size);
-              c.lineTo(proofSplitShift + r * 0.22, -size);
-              c.lineTo(proofSplitShift - r * 0.22, size);
-              c.lineTo(-size, size);
-              c.closePath();
-              c.clip();
-              c.drawImage(brass, -size * 0.5, -size * 0.547, size, size);
-              c.restore();
-
-              // Right side Stainless Steel
-              c.save();
-              c.beginPath();
-              c.moveTo(proofSplitShift + r * 0.22, -size);
-              c.lineTo(size, -size);
-              c.lineTo(size, size);
-              c.lineTo(proofSplitShift - r * 0.22, size);
-              c.closePath();
-              c.clip();
-              c.drawImage(steel, -size * 0.5, -size * 0.547, size, size);
-              c.restore();
-
-              // Warm champagne laser/caliper scan beam during active 01 -> 02 etch sweep
-              if (etchReveal > 0.02 && etchReveal < 0.98) {
-                const beamAlpha = Math.sin(etchReveal * Math.PI) * 0.72;
-                c.save();
-                c.strokeStyle = `rgba(228, 206, 162, ${beamAlpha})`;
-                c.lineWidth = Math.max(1.5, r * 0.013);
-                c.beginPath();
-                c.moveTo(sweepX + r * 0.24, -r * 1.05);
-                c.lineTo(sweepX - r * 0.24, r * 1.05);
-                c.stroke();
-                c.restore();
-              }
-
-              c.restore();
-            }
-          },
-          backImg: activeReverseImg,
-          cx: baseCx,
-          cy: baseCy - (reduced ? 0 : elevation * discRadius * 0.055),
-          drawSize: drawSize * liftScale,
-          rollRad,
-          yawRad,
-          elevation,
-          shadowOpacity: 1.0,
-          rimTone,
-          sheenIntensity: turnSheen + toggleSheen,
-          sheenPos:
-            toggleSheen > 0.05
-              ? (1 - metalSheenRef.current) * 2 - 1
-              : Math.sin(turnYaw) * 0.85,
-          alpha: 1,
-        });
-
-        // Calibrated champagne proofing guides around Stage 02 Studio Proof
-        const guideOrbit = reduced
-          ? 0
-          : (1 - proofLinesDraw) * 0.22 - (1 - proofLinesFade) * 0.16;
-        drawProofGuides(
-          ctx,
-          baseCx,
-          baseCy,
-          discRadius,
-          proofLinesFade,
-          proofLinesDraw,
-          guideOrbit,
-          photoTarget
-        );
       }
 
       ctx.restore();
+
+      // ================================================================
+      // UPDATE LIVE ON-PIECE PIN POSITIONS (01..04) DIRECTLY ON THE RIM
+      // ================================================================
+      const smallPinOffset = isPortrait ? 1.32 : 1.02;
+      const pinAnchors = [
+        // 01 Collar Tag: anchored right on the upper-right bevel of the Collar Tag disc
+        toScreen(collarCx + collarDiscR * 0.78, collarCy - collarDiscR * 0.58),
+        // 02 Keychain: anchored on the upper-right rim of the Keychain fob
+        toScreen(
+          keyDiscCx + keyDiscR * (isPortrait ? 1.02 : 0.86),
+          keyDiscCy - keyDiscR * 0.52
+        ),
+        // 03 Necklace: anchored on the upper-right rim of the Necklace pendant
+        toScreen(
+          neckDiscCx + neckDiscR * smallPinOffset,
+          neckDiscCy - neckDiscR * 0.52
+        ),
+        // 04 Bracelet: anchored on the upper-right rim of the Bracelet charm
+        toScreen(
+          braceDiscCx + braceDiscR * smallPinOffset,
+          braceDiscCy - braceDiscR * 0.58
+        ),
+      ];
+
+      for (let i = 0; i < 4; i++) {
+        const pinEl = pinRefs.current[i];
+        if (!pinEl) continue;
+        const cssX = pinAnchors[i].x / dpr;
+        const cssY = pinAnchors[i].y / dpr;
+        pinEl.style.transform = `translate3d(${cssX.toFixed(1)}px, ${cssY.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      }
+
       return animating;
     }
 
@@ -2282,56 +2343,99 @@ export function Hero() {
     }
 
     Promise.all([
-      loadDecoded("/salon/velvet-tray-base.jpg"),
-      loadDecoded("/salon/medallion-blank.png"),
-      loadDecoded("/salon/medallion-brass.png"),
+      loadDecoded("/salon/atelier-tray-clean.jpg"),
+      loadDecoded("/salon/collar-strap-steel.png"),
+      loadDecoded("/salon/collar-strap-brass.png"),
       loadDecoded("/salon/medallion-steel.png"),
+      loadDecoded("/salon/medallion-brass.png"),
+      loadDecoded("/salon/medallion-blank.png"),
+      loadDecoded("/salon/piece-keychain-steel.png"),
+      loadDecoded("/salon/piece-keychain-brass.png"),
+      loadDecoded("/salon/piece-necklace-steel.png"),
+      loadDecoded("/salon/piece-necklace-brass.png"),
+      loadDecoded("/salon/piece-bracelet-steel.png"),
+      loadDecoded("/salon/piece-bracelet-brass.png"),
     ])
-      .then(([base, blank, brass, steel]) => {
-        if (cancelled) return;
-        const serifFont = resolveSerifFont();
-        const reverseBrass = createEngravedReverseCanvas(blank, "brass", serifFont);
-        const reverseSteel = createEngravedReverseCanvas(blank, "steel", serifFont);
-        const portraitPhoto = createPortraitPhotoCanvas(base);
-        const portraitVelvet = createPortraitVelvetCanvas(base);
-        imgsRef.current = {
-          base,
-          blank,
-          reverseBrass,
-          reverseSteel,
-          brass,
-          steel,
-          portraitPhoto,
-          portraitVelvet,
-        };
-        layersLoaded = true;
-        // Synchronously paint the initial frame BEFORE revealing the canvas so
-        // the swap from FallbackPlate to StageCanvas is pixel-identical.
-        const stillAnimating = paintCurrentFrame();
-        setCanvasReady(true);
-        if (stillAnimating) {
-          wakeLoop();
-        }
+      .then(
+        ([
+          tray,
+          collarStrapSteel,
+          collarStrapBrass,
+          medallionSteel,
+          medallionBrass,
+          medallionBlank,
+          keychainSteel,
+          keychainBrass,
+          necklaceSteel,
+          necklaceBrass,
+          braceletSteel,
+          braceletBrass,
+        ]) => {
+          if (cancelled) return;
+          const serifFont = resolveSerifFont();
+          const reverseSteel = createEngravedReverseCanvas(
+            medallionBlank,
+            "steel",
+            serifFont
+          );
+          const reverseBrass = createEngravedReverseCanvas(
+            medallionBlank,
+            "brass",
+            serifFont
+          );
+          const portraitSuede = createPortraitSuedeCanvas(tray);
 
-        // Re-engrave both reverse canvases once self-hosted Inria Serif finishes loading
-        if (typeof document !== "undefined" && document.fonts?.ready) {
-          document.fonts.ready
-            .then(() => {
-              if (cancelled) return;
-              const loadedSerif = resolveSerifFont();
-              imgsRef.current = {
-                ...imgsRef.current,
-                reverseBrass: createEngravedReverseCanvas(blank, "brass", loadedSerif),
-                reverseSteel: createEngravedReverseCanvas(blank, "steel", loadedSerif),
-              };
-              const needsMore = paintCurrentFrame();
-              if (needsMore) wakeLoop();
-            })
-            .catch(() => {});
+          imgsRef.current = {
+            tray,
+            portraitSuede,
+            collarStrapSteel,
+            collarStrapBrass,
+            medallionSteel,
+            medallionBrass,
+            medallionBlank,
+            reverseSteel,
+            reverseBrass,
+            keychainSteel,
+            keychainBrass,
+            necklaceSteel,
+            necklaceBrass,
+            braceletSteel,
+            braceletBrass,
+          };
+          layersLoaded = true;
+          const stillAnimating = paintCurrentFrame();
+          setCanvasReady(true);
+          if (stillAnimating) {
+            wakeLoop();
+          }
+
+          if (typeof document !== "undefined" && document.fonts?.ready) {
+            document.fonts.ready
+              .then(() => {
+                if (cancelled) return;
+                const loadedSerif = resolveSerifFont();
+                imgsRef.current = {
+                  ...imgsRef.current,
+                  reverseSteel: createEngravedReverseCanvas(
+                    medallionBlank,
+                    "steel",
+                    loadedSerif
+                  ),
+                  reverseBrass: createEngravedReverseCanvas(
+                    medallionBlank,
+                    "brass",
+                    loadedSerif
+                  ),
+                };
+                const needsMore = paintCurrentFrame();
+                if (needsMore) wakeLoop();
+              })
+              .catch(() => {});
+          }
         }
-      })
+      )
       .catch(() => {
-        // Keep FallbackPlate cleanly visible if any layer fails to load.
+        // FallbackTray remains cleanly visible if any layer fails to decode.
       });
 
     let ro: ResizeObserver | null = null;
@@ -2350,44 +2454,11 @@ export function Hero() {
     };
   }, []);
 
-  const handleStageSelect = useCallback((stage: StageKey, progress: number) => {
-    manualOverrideRef.current = progress;
-    manualScrollYRef.current =
-      typeof window !== "undefined" ? window.scrollY : 0;
-    targetPRef.current = progress;
-    setActiveStage(stage);
-    wakeLoopRef.current();
-  }, []);
-
-  const handleStageKeyDown = useCallback(
-    (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
-      let nextIndex = -1;
-      if (e.key === "ArrowDown" || e.key === "ArrowRight") {
-        nextIndex = (index + 1) % STAGES.length;
-      } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
-        nextIndex = (index - 1 + STAGES.length) % STAGES.length;
-      } else if (e.key === "Home") {
-        nextIndex = 0;
-      } else if (e.key === "End") {
-        nextIndex = STAGES.length - 1;
-      }
-      if (nextIndex === -1) return;
-      e.preventDefault();
-      const target = STAGES[nextIndex];
-      handleStageSelect(target.key, target.progress);
-      const tablist = e.currentTarget.closest('[role="tablist"]');
-      const buttons =
-        tablist?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
-      buttons?.[nextIndex]?.focus();
-    },
-    [handleStageSelect]
-  );
-
-  const activeKeepsake =
-    KEEPSAKES.find((item) => item.slug === selectedSlug) ?? KEEPSAKES[0];
-  const metalLabel =
+  const displayedIndex = hoveredIndex ?? activeIndex;
+  const activePiece = PIECES[displayedIndex] ?? PIECES[0];
+  const metalQueryLabel =
     selectedMetal === "steel" ? "Stainless steel" : "Golden brass";
-  const commissionHref = `/shop/${selectedSlug}?metal=${encodeURIComponent(metalLabel)}#upload`;
+  const customizeHref = `/shop/${activePiece.slug}?metal=${encodeURIComponent(metalQueryLabel)}#upload`;
 
   return (
     <HeroRunway ref={runwayRef} aria-label={t("eyebrow")}>
@@ -2396,10 +2467,10 @@ export function Hero() {
           <FallbackPicture>
             <source
               media="(max-width: 720px)"
-              srcSet="/salon/seq-02-proof-mobile.jpg"
+              srcSet="/salon/seq-01-tray-stage-mobile.jpg"
             />
-            <FallbackPlate
-              src="/salon/seq-02-proof.jpg"
+            <FallbackTray
+              src="/salon/seq-01-tray-stage.jpg"
               alt={t("lead")}
               fetchPriority="high"
               decoding="sync"
@@ -2412,155 +2483,151 @@ export function Hero() {
           />
         </VisualLayer>
 
-        <BottomScrim aria-hidden="true" />
+        <StageEdgeVeil aria-hidden="true" />
 
-        <ChapterRail role="tablist" aria-label="Atelier crafting stages">
-          <ChapterProgress ref={progressBarRef} aria-hidden="true" />
-          {STAGES.map((stage, index) => {
-            const isActive = activeStage === stage.key;
+        <HeadlineWrap>
+          <Headline ref={headlineRef}>
+            {t("titleLine1")}
+            <br />
+            {t("titleLine2")}
+          </Headline>
+        </HeadlineWrap>
+
+        <PinsLayer
+          role="group"
+          aria-label={t("pieces.pinsAria")}
+          $exiting={isExiting}
+          $ready={canvasReady}
+        >
+          {PIECES.map((piece) => {
+            const isSelected = displayedIndex === piece.index;
+            const pieceName = t(`pieces.${piece.i18nKey}.name`);
             return (
-              <ChapterBtn
-                key={stage.key}
+              <PinButton
+                key={piece.slug}
+                ref={(node) => {
+                  pinRefs.current[piece.index] = node;
+                }}
                 type="button"
-                role="tab"
-                aria-selected={isActive}
-                tabIndex={isActive ? 0 : -1}
-                $active={isActive}
-                onClick={() => handleStageSelect(stage.key, stage.progress)}
-                onKeyDown={(e) => handleStageKeyDown(e, index)}
+                $active={isSelected}
+                $exiting={isExiting}
+                aria-pressed={isSelected}
+                aria-label={`${piece.num} ${pieceName} — $${piece.price}`}
+                data-pin={piece.num}
+                onMouseEnter={() => handlePieceHover(piece.index)}
+                onMouseLeave={() => handlePieceHover(null)}
+                onFocus={() => handlePieceHover(piece.index)}
+                onBlur={() => handlePieceHover(null)}
+                onClick={() => handlePieceSelect(piece.index)}
               >
-                <ChapterNum $active={isActive}>
-                  {t(`stages.${stage.key}.num`)}
-                </ChapterNum>
-                <ChapterLabel $active={isActive}>
-                  {t(`stages.${stage.key}.label`)}
-                </ChapterLabel>
-              </ChapterBtn>
+                <PinRing $active={isSelected} data-pin-ring aria-hidden="true" />
+                <PinDisc $active={isSelected} data-pin-disc>
+                  {piece.num}
+                </PinDisc>
+                <PinTooltip
+                  $alignLeft={piece.index === 2}
+                  data-pin-tip
+                  aria-hidden="true"
+                >
+                  <span>{pieceName}</span>
+                  <PinTipPrice>${piece.price}</PinTipPrice>
+                </PinTooltip>
+              </PinButton>
             );
           })}
-        </ChapterRail>
+        </PinsLayer>
 
-        <LowerOverlay>
-          <HeadlineRow $mobileHidden={mobileDockOpen}>
-            <Headline ref={headlineRef}>
-              {t("titleLine1")}
-              <br />
-              {t("titleLine2")}
-            </Headline>
-            <MobileScrollCue
-              $hidden={activeStage === "engraving" || activeStage === "heirloom"}
-              aria-hidden="true"
-            >
-              <span>{t("scrollHint")}</span>
-              <ArrowDownIcon size={12} />
-            </MobileScrollCue>
-          </HeadlineRow>
+        <SelectorRail
+          role="tablist"
+          aria-label={t("pieces.railAria")}
+          $exiting={isExiting}
+        >
+          <RailProgress aria-hidden="true" />
+          {PIECES.map((piece) => {
+            const isSelected = displayedIndex === piece.index;
+            return (
+              <RailBtn
+                key={piece.slug}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                tabIndex={isSelected ? 0 : -1}
+                $active={isSelected}
+                onMouseEnter={() => handlePieceHover(piece.index)}
+                onMouseLeave={() => handlePieceHover(null)}
+                onClick={() => handlePieceSelect(piece.index)}
+                onKeyDown={(e) => handleRailKeyDown(e, piece.index)}
+              >
+                <RailMeta>
+                  <RailNum $active={isSelected}>{piece.num}</RailNum>
+                  <RailPrice>${piece.price}</RailPrice>
+                </RailMeta>
+                <RailLabel $active={isSelected}>
+                  {t(`pieces.${piece.i18nKey}.short`)}
+                </RailLabel>
+              </RailBtn>
+            );
+          })}
+        </SelectorRail>
 
-          <CommissionDock id="hero-commission-options" $mobileOpen={mobileDockOpen}>
-            <KeepsakeRow role="group" aria-label={t("dock.keepsakeAria")}>
-              {KEEPSAKES.map((item) => {
-                const isSelected = selectedSlug === item.slug;
-                return (
-                  <KeepsakeTab
-                    key={item.slug}
-                    type="button"
-                    $active={isSelected}
-                    aria-pressed={isSelected}
-                    onClick={() => setSelectedSlug(item.slug)}
-                  >
-                    <span>{t(`dock.${item.shortKey}`)}</span>
-                    <TabPrice>${item.price}</TabPrice>
-                  </KeepsakeTab>
-                );
-              })}
-            </KeepsakeRow>
-
-            <DockControls>
-              <SegmentedGroup role="group" aria-label={t("dock.metalAria")}>
-                <SegBtn
+        <InfoCard aria-live="polite" $exiting={isExiting}>
+          <CardTop>
+            <CardTitleGroup>
+              <CardNum>{activePiece.num}</CardNum>
+              <CardTitle>{t(`pieces.${activePiece.i18nKey}.name`)}</CardTitle>
+            </CardTitleGroup>
+            <CardPriceWrap>
+              {activePiece.index === 0 && (
+                <FlipToggle
                   type="button"
-                  $active={selectedMetal === "steel"}
-                  aria-pressed={selectedMetal === "steel"}
-                  onClick={() => handleMetalChange("steel")}
+                  $active={showReverse}
+                  aria-pressed={showReverse}
+                  onClick={() => setShowReverse((prev) => !prev)}
                 >
-                  {t("dock.steel")}
-                </SegBtn>
-                <SegBtn
-                  type="button"
-                  $active={selectedMetal === "brass"}
-                  aria-pressed={selectedMetal === "brass"}
-                  onClick={() => handleMetalChange("brass")}
-                >
-                  {t("dock.brass")}
-                </SegBtn>
-              </SegmentedGroup>
+                  {showReverse ? t("pieces.flipFront") : t("pieces.flipReverse")}
+                </FlipToggle>
+              )}
+              <CardPrice>${activePiece.price}</CardPrice>
+            </CardPriceWrap>
+          </CardTop>
 
-              <SegmentedGroup role="group" aria-label={t("dock.modeAria")}>
-                <SegBtn
-                  type="button"
-                  $active={designMode === "preview"}
-                  aria-pressed={designMode === "preview"}
-                  onClick={() => setDesignMode("preview")}
-                >
-                  {t("dock.designWithUs")}
-                </SegBtn>
-                <SegBtn
-                  type="button"
-                  $active={designMode === "skip"}
-                  aria-pressed={designMode === "skip"}
-                  onClick={() => setDesignMode("skip")}
-                >
-                  {t("dock.leaveItToUs")}
-                </SegBtn>
-              </SegmentedGroup>
+          <CardSpec>{t(`pieces.${activePiece.i18nKey}.spec`)}</CardSpec>
 
-              <DesktopCtaSlot>
-                <UploadCta
-                  href={commissionHref}
-                  onClick={() => setDesignMode(designMode)}
-                >
-                  <span>{t("ctaPrimary")}</span>
-                  <ArrowRightIcon size={14} />
-                </UploadCta>
-              </DesktopCtaSlot>
-            </DockControls>
-          </CommissionDock>
+          <CardDivider aria-hidden="true" />
 
-          <MobileActionBar>
-            <MobileOptionsBtn
-              type="button"
-              $open={mobileDockOpen}
-              aria-expanded={mobileDockOpen}
-              aria-controls="hero-commission-options"
-              aria-label={t("dock.keepsakeAria")}
-              onClick={() => setMobileDockOpen((prev) => !prev)}
-            >
-              <MetalDot $metal={selectedMetal} aria-hidden="true" />
-              <span>{t(`dock.${activeKeepsake.shortKey}`)}</span>
-              <TabPrice>${activeKeepsake.price}</TabPrice>
-              <ChevronWrap $open={mobileDockOpen} aria-hidden="true">
-                <ChevronDownIcon size={13} />
-              </ChevronWrap>
-            </MobileOptionsBtn>
+          <CardActions>
+            <MetalToggle role="group" aria-label={t("dock.metalAria")}>
+              <MetalBtn
+                type="button"
+                $active={selectedMetal === "steel"}
+                aria-pressed={selectedMetal === "steel"}
+                onClick={() => handleMetalChange("steel")}
+              >
+                <SwatchDot $metal="steel" aria-hidden="true" />
+                <span>{t("dock.steel")}</span>
+              </MetalBtn>
+              <MetalBtn
+                type="button"
+                $active={selectedMetal === "brass"}
+                aria-pressed={selectedMetal === "brass"}
+                onClick={() => handleMetalChange("brass")}
+              >
+                <SwatchDot $metal="brass" aria-hidden="true" />
+                <span>{t("dock.brass")}</span>
+              </MetalBtn>
+            </MetalToggle>
 
-            <MobileUploadCta
-              href={commissionHref}
-              onClick={() => setDesignMode(designMode)}
-            >
-              <span>{t("ctaPrimary")}</span>
-              <ArrowRightIcon size={14} />
-            </MobileUploadCta>
-          </MobileActionBar>
+            <CustomizeCta href={customizeHref}>
+              <span>{t("pieces.customize")}</span>
+              <ArrowRightIcon size={13} />
+            </CustomizeCta>
+          </CardActions>
+        </InfoCard>
 
-          <ScrollHint href="#shop" $dim={activeStage === "heirloom"}>
-            <span>{t("scrollHint")}</span>
-            <ArrowDownIcon size={13} />
-          </ScrollHint>
-        </LowerOverlay>
-
-        <CollectionBar href="#shop">
-          <span>{t("collectionIndex")}</span>
-        </CollectionBar>
+        <ScrollCue href="#shop" $exiting={isExiting}>
+          <span>{t("scrollHint")}</span>
+          <ArrowDownIcon size={12} />
+        </ScrollCue>
       </StickyStage>
     </HeroRunway>
   );

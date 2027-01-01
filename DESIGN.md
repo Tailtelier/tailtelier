@@ -203,7 +203,7 @@ Each surface uses a role-coded palette with crisp WCAG AA/AAA contrast on its na
 
 ## Layout
 
-- **Storefront:** `.container` caps at `1240px` (`28px` gutters, `18px` below `640px`). Sticky `56px` 3-column frosted alabaster header collapses below `860px`. Extended sticky Hero scroll runway (`+1900px` desktop, `+1650px` full-screen portrait mobile) drives a 60fps damped 3D coin-turn `<canvas>` stage with recessed back-of-tag heart/name engraving, `ChapterRail`, `LowerOverlay`, and an alabaster `CollectionBar` bridging into alternating `#f7f3ec` / `#fffdf9` gallery bands.
+- **Storefront:** `.container` caps at `1240px` (`28px` gutters, `18px` below `640px`). Sticky `56px` 3-column frosted alabaster header collapses below `860px`. Single pinned Hero scroll runway (`+2150px` desktop, `+1700px` portrait mobile) drives a 60fps damped `<canvas>` presentation tray embedding all 4 solid-metal keepsakes (`01 Collar Tag $49`, `02 Keychain $44`, `03 Necklace $69`, `04 Bracelet $59`) starting directly on the Collar Tag, with live-tracked circular numbered pins (`01`–`04`), right-side vertical `SelectorRail`, floating translucent bottom-left `InfoCard`, and a 4-column exit formation dissolving seamlessly into the interactive `#shop` product grid below.
 - **Admin:** `AdminWorkbench` pairs a persistent `236px` sticky forest-ink rail (`>= 980px`) with an alabaster canvas (`max-width: 1180px`, `28px 32px 64px` padding), collapsing to a sticky horizontal top bar below `980px` (`20px 16px 48px` below `640px`).
 - **Spacing Rhythm:** `8px`, `12px`, `16px`, `24px`, `28px`, `64px` (mobile sections), `96px` (desktop sections).
 
@@ -213,7 +213,7 @@ Both worlds rely on crisp `1px` hairlines and tonal stepping before shadows.
 
 ### Shadow Vocabulary
 - **Salon Hover (`--shadow-sm`):** `0 8px 24px -16px rgba(43, 38, 32, 0.34)` — hovered primary pills, resting photo panels, and order forms.
-- **Salon Overlay (`--shadow`):** `0 18px 40px -24px rgba(43, 38, 32, 0.38)` — hovered keepsake cards, gallery frames, and cart drawer.
+- **Salon Overlay (`--shadow`):** `0 18px 40px -24px rgba(43, 38, 32, 0.38)` — hovered keepsake cards, gallery frames, floating info card, and cart drawer.
 - **Ledger Sheet (`--shadow-sm`):** `0 1px 3px rgba(20, 33, 28, 0.06), 0 1px 2px rgba(20, 33, 28, 0.04)` — resting order sheets.
 - **Ledger Elevated (`--shadow`):** `0 12px 30px -18px rgba(20, 33, 28, 0.24)` — split auth panels.
 
@@ -222,7 +222,7 @@ Both worlds rely on crisp `1px` hairlines and tonal stepping before shadows.
 
 ## Shapes
 
-- **Storefront:** Full pills (`999px`) for CTA buttons and segmented metal/mode toggles; `6px` small controls, `10px` cards, `14px` gallery frames and closing espresso CTA card.
+- **Storefront:** Full pills (`999px`) for CTA buttons and segmented metal/mode toggles; `6px` small controls, `10px` cards, selector rail, and floating info card, `14px` gallery frames and closing espresso CTA card.
 - **Admin:** Crisp utilitarian corners (`4px` badges/panels/rails, `6px` buttons/inputs/sheets, `8px` auth wrapper).
 - **Borders & Icons:** Uniform `1px` perimeter borders on rounded panels (never one-sided `border-left` accent bars); inline hairline `<svg>` icons (`strokeWidth="1.35"`–`1.5`) in `apps/storefront/components/ui/Icons.tsx`.
 
@@ -230,8 +230,8 @@ Both worlds rely on crisp `1px` hairlines and tonal stepping before shadows.
 
 - **Salon Buttons (`salon-button-primary`, `salon-button-ghost`):** Deep warm espresso `#2b2620` pill (`#fffdf9` text, hover `#1d1914` `-1px` lift, `2px` burnished-gold focus ring, `0.45` disabled opacity) and parchment-bordered ghost pill (`#b08d57` hover border, `#8a6d3f` hover text).
 - **Salon Header & Pre-Launch Bar (`salon-header`):** Sticky `56px` frosted alabaster bar (`rgba(255, 253, 249, 0.94)`, `#e6ddcf` border, `Tailtelier`, centered links, `EN / ES / 繁中`, `Bag [0]`) paired with a single-line fixed bottom frosted-alabaster `PreviewNotice` hairline bar.
-- **Hero Commission Dock (`salon-commission-dock`):** Two-tier frosted alabaster dock (`rgba(255, 253, 249, 0.92–0.95)`) over the sunlit oatmeal-suede and espresso-leather presentation tray pairing keepsake tabs with steel/brass & design-mode toggles and a deep espresso `#2b2620` CTA (`#fffdf9` ink), beside the frosted alabaster 4-step `ChapterRail` capsule and above the alabaster `CollectionBar`.
-- **Salon Keepsake Cards (`salon-card`):** Crisp `#ffffff` cards (`10px` radius, `1px` `#e6ddcf` border, `#b08d57` gold hover border with warm espresso shadow) framing real studio photography on warm parchment wells, title, concise description, monospace price, and hairline-arrow `Customize` link.
+- **Hero Stage, On-Piece Pins & Floating Info Card (`salon-commission-dock`):** Single sunlit oatmeal-suede and stitched espresso-leather tray embedding all 4 solid-metal keepsakes with clickable circular numbered pins (`01`–`04`) tracked directly on the piece rims, a right-side frosted alabaster vertical `SelectorRail`, and a translucent bottom-left `InfoCard` (`rgba(255, 253, 249, 0.88)`, `1px solid #d4c6b2`) combining piece title, price, Collar Tag `Reverse`/`Front` inspection toggle, `Stainless Steel` / `Golden Brass` finish switcher, and deep espresso `#2b2620` `Customize →` CTA.
+- **Salon Keepsake Cards (`salon-card`):** Crisp `#ffffff` interactive `<article>` cards (`10px` radius, `1px` `#e6ddcf` border, `#b08d57` gold hover border with warm espresso shadow) framing real studio photography synced to inline `Stainless Steel` / `Golden Brass` toggles, title, quiet `01`–`04` tabular index, tagline, monospace price, and hairline-arrow `Customize` link carrying `?metal=`.
 - **Registrar Rail & Queue Panel (`ledger-rail`):** `236px` `#152822` desktop rail (`Orders`/`Audit`/`Security` with `#e4ece7` active pill, honest `"Pending (this page)"` panel with uniform ochre border and `6px` beacon dot, operator MFA badge, `Sign out`).
 - **Registrar Sheets & Actions (`ledger-sheet`, `ledger-button-primary`):** `#ffffff` `6px` ledger sheets (`#d4dbd5` border) with `#152822` primary buttons (`#1e3a31` hover) and semantic `<h1>` auth panels.
 - **Inline 5-Node Fulfillment Rail (`ledger-fulfillment-rail`):** Compact row and expanded header progress rail (`Pending → Confirmed → Crafting → Shipped → Delivered`) encoded in the Registrar triad.

@@ -135,6 +135,37 @@
       "brass": "Golden Brass",
       "designWithUs": "Design with Us",
       "leaveItToUs": "Leave It to Us"
+    },
+    "pieces": {
+      "railAria": "Keepsake stages",
+      "pinsAria": "Inspect keepsakes on the tray",
+      "customize": "Customize",
+      "flipReverse": "Reverse",
+      "flipFront": "Front",
+      "collarTag": {
+        "num": "01",
+        "name": "Collar Tag",
+        "short": "Collar Tag",
+        "spec": "Ø 30mm · Double-sided engraving · Split-ring included"
+      },
+      "keychain": {
+        "num": "02",
+        "name": "Keychain",
+        "short": "Keychain",
+        "spec": "Solid-metal fob · Heavy curb chain & split keyring"
+      },
+      "necklace": {
+        "num": "03",
+        "name": "Necklace",
+        "short": "Necklace",
+        "spec": "Ø 20mm pendant · Adjustable 16–20\" fine box chain"
+      },
+      "bracelet": {
+        "num": "04",
+        "name": "Bracelet",
+        "short": "Bracelet",
+        "spec": "Double-eyelet charm · Fine adjustable wrist chain"
+      }
     }
   },
   "valueStrip": {
@@ -271,7 +302,10 @@
   },
   "productCard": {
     "priceFrom": "from ${price}",
-    "customize": "Customize →"
+    "customize": "Customize →",
+    "metalAria": "Choose finish for {name}",
+    "steel": "Stainless Steel",
+    "brass": "Golden Brass"
   },
   "homeShop": {
     "eyebrow": "The Salon Collection",

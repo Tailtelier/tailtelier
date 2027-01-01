@@ -1,5 +1,6 @@
 import { Hero } from "@/components/Hero";
 import { Shop } from "@/components/Shop";
+import { AtelierShowcaseProvider } from "@/components/context/AtelierShowcaseContext";
 import { Feature } from "@/components/Feature";
 import { Process } from "@/components/Process";
 import { About } from "@/components/About";
@@ -25,8 +26,10 @@ export default async function Home({
   return (
     <main>
       <JsonLd data={faqSchema(faqItems)} />
-      <Hero />
-      <Shop />
+      <AtelierShowcaseProvider>
+        <Hero />
+        <Shop />
+      </AtelierShowcaseProvider>
       <Feature />
       <Process />
       <About />

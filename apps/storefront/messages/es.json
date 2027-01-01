@@ -135,6 +135,37 @@
       "brass": "Latón dorado",
       "designWithUs": "Diseña con nosotros",
       "leaveItToUs": "Déjalo en nuestras manos"
+    },
+    "pieces": {
+      "railAria": "Piezas de la colección",
+      "pinsAria": "Explorar piezas en la bandeja",
+      "customize": "Personalizar",
+      "flipReverse": "Reverso",
+      "flipFront": "Frente",
+      "collarTag": {
+        "num": "01",
+        "name": "Placa de collar",
+        "short": "Placa",
+        "spec": "Ø 30 mm · Grabado doble cara · Aro partido incluido"
+      },
+      "keychain": {
+        "num": "02",
+        "name": "Llavero",
+        "short": "Llavero",
+        "spec": "Medalla sólida · Cadena reforzada y aro de llave"
+      },
+      "necklace": {
+        "num": "03",
+        "name": "Collar",
+        "short": "Collar",
+        "spec": "Dije Ø 20 mm · Cadena fina ajustable de 40–50 cm"
+      },
+      "bracelet": {
+        "num": "04",
+        "name": "Pulsera",
+        "short": "Pulsera",
+        "spec": "Dije de doble ojal · Cadena fina ajustable"
+      }
     }
   },
   "valueStrip": {
@@ -271,7 +302,10 @@
   },
   "productCard": {
     "priceFrom": "desde ${price}",
-    "customize": "Personalizar →"
+    "customize": "Personalizar →",
+    "metalAria": "Elegir acabado para {name}",
+    "steel": "Acero inoxidable",
+    "brass": "Latón dorado"
   },
   "homeShop": {
     "eyebrow": "La Colección del Taller",
