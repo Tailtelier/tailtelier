@@ -29,6 +29,15 @@ import {
   canMessage,
   canTransition,
 } from "@tailtelier/shared/orders/status";
+import {
+  getChatGreetingOverrides,
+  saveChatGreetingOverrides,
+} from "@tailtelier/shared/db/chat-greeting";
+import {
+  chatGreetingInput,
+  resolveChatGreeting,
+  toChatGreetingOverrides,
+} from "@tailtelier/shared/orders/chat-greeting";
 import { sendMessageInput } from "@tailtelier/shared/orders/message-input";
 import { toDesignMode } from "@tailtelier/shared/orders/design-mode";
 import { env } from "@/lib/env";
@@ -551,5 +560,19 @@ export const adminRouter = router({
         photo: message.photo ?? null,
       });
       return { message: toMessageDto(message) };
+    }),
+
+  // The automatic first message in new conversations, per locale.
+  chatGreeting: adminProcedure.query(async () =>
+    resolveChatGreeting(await getChatGreetingOverrides())
+  ),
+
+  // Save the edited greeting. A blank text goes back to that locale's default.
+  updateChatGreeting: adminProcedure
+    .input(chatGreetingInput)
+    .mutation(async ({ input }) => {
+      const overrides = toChatGreetingOverrides(input);
+      await saveChatGreetingOverrides(overrides);
+      return resolveChatGreeting(overrides);
     }),
 });

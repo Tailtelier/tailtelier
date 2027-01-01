@@ -81,6 +81,7 @@ export const Bar = styled.header`
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 16px;
   padding: 12px 20px;
   background: ${token.forest};
@@ -90,6 +91,7 @@ export const Bar = styled.header`
   ${desktopRail} {
     height: 100dvh;
     flex-direction: column;
+    flex-wrap: nowrap;
     align-items: stretch;
     justify-content: space-between;
     padding: 22px 16px 20px;

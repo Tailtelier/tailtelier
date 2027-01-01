@@ -95,6 +95,11 @@ apps on push/PR.
   - `components/context/` — React context providers (`CartContext`, `OrderStatusContext`).
   - `components/hooks/` — reusable hooks (`useCart`).
 
+- **Automatic chat greeting.** The first message in an order's conversation is
+  sent by `packages/shared/src/db/chat-greeting.ts` and edited at `/greeting` in
+  the admin portal (stored in `site_settings`; defaults in
+  `packages/shared/src/orders/chat-greeting.ts`).
+
 ## Claude Code on the web
 
 `.claude/hooks/session-start.sh` (a `SessionStart` hook) materializes scoped
