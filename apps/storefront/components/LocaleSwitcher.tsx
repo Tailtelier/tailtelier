@@ -32,7 +32,7 @@ const Trigger = styled.button`
 
   &:hover {
     color: ${salon.ink};
-    background: rgba(242, 240, 236, 0.06);
+    background: ${salon.bgHover};
   }
 
   &:focus-visible {
@@ -48,12 +48,12 @@ const Trigger = styled.button`
 const CodeSpan = styled("span", {
   shouldForwardProp: (prop) => prop !== "$active",
 })<{ $active: boolean }>`
-  color: ${(p) => (p.$active ? salon.ink : salon.inkMuted)};
+  color: ${(p) => (p.$active ? salon.ink : salon.inkSoft)};
   font-weight: ${(p) => (p.$active ? 600 : 400)};
 `;
 
 const Slash = styled.span`
-  color: rgba(242, 240, 236, 0.25);
+  color: ${salon.lineStrong};
 `;
 
 const menuIn = keyframes`

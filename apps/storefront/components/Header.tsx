@@ -28,7 +28,7 @@ const HeaderRoot = styled.header`
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(15, 16, 18, 0.92);
+  background: rgba(255, 253, 249, 0.94);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid ${salon.line};
 `;
@@ -157,7 +157,7 @@ const BagButton = styled.button`
 
   &:hover {
     color: ${salon.accent};
-    background: rgba(242, 240, 236, 0.06);
+    background: ${salon.bgHover};
   }
 
   &:focus-visible {

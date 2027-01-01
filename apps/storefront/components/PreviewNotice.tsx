@@ -19,9 +19,10 @@ const NoticeBar = styled.aside`
   right: 0;
   bottom: 0;
   z-index: 60;
-  background: rgba(15, 16, 18, 0.94);
+  background: rgba(255, 253, 249, 0.94);
   backdrop-filter: blur(12px);
-  border-top: 1px solid ${salon.lineStrong};
+  border-top: 1px solid ${salon.line};
+  box-shadow: 0 -8px 24px -16px rgba(43, 38, 32, 0.16);
   padding: 8px 28px;
 
   ${mobile} {
@@ -91,7 +92,7 @@ const Dot = styled.span`
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: ${salon.accent};
+  background: ${salon.gold};
   flex-shrink: 0;
 `;
 
@@ -103,9 +104,9 @@ const Controls = styled.div`
 `;
 
 const DismissBtn = styled.button`
-  border: 1px solid ${salon.lineStrong};
+  border: 1px solid rgba(176, 141, 87, 0.36);
   border-radius: 999px;
-  background: rgba(201, 184, 150, 0.14);
+  background: rgba(176, 141, 87, 0.12);
   color: ${salon.accent};
   font-family: ${salon.sans};
   font-size: 0.72rem;
@@ -116,9 +117,9 @@ const DismissBtn = styled.button`
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 
   &:hover {
-    background: ${salon.accent};
-    color: ${salon.accentInk};
-    border-color: ${salon.accent};
+    background: ${salon.btnBg};
+    color: ${salon.btnInk};
+    border-color: ${salon.btnBg};
   }
 
   &:focus-visible {
@@ -142,7 +143,7 @@ const CloseButton = styled.button`
 
   &:hover {
     color: ${salon.ink};
-    background: rgba(242, 240, 236, 0.08);
+    background: ${salon.bgHover};
   }
 
   &:focus-visible {

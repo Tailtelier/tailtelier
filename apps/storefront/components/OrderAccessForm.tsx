@@ -14,17 +14,18 @@ import {
  * pages, Header and Footer.
  */
 const token = {
-  ink: "#f2f0ec",
-  inkSoft: "#a7a39b",
-  line: "rgba(242, 240, 236, 0.14)",
-  lineStrong: "rgba(242, 240, 236, 0.24)",
-  gold: "#c9b896",
-  goldHover: "#d8c9aa",
-  accentInk: "#111214",
-  bgSoft: "#0f1012",
-  card: "#16181c",
-  danger: "#e27878",
-  shadowSm: "0 12px 30px -16px rgba(0, 0, 0, 0.72)",
+  ink: "#2b2620",
+  inkSoft: "#6b6256",
+  line: "#e6ddcf",
+  lineStrong: "#d4c6b2",
+  gold: "#b08d57",
+  btnBg: "#2b2620",
+  btnHover: "#1d1914",
+  btnInk: "#fffdf9",
+  bgSoft: "#fffdf9",
+  card: "#ffffff",
+  danger: "#a6342b",
+  shadowSm: "0 8px 24px -16px rgba(43, 38, 32, 0.34)",
   radius: "10px",
   sans: "var(--font-sans), system-ui, sans-serif",
 };
@@ -90,7 +91,7 @@ const Form = styled.form`
   gap: 16px;
   max-width: 480px;
   background: ${token.card};
-  border: 1px solid ${token.lineStrong};
+  border: 1px solid ${token.line};
   border-radius: ${token.radius};
   padding: 26px;
   box-shadow: ${token.shadowSm};
@@ -120,7 +121,7 @@ const Input = styled.input`
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
   &::placeholder {
-    color: #7f7c75;
+    color: #756b5e;
   }
 
   &:hover {
@@ -130,7 +131,7 @@ const Input = styled.input`
   &:focus {
     outline: none;
     border-color: ${token.gold};
-    box-shadow: 0 0 0 3px rgba(201, 184, 150, 0.24);
+    box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.24);
   }
 `;
 
@@ -157,14 +158,14 @@ const Submit = styled.button`
   border-radius: 999px;
   cursor: pointer;
   border: 1px solid transparent;
-  background: ${token.gold};
-  color: ${token.accentInk};
+  background: ${token.btnBg};
+  color: ${token.btnInk};
   white-space: nowrap;
   transition: transform 0.15s ease, background 0.18s ease, box-shadow 0.18s ease;
 
   &:hover:not(:disabled) {
     transform: translateY(-1px);
-    background: ${token.goldHover};
+    background: ${token.btnHover};
     box-shadow: ${token.shadowSm};
   }
 

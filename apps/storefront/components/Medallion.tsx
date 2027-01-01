@@ -14,11 +14,11 @@ import styled from "@emotion/styled";
  * depend on the `:root` custom properties declared in globals.css.
  */
 const token = {
-  bgSoft: "#16181c",
-  line: "rgba(242, 240, 236, 0.13)",
-  goldDeep: "#c9b896",
+  bgSoft: "#fffdf9",
+  line: "#e6ddcf",
+  goldDeep: "#8a6d3f",
   radiusLg: "14px",
-  shadow: "0 24px 48px -20px rgba(0, 0, 0, 0.85)",
+  shadow: "0 18px 40px -24px rgba(43, 38, 32, 0.34)",
   sans: "var(--font-sans), system-ui, sans-serif",
 };
 
@@ -53,12 +53,12 @@ const Disc = styled.div`
   height: 300px;
   border-radius: 50%;
   color: ${token.goldDeep};
-  background: radial-gradient(circle at 32% 28%, #252830, #16181c 70%, #0f1012);
-  border: 1px solid rgba(201, 184, 150, 0.25);
+  background: radial-gradient(circle at 32% 28%, #fffaf2, #ece2d2 70%, #e0d3bf);
+  border: 1px solid rgba(176, 141, 87, 0.34);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: ${token.shadow}, inset 0 1px 2px rgba(242, 240, 236, 0.1);
+  box-shadow: ${token.shadow}, inset 0 1px 2px rgba(255, 253, 249, 0.8);
 
   svg {
     width: 55%;

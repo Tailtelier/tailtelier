@@ -20,25 +20,27 @@ const Input = styled.input`
   min-width: 0;
   padding: 12px 16px;
   border-radius: 999px;
-  border: 1px solid ${salon.lineStrong};
-  background: ${salon.bg};
-  color: ${salon.ink};
+  border: 1px solid ${salon.espressoLineStrong};
+  background: rgba(255, 253, 249, 0.09);
+  color: ${salon.espressoInk};
   font-size: 0.92rem;
   font-family: ${salon.sans};
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 
   &::placeholder {
-    color: ${salon.inkSoft};
+    color: ${salon.espressoMuted};
   }
 
   &:hover {
-    border-color: ${salon.accent};
+    border-color: ${salon.espressoGold};
+    background: rgba(255, 253, 249, 0.12);
   }
 
   &:focus {
     outline: none;
-    border-color: ${salon.accent};
-    box-shadow: 0 0 0 3px rgba(201, 184, 150, 0.24);
+    border-color: ${salon.espressoGold};
+    background: rgba(255, 253, 249, 0.14);
+    box-shadow: 0 0 0 3px rgba(212, 183, 134, 0.28);
   }
 `;
 
@@ -54,14 +56,14 @@ const SubmitButton = styled.button`
   cursor: pointer;
   border: 1px solid transparent;
   white-space: nowrap;
-  background: ${salon.accent};
-  color: ${salon.accentInk};
+  background: ${salon.espressoGold};
+  color: ${salon.espressoGoldInk};
   transition: transform 0.15s ease, background 0.18s ease, box-shadow 0.18s ease;
 
   &:hover:not(:disabled) {
-    background: ${salon.accentHover};
+    background: ${salon.espressoGoldHover};
     transform: translateY(-1px);
-    box-shadow: ${salon.shadowSm};
+    box-shadow: 0 10px 26px -14px rgba(10, 8, 6, 0.55);
   }
 
   &:active:not(:disabled) {
@@ -69,7 +71,7 @@ const SubmitButton = styled.button`
   }
 
   &:focus-visible {
-    outline: 2px solid ${salon.ink};
+    outline: 2px solid ${salon.espressoInk};
     outline-offset: 2px;
   }
 

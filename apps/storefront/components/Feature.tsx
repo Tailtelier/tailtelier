@@ -90,8 +90,8 @@ const ModeCard = styled("button", {
   text-align: left;
   padding: 18px;
   border-radius: ${salon.radius};
-  border: 1px solid ${(p) => (p.$active ? salon.accent : salon.line)};
-  background: ${(p) => (p.$active ? "rgba(201, 184, 150, 0.08)" : salon.bgSoft)};
+  border: 1px solid ${(p) => (p.$active ? salon.gold : salon.line)};
+  background: ${(p) => (p.$active ? "rgba(176, 141, 87, 0.08)" : salon.card)};
   cursor: pointer;
   transition: border-color 0.18s ease, background 0.18s ease;
 
@@ -126,7 +126,7 @@ const ModeDot = styled("span", {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: ${(p) => (p.$active ? salon.accent : "transparent")};
+  background: ${(p) => (p.$active ? salon.gold : "transparent")};
   border: 1px solid ${(p) => (p.$active ? salon.accent : salon.lineStrong)};
   flex-shrink: 0;
 `;
@@ -152,7 +152,7 @@ const ThreadHeader = styled.div`
   gap: 12px;
   padding: 12px 16px;
   border-bottom: 1px solid ${salon.line};
-  background: ${salon.bgSoft};
+  background: ${salon.card};
   font-family: ${salon.sans};
   font-size: 0.78rem;
   color: ${salon.inkSoft};
@@ -161,12 +161,12 @@ const ThreadHeader = styled.div`
 const DemoBadge = styled.span`
   padding: 3px 8px;
   border-radius: 4px;
-  border: 1px solid rgba(201, 184, 150, 0.34);
-  background: rgba(201, 184, 150, 0.12);
+  border: 1px solid rgba(176, 141, 87, 0.36);
+  background: rgba(176, 141, 87, 0.12);
   color: ${salon.accent};
   font-family: ${salon.sans};
   font-size: 0.72rem;
-  font-weight: 500;
+  font-weight: 600;
 `;
 
 const ThreadBody = styled.div`
@@ -183,8 +183,8 @@ const Bubble = styled("div", {
   align-self: ${(p) => (p.$studio ? "flex-start" : "flex-end")};
   padding: 12px 14px;
   border-radius: ${salon.radiusSm};
-  border: 1px solid ${(p) => (p.$studio ? "rgba(201, 184, 150, 0.28)" : salon.line)};
-  background: ${(p) => (p.$studio ? salon.bgSoft : "rgba(242, 240, 236, 0.05)")};
+  border: 1px solid ${(p) => (p.$studio ? "rgba(176, 141, 87, 0.34)" : salon.lineStrong)};
+  background: ${(p) => (p.$studio ? salon.card : "#efe8dc")};
   font-family: ${salon.sans};
   font-size: 0.87rem;
   line-height: 1.55;
@@ -218,17 +218,18 @@ const MediaCol = styled.div`
 `;
 
 const PhotoCard = styled.figure`
-  background: ${salon.bg};
+  background: ${salon.card};
   border: 1px solid ${salon.line};
   border-radius: ${salon.radius};
   overflow: hidden;
+  box-shadow: ${salon.shadowSm};
 `;
 
 const PhotoBox = styled.div`
   position: relative;
   aspect-ratio: 4 / 3;
   width: 100%;
-  background: #0a0b0d;
+  background: #efe7da;
 
   img {
     object-fit: cover;
@@ -251,8 +252,8 @@ const ActionLink = styled(Link)`
   margin-top: 22px;
   padding: 12px 24px;
   border-radius: 999px;
-  background: ${salon.accent};
-  color: ${salon.accentInk};
+  background: ${salon.btnBg};
+  color: ${salon.btnInk};
   font-family: ${salon.sans};
   font-size: 0.9rem;
   font-weight: 600;
@@ -263,7 +264,7 @@ const ActionLink = styled(Link)`
   }
 
   &:hover {
-    background: ${salon.accentHover};
+    background: ${salon.btnHover};
     transform: translateY(-1px);
     box-shadow: ${salon.shadowSm};
   }

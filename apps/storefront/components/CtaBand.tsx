@@ -9,12 +9,11 @@ import { salon } from "./salonTokens";
 const mobile = "@media (max-width: 640px)";
 
 const Section = styled.section`
-  padding: 84px 0;
-  background: ${salon.bgElevated};
-  border-top: 1px solid ${salon.line};
+  padding: 56px 0 92px;
+  background: ${salon.bg};
 
   ${mobile} {
-    padding: 56px 0;
+    padding: 40px 0 64px;
   }
 `;
 
@@ -34,14 +33,15 @@ const Inner = styled.div`
   grid-template-columns: 1fr 1fr;
   gap: 36px;
   align-items: center;
-  padding: 40px 44px;
-  background: ${salon.bgSoft};
-  border: 1px solid ${salon.lineStrong};
-  border-radius: ${salon.radius};
+  padding: 44px 48px;
+  background: linear-gradient(135deg, ${salon.espressoCard} 0%, ${salon.espressoCardEnd} 100%);
+  border: 1px solid rgba(212, 183, 134, 0.24);
+  border-radius: ${salon.radiusLg};
+  box-shadow: ${salon.shadow};
 
   @media (max-width: 860px) {
     grid-template-columns: 1fr;
-    padding: 32px 24px;
+    padding: 34px 24px;
   }
 `;
 
@@ -49,13 +49,13 @@ const Title = styled.h2`
   font-family: ${salon.serif};
   font-weight: 400;
   font-size: clamp(1.75rem, 3vw, 2.35rem);
-  color: ${salon.ink};
+  color: ${salon.espressoInk};
   margin-bottom: 10px;
 `;
 
 const Lead = styled.p`
   font-family: ${salon.sans};
-  color: ${salon.inkSoft};
+  color: ${salon.espressoSoft};
   font-size: 0.94rem;
   line-height: 1.6;
   max-width: 460px;
@@ -70,7 +70,7 @@ const FormCol = styled.div`
 const Fineprint = styled.p`
   font-family: ${salon.sans};
   font-size: 0.8rem;
-  color: ${salon.inkSoft};
+  color: ${salon.espressoMuted};
 `;
 
 export function CtaBand() {

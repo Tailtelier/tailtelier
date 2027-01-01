@@ -15,22 +15,23 @@ import { mobile, visuallyHidden } from "@/components/ui/styles";
  * reference the next/font CSS variables set on <html> by app/layout.tsx.
  */
 const token = {
-  bg: "#0f1012",
-  bgSoft: "#14161a",
-  ink: "#f2f0ec",
-  inkSoft: "#a7a39b",
-  line: "rgba(242, 240, 236, 0.13)",
-  gold: "#c9b896",
-  card: "#16181c",
-  shadowSm: "0 14px 36px -20px rgba(0, 0, 0, 0.78)",
+  bg: "#f7f3ec",
+  bgSoft: "#fffdf9",
+  ink: "#2b2620",
+  inkSoft: "#6b6256",
+  line: "#e6ddcf",
+  gold: "#b08d57",
+  card: "#ffffff",
+  shadowSm: "0 8px 24px -16px rgba(43, 38, 32, 0.34)",
   radius: "10px",
   sans: "var(--font-sans), system-ui, sans-serif",
-  danger: "#e27878",
+  danger: "#a6342b",
   serif: "var(--font-display), Georgia, serif",
-  goldDeep: "#c9b896",
-  goldInk: "#111214",
-  goldTint: "rgba(201, 184, 150, 0.12)",
-  goldTintLine: "rgba(201, 184, 150, 0.32)",
+  goldDeep: "#8a6d3f",
+  customerBg: "#2b2620",
+  customerInk: "#fffdf9",
+  goldTint: "rgba(176, 141, 87, 0.1)",
+  goldTintLine: "rgba(176, 141, 87, 0.34)",
 };
 
 // Horizontal padding shared by the panel's header, body and footer bands.
@@ -163,7 +164,7 @@ export const ChatEmpty = styled.p`
 `;
 
 // A single message bubble. `sender` flips alignment and tone: the customer's
-// messages sit on the right (champagne accent), the studio's on the left (slate).
+// messages sit on the right (warm espresso), the studio's on the left (parchment).
 export const ChatBubble = styled("div", {
   shouldForwardProp: (prop) => prop !== "sender",
 })<{ sender: ChatSender }>`
@@ -183,13 +184,13 @@ export const ChatBubble = styled("div", {
     sender === "customer"
       ? `
         align-self: flex-end;
-        background: ${token.gold};
-        color: ${token.goldInk};
+        background: ${token.customerBg};
+        color: ${token.customerInk};
         border-bottom-right-radius: 3px;
       `
       : `
         align-self: flex-start;
-        background: #1d2026;
+        background: ${token.bg};
         color: ${token.ink};
         border: 1px solid ${token.line};
         border-bottom-left-radius: 3px;
@@ -366,7 +367,7 @@ export const ChatInput = styled.form`
     border-radius: 12px;
     font-family: ${token.sans};
     font-size: 0.95rem;
-    background: ${token.bgSoft};
+    background: ${token.card};
     color: ${token.ink};
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
@@ -378,7 +379,7 @@ export const ChatInput = styled.form`
   input[type="text"]:focus {
     outline: none;
     border-color: ${token.gold};
-    box-shadow: 0 0 0 3px rgba(201, 184, 150, 0.26);
+    box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.24);
   }
 `;
 

@@ -46,7 +46,7 @@ function FooterLink({ href, children }: { href: string; children: string }) {
 }
 
 const FooterRoot = styled.footer`
-  background: ${salon.bg};
+  background: ${salon.bgElevated};
   border-top: 1px solid ${salon.line};
   padding: 64px 0 72px;
 `;
