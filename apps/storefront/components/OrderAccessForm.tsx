@@ -17,19 +17,19 @@ const token = {
   ink: "#2b2620",
   inkSoft: "#6b6256",
   line: "#e6ddcf",
+  lineStrong: "#d4c6b2",
   gold: "#b08d57",
+  btnBg: "#2b2620",
+  btnHover: "#1d1914",
+  btnInk: "#fffdf9",
   bgSoft: "#fffdf9",
   card: "#ffffff",
-  shadowSm: "0 8px 24px -16px rgba(43, 38, 32, 0.4)",
-  radius: "18px",
-  sans: "var(--font-inter), system-ui, sans-serif",
+  danger: "#a6342b",
+  shadowSm: "0 8px 24px -16px rgba(43, 38, 32, 0.34)",
+  radius: "10px",
+  sans: "var(--font-sans), system-ui, sans-serif",
 };
 
-// The combined order lookup form. Access requires the order reference *and* the
-// email the order was placed with, so both are collected here and verified
-// server-side (see app/[locale]/orders/actions.ts). When `lockedRef` is given
-// (the email gate on the order page, where the reference is already in the URL)
-// the reference field is hidden and only the email is asked for.
 export function OrderAccessForm({ lockedRef }: { lockedRef?: string }) {
   const t = useTranslations("orders");
   const locale = useLocale();
@@ -55,6 +55,7 @@ export function OrderAccessForm({ lockedRef }: { lockedRef?: string }) {
             spellCheck={false}
             placeholder={t("orderIdPlaceholder")}
             aria-describedby="order-ref-hint"
+            aria-invalid={Boolean(state?.error)}
           />
           <Hint id="order-ref-hint">{t("orderIdHint")}</Hint>
         </Field>
@@ -70,6 +71,7 @@ export function OrderAccessForm({ lockedRef }: { lockedRef?: string }) {
           autoComplete="email"
           placeholder={t("emailPlaceholder")}
           aria-describedby="order-email-hint"
+          aria-invalid={Boolean(state?.error)}
         />
         <Hint id="order-email-hint">{t("emailHint")}</Hint>
       </Field>
@@ -91,7 +93,7 @@ const Form = styled.form`
   background: ${token.card};
   border: 1px solid ${token.line};
   border-radius: ${token.radius};
-  padding: 24px;
+  padding: 26px;
   box-shadow: ${token.shadowSm};
 `;
 
@@ -110,16 +112,26 @@ const Label = styled.label`
 
 const Input = styled.input`
   padding: 12px 14px;
-  border: 1px solid ${token.line};
-  border-radius: 12px;
+  border: 1px solid ${token.lineStrong};
+  border-radius: 8px;
   font-family: ${token.sans};
   font-size: 0.95rem;
   background: ${token.bgSoft};
   color: ${token.ink};
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &::placeholder {
+    color: #756b5e;
+  }
+
+  &:hover {
+    border-color: ${token.gold};
+  }
 
   &:focus {
     outline: none;
     border-color: ${token.gold};
+    box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.24);
   }
 `;
 
@@ -129,7 +141,7 @@ const Hint = styled.p`
 `;
 
 const ErrorText = styled.p`
-  color: #b3392f;
+  color: ${token.danger};
   font-size: 0.88rem;
 `;
 
@@ -141,24 +153,42 @@ const Submit = styled.button`
   margin-top: 6px;
   font-family: ${token.sans};
   font-weight: 600;
-  font-size: 0.95rem;
-  padding: 13px 26px;
+  font-size: 0.92rem;
+  padding: 12px 26px;
   border-radius: 999px;
   cursor: pointer;
   border: 1px solid transparent;
-  background: ${token.ink};
-  color: ${token.bgSoft};
+  background: ${token.btnBg};
+  color: ${token.btnInk};
   white-space: nowrap;
-  transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.15s ease, background 0.18s ease, box-shadow 0.18s ease;
 
   &:hover:not(:disabled) {
-    transform: translateY(-2px);
-    background: #1d1914;
+    transform: translateY(-1px);
+    background: ${token.btnHover};
     box-shadow: ${token.shadowSm};
   }
 
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.ink};
+    outline-offset: 2px;
+  }
+
   &:disabled {
-    opacity: 0.6;
+    opacity: 0.55;
     cursor: default;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: background 0.18s ease;
+
+    &:hover:not(:disabled),
+    &:active:not(:disabled) {
+      transform: none;
+    }
   }
 `;

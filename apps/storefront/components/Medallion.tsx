@@ -17,9 +17,9 @@ const token = {
   bgSoft: "#fffdf9",
   line: "#e6ddcf",
   goldDeep: "#8a6d3f",
-  radiusLg: "28px",
-  shadow: "0 18px 40px -24px rgba(43, 38, 32, 0.45)",
-  sans: "var(--font-inter), system-ui, sans-serif",
+  radiusLg: "14px",
+  shadow: "0 18px 40px -24px rgba(43, 38, 32, 0.34)",
+  sans: "var(--font-sans), system-ui, sans-serif",
 };
 
 const tablet = "@media (max-width: 900px)";
@@ -27,7 +27,7 @@ const mobile = "@media (max-width: 640px)";
 
 const Frame = styled.div`
   position: sticky;
-  top: 96px;
+  top: 84px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -53,11 +53,12 @@ const Disc = styled.div`
   height: 300px;
   border-radius: 50%;
   color: ${token.goldDeep};
-  background: radial-gradient(circle at 32% 28%, #fffaf2, #efe6d6 70%, #e3d6bf);
+  background: radial-gradient(circle at 32% 28%, #fffaf2, #ece2d2 70%, #e0d3bf);
+  border: 1px solid rgba(176, 141, 87, 0.34);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: ${token.shadow}, inset 0 2px 6px rgba(255, 255, 255, 0.7);
+  box-shadow: ${token.shadow}, inset 0 1px 2px rgba(255, 253, 249, 0.8);
 
   svg {
     width: 55%;

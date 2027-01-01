@@ -13,13 +13,19 @@ import { usePathname } from "next/navigation";
  * behavior live in one place.
  */
 export const revealStyles = css`
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.5s ease, transform 0.5s ease;
+  opacity: 0.96;
+  transform: translateY(10px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
 
   &.is-visible {
     opacity: 1;
     transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 `;
 
@@ -37,7 +43,10 @@ export function Reveal() {
 
   useEffect(() => {
     const els = document.querySelectorAll<HTMLElement>("[data-reveal]");
-    if (!("IntersectionObserver" in window)) {
+    const reducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion || !("IntersectionObserver" in window)) {
       els.forEach((el) => el.classList.add("is-visible"));
       return;
     }
@@ -50,7 +59,7 @@ export function Reveal() {
           }
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.05 }
     );
     els.forEach((el, i) => {
       el.style.transitionDelay = `${(i % 4) * 0.06}s`;

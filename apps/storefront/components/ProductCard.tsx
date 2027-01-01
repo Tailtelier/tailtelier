@@ -6,87 +6,110 @@ import styled from "@emotion/styled";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { revealStyles } from "@/components/Reveal";
+import { ArrowRightIcon } from "@/components/ui/Icons";
 import type { Product } from "@/lib/products";
-
-/**
- * The product card, shared by every place that lists keepsakes: the home-page
- * collection (`components/Shop.tsx`), the shop index (`app/shop/page.tsx`), and
- * the "More keepsakes" band on the product detail page
- * (`app/shop/[slug]/page.tsx`). All three lay the cards out with
- * `ProductCarousel` (`components/ui/ProductCarousel.tsx`). The card replaces the
- * old `.product-card` / `.product-img` / `.product-meta` / `.price` /
- * `.link-arrow` global classes so the markup lives in one component instead of
- * being duplicated across consumers.
- *
- * Design tokens are inlined so the component is self-contained and does not
- * depend on the `:root` custom properties declared in globals.css. The font
- * stacks reference the next/font CSS variables set on <html> by app/layout.tsx.
- */
-const token = {
-  bg: "#ffffff",
-  ink: "#2b2620",
-  inkSoft: "#6b6256",
-  line: "#e6ddcf",
-  goldDeep: "#8a6d3f",
-  radius: "18px",
-  shadow: "0 18px 40px -24px rgba(43, 38, 32, 0.45)",
-  serif: "var(--font-fraunces), Georgia, serif",
-};
+import { salon } from "./salonTokens";
 
 const mobile = "@media (max-width: 640px)";
 
 const Card = styled(Link)`
   ${revealStyles}
-  background: ${token.bg};
-  border: 1px solid ${token.line};
-  border-radius: ${token.radius};
-  padding: 22px;
-  /* Fold the reveal's opacity fade into the card's own transition so the
-     hover lift stays snappy (0.2s) while the entrance still fades over 0.5s.
-     This overrides the transition from revealStyles above. */
-  transition: opacity 0.5s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  background: ${salon.card};
+  border: 1px solid ${salon.line};
+  border-radius: ${salon.radius};
+  padding: 14px;
+  transition: opacity 0.35s ease, transform 0.2s ease, border-color 0.2s ease,
+    box-shadow 0.22s ease;
 
   &:hover {
-    transform: translateY(-6px);
-    box-shadow: ${token.shadow};
+    transform: translateY(-4px);
+    border-color: ${salon.gold};
+    box-shadow: ${salon.shadow};
   }
 
-  h3 {
-    font-size: 1.22rem;
-    margin-bottom: 6px;
+  &:active {
+    transform: translateY(-1px);
   }
 
-  p {
-    font-size: 0.9rem;
-    color: ${token.inkSoft};
-    margin-bottom: 16px;
-    min-height: 40px;
+  &:focus-visible {
+    outline: 2px solid ${salon.accent};
+    outline-offset: 2px;
+  }
 
-    ${mobile} {
-      min-height: auto;
+  &:hover [data-arrow] {
+    color: ${salon.ink};
+  }
+
+  &:hover [data-arrow] svg {
+    transform: translateX(3px);
+  }
+
+  &:hover img {
+    transform: scale(1.03);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: border-color 0.2s ease, box-shadow 0.22s ease;
+
+    &:hover,
+    &:active,
+    &:hover img,
+    &:hover [data-arrow] svg {
+      transform: none;
     }
   }
 `;
 
-const Img = styled.div`
+const MediaFrame = styled.div`
   position: relative;
-  aspect-ratio: 1;
-  border-radius: 14px;
+  aspect-ratio: 4 / 3;
+  border-radius: ${salon.radiusSm};
   overflow: hidden;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
   background: radial-gradient(circle at 35% 30%, #fffaf2, #ece2d2);
+  border: 1px solid ${salon.line};
   display: flex;
   align-items: center;
   justify-content: center;
-  color: ${token.goldDeep};
+  color: ${salon.accent};
 
   svg {
-    width: 56%;
-    height: 56%;
+    width: 48%;
+    height: 48%;
   }
 
   img {
     object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    img {
+      transition: none;
+    }
+  }
+`;
+
+const Title = styled.h3`
+  font-family: ${salon.serif};
+  font-weight: 400;
+  font-size: 1.32rem;
+  color: ${salon.ink};
+  margin-bottom: 6px;
+`;
+
+const Tagline = styled.p`
+  font-family: ${salon.sans};
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: ${salon.inkSoft};
+  margin-bottom: 18px;
+  min-height: 42px;
+
+  ${mobile} {
+    min-height: auto;
   }
 `;
 
@@ -94,35 +117,44 @@ const Meta = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid ${salon.line};
 `;
 
 const Price = styled.span`
-  font-family: ${token.serif};
-  font-weight: 600;
-  font-size: 1.05rem;
+  font-family: ${salon.mono};
+  font-weight: 500;
+  font-size: 0.86rem;
+  color: ${salon.ink};
+  font-variant-numeric: tabular-nums;
 `;
 
 const LinkArrow = styled.span`
-  font-size: 0.88rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: ${salon.sans};
+  font-size: 0.82rem;
   font-weight: 600;
-  color: ${token.goldDeep};
+  color: ${salon.accent};
+  transition: color 0.15s ease;
 
-  &:hover {
-    color: ${token.ink};
+  svg {
+    transition: transform 0.18s ease;
   }
 `;
 
-/** A single keepsake card linking to its product detail page. */
 export function ProductCard({ product }: { product: Product }) {
   const t = useTranslations("productCard");
-  // Prefer the first product photo as the thumbnail, falling back to the
-  // decorative icon if there are none or the image fails to load.
   const [imgFailed, setImgFailed] = useState(false);
   const cover = product.images?.[0];
+  const customizeLabel = t("customize").replace(/\s*→\s*$/, "");
 
   return (
     <Card href={`/shop/${product.slug}`} data-reveal>
-      <Img>
+      <MediaFrame>
         {cover && !imgFailed ? (
           <Image
             src={cover.src}
@@ -134,12 +166,15 @@ export function ProductCard({ product }: { product: Product }) {
         ) : (
           product.icon
         )}
-      </Img>
-      <h3>{product.name}</h3>
-      <p>{product.tagline}</p>
+      </MediaFrame>
+      <Title>{product.name}</Title>
+      <Tagline>{product.tagline}</Tagline>
       <Meta>
         <Price>{t("priceFrom", { price: product.priceFrom })}</Price>
-        <LinkArrow>{t("customize")}</LinkArrow>
+        <LinkArrow data-arrow>
+          <span>{customizeLabel}</span>
+          <ArrowRightIcon size={13} />
+        </LinkArrow>
       </Meta>
     </Card>
   );

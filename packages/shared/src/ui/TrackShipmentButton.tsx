@@ -14,39 +14,40 @@ const TrackLink = styled("a", {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-family: var(--sans, var(--font-inter), system-ui, sans-serif);
+  font-family: var(--sans, system-ui, sans-serif);
   font-weight: 600;
-  font-size: 0.95rem;
-  padding: 13px 26px;
-  border-radius: 999px;
+  font-size: 0.9rem;
+  padding: 11px 20px;
+  border-radius: var(--btn-radius, 6px);
   cursor: pointer;
   border: 1px solid transparent;
   white-space: nowrap;
   text-decoration: none;
-  transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 
-  &:hover {
-    transform: translateY(-2px);
+  &:focus-visible {
+    outline: 2px solid var(--accent, #152822);
+    outline-offset: 2px;
   }
 
   ${({ variant }) =>
     variant === "ghost"
       ? css`
           background: transparent;
-          color: var(--ink, #2b2620);
-          border-color: var(--line, #e6ddcf);
+          color: var(--ink, #14211c);
+          border-color: var(--line-strong, var(--line, #d4dbd5));
 
           &:hover {
-            border-color: var(--ink, #2b2620);
+            background: var(--bg-hover, rgba(128, 128, 128, 0.08));
+            border-color: var(--accent, var(--ink, #14211c));
           }
         `
       : css`
-          background: var(--ink, #2b2620);
-          color: var(--bg-soft, #fffdf9);
+          background: var(--btn-primary-bg, var(--ink, #152822));
+          color: var(--btn-primary-fg, #ffffff);
 
           &:hover {
-            background: #1d1914;
-            box-shadow: var(--shadow-sm, 0 8px 24px -16px rgba(43, 38, 32, 0.4));
+            background: var(--btn-primary-hover, #1f3b32);
           }
         `}
 `;

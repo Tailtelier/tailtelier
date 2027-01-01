@@ -4,64 +4,73 @@ import styled from "@emotion/styled";
 import { useTranslations } from "next-intl";
 
 import { Newsletter } from "./Newsletter";
+import { salon } from "./salonTokens";
 
-/**
- * Design tokens, inlined so this component is fully self-contained and does
- * not depend on the `:root` custom properties declared in globals.css. The
- * font stacks reference the next/font CSS variables, which are set on the
- * <html> element by app/layout.tsx (not by global CSS).
- */
-const token = {
-  bg: "#f7f3ec",
-  ink: "#2b2620",
-  radiusLg: "28px",
-  shadow: "0 18px 40px -24px rgba(43, 38, 32, 0.45)",
-  maxw: "1140px",
-  serif: "var(--font-fraunces), Georgia, serif",
-  sans: "var(--font-inter), system-ui, sans-serif",
-};
+const mobile = "@media (max-width: 640px)";
 
 const Section = styled.section`
-  padding: 92px 0;
-  text-align: center;
+  padding: 56px 0 92px;
+  background: ${salon.bg};
+
+  ${mobile} {
+    padding: 40px 0 64px;
+  }
 `;
 
 const Container = styled.div`
   width: 100%;
-  max-width: ${token.maxw};
+  max-width: ${salon.maxw};
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 28px;
+
+  ${mobile} {
+    padding: 0 18px;
+  }
 `;
 
 const Inner = styled.div`
-  background: linear-gradient(135deg, #2b2620, #3a332a);
-  color: ${token.bg};
-  border-radius: ${token.radiusLg};
-  padding: 64px 32px;
-  box-shadow: ${token.shadow};
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
+  align-items: center;
+  padding: 44px 48px;
+  background: linear-gradient(135deg, ${salon.espressoCard} 0%, ${salon.espressoCardEnd} 100%);
+  border: 1px solid rgba(212, 183, 134, 0.24);
+  border-radius: ${salon.radiusLg};
+  box-shadow: ${salon.shadow};
+
+  @media (max-width: 860px) {
+    grid-template-columns: 1fr;
+    padding: 34px 24px;
+  }
 `;
 
 const Title = styled.h2`
-  font-family: ${token.serif};
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-  font-size: clamp(1.9rem, 3.4vw, 2.5rem);
-  margin-bottom: 12px;
+  font-family: ${salon.serif};
+  font-weight: 400;
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  color: ${salon.espressoInk};
+  margin-bottom: 10px;
 `;
 
 const Lead = styled.p`
-  font-family: ${token.sans};
-  color: #d8cebd;
-  max-width: 480px;
-  margin: 0 auto 28px;
+  font-family: ${salon.sans};
+  color: ${salon.espressoSoft};
+  font-size: 0.94rem;
+  line-height: 1.6;
+  max-width: 460px;
+`;
+
+const FormCol = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 `;
 
 const Fineprint = styled.p`
-  font-family: ${token.sans};
-  font-size: 0.78rem;
-  color: #9b9180;
-  margin-top: 16px;
+  font-family: ${salon.sans};
+  font-size: 0.8rem;
+  color: ${salon.espressoMuted};
 `;
 
 export function CtaBand() {
@@ -70,10 +79,14 @@ export function CtaBand() {
     <Section>
       <Container>
         <Inner>
-          <Title>{t("title")}</Title>
-          <Lead>{t("lead")}</Lead>
-          <Newsletter />
-          <Fineprint>{t("finePrint")}</Fineprint>
+          <div>
+            <Title>{t("title")}</Title>
+            <Lead>{t("lead")}</Lead>
+          </div>
+          <FormCol>
+            <Newsletter />
+            <Fineprint>{t("finePrint")}</Fineprint>
+          </FormCol>
         </Inner>
       </Container>
     </Section>

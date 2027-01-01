@@ -1,7 +1,7 @@
 "use client";
 
 import styled from "@emotion/styled";
-import { mobile } from "@/components/ui/styles";
+import { mobile, visuallyHidden } from "@/components/ui/styles";
 
 /**
  * Conversation/chat UI primitives, extracted from the former `.chat-*` rules in
@@ -22,14 +22,16 @@ const token = {
   line: "#e6ddcf",
   gold: "#b08d57",
   card: "#ffffff",
-  shadowSm: "0 8px 24px -16px rgba(43, 38, 32, 0.4)",
-  radius: "18px",
-  sans: "var(--font-inter), system-ui, sans-serif",
-  danger: "#b3392f",
-  serif: "var(--font-fraunces), Georgia, serif",
+  shadowSm: "0 8px 24px -16px rgba(43, 38, 32, 0.34)",
+  radius: "10px",
+  sans: "var(--font-sans), system-ui, sans-serif",
+  danger: "#a6342b",
+  serif: "var(--font-display), Georgia, serif",
   goldDeep: "#8a6d3f",
-  goldTint: "#faf0dc",
-  goldTintLine: "#ecd8b4",
+  customerBg: "#2b2620",
+  customerInk: "#fffdf9",
+  goldTint: "rgba(176, 141, 87, 0.1)",
+  goldTintLine: "rgba(176, 141, 87, 0.34)",
 };
 
 // Horizontal padding shared by the panel's header, body and footer bands.
@@ -55,7 +57,9 @@ export const ChatHeader = styled.div`
 
   h2 {
     font-family: ${token.serif};
-    font-size: 1.3rem;
+    font-size: 1.35rem;
+    font-weight: 400;
+    color: ${token.ink};
     margin-bottom: 4px;
   }
 
@@ -91,7 +95,7 @@ export const ChatNotice = styled.p`
   padding: 4px 12px;
   border: 1px solid ${token.line};
   border-radius: 999px;
-  background: ${token.bg};
+  background: ${token.bgSoft};
   color: ${token.inkSoft};
   font-size: 0.8rem;
   text-align: center;
@@ -197,9 +201,10 @@ export const ChatComposer = styled.div`
   gap: 10px;
 `;
 
-// The hidden file <input>; opened via the ChatAttach label's htmlFor.
+// The hidden file <input>; kept visually hidden (instead of `display: none`)
+// so keyboard users can tab to it and open the file picker via ChatAttach.
 export const ChatAttachInput = styled.input`
-  display: none;
+  ${visuallyHidden}
 `;
 
 // The "attach a photo" button: a <label htmlFor> tied to the hidden input, so
@@ -218,9 +223,16 @@ export const ChatAttach = styled.label`
   cursor: pointer;
   font-size: 1.15rem;
   line-height: 1;
-  transition: border-color 0.15s, color 0.15s;
+  transition: border-color 0.15s ease, color 0.15s ease;
 
   &:hover {
+    border-color: ${token.gold};
+    color: ${token.ink};
+  }
+
+  input[type="file"]:focus-visible + & {
+    outline: 2px solid ${token.gold};
+    outline-offset: 2px;
     border-color: ${token.gold};
     color: ${token.ink};
   }
@@ -270,7 +282,8 @@ export const ChatPendingMeta = styled.div`
   }
 
   span[data-state="done"] {
-    color: ${token.gold};
+    color: ${token.goldDeep};
+    font-weight: 500;
   }
 
   span[data-state="error"] {
@@ -288,19 +301,27 @@ export const ChatPendingRemove = styled.button`
   font-size: 0.78rem;
   color: ${token.inkSoft};
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease;
 
   &:hover {
     color: ${token.danger};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 2px;
+    border-radius: 3px;
   }
 `;
 
 // Message composer row (text field + send button).
 export const ChatInput = styled.form`
+  position: relative;
   display: flex;
   gap: 10px;
 
-  input {
+  input[type="text"] {
     flex: 1;
     /* A flex item's default min-width: auto keeps the text field from
        shrinking below its intrinsic width, overflowing narrow viewports. */
@@ -310,13 +331,19 @@ export const ChatInput = styled.form`
     border-radius: 12px;
     font-family: ${token.sans};
     font-size: 0.95rem;
-    background: ${token.bgSoft};
+    background: ${token.card};
     color: ${token.ink};
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
 
-  input:focus {
+  input[type="text"]:hover:not(:disabled) {
+    border-color: ${token.gold};
+  }
+
+  input[type="text"]:focus {
     outline: none;
     border-color: ${token.gold};
+    box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.24);
   }
 `;
 

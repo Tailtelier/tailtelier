@@ -4,90 +4,152 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import styled from "@emotion/styled";
+import { CloseIcon } from "@/components/ui/Icons";
+import { salon } from "./salonTokens";
 
-import { Button } from "@/components/ui/Button";
-
-/**
- * A dismissible "this site is still in preview" overlay shown until the store
- * goes live. It is intentionally not wired to any service — it just informs
- * visitors the storefront isn't taking real orders yet and lets them close it.
- *
- * The dismissal is remembered in sessionStorage, so it appears once per
- * browsing session — closing it hides it for the rest of the session, but a
- * new session (new tab/window, or after the browser is closed) shows it again.
- * Delete this component and its <PreviewNotice /> mount when the site launches.
- *
- * Rendered through a portal into <body> so the fixed backdrop is positioned
- * against the viewport rather than any transformed ancestor (see CartDrawer).
- */
 const STORAGE_KEY = "tt-preview-notice-dismissed";
 
-const Backdrop = styled.div`
+const mobile = "@media (max-width: 720px)";
+
+// Unobtrusive bottom hairline bar: sits cleanly at the viewport foot so it
+// never occludes the hero velvet presentation tray or mobile section headings.
+const NoticeBar = styled.aside`
   position: fixed;
-  inset: 0;
-  z-index: 80;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background: rgba(43, 38, 32, 0.55);
-  backdrop-filter: blur(2px);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  background: rgba(255, 253, 249, 0.94);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid ${salon.line};
+  box-shadow: 0 -8px 24px -16px rgba(43, 38, 32, 0.16);
+  padding: 8px 28px;
+
+  ${mobile} {
+    padding: 8px 14px;
+  }
 `;
 
-const Dialog = styled.div`
-  position: relative;
-  width: min(440px, 100%);
-  background: var(--bg-soft);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
-  padding: 40px 32px 32px;
-  text-align: center;
+const Inner = styled.div`
+  max-width: ${salon.maxw};
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
 
-  h2 {
-    font-family: var(--serif);
-    font-size: 1.5rem;
+  ${mobile} {
+    gap: 10px;
+  }
+`;
+
+const Copy = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+
+  strong {
+    font-family: ${salon.sans};
+    font-size: 0.78rem;
     font-weight: 600;
-    margin-bottom: 12px;
+    color: ${salon.ink};
+    white-space: nowrap;
   }
 
   p {
-    color: var(--ink-soft);
-    font-size: 0.98rem;
-    line-height: 1.6;
-    margin-bottom: 24px;
+    margin: 0;
+    color: ${salon.inkSoft};
+    font-family: ${salon.sans};
+    font-size: 0.76rem;
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  ${mobile} {
+    strong {
+      font-size: 0.72rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    p {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  }
+`;
+
+const Dot = styled.span`
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: ${salon.gold};
+  flex-shrink: 0;
+`;
+
+const Controls = styled.div`
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+`;
+
+const DismissBtn = styled.button`
+  border: 1px solid rgba(176, 141, 87, 0.36);
+  border-radius: 999px;
+  background: rgba(176, 141, 87, 0.12);
+  color: ${salon.accent};
+  font-family: ${salon.sans};
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    background: ${salon.btnBg};
+    color: ${salon.btnInk};
+    border-color: ${salon.btnBg};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${salon.accent};
+    outline-offset: 2px;
   }
 `;
 
 const CloseButton = styled.button`
-  position: absolute;
-  top: 14px;
-  right: 14px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
   background: none;
-  border: 1px solid var(--line);
-  color: var(--ink);
+  border: 0;
+  color: ${salon.inkMuted};
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
+  transition: color 0.15s ease, background 0.15s ease;
 
   &:hover {
-    border-color: var(--ink);
-    color: var(--gold-deep);
+    color: ${salon.ink};
+    background: ${salon.bgHover};
   }
-`;
 
-const Eyebrow = styled.p`
-  font-family: var(--sans);
-  font-size: 0.72rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--gold-deep);
-  margin-bottom: 14px;
+  &:focus-visible {
+    outline: 2px solid ${salon.accent};
+    outline-offset: 2px;
+  }
 `;
 
 export function PreviewNotice() {
@@ -95,40 +157,29 @@ export function PreviewNotice() {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
-  // Decide visibility on the client only — reading sessionStorage during render
-  // would mismatch the server-rendered markup. Defaulting to closed means no
-  // flash for visitors who have already dismissed it this session.
   useEffect(() => {
     setMounted(true);
     try {
       if (window.sessionStorage.getItem(STORAGE_KEY) !== "1") setOpen(true);
     } catch {
-      // sessionStorage can throw (private mode, blocked cookies) — show anyway.
       setOpen(true);
     }
   }, []);
 
-  // Close on Escape and lock background scroll while open.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
     };
     document.addEventListener("keydown", onKey);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prevOverflow;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
   function close() {
     try {
       window.sessionStorage.setItem(STORAGE_KEY, "1");
     } catch {
-      // Ignore — worst case the notice reappears on the next navigation.
+      // Ignore storage errors in private browsing.
     }
     setOpen(false);
   }
@@ -136,31 +187,23 @@ export function PreviewNotice() {
   if (!mounted || !open) return null;
 
   return createPortal(
-    <Backdrop onClick={close} aria-hidden="false">
-      <Dialog
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="preview-notice-title"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <CloseButton onClick={close} aria-label={t("close")}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M6 6l12 12M18 6L6 18"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-          </svg>
-        </CloseButton>
-        <Eyebrow>{t("eyebrow")}</Eyebrow>
-        <h2 id="preview-notice-title">{t("title")}</h2>
-        <p>{t("body")}</p>
-        <Button variant="primary" size="lg" onClick={close}>
-          {t("dismiss")}
-        </Button>
-      </Dialog>
-    </Backdrop>,
+    <NoticeBar role="region" aria-labelledby="preview-notice-title">
+      <Inner>
+        <Copy>
+          <Dot aria-hidden="true" />
+          <strong id="preview-notice-title">{t("title")}</strong>
+          <p>{t("body")}</p>
+        </Copy>
+        <Controls>
+          <DismissBtn type="button" onClick={close}>
+            {t("dismiss")}
+          </DismissBtn>
+          <CloseButton type="button" onClick={close} aria-label={t("close")}>
+            <CloseIcon size={13} />
+          </CloseButton>
+        </Controls>
+      </Inner>
+    </NoticeBar>,
     document.body
   );
 }

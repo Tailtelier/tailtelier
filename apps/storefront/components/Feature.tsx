@@ -1,35 +1,22 @@
 "use client";
 
+import { useState } from "react";
+import Image from "next/image";
 import styled from "@emotion/styled";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { revealStyles } from "@/components/Reveal";
+import { ArrowRightIcon } from "@/components/ui/Icons";
+import { salon } from "./salonTokens";
 
-/**
- * Design tokens, inlined so this component is fully self-contained and does
- * not depend on the `:root` custom properties declared in globals.css. The
- * font stacks reference the next/font CSS variables, which are set on the
- * <html> element by app/layout.tsx (not by global CSS).
- */
-const token = {
-  bgSoft: "#fffdf9",
-  ink: "#2b2620",
-  inkSoft: "#6b6256",
-  line: "#e6ddcf",
-  goldDeep: "#8a6d3f",
-  shadow: "0 18px 40px -24px rgba(43, 38, 32, 0.45)",
-  shadowSm: "0 8px 24px -16px rgba(43, 38, 32, 0.4)",
-  maxw: "1140px",
-  serif: "var(--font-fraunces), Georgia, serif",
-  sans: "var(--font-inter), system-ui, sans-serif",
-};
-
-const mobile = "@media (max-width: 900px)";
+const tablet = "@media (max-width: 960px)";
+const mobile = "@media (max-width: 640px)";
 
 const Section = styled.section`
-  padding: 92px 0;
-  background: ${token.bgSoft};
-  border-top: 1px solid ${token.line};
-  border-bottom: 1px solid ${token.line};
+  padding: 96px 0;
+  background: ${salon.bgElevated};
+  border-top: 1px solid ${salon.line};
+  border-bottom: 1px solid ${salon.line};
 
   ${mobile} {
     padding: 64px 0;
@@ -38,126 +25,371 @@ const Section = styled.section`
 
 const Container = styled.div`
   width: 100%;
-  max-width: ${token.maxw};
+  max-width: ${salon.maxw};
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 28px;
+
+  ${mobile} {
+    padding: 0 18px;
+  }
 `;
 
-const Grid = styled.div`
+const TopGrid = styled.div`
   display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-  gap: 60px;
-  align-items: center;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 56px;
+  align-items: start;
 
-  ${mobile} {
+  ${tablet} {
     grid-template-columns: 1fr;
-    gap: 40px;
+    gap: 36px;
   }
 `;
 
-const Art = styled.div`
-  display: flex;
-  justify-content: center;
-
-  ${mobile} {
-    order: -1;
-  }
-`;
-
-const Circle = styled.div`
-  width: 320px;
-  height: 320px;
-  border-radius: 50%;
-  color: ${token.goldDeep};
-  background: radial-gradient(circle at 32% 28%, #fffaf2, #efe6d6 70%, #e3d6bf);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: ${token.shadow}, inset 0 2px 6px rgba(255, 255, 255, 0.7);
-`;
-
-const Copy = styled.div`
+const CopyCol = styled.div`
   ${revealStyles}
-  font-family: ${token.sans};
-`;
 
-const Eyebrow = styled.p`
-  font-family: ${token.sans};
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: ${token.goldDeep};
-  margin-bottom: 14px;
+  @media (min-width: 961px) {
+    position: sticky;
+    top: 88px;
+  }
 `;
 
 const Title = styled.h2`
-  font-family: ${token.serif};
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-  font-size: clamp(2rem, 3.6vw, 2.75rem);
-  margin-bottom: 20px;
-  color: ${token.ink};
-`;
-
-const Paragraph = styled.p`
-  color: ${token.inkSoft};
+  font-family: ${salon.serif};
+  font-weight: 400;
+  font-size: clamp(2rem, 3.6vw, 2.9rem);
+  line-height: 1.08;
+  color: ${salon.ink};
   margin-bottom: 18px;
-  max-width: 480px;
 `;
 
-const PrimaryButton = styled.a`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: ${token.sans};
-  font-weight: 600;
-  font-size: 0.95rem;
-  padding: 13px 26px;
-  border-radius: 999px;
+const Lead = styled.p`
+  font-family: ${salon.sans};
+  color: ${salon.inkSoft};
+  font-size: 1rem;
+  line-height: 1.68;
+  max-width: 540px;
+  margin-bottom: 28px;
+`;
+
+const ModeCards = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 28px;
+
+  ${mobile} {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const ModeCard = styled("button", {
+  shouldForwardProp: (prop) => prop !== "$active",
+})<{ $active: boolean }>`
+  text-align: left;
+  padding: 18px;
+  border-radius: ${salon.radius};
+  border: 1px solid ${(p) => (p.$active ? salon.gold : salon.line)};
+  background: ${(p) => (p.$active ? "rgba(176, 141, 87, 0.08)" : salon.card)};
   cursor: pointer;
-  border: 1px solid transparent;
-  white-space: nowrap;
-  margin-top: 8px;
-  background: ${token.ink};
-  color: ${token.bgSoft};
-  transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.18s ease, background 0.18s ease;
 
   &:hover {
-    transform: translateY(-2px);
-    background: #1d1914;
-    box-shadow: ${token.shadowSm};
+    border-color: ${(p) => (p.$active ? salon.accent : salon.lineStrong)};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${salon.accent};
+    outline-offset: 2px;
+  }
+`;
+
+const ModeHead = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+
+  strong {
+    font-family: ${salon.serif};
+    font-weight: 400;
+    font-size: 1.15rem;
+    color: ${salon.ink};
+  }
+`;
+
+const ModeDot = styled("span", {
+  shouldForwardProp: (prop) => prop !== "$active",
+})<{ $active: boolean }>`
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: ${(p) => (p.$active ? salon.gold : "transparent")};
+  border: 1px solid ${(p) => (p.$active ? salon.accent : salon.lineStrong)};
+  flex-shrink: 0;
+`;
+
+const ModeDesc = styled.p`
+  font-family: ${salon.sans};
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: ${salon.inkSoft};
+`;
+
+const ThreadPanel = styled.div`
+  background: ${salon.bg};
+  border: 1px solid ${salon.lineStrong};
+  border-radius: ${salon.radius};
+  overflow: hidden;
+`;
+
+const ThreadHeader = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid ${salon.line};
+  background: ${salon.card};
+  font-family: ${salon.sans};
+  font-size: 0.78rem;
+  color: ${salon.inkSoft};
+`;
+
+const DemoBadge = styled.span`
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(176, 141, 87, 0.36);
+  background: rgba(176, 141, 87, 0.12);
+  color: ${salon.accent};
+  font-family: ${salon.sans};
+  font-size: 0.72rem;
+  font-weight: 600;
+`;
+
+const ThreadBody = styled.div`
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+`;
+
+const Bubble = styled("div", {
+  shouldForwardProp: (prop) => prop !== "$studio",
+})<{ $studio?: boolean }>`
+  max-width: 88%;
+  align-self: ${(p) => (p.$studio ? "flex-start" : "flex-end")};
+  padding: 12px 14px;
+  border-radius: ${salon.radiusSm};
+  border: 1px solid ${(p) => (p.$studio ? "rgba(176, 141, 87, 0.34)" : salon.lineStrong)};
+  background: ${(p) => (p.$studio ? salon.card : "#efe8dc")};
+  font-family: ${salon.sans};
+  font-size: 0.87rem;
+  line-height: 1.55;
+  color: ${salon.ink};
+`;
+
+const ThreadStatus = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid ${salon.line};
+  font-family: ${salon.sans};
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: ${salon.success};
+`;
+
+const StatusDot = styled.span`
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: ${salon.success};
+  flex-shrink: 0;
+`;
+
+const MediaCol = styled.div`
+  ${revealStyles}
+  display: grid;
+  gap: 16px;
+`;
+
+const PhotoCard = styled.figure`
+  background: ${salon.card};
+  border: 1px solid ${salon.line};
+  border-radius: ${salon.radius};
+  overflow: hidden;
+  box-shadow: ${salon.shadowSm};
+`;
+
+const PhotoBox = styled.div`
+  position: relative;
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  background: #efe7da;
+
+  img {
+    object-fit: cover;
+  }
+`;
+
+const PhotoCaption = styled.figcaption`
+  padding: 12px 16px;
+  border-top: 1px solid ${salon.line};
+  font-family: ${salon.sans};
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: ${salon.inkSoft};
+`;
+
+const ActionLink = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: ${salon.btnBg};
+  color: ${salon.btnInk};
+  font-family: ${salon.sans};
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: transform 0.15s ease, background 0.18s ease, box-shadow 0.18s ease;
+
+  svg {
+    transition: transform 0.18s ease;
+  }
+
+  &:hover {
+    background: ${salon.btnHover};
+    transform: translateY(-1px);
+    box-shadow: ${salon.shadowSm};
+  }
+
+  &:hover svg {
+    transform: translateX(3px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${salon.ink};
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: background 0.18s ease;
+
+    svg {
+      transition: none;
+    }
+
+    &:hover,
+    &:active,
+    &:hover svg {
+      transform: none;
+    }
   }
 `;
 
 export function Feature() {
-  const t = useTranslations("feature");
+  const t = useTranslations("proofing");
+  const [selectedMode, setSelectedMode] = useState<"preview" | "skip">("preview");
+
   return (
-    <Section>
+    <Section id="proofing">
       <Container>
-        <Grid>
-          <Art aria-hidden="true">
-            <Circle>
-              <svg viewBox="0 0 120 120" width="70%" height="70%">
-                <path
-                  d="M60 92c13 0 22-9 22-19 0-8-6-15-13-15-4 0-6 2-9 2s-5-2-9-2c-7 0-13 7-13 15 0 10 9 19 22 19z"
-                  fill="currentColor"
-                />
-                <circle cx="43" cy="44" r="6" fill="currentColor" />
-                <circle cx="60" cy="38" r="6.5" fill="currentColor" />
-                <circle cx="77" cy="44" r="6" fill="currentColor" />
-              </svg>
-            </Circle>
-          </Art>
-          <Copy data-reveal>
-            <Eyebrow>{t("eyebrow")}</Eyebrow>
+        <TopGrid>
+          <CopyCol data-reveal>
             <Title>{t("title")}</Title>
-            <Paragraph>{t("paragraph1")}</Paragraph>
-            <Paragraph>{t("paragraph2")}</Paragraph>
-            <PrimaryButton href="#shop">{t("cta")}</PrimaryButton>
-          </Copy>
-        </Grid>
+            <Lead>{t("lead")}</Lead>
+
+            <ModeCards role="group" aria-label={t("eyebrow")}>
+              <ModeCard
+                type="button"
+                $active={selectedMode === "preview"}
+                aria-pressed={selectedMode === "preview"}
+                onClick={() => setSelectedMode("preview")}
+              >
+                <ModeHead>
+                  <strong>{t("modePreviewTitle")}</strong>
+                  <ModeDot $active={selectedMode === "preview"} aria-hidden="true" />
+                </ModeHead>
+                <ModeDesc>{t("modePreviewDesc")}</ModeDesc>
+              </ModeCard>
+
+              <ModeCard
+                type="button"
+                $active={selectedMode === "skip"}
+                aria-pressed={selectedMode === "skip"}
+                onClick={() => setSelectedMode("skip")}
+              >
+                <ModeHead>
+                  <strong>{t("modeSkipTitle")}</strong>
+                  <ModeDot $active={selectedMode === "skip"} aria-hidden="true" />
+                </ModeHead>
+                <ModeDesc>{t("modeSkipDesc")}</ModeDesc>
+              </ModeCard>
+            </ModeCards>
+
+            <ThreadPanel>
+              <ThreadHeader>
+                <span>{t("sampleOrderRef")}</span>
+                <DemoBadge>{t("demoLabel")}</DemoBadge>
+              </ThreadHeader>
+              <ThreadBody>
+                {selectedMode === "preview" ? (
+                  <>
+                    <Bubble>{t("sampleCustomerMsg")}</Bubble>
+                    <Bubble $studio>{t("sampleStudioMsg")}</Bubble>
+                    <ThreadStatus>
+                      <StatusDot aria-hidden="true" />
+                      <span>{t("sampleApproved")}</span>
+                    </ThreadStatus>
+                  </>
+                ) : (
+                  <Bubble $studio>{t("modeSkipDesc")}</Bubble>
+                )}
+              </ThreadBody>
+            </ThreadPanel>
+
+            <ActionLink href="/shop">
+              <span>{t("cta")}</span>
+              <ArrowRightIcon size={14} />
+            </ActionLink>
+          </CopyCol>
+
+          <MediaCol data-reveal>
+            <PhotoCard>
+              <PhotoBox>
+                <Image
+                  src="/bracelets/retriever-charm-wrist-gold.jpg"
+                  alt={t("photoCompareCaption")}
+                  fill
+                  sizes="(max-width: 960px) 100vw, 45vw"
+                />
+              </PhotoBox>
+              <PhotoCaption>{t("photoCompareCaption")}</PhotoCaption>
+            </PhotoCard>
+
+            <PhotoCard>
+              <PhotoBox>
+                <Image
+                  src="/keychains/engraving-detail-macro.jpg"
+                  alt={t("macroCaption")}
+                  fill
+                  sizes="(max-width: 960px) 100vw, 45vw"
+                />
+              </PhotoBox>
+              <PhotoCaption>{t("macroCaption")}</PhotoCaption>
+            </PhotoCard>
+          </MediaCol>
+        </TopGrid>
       </Container>
     </Section>
   );

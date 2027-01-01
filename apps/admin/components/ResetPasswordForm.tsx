@@ -8,20 +8,99 @@ import {
   ADMIN_PASSWORD_MAX_LENGTH,
   ADMIN_PASSWORD_MIN_LENGTH,
 } from "@/lib/auth-config";
-import { Brand, Button, Card, ErrorText, Subtle, token } from "./ui";
+import { Button, ErrorText, Subtle, token } from "./ui";
 
-const Wrap = styled.div`
-  min-height: 75vh;
-  display: grid;
-  place-items: center;
-  padding: 48px 24px;
+const SheetHeading = styled.h1`
+  font-family: ${token.sans};
+  font-size: 1.32rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: ${token.ink};
+  margin: 0;
 `;
 
-const AuthCard = styled(Card)`
-  width: min(420px, 100%);
+const Wrap = styled.div`
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 32px 20px;
+  background: ${token.bg};
+`;
+
+const SplitSheet = styled.div`
+  width: min(760px, 100%);
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  background: ${token.card};
+  border: 1px solid ${token.line};
+  border-radius: ${token.radius};
+  box-shadow: 0 18px 40px -28px rgba(20, 33, 28, 0.35);
+  overflow: hidden;
+
+  @media (max-width: 720px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const DossierAside = styled.aside`
+  background: ${token.forest};
+  color: ${token.forestText};
+  padding: 28px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  border-right: 1px solid ${token.forestDeep};
+
+  strong {
+    display: block;
+    font-size: 0.94rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  small {
+    display: block;
+    margin-top: 3px;
+    font-family: ${token.mono};
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: ${token.forestMuted};
+  }
+
+  p {
+    margin: 14px 0 0;
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: #c5d4cc;
+  }
+
+  @media (max-width: 720px) {
+    padding: 20px;
+    border-right: none;
+    border-bottom: 1px solid ${token.forestDeep};
+  }
+`;
+
+const AsideFoot = styled.span`
+  font-family: ${token.mono};
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: ${token.forestMuted};
+`;
+
+const AuthSheet = styled.div`
+  padding: 32px 30px 28px;
   display: flex;
   flex-direction: column;
   gap: 16px;
+
+  @media (max-width: 640px) {
+    padding: 24px 20px;
+  }
 `;
 
 const Form = styled.form`
@@ -36,30 +115,36 @@ const Field = styled.div`
   gap: 6px;
 
   label {
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     font-weight: 600;
     color: ${token.inkSoft};
   }
 
   input {
     font-family: ${token.sans};
-    font-size: 0.98rem;
-    padding: 11px 14px;
-    border-radius: 12px;
+    font-size: 0.94rem;
+    padding: 9px 12px;
+    border-radius: ${token.radiusSm};
     border: 1px solid ${token.line};
-    background: ${token.bg};
+    background: ${token.card};
     color: ${token.ink};
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  input:hover {
+    border-color: ${token.lineStrong};
   }
 
   input:focus {
-    outline: 2px solid ${token.gold};
-    outline-offset: 1px;
+    outline: none;
+    border-color: ${token.forest};
+    box-shadow: 0 0 0 3px rgba(21, 40, 34, 0.14);
   }
 `;
 
 const Notice = styled.p`
   margin: 0;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: ${token.inkSoft};
   border-top: 1px solid ${token.line};
   padding-top: 12px;
@@ -115,14 +200,21 @@ export function ResetPasswordForm({
   if (!authConfigured) {
     return (
       <Wrap>
-        <AuthCard>
-          <Brand>
-            Tailtelier <small>Studio admin</small>
-          </Brand>
-          <Subtle>
-            Studio admin authentication is not configured in this environment.
-          </Subtle>
-        </AuthCard>
+        <SplitSheet>
+          <DossierAside>
+            <div>
+              <strong>Tailtelier</strong>
+              <small>Studio Registrar</small>
+            </div>
+            <AsideFoot>MFA REMAINS ACTIVE</AsideFoot>
+          </DossierAside>
+          <AuthSheet>
+            <SheetHeading>Studio authentication unavailable</SheetHeading>
+            <Subtle>
+              Studio admin authentication is not configured in this environment.
+            </Subtle>
+          </AuthSheet>
+        </SplitSheet>
       </Wrap>
     );
   }
@@ -174,93 +266,105 @@ export function ResetPasswordForm({
 
   return (
     <Wrap>
-      <AuthCard>
-        <Brand>
-          Tailtelier <small>Studio admin</small>
-        </Brand>
+      <SplitSheet>
+        <DossierAside>
+          <div>
+            <strong>Tailtelier</strong>
+            <small>Studio Registrar</small>
+            <p>
+              Rotating your password revokes all active studio sessions while
+              preserving authenticator and passkey enforcement.
+            </p>
+          </div>
+          <AsideFoot>SINGLE-USE RESET TOKEN</AsideFoot>
+        </DossierAside>
+        <AuthSheet>
+          <SheetHeading>
+            {tokenMissingOrInvalid
+              ? "Reset link expired"
+              : "Set a new password"}
+          </SheetHeading>
 
-        {tokenMissingOrInvalid ? (
-          <>
-            <Subtle>
-              This password reset link is invalid or has expired.
-            </Subtle>
-            {error && <ErrorText role="alert">{error}</ErrorText>}
-            <Button
-              type="button"
-              onClick={() => router.push("/login")}
-            >
-              Back to sign in
-            </Button>
-            <Notice>
-              {emailResetEnabled
-                ? "Request a fresh reset link from the sign-in page, or ask a studio operator to reset your password via the CLI."
-                : "Email password reset is not configured in this environment. Ask a studio operator to run admin:user:reset-password."}
-            </Notice>
-          </>
-        ) : (
-          <>
-            <Subtle>
-              Choose a new password for your studio admin account (at least{" "}
-              {ADMIN_PASSWORD_MIN_LENGTH} characters). All existing sessions
-              will be signed out.
-            </Subtle>
-
-            <Form onSubmit={handleSubmit}>
-              <Field>
-                <label htmlFor="reset-new-password">New password</label>
-                <input
-                  id="reset-new-password"
-                  name="newPassword"
-                  type="password"
-                  autoComplete="new-password"
-                  minLength={ADMIN_PASSWORD_MIN_LENGTH}
-                  maxLength={ADMIN_PASSWORD_MAX_LENGTH}
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder={`At least ${ADMIN_PASSWORD_MIN_LENGTH} characters`}
-                  autoFocus
-                  required
-                />
-              </Field>
-
-              <Field>
-                <label htmlFor="reset-confirm-password">
-                  Confirm new password
-                </label>
-                <input
-                  id="reset-confirm-password"
-                  name="confirmPassword"
-                  type="password"
-                  autoComplete="new-password"
-                  minLength={ADMIN_PASSWORD_MIN_LENGTH}
-                  maxLength={ADMIN_PASSWORD_MAX_LENGTH}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  required
-                />
-              </Field>
-
+          {tokenMissingOrInvalid ? (
+            <>
+              <Subtle>
+                This password reset link is invalid or has expired.
+              </Subtle>
               {error && <ErrorText role="alert">{error}</ErrorText>}
-
-              <Button type="submit" disabled={busy} style={{ marginTop: 4 }}>
-                {busy ? "Updating password…" : "Reset password"}
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                disabled={busy}
-                onClick={() => router.push("/login")}
-              >
+              <Button type="button" onClick={() => router.push("/login")}>
                 Back to sign in
               </Button>
-            </Form>
+              <Notice>
+                {emailResetEnabled
+                  ? "Request a fresh reset link from the sign-in page, or ask a studio operator to reset your password via the CLI."
+                  : "Email password reset is not configured in this environment. Ask a studio operator to run admin:user:reset-password."}
+              </Notice>
+            </>
+          ) : (
+            <>
+              <Subtle>
+                Choose a new password for your studio admin account (at least{" "}
+                {ADMIN_PASSWORD_MIN_LENGTH} characters). All existing sessions
+                will be signed out.
+              </Subtle>
 
-            <Notice>
-              Your authenticator app 2FA and passkey settings remain unchanged.
-            </Notice>
-          </>
-        )}
-      </AuthCard>
+              <Form onSubmit={handleSubmit}>
+                <Field>
+                  <label htmlFor="reset-new-password">New password</label>
+                  <input
+                    id="reset-new-password"
+                    name="newPassword"
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={ADMIN_PASSWORD_MIN_LENGTH}
+                    maxLength={ADMIN_PASSWORD_MAX_LENGTH}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder={`At least ${ADMIN_PASSWORD_MIN_LENGTH} characters`}
+                    autoFocus
+                    required
+                  />
+                </Field>
+
+                <Field>
+                  <label htmlFor="reset-confirm-password">
+                    Confirm new password
+                  </label>
+                  <input
+                    id="reset-confirm-password"
+                    name="confirmPassword"
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={ADMIN_PASSWORD_MIN_LENGTH}
+                    maxLength={ADMIN_PASSWORD_MAX_LENGTH}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    required
+                  />
+                </Field>
+
+                {error && <ErrorText role="alert">{error}</ErrorText>}
+
+                <Button type="submit" disabled={busy} style={{ marginTop: 4 }}>
+                  {busy ? "Updating password…" : "Reset password"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={busy}
+                  onClick={() => router.push("/login")}
+                >
+                  Back to sign in
+                </Button>
+              </Form>
+
+              <Notice>
+                Your authenticator app 2FA and passkey settings remain unchanged.
+              </Notice>
+            </>
+          )}
+        </AuthSheet>
+      </SplitSheet>
     </Wrap>
   );
 }

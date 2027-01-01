@@ -1,7 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { ButtonLink } from "@/components/ui/Button";
 import { Section, SectionHead, SectionSub } from "@/components/ui/Section";
-import { Eyebrow } from "@/components/ui/Eyebrow";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductCarousel } from "@/components/ui/ProductCarousel";
 import { ShopAll } from "@/components/ui/ShopAll";
@@ -14,8 +13,7 @@ export async function Shop() {
   return (
     <Section id="shop">
       <div className="container">
-        <SectionHead>
-          <Eyebrow>{t("eyebrow")}</Eyebrow>
+        <SectionHead $align="left">
           <h2>{t("title")}</h2>
           <SectionSub>{t("subtitle")}</SectionSub>
         </SectionHead>

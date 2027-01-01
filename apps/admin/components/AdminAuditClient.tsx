@@ -9,6 +9,7 @@ import {
 import { AdminTopBar } from "@/components/AdminTopBar";
 import { AuditTrailList } from "@/components/AuditTrailList";
 import {
+  AdminWorkbench,
   Card,
   Container,
   ErrorText,
@@ -28,18 +29,21 @@ const HeaderRow = styled.div`
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid ${token.line};
 `;
 
 const ImmutableBadge = styled.span`
-  font-size: 0.74rem;
+  font-family: ${token.mono};
+  font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: ${token.goldDeep};
-  background: ${token.bgSoft};
-  border: 1px solid ${token.line};
-  border-radius: 999px;
-  padding: 5px 12px;
+  color: ${token.forest};
+  background: ${token.sage};
+  border: 1px solid ${token.sageLine};
+  border-radius: ${token.radiusSm};
+  padding: 4px 10px;
 `;
 
 const Controls = styled.div`
@@ -47,46 +51,66 @@ const Controls = styled.div`
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin: 20px 0 24px;
+  gap: 12px 16px;
+  margin: 18px 0 16px;
 `;
 
 const Filters = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 `;
 
-const Chip = styled.button<{ active: boolean }>`
+const Chip = styled("button", {
+  shouldForwardProp: (prop) => prop !== "active",
+})<{ active: boolean }>`
   font-family: ${token.sans};
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  padding: 7px 14px;
-  border-radius: 999px;
+  padding: 6px 12px;
+  border-radius: ${token.radiusSm};
   cursor: pointer;
-  border: 1px solid ${({ active }) => (active ? token.ink : token.line)};
-  background: ${({ active }) => (active ? token.ink : "transparent")};
-  color: ${({ active }) => (active ? "#fff" : token.inkSoft)};
+  border: 1px solid ${({ active }) => (active ? token.forest : token.line)};
+  background: ${({ active }) => (active ? token.forest : token.card)};
+  color: ${({ active }) => (active ? token.forestText : token.inkSoft)};
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    border-color: ${({ active }) => (active ? token.forestHover : token.sageLine)};
+    color: ${({ active }) => (active ? token.forestText : token.forest)};
+    background: ${({ active }) => (active ? token.forestHover : token.sage)};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.forest};
+    outline-offset: 2px;
+  }
 `;
 
 const Search = styled.input`
   font-family: ${token.sans};
-  font-size: 0.9rem;
-  padding: 9px 14px;
-  border-radius: 999px;
+  font-size: 0.88rem;
+  padding: 8px 12px;
+  border-radius: ${token.radiusSm};
   border: 1px solid ${token.line};
   background: ${token.card};
   color: ${token.ink};
   min-width: 240px;
   flex: 0 1 300px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
   &::placeholder {
-    color: ${token.inkSoft};
+    color: ${token.inkMuted};
+  }
+
+  &:hover {
+    border-color: ${token.lineStrong};
   }
 
   &:focus {
     outline: none;
-    border-color: ${token.gold};
+    border-color: ${token.forest};
+    box-shadow: 0 0 0 3px rgba(21, 40, 34, 0.14);
   }
 
   ${mobile} {
@@ -99,8 +123,9 @@ const Pagination = styled.div`
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 20px;
+  margin-top: 16px;
   flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
 `;
 
 const Pager = styled.div`
@@ -111,14 +136,26 @@ const Pager = styled.div`
 
 const PageButton = styled.button`
   font-family: ${token.sans};
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 600;
-  padding: 8px 16px;
-  border-radius: 999px;
+  padding: 7px 14px;
+  border-radius: ${token.radiusSm};
   cursor: pointer;
   border: 1px solid ${token.line};
   background: ${token.card};
   color: ${token.ink};
+  transition: background 0.15s ease, border-color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: ${token.sage};
+    border-color: ${token.sageLine};
+    color: ${token.forest};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.forest};
+    outline-offset: 2px;
+  }
 
   &:disabled {
     opacity: 0.45;
@@ -163,7 +200,7 @@ export function AdminAuditClient({ userEmail }: { userEmail: string }) {
   const emptyMessage = `No audit events${action ? " for this action" : ""}${search ? " match your search" : ""}.`;
 
   return (
-    <>
+    <AdminWorkbench>
       <AdminTopBar userEmail={userEmail} />
       <Container>
         <HeaderRow>
@@ -181,6 +218,7 @@ export function AdminAuditClient({ userEmail }: { userEmail: string }) {
             <Chip
               type="button"
               active={action === null}
+              aria-pressed={action === null}
               onClick={() => selectAction(null)}
             >
               All
@@ -190,6 +228,7 @@ export function AdminAuditClient({ userEmail }: { userEmail: string }) {
                 key={a}
                 type="button"
                 active={action === a}
+                aria-pressed={action === a}
                 onClick={() => selectAction(a)}
               >
                 {AUDIT_ACTION_LABELS[a]}
@@ -205,10 +244,12 @@ export function AdminAuditClient({ userEmail }: { userEmail: string }) {
           />
         </Controls>
 
-        {error && <ErrorText>{error}</ErrorText>}
+        {error && <ErrorText role="alert">{error}</ErrorText>}
 
         {loading ? (
-          <Subtle>Loading…</Subtle>
+          <Card>
+            <Subtle role="status">Loading…</Subtle>
+          </Card>
         ) : (
           <>
             <Card>
@@ -248,6 +289,6 @@ export function AdminAuditClient({ userEmail }: { userEmail: string }) {
           </>
         )}
       </Container>
-    </>
+    </AdminWorkbench>
   );
 }

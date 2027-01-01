@@ -4,20 +4,146 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import styled from "@emotion/styled";
 import { authClient } from "@/lib/auth-client";
-import { Brand, Button, Card, ErrorText, Subtle, token } from "./ui";
+import { Button, ErrorText, Subtle, token } from "./ui";
 
-const Wrap = styled.div`
-  min-height: 75vh;
-  display: grid;
-  place-items: center;
-  padding: 48px 24px;
+const SheetHeading = styled.h1`
+  font-family: ${token.sans};
+  font-size: 1.32rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: ${token.ink};
+  margin: 0;
 `;
 
-const AuthCard = styled(Card)`
-  width: min(420px, 100%);
+const Wrap = styled.div`
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 32px 20px;
+  background: ${token.bg};
+`;
+
+const SplitSheet = styled.div`
+  width: min(820px, 100%);
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  background: ${token.card};
+  border: 1px solid ${token.line};
+  border-radius: ${token.radius};
+  box-shadow: 0 18px 40px -28px rgba(20, 33, 28, 0.35);
+  overflow: hidden;
+
+  @media (max-width: 740px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const DossierAside = styled.aside`
+  background: ${token.forest};
+  color: ${token.forestText};
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+  border-right: 1px solid ${token.forestDeep};
+
+  @media (max-width: 740px) {
+    padding: 20px 22px;
+    gap: 16px;
+    border-right: none;
+    border-bottom: 1px solid ${token.forestDeep};
+  }
+`;
+
+const AsideMark = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  strong {
+    font-size: 0.96rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: ${token.forestText};
+  }
+
+  small {
+    font-family: ${token.mono};
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: ${token.forestMuted};
+  }
+`;
+
+const AsideSummary = styled.p`
+  margin: 14px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: #c5d4cc;
+`;
+
+const StageSpecimen = styled.ol`
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 0;
+  border-top: 1px solid ${token.forestLine};
+  border-bottom: 1px solid ${token.forestLine};
+
+  @media (max-width: 740px) {
+    display: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: ${token.mono};
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: #c5d4cc;
+  }
+`;
+
+const SpecimenDot = styled("span", {
+  shouldForwardProp: (prop) => prop !== "tone",
+})<{ tone?: "ochre" | "sage" }>`
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: ${({ tone }) =>
+    tone === "ochre"
+      ? "#e09242"
+      : tone === "sage"
+        ? "#8fb39e"
+        : "rgba(243, 244, 241, 0.32)"};
+  box-shadow: ${({ tone }) =>
+    tone === "ochre" ? "0 0 0 3px rgba(224, 146, 66, 0.25)" : "none"};
+`;
+
+const AsideFoot = styled.p`
+  margin: 0;
+  font-family: ${token.mono};
+  font-size: 0.68rem;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  color: ${token.forestMuted};
+`;
+
+const AuthSheet = styled.div`
+  padding: 32px 32px 28px;
   display: flex;
   flex-direction: column;
   gap: 16px;
+
+  @media (max-width: 640px) {
+    padding: 24px 20px;
+  }
 `;
 
 const Form = styled.form`
@@ -32,24 +158,30 @@ const Field = styled.div`
   gap: 6px;
 
   label {
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     font-weight: 600;
     color: ${token.inkSoft};
   }
 
   input {
     font-family: ${token.sans};
-    font-size: 0.98rem;
-    padding: 11px 14px;
-    border-radius: 12px;
+    font-size: 0.94rem;
+    padding: 9px 12px;
+    border-radius: ${token.radiusSm};
     border: 1px solid ${token.line};
-    background: ${token.bg};
+    background: ${token.card};
     color: ${token.ink};
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  input:hover {
+    border-color: ${token.lineStrong};
   }
 
   input:focus {
-    outline: 2px solid ${token.gold};
-    outline-offset: 1px;
+    outline: none;
+    border-color: ${token.forest};
+    box-shadow: 0 0 0 3px rgba(21, 40, 34, 0.14);
   }
 `;
 
@@ -57,8 +189,9 @@ const Divider = styled.div`
   display: flex;
   align-items: center;
   gap: 12px;
-  color: ${token.inkSoft};
-  font-size: 0.78rem;
+  color: ${token.inkMuted};
+  font-family: ${token.mono};
+  font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 
@@ -74,25 +207,39 @@ const Divider = styled.div`
 const Stack = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 `;
 
 const ModeRow = styled.div`
   display: flex;
-  gap: 8px;
+  gap: 6px;
 `;
 
-const ModeTab = styled.button<{ active: boolean }>`
+const ModeTab = styled("button", {
+  shouldForwardProp: (prop) => prop !== "active",
+})<{ active: boolean }>`
   flex: 1;
   font-family: ${token.sans};
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  padding: 8px 12px;
-  border-radius: 999px;
+  padding: 7px 12px;
+  border-radius: ${token.radiusSm};
   cursor: pointer;
-  border: 1px solid ${({ active }) => (active ? token.ink : token.line)};
-  background: ${({ active }) => (active ? token.ink : "transparent")};
-  color: ${({ active }) => (active ? "#fff" : token.inkSoft)};
+  border: 1px solid ${({ active }) => (active ? token.forest : token.line)};
+  background: ${({ active }) => (active ? token.forest : token.card)};
+  color: ${({ active }) => (active ? token.forestText : token.inkSoft)};
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    border-color: ${({ active }) => (active ? token.forestHover : token.sageLine)};
+    color: ${({ active }) => (active ? token.forestText : token.forest)};
+    background: ${({ active }) => (active ? token.forestHover : token.sage)};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.forest};
+    outline-offset: 2px;
+  }
 `;
 
 const LabelRow = styled.div`
@@ -107,12 +254,23 @@ const LinkButton = styled.button`
   border: none;
   padding: 0;
   font-family: ${token.sans};
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  color: ${token.goldDeep};
+  color: ${token.forest};
   cursor: pointer;
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-underline-offset: 3px;
+  border-radius: 3px;
+  transition: color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    color: ${token.ink};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.forest};
+    outline-offset: 2px;
+  }
 
   &:disabled {
     opacity: 0.5;
@@ -121,18 +279,18 @@ const LinkButton = styled.button`
 `;
 
 const SuccessBanner = styled.div`
-  border: 1px solid #b9d7bf;
-  background: #f3faf4;
-  border-radius: 12px;
-  padding: 12px 14px;
-  font-size: 0.88rem;
+  border: 1px solid ${token.successLine};
+  background: ${token.successBg};
+  border-radius: ${token.radiusSm};
+  padding: 11px 13px;
+  font-size: 0.86rem;
   line-height: 1.45;
-  color: #214a29;
+  color: ${token.success};
 `;
 
 const Notice = styled.p`
   margin: 0;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: ${token.inkSoft};
   border-top: 1px solid ${token.line};
   padding-top: 12px;
@@ -149,6 +307,50 @@ function formatAuthError(
     return "Too many attempts. Please wait a few minutes and try again.";
   }
   return err?.message || fallback;
+}
+
+function RegistrarDossierAside() {
+  return (
+    <DossierAside aria-label="Studio registrar overview">
+      <div>
+        <AsideMark>
+          <strong>Tailtelier</strong>
+          <small>Studio Registrar</small>
+        </AsideMark>
+        <AsideSummary>
+          Internal accession ledger for reviewing uploaded pet portraits,
+          managing proofing approvals, and tracking fulfillment.
+        </AsideSummary>
+      </div>
+
+      <StageSpecimen aria-hidden="true">
+        <li>
+          <SpecimenDot tone="ochre" />
+          01 Pending proof
+        </li>
+        <li>
+          <SpecimenDot tone="sage" />
+          02 Confirmed
+        </li>
+        <li>
+          <SpecimenDot tone="sage" />
+          03 Crafting
+        </li>
+        <li>
+          <SpecimenDot />
+          04 Shipped
+        </li>
+        <li>
+          <SpecimenDot />
+          05 Delivered
+        </li>
+      </StageSpecimen>
+
+      <AsideFoot>
+        INVITE-ONLY ACCESS · MFA ENFORCED · APPEND-ONLY AUDIT LOG
+      </AsideFoot>
+    </DossierAside>
+  );
 }
 
 // Invite-only studio sign-in form supporting Email + Password (+ mandatory
@@ -184,16 +386,17 @@ export function LoginForm({
   if (!authConfigured) {
     return (
       <Wrap>
-        <AuthCard>
-          <Brand>
-            Tailtelier <small>Studio admin</small>
-          </Brand>
-          <Subtle>
-            Studio admin authentication is not configured in this environment.
-            Set <code>DATABASE_URL</code>, <code>BETTER_AUTH_SECRET</code>, and{" "}
-            <code>ADMIN_ALLOWED_EMAILS</code> to enable sign-in.
-          </Subtle>
-        </AuthCard>
+        <SplitSheet>
+          <RegistrarDossierAside />
+          <AuthSheet>
+            <SheetHeading>Studio authentication unavailable</SheetHeading>
+            <Subtle>
+              Studio admin authentication is not configured in this environment.
+              Set <code>DATABASE_URL</code>, <code>BETTER_AUTH_SECRET</code>, and{" "}
+              <code>ADMIN_ALLOWED_EMAILS</code> to enable sign-in.
+            </Subtle>
+          </AuthSheet>
+        </SplitSheet>
       </Wrap>
     );
   }
@@ -346,134 +549,34 @@ export function LoginForm({
     }
   }
 
+  const sheetTitle =
+    step === "forgot-password"
+      ? "Reset studio password"
+      : step === "two-factor"
+        ? "Two-factor verification"
+        : "Sign in to Studio Registrar";
+
   return (
     <Wrap>
-      <AuthCard>
-        <Brand>
-          Tailtelier <small>Studio admin</small>
-        </Brand>
+      <SplitSheet>
+        <RegistrarDossierAside />
+        <AuthSheet>
+          <SheetHeading>{sheetTitle}</SheetHeading>
 
-        {step === "credentials" ? (
-          <>
-            <Subtle>Sign in with your authorized studio account.</Subtle>
+          {step === "credentials" ? (
+            <>
+              <Subtle>Sign in with your authorized studio account.</Subtle>
 
-            {notice && <SuccessBanner role="status">{notice}</SuccessBanner>}
+              {notice && <SuccessBanner role="status">{notice}</SuccessBanner>}
 
-            <Form onSubmit={handlePasswordSignIn}>
-              <Field>
-                <label htmlFor="admin-email">Email</label>
-                <input
-                  id="admin-email"
-                  name="email"
-                  type="email"
-                  autoComplete="username webauthn"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@tailtelier.com"
-                  autoFocus
-                  required
-                />
-              </Field>
-
-              <Field>
-                <LabelRow>
-                  <label htmlFor="admin-password">Password</label>
-                  {emailResetEnabled && (
-                    <LinkButton
-                      type="button"
-                      disabled={busy}
-                      onClick={() => {
-                        setStep("forgot-password");
-                        setResetRequested(false);
-                        setError(null);
-                        setNotice(null);
-                      }}
-                    >
-                      Forgot password?
-                    </LinkButton>
-                  )}
-                </LabelRow>
-                <input
-                  id="admin-password"
-                  name="password"
-                  type="password"
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-              </Field>
-
-              {error && <ErrorText role="alert">{error}</ErrorText>}
-
-              <Button type="submit" disabled={busy} style={{ marginTop: 4 }}>
-                {busy ? "Signing in…" : "Sign in"}
-              </Button>
-            </Form>
-
-            <Divider>or</Divider>
-
-            <Stack>
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={handlePasskeySignIn}
-                disabled={busy}
-              >
-                Sign in with Passkey
-              </Button>
-
-              {googleEnabled && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={handleGoogleSignIn}
-                  disabled={busy}
-                >
-                  Continue with Google
-                </Button>
-              )}
-            </Stack>
-
-            <Notice>
-              Invite-only portal. Contact a studio administrator to provision
-              access.
-            </Notice>
-          </>
-        ) : step === "forgot-password" ? (
-          <>
-            <Subtle>
-              Enter your authorized studio email address and we&apos;ll send a
-              one-time password reset link.
-            </Subtle>
-
-            {resetRequested ? (
-              <>
-                <SuccessBanner role="status">
-                  If that email is registered and authorized, a password reset
-                  link has been sent. The link expires in 30 minutes.
-                </SuccessBanner>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => {
-                    setStep("credentials");
-                    setResetRequested(false);
-                    setError(null);
-                  }}
-                >
-                  Back to sign in
-                </Button>
-              </>
-            ) : (
-              <Form onSubmit={handleRequestPasswordReset}>
+              <Form onSubmit={handlePasswordSignIn}>
                 <Field>
-                  <label htmlFor="admin-reset-email">Email</label>
+                  <label htmlFor="admin-email">Email</label>
                   <input
-                    id="admin-reset-email"
+                    id="admin-email"
                     name="email"
                     type="email"
-                    autoComplete="username"
+                    autoComplete="username webauthn"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@tailtelier.com"
@@ -482,10 +585,201 @@ export function LoginForm({
                   />
                 </Field>
 
+                <Field>
+                  <LabelRow>
+                    <label htmlFor="admin-password">Password</label>
+                    {emailResetEnabled && (
+                      <LinkButton
+                        type="button"
+                        disabled={busy}
+                        onClick={() => {
+                          setStep("forgot-password");
+                          setResetRequested(false);
+                          setError(null);
+                          setNotice(null);
+                        }}
+                      >
+                        Forgot password?
+                      </LinkButton>
+                    )}
+                  </LabelRow>
+                  <input
+                    id="admin-password"
+                    name="password"
+                    type="password"
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                  />
+                </Field>
+
                 {error && <ErrorText role="alert">{error}</ErrorText>}
 
                 <Button type="submit" disabled={busy} style={{ marginTop: 4 }}>
-                  {busy ? "Sending link…" : "Send reset link"}
+                  {busy ? "Signing in…" : "Sign in"}
+                </Button>
+              </Form>
+
+              <Divider>or</Divider>
+
+              <Stack>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={handlePasskeySignIn}
+                  disabled={busy}
+                >
+                  Sign in with Passkey
+                </Button>
+
+                {googleEnabled && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={handleGoogleSignIn}
+                    disabled={busy}
+                  >
+                    Continue with Google
+                  </Button>
+                )}
+              </Stack>
+
+              <Notice>
+                Invite-only portal. Contact a studio administrator to provision
+                access.
+              </Notice>
+            </>
+          ) : step === "forgot-password" ? (
+            <>
+              <Subtle>
+                Enter your authorized studio email address and we&apos;ll send a
+                one-time password reset link.
+              </Subtle>
+
+              {resetRequested ? (
+                <>
+                  <SuccessBanner role="status">
+                    If that email is registered and authorized, a password reset
+                    link has been sent. The link expires in 30 minutes.
+                  </SuccessBanner>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => {
+                      setStep("credentials");
+                      setResetRequested(false);
+                      setError(null);
+                    }}
+                  >
+                    Back to sign in
+                  </Button>
+                </>
+              ) : (
+                <Form onSubmit={handleRequestPasswordReset}>
+                  <Field>
+                    <label htmlFor="admin-reset-email">Email</label>
+                    <input
+                      id="admin-reset-email"
+                      name="email"
+                      type="email"
+                      autoComplete="username"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@tailtelier.com"
+                      autoFocus
+                      required
+                    />
+                  </Field>
+
+                  {error && <ErrorText role="alert">{error}</ErrorText>}
+
+                  <Button type="submit" disabled={busy} style={{ marginTop: 4 }}>
+                    {busy ? "Sending link…" : "Send reset link"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    disabled={busy}
+                    onClick={() => {
+                      setStep("credentials");
+                      setResetRequested(false);
+                      setError(null);
+                    }}
+                  >
+                    Back to sign in
+                  </Button>
+                </Form>
+              )}
+
+              <Notice>
+                Resetting your password signs out existing sessions and keeps your
+                MFA requirements active.
+              </Notice>
+            </>
+          ) : (
+            <>
+              <Subtle>
+                Enter the verification code from your authenticator app or a
+                one-time backup code.
+              </Subtle>
+
+              <ModeRow role="tablist" aria-label="Verification method">
+                <ModeTab
+                  type="button"
+                  role="tab"
+                  aria-selected={twoFactorMode === "totp"}
+                  active={twoFactorMode === "totp"}
+                  onClick={() => {
+                    setTwoFactorMode("totp");
+                    setCode("");
+                    setError(null);
+                  }}
+                >
+                  Authenticator app
+                </ModeTab>
+                <ModeTab
+                  type="button"
+                  role="tab"
+                  aria-selected={twoFactorMode === "backup"}
+                  active={twoFactorMode === "backup"}
+                  onClick={() => {
+                    setTwoFactorMode("backup");
+                    setCode("");
+                    setError(null);
+                  }}
+                >
+                  Backup code
+                </ModeTab>
+              </ModeRow>
+
+              <Form onSubmit={handleVerifySecondFactor}>
+                <Field>
+                  <label htmlFor="admin-2fa-code">
+                    {twoFactorMode === "totp"
+                      ? "6-digit authenticator code"
+                      : "Backup code"}
+                  </label>
+                  <input
+                    id="admin-2fa-code"
+                    name="code"
+                    type="text"
+                    inputMode={twoFactorMode === "totp" ? "numeric" : "text"}
+                    autoComplete="one-time-code"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    placeholder={
+                      twoFactorMode === "totp" ? "123456" : "abcde-fghij"
+                    }
+                    autoFocus
+                    required
+                  />
+                </Field>
+
+                {error && <ErrorText role="alert">{error}</ErrorText>}
+
+                <Button type="submit" disabled={busy}>
+                  {busy ? "Verifying…" : "Verify and sign in"}
                 </Button>
                 <Button
                   type="button"
@@ -493,100 +787,17 @@ export function LoginForm({
                   disabled={busy}
                   onClick={() => {
                     setStep("credentials");
-                    setResetRequested(false);
+                    setCode("");
                     setError(null);
                   }}
                 >
                   Back to sign in
                 </Button>
               </Form>
-            )}
-
-            <Notice>
-              Resetting your password signs out existing sessions and keeps your
-              MFA requirements active.
-            </Notice>
-          </>
-        ) : (
-          <>
-            <Subtle>
-              Enter the verification code from your authenticator app or a
-              one-time backup code.
-            </Subtle>
-
-            <ModeRow role="tablist" aria-label="Verification method">
-              <ModeTab
-                type="button"
-                role="tab"
-                aria-selected={twoFactorMode === "totp"}
-                active={twoFactorMode === "totp"}
-                onClick={() => {
-                  setTwoFactorMode("totp");
-                  setCode("");
-                  setError(null);
-                }}
-              >
-                Authenticator app
-              </ModeTab>
-              <ModeTab
-                type="button"
-                role="tab"
-                aria-selected={twoFactorMode === "backup"}
-                active={twoFactorMode === "backup"}
-                onClick={() => {
-                  setTwoFactorMode("backup");
-                  setCode("");
-                  setError(null);
-                }}
-              >
-                Backup code
-              </ModeTab>
-            </ModeRow>
-
-            <Form onSubmit={handleVerifySecondFactor}>
-              <Field>
-                <label htmlFor="admin-2fa-code">
-                  {twoFactorMode === "totp"
-                    ? "6-digit authenticator code"
-                    : "Backup code"}
-                </label>
-                <input
-                  id="admin-2fa-code"
-                  name="code"
-                  type="text"
-                  inputMode={twoFactorMode === "totp" ? "numeric" : "text"}
-                  autoComplete="one-time-code"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  placeholder={
-                    twoFactorMode === "totp" ? "123456" : "abcde-fghij"
-                  }
-                  autoFocus
-                  required
-                />
-              </Field>
-
-              {error && <ErrorText role="alert">{error}</ErrorText>}
-
-              <Button type="submit" disabled={busy}>
-                {busy ? "Verifying…" : "Verify and sign in"}
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                disabled={busy}
-                onClick={() => {
-                  setStep("credentials");
-                  setCode("");
-                  setError(null);
-                }}
-              >
-                Back to sign in
-              </Button>
-            </Form>
-          </>
-        )}
-      </AuthCard>
+            </>
+          )}
+        </AuthSheet>
+      </SplitSheet>
     </Wrap>
   );
 }

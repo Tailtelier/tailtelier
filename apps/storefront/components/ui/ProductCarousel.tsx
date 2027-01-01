@@ -20,9 +20,11 @@ import styled from "@emotion/styled";
 const tablet = "@media (max-width: 900px)";
 const mobile = "@media (max-width: 640px)";
 
-export const ProductCarousel = styled.div`
+export const ProductCarousel = styled("div", {
+  shouldForwardProp: (prop) => prop !== "$columns",
+})<{ $columns?: 3 | 4 }>`
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(${(p) => p.$columns ?? 4}, 1fr);
   gap: 24px;
 
   ${tablet} {
@@ -32,14 +34,13 @@ export const ProductCarousel = styled.div`
   ${mobile} {
     display: flex;
     gap: 16px;
-    /* Bleed past the container's 24px gutter so cards scroll edge to edge;
-       the matching inner padding (and scroll-padding) keeps the first and
-       last snap positions aligned to the gutter. */
-    margin: 0 -24px;
-    padding: 4px 24px 16px;
+    /* Bleed past the container's 18px mobile gutter so cards scroll edge to
+       edge; matching inner padding keeps snap positions aligned to the gutter. */
+    margin: 0 -18px;
+    padding: 4px 18px 16px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    scroll-padding: 0 24px;
+    scroll-padding: 0 18px;
     -webkit-overflow-scrolling: touch;
     /* Hide the scrollbar — the partially visible next card signals there is
        more to swipe. */

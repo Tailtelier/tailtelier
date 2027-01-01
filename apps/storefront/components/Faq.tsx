@@ -3,27 +3,15 @@
 import styled from "@emotion/styled";
 import { useTranslations } from "next-intl";
 import { FAQS } from "@/lib/faq";
-
-/**
- * Design tokens, inlined so this component is fully self-contained and does
- * not depend on the `:root` custom properties declared in globals.css. The
- * font stacks reference the next/font CSS variables, which are set on the
- * <html> element by app/layout.tsx (not by global CSS).
- */
-const token = {
-  inkSoft: "#6b6256",
-  line: "#e6ddcf",
-  goldDeep: "#8a6d3f",
-  maxw: "1140px",
-  serif: "var(--font-fraunces), Georgia, serif",
-  sans: "var(--font-inter), system-ui, sans-serif",
-};
+import { PlusIcon } from "@/components/ui/Icons";
+import { salon } from "./salonTokens";
 
 const mobile = "@media (max-width: 900px)";
 const small = "@media (max-width: 640px)";
 
 const Section = styled.section`
-  padding: 92px 0;
+  padding: 96px 0;
+  background: ${salon.bg};
 
   ${small} {
     padding: 64px 0;
@@ -32,80 +20,104 @@ const Section = styled.section`
 
 const Container = styled.div`
   width: 100%;
-  max-width: ${token.maxw};
+  max-width: ${salon.maxw};
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 28px;
   display: grid;
-  grid-template-columns: 0.8fr 1.2fr;
-  gap: 48px;
+  grid-template-columns: 0.78fr 1.22fr;
+  gap: 56px;
   align-items: start;
 
   ${mobile} {
     grid-template-columns: 1fr;
-    gap: 40px;
+    gap: 32px;
+  }
+
+  ${small} {
+    padding: 0 18px;
   }
 `;
 
 const Head = styled.div`
   text-align: left;
-  margin: 0 0 36px;
-`;
 
-const Eyebrow = styled.p`
-  font-family: ${token.sans};
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: ${token.goldDeep};
-  margin-bottom: 12px;
+  @media (min-width: 901px) {
+    position: sticky;
+    top: 88px;
+  }
 `;
 
 const Title = styled.h2`
-  font-family: ${token.serif};
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-  font-size: clamp(2rem, 3.6vw, 2.75rem);
+  font-family: ${salon.serif};
+  font-weight: 400;
+  font-size: clamp(2rem, 3.6vw, 2.8rem);
+  color: ${salon.ink};
 `;
 
 const Accordion = styled.div`
   details {
-    border-bottom: 1px solid ${token.line};
-    padding: 6px 0;
+    border-bottom: 1px solid ${salon.line};
+    padding: 4px 0;
+  }
+
+  details:first-of-type {
+    border-top: 1px solid ${salon.line};
   }
 
   summary {
     cursor: pointer;
     list-style: none;
+    min-height: 52px;
     padding: 18px 0;
-    font-family: ${token.serif};
-    font-size: 1.12rem;
-    font-weight: 500;
+    gap: 16px;
+    font-family: ${salon.serif};
+    font-size: 1.18rem;
+    font-weight: 400;
+    color: ${salon.ink};
     display: flex;
     justify-content: space-between;
     align-items: center;
+    transition: color 0.15s ease;
+  }
+
+  summary:hover {
+    color: ${salon.accent};
+  }
+
+  summary:focus-visible {
+    outline: 2px solid ${salon.accent};
+    outline-offset: 2px;
+    border-radius: 4px;
   }
 
   summary::-webkit-details-marker {
     display: none;
   }
 
-  summary::after {
-    content: "+";
-    font-size: 1.4rem;
-    color: ${token.goldDeep};
-    transition: transform 0.2s;
+  summary [data-faq-icon] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: ${salon.accent};
+    transition: transform 0.2s ease;
   }
 
-  details[open] summary::after {
-    content: "−";
+  details[open] summary [data-faq-icon] {
+    transform: rotate(45deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    summary [data-faq-icon] {
+      transition: none;
+    }
   }
 
   p {
-    padding: 0 0 20px;
-    color: ${token.inkSoft};
-    max-width: 560px;
+    padding: 0 0 22px;
+    color: ${salon.inkSoft};
+    font-size: 0.94rem;
+    line-height: 1.65;
+    max-width: 600px;
   }
 `;
 
@@ -115,13 +127,17 @@ export function Faq() {
     <Section id="faq">
       <Container>
         <Head>
-          <Eyebrow>{t("eyebrow")}</Eyebrow>
           <Title>{t("title")}</Title>
         </Head>
         <Accordion>
           {FAQS.map((item) => (
             <details key={item.key}>
-              <summary>{t(`items.${item.key}.q`)}</summary>
+              <summary>
+                <span>{t(`items.${item.key}.q`)}</span>
+                <span data-faq-icon>
+                  <PlusIcon size={15} />
+                </span>
+              </summary>
               <p>{t(`items.${item.key}.a`)}</p>
             </details>
           ))}

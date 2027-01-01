@@ -54,13 +54,13 @@ export const DesignOption = styled.label`
   }
 
   &:has(input:checked) {
-    border-color: var(--ink);
-    box-shadow: inset 0 0 0 1px var(--ink);
-    background: var(--bg-soft);
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+    background: var(--accent-dim);
   }
 
   &:has(input:focus-visible) {
-    outline: 2px solid var(--gold);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 `;
@@ -71,14 +71,14 @@ export const DesignOptionDot = styled.span`
   height: 18px;
   margin-top: 2px;
   border-radius: 50%;
-  border: 1.5px solid var(--line);
-  background: var(--line);
+  border: 1.5px solid var(--line-strong);
+  background: transparent;
   transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
 
   label:has(input:checked) & {
-    border-color: var(--ink);
-    box-shadow: inset 0 0 0 4px var(--card);
-    background: var(--ink);
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 4px var(--bg-soft);
+    background: var(--accent);
   }
 `;
 
@@ -131,14 +131,14 @@ export const DesignDialog = styled.dialog`
   max-height: calc(100dvh - 32px);
   margin: auto;
   padding: 32px 28px 22px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   background: var(--bg-soft);
   color: var(--ink);
   box-shadow: var(--shadow);
 
   &::backdrop {
-    background: rgba(43, 38, 32, 0.42);
+    background: rgba(43, 38, 32, 0.48);
   }
 
   h2 {

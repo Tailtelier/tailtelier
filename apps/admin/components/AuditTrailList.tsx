@@ -26,16 +26,16 @@ export type AuditTrailEntry = {
   createdAt: string;
 };
 
-// Semantic pill palette aligned with `@tailtelier/shared/ui/OrderStatusBadge`.
+// Semantic tag palette aligned with Registrar Ledger status tokens.
 const BADGE_PALETTE: Record<
   AuditBadgeTone,
   { bg: string; fg: string; bd: string }
 > = {
-  blue: { bg: "#eaf0fb", fg: "#34508c", bd: "#cdddf4" },
-  danger: { bg: "#f7e7e7", fg: "#8b3c3c", bd: "#eccaca" },
-  purple: { bg: "#ece6f7", fg: "#553c8b", bd: "#d6c9ee" },
-  green: { bg: "#e4f1e6", fg: "#2f6b3c", bd: "#c4e2c9" },
-  amber: { bg: "#faf0dc", fg: token.goldDeep, bd: "#ecd8b4" },
+  blue: { bg: "#dfe9e3", fg: token.forest, bd: "#9eb7a9" },
+  danger: { bg: token.dangerBg, fg: token.danger, bd: token.dangerLine },
+  purple: { bg: token.forest, fg: token.forestText, bd: token.forest },
+  green: { bg: token.successBg, fg: token.success, bd: token.successLine },
+  amber: { bg: token.ochreBg, fg: token.ochreInk, bd: token.ochreLine },
   neutral: { bg: token.bgSoft, fg: token.inkSoft, bd: token.line },
 };
 
@@ -47,7 +47,7 @@ const List = styled.div`
 
 const Item = styled.div`
   border-bottom: 1px solid ${token.line};
-  padding: 12px 0;
+  padding: 11px 0;
 `;
 
 const RowHeader = styled.div`
@@ -68,22 +68,29 @@ const RowMain = styled.div`
 `;
 
 const OrderLink = styled(Link)`
-  font-family: ${token.serif};
-  font-size: 0.9rem;
+  font-family: ${token.mono};
+  font-size: 0.82rem;
   font-weight: 600;
-  color: ${token.goldDeep};
+  color: ${token.forest};
   text-decoration: none;
   white-space: nowrap;
+  border-radius: 3px;
+  transition: color 0.15s ease;
 
   &:hover {
     text-decoration: underline;
-    color: ${token.ink};
+    text-underline-offset: 3px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.forest};
+    outline-offset: 2px;
   }
 `;
 
 const OrderRefStatic = styled.span`
-  font-family: ${token.serif};
-  font-size: 0.9rem;
+  font-family: ${token.mono};
+  font-size: 0.82rem;
   font-weight: 600;
   color: ${token.inkSoft};
   white-space: nowrap;
@@ -98,6 +105,7 @@ const ToggleButton = styled.button`
   gap: 12px;
   background: transparent;
   border: none;
+  border-radius: ${token.radiusSm};
   padding: 2px 0;
   margin: 0;
   text-align: left;
@@ -107,6 +115,11 @@ const ToggleButton = styled.button`
 
   &:hover span[data-summary="true"] {
     color: ${token.ink};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.forest};
+    outline-offset: 2px;
   }
 `;
 
@@ -118,13 +131,16 @@ const ToggleLeft = styled.span`
   min-width: 0;
 `;
 
-const ActionBadge = styled.span<{ tone: AuditBadgeTone }>`
+const ActionBadge = styled("span", {
+  shouldForwardProp: (prop) => prop !== "tone",
+})<{ tone: AuditBadgeTone }>`
   display: inline-flex;
   align-items: center;
-  padding: 4px 11px;
-  border-radius: 999px;
-  font-size: 0.76rem;
+  padding: 3px 9px;
+  border-radius: ${token.radiusSm};
+  font-size: 0.74rem;
   font-weight: 600;
+  line-height: 1.2;
   letter-spacing: 0.02em;
   white-space: nowrap;
   border: 1px solid ${({ tone }) => BADGE_PALETTE[tone].bd};
@@ -133,7 +149,7 @@ const ActionBadge = styled.span<{ tone: AuditBadgeTone }>`
 `;
 
 const SummaryText = styled.span`
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   color: ${token.inkSoft};
   min-width: 0;
   overflow: hidden;
@@ -151,11 +167,13 @@ const RowRight = styled.span`
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: ${token.inkSoft};
 `;
 
 const ActorShort = styled.span`
+  font-family: ${token.mono};
+  font-size: 0.74rem;
   max-width: 180px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -167,22 +185,30 @@ const ActorShort = styled.span`
 `;
 
 const Timestamp = styled.time`
+  font-family: ${token.mono};
+  font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 `;
 
-const Chevron = styled.span<{ open: boolean }>`
+const Chevron = styled("span", {
+  shouldForwardProp: (prop) => prop !== "open",
+})<{ open: boolean }>`
   display: inline-block;
   font-size: 1rem;
   line-height: 1;
   transition: transform 0.15s ease;
   transform: ${({ open }) => (open ? "rotate(90deg)" : "none")};
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 `;
 
 const DetailPanel = styled.div`
   margin-top: 10px;
-  padding: 14px 16px;
-  border-radius: 12px;
+  padding: 12px 14px;
+  border-radius: ${token.radiusSm};
   background: ${token.bgSoft};
   border: 1px solid ${token.line};
   display: flex;
@@ -210,16 +236,18 @@ const DiffRow = styled.div`
 `;
 
 const DiffField = styled.span`
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.78rem;
+  font-family: ${token.mono};
+  font-size: 0.76rem;
   color: ${token.inkSoft};
 `;
 
-const DiffValue = styled.span<{ kind: "before" | "after" }>`
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.78rem;
+const DiffValue = styled("span", {
+  shouldForwardProp: (prop) => prop !== "kind",
+})<{ kind: "before" | "after" }>`
+  font-family: ${token.mono};
+  font-size: 0.76rem;
   padding: 4px 8px;
-  border-radius: 8px;
+  border-radius: ${token.radiusSm};
   border: 1px solid ${token.line};
   background: ${token.card};
   color: ${({ kind }) => (kind === "before" ? token.inkSoft : token.ink)};
@@ -231,7 +259,7 @@ const DiffValue = styled.span<{ kind: "before" | "after" }>`
 `;
 
 const DiffArrow = styled.span`
-  color: ${token.inkSoft};
+  color: ${token.inkMuted};
   font-size: 0.82rem;
 
   ${mobile} {
@@ -243,7 +271,7 @@ const MetaRow = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: 6px 18px;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: ${token.inkSoft};
 
   strong {
@@ -255,12 +283,12 @@ const MetaRow = styled.div`
 const RawPre = styled.pre`
   margin: 0;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: ${token.radiusSm};
   border: 1px solid ${token.line};
   background: ${token.card};
   color: ${token.ink};
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.76rem;
+  font-family: ${token.mono};
+  font-size: 0.75rem;
   line-height: 1.5;
   overflow-x: auto;
 `;
@@ -289,24 +317,32 @@ const FooterMeta = styled.div`
   }
 
   code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.76rem;
+    font-family: ${token.mono};
+    font-size: 0.74rem;
   }
 `;
 
 const JsonButton = styled.button`
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.75rem;
+  font-family: ${token.mono};
+  font-size: 0.73rem;
   font-weight: 600;
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: ${token.radiusSm};
   border: 1px solid ${token.line};
   background: ${token.card};
   color: ${token.ink};
   cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
 
   &:hover {
-    border-color: ${token.gold};
+    border-color: ${token.sageLine};
+    background: ${token.sage};
+    color: ${token.forest};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.forest};
+    outline-offset: 2px;
   }
 `;
 

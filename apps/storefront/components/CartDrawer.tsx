@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -27,18 +27,21 @@ const token = {
   ink: "#2b2620",
   inkSoft: "#6b6256",
   line: "#e6ddcf",
+  hover: "#f4efe6",
+  gold: "#b08d57",
   goldDeep: "#8a6d3f",
   card: "#ffffff",
-  danger: "#b3261e",
-  serif: "var(--font-fraunces), Georgia, serif",
-  sans: "var(--font-inter), system-ui, sans-serif",
+  danger: "#a6342b",
+  serif: "var(--font-display), Georgia, serif",
+  sans: "var(--font-sans), system-ui, sans-serif",
 };
 
 const Overlay = styled.div`
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(43, 38, 32, 0.42);
+  background: rgba(43, 38, 32, 0.48);
+  backdrop-filter: blur(3px);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s ease;
@@ -46,6 +49,10 @@ const Overlay = styled.div`
   &[data-open="true"] {
     opacity: 1;
     pointer-events: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 `;
 
@@ -60,7 +67,7 @@ const Panel = styled.aside`
   flex-direction: column;
   background: ${token.bgSoft};
   border-left: 1px solid ${token.line};
-  box-shadow: -24px 0 60px -40px rgba(43, 38, 32, 0.6);
+  box-shadow: -24px 0 60px -24px rgba(43, 38, 32, 0.28);
   transform: translateX(100%);
   /* Hidden (and out of the tab order) while closed; visibility is delayed so it
      only flips after the slide-out finishes. */
@@ -71,6 +78,14 @@ const Panel = styled.aside`
     transform: translateX(0);
     visibility: visible;
     transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &[data-open="true"] {
+      transition: none;
+    }
   }
 `;
 
@@ -105,6 +120,11 @@ const IconButton = styled.button`
   &:hover {
     border-color: ${token.ink};
     color: ${token.goldDeep};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 2px;
   }
 `;
 
@@ -165,28 +185,44 @@ const ItemMeta = styled.p`
 const Qty = styled.div`
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 6px;
   margin-top: 10px;
   border: 1px solid ${token.line};
   border-radius: 999px;
-  padding: 4px 12px;
+  padding: 2px 4px;
 
   button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     background: none;
     border: 0;
+    border-radius: 50%;
     cursor: pointer;
-    font-size: 1.05rem;
+    font-size: 1rem;
     line-height: 1;
     color: ${token.ink};
-    width: 16px;
+    min-width: 28px;
+    height: 28px;
     font-family: ${token.sans};
+    transition: background 0.15s ease;
+  }
+
+  button:hover {
+    background: ${token.hover};
+  }
+
+  button:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 1px;
   }
 
   span {
-    min-width: 14px;
+    min-width: 18px;
     text-align: center;
     font-weight: 600;
     font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
   }
 `;
 
@@ -201,6 +237,7 @@ const Price = styled.div`
   font-family: ${token.serif};
   font-weight: 600;
   font-size: 1rem;
+  font-variant-numeric: tabular-nums;
 `;
 
 const Remove = styled.button`
@@ -211,10 +248,18 @@ const Remove = styled.button`
   font-size: 0.8rem;
   color: ${token.inkSoft};
   text-decoration: underline;
+  text-underline-offset: 3px;
   font-family: ${token.sans};
+  transition: color 0.15s ease;
 
   &:hover {
     color: ${token.ink};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 2px;
+    border-radius: 3px;
   }
 `;
 
@@ -254,6 +299,7 @@ const SummaryRow = styled.div`
     font-family: ${token.serif};
     font-size: 1.2rem;
     font-weight: 600;
+    font-variant-numeric: tabular-nums;
   }
 `;
 
@@ -272,10 +318,18 @@ const ClearButton = styled.button`
   font-size: 0.85rem;
   color: ${token.inkSoft};
   text-decoration: underline;
+  text-underline-offset: 3px;
   font-family: ${token.sans};
+  transition: color 0.15s ease;
 
   &:hover {
     color: ${token.ink};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.gold};
+    outline-offset: 2px;
+    border-radius: 3px;
   }
 
   &:disabled {
@@ -304,13 +358,19 @@ export function CartDrawer({
     useCart();
   const { checkout, loading, error } = useCheckout();
   const [mounted, setMounted] = useState(false);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   // Portal target is only available in the browser; flip on after mount.
   useEffect(() => setMounted(true), []);
 
-  // Close on Escape and lock background scroll while the drawer is open.
+  // Close on Escape, lock background scroll, and manage focus while open.
   useEffect(() => {
     if (!open) return;
+    const prevFocused =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    closeButtonRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
@@ -320,6 +380,7 @@ export function CartDrawer({
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
+      if (prevFocused?.isConnected) prevFocused.focus();
     };
   }, [open, onClose]);
 
@@ -356,7 +417,12 @@ export function CartDrawer({
       >
         <DrawerHead>
           <h2>{count > 0 ? t("titleWithCount", { count }) : t("title")}</h2>
-          <IconButton onClick={onClose} aria-label={t("closeCart")}>
+          <IconButton
+            ref={closeButtonRef}
+            type="button"
+            onClick={onClose}
+            aria-label={t("closeCart")}
+          >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path
                 d="M6 6l12 12M18 6L6 18"
@@ -402,6 +468,7 @@ export function CartDrawer({
                       <ItemMeta>{item.metal}</ItemMeta>
                       <Qty>
                         <button
+                          type="button"
                           aria-label={t("decreaseQuantity")}
                           onClick={() => setQty(item.id, item.qty - 1)}
                         >
@@ -409,6 +476,7 @@ export function CartDrawer({
                         </button>
                         <span>{item.qty}</span>
                         <button
+                          type="button"
                           aria-label={t("increaseQuantity")}
                           onClick={() => setQty(item.id, item.qty + 1)}
                         >
@@ -418,7 +486,7 @@ export function CartDrawer({
                     </ItemMain>
                     <ItemSide>
                       <Price>${item.price * item.qty}</Price>
-                      <Remove onClick={() => removeItem(item.id)}>
+                      <Remove type="button" onClick={() => removeItem(item.id)}>
                         {t("remove")}
                       </Remove>
                     </ItemSide>
@@ -443,8 +511,8 @@ export function CartDrawer({
               >
                 {loading ? t("redirecting") : t("checkout")}
               </CheckoutButton>
-              {error && <ErrorText>{error}</ErrorText>}
-              <ClearButton onClick={clear} disabled={loading}>
+              {error && <ErrorText role="alert">{error}</ErrorText>}
+              <ClearButton type="button" onClick={clear} disabled={loading}>
                 {t("clearCart")}
               </ClearButton>
             </Foot>

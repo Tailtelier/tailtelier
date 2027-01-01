@@ -6,7 +6,6 @@ import { products, getProduct } from "@/lib/products";
 import { getLocalizedProduct, getLocalizedProducts } from "@/lib/products-i18n";
 import { ProductBuyForm } from "@/components/ProductBuyForm";
 import { Section, SectionHead } from "@/components/ui/Section";
-import { Eyebrow } from "@/components/ui/Eyebrow";
 import { RelatedSection } from "@/components/ui/ProductSections";
 import { Medallion } from "@/components/Medallion";
 import { ProductGallery } from "@/components/ProductGallery";
@@ -88,10 +87,10 @@ export default async function ProductPage({
         <div className="container">
           <Breadcrumb aria-label={t("productDetail.breadcrumbAriaLabel")}>
             <Link href="/">{t("common.home")}</Link>
-            <span>/</span>
+            <span aria-hidden="true">/</span>
             <Link href="/shop">{t("common.shop")}</Link>
-            <span>/</span>
-            <span>{product.name}</span>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{product.name}</span>
           </Breadcrumb>
 
           <DetailGrid>
@@ -106,7 +105,6 @@ export default async function ProductPage({
             )}
 
             <DetailInfo>
-              <Eyebrow>{t("productDetail.eyebrow")}</Eyebrow>
               <h1>{product.name}</h1>
               <DetailTagline>{product.tagline}</DetailTagline>
               <DetailPrice>
@@ -137,10 +135,9 @@ export default async function ProductPage({
       <RelatedSection>
         <div className="container">
           <SectionHead $align="left">
-            <Eyebrow>{t("productDetail.relatedEyebrow")}</Eyebrow>
             <h2>{t("productDetail.relatedTitle")}</h2>
           </SectionHead>
-          <ProductCarousel>
+          <ProductCarousel $columns={3}>
             {related.map((p) => (
               <ProductCard key={p.slug} product={p} />
             ))}

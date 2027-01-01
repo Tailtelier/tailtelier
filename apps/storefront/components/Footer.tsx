@@ -4,33 +4,11 @@ import styled from "@emotion/styled";
 import { useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
-import { Logo } from "./Logo";
-
-/**
- * Design tokens, inlined so this component is fully self-contained and does
- * not depend on the `:root` custom properties declared in globals.css. The
- * font stacks reference the next/font CSS variables, which are set on the
- * <html> element by app/layout.tsx (not by global CSS).
- */
-const token = {
-  bgSoft: "#fffdf9",
-  ink: "#2b2620",
-  inkSoft: "#6b6256",
-  line: "#e6ddcf",
-  goldDeep: "#8a6d3f",
-  maxw: "1140px",
-  serif: "var(--font-fraunces), Georgia, serif",
-  sans: "var(--font-inter), system-ui, sans-serif",
-};
+import { salon } from "./salonTokens";
 
 const tablet = "@media (max-width: 900px)";
 const mobile = "@media (max-width: 640px)";
 
-// Column titles and link labels resolve from the `footer` namespace at render
-// time. `href` values starting with `mailto:` or `#` render as plain anchors;
-// internal paths use the locale-aware <Link>. Home-page sections are linked as
-// `/#section` (not bare `#section`) so they still work from other pages like
-// /shop/keychains, matching the header nav.
 const COLUMNS = [
   {
     titleKey: "shop",
@@ -45,7 +23,7 @@ const COLUMNS = [
     titleKey: "company",
     links: [
       { labelKey: "about", href: "/#about" },
-      { labelKey: "reviews", href: "/#reviews" },
+      { labelKey: "reviews", href: "/#proofing" },
       { labelKey: "faq", href: "/#faq" },
     ],
   },
@@ -60,7 +38,6 @@ const COLUMNS = [
   },
 ] as const;
 
-// Internal paths get the locale-aware <Link>; mailto/hash stay plain anchors.
 function FooterLink({ href, children }: { href: string; children: string }) {
   if (href.startsWith("mailto:") || href.startsWith("#")) {
     return <a href={href}>{children}</a>;
@@ -69,16 +46,20 @@ function FooterLink({ href, children }: { href: string; children: string }) {
 }
 
 const FooterRoot = styled.footer`
-  background: ${token.bgSoft};
-  border-top: 1px solid ${token.line};
-  padding: 64px 0 28px;
+  background: ${salon.bgElevated};
+  border-top: 1px solid ${salon.line};
+  padding: 64px 0 72px;
 `;
 
 const Container = styled.div`
   width: 100%;
-  max-width: ${token.maxw};
+  max-width: ${salon.maxw};
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 28px;
+
+  ${mobile} {
+    padding: 0 18px;
+  }
 `;
 
 const Grid = styled(Container)`
@@ -98,27 +79,42 @@ const Grid = styled(Container)`
 
 const Brand = styled.div`
   p {
-    color: ${token.inkSoft};
-    font-size: 0.92rem;
-    margin-top: 16px;
-    max-width: 280px;
+    color: ${salon.inkSoft};
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin-top: 14px;
+    max-width: 300px;
   }
 `;
 
-const BrandLink = styled.a`
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  color: ${token.ink};
+const BrandWordmark = styled.a`
+  display: inline-block;
+  font-family: ${salon.serif};
+  font-weight: 400;
+  font-size: 1.8rem;
+  line-height: 1;
+  color: ${salon.ink};
+  letter-spacing: -0.01em;
+
+  &:hover {
+    color: ${salon.accent};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${salon.accent};
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
 `;
 
 const Column = styled.div`
   h4 {
-    font-family: ${token.sans};
-    font-size: 0.78rem;
+    font-family: ${salon.mono};
+    font-size: 0.72rem;
+    font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.14em;
-    color: ${token.inkSoft};
+    color: ${salon.inkSoft};
     margin-bottom: 16px;
   }
 
@@ -130,13 +126,19 @@ const Column = styled.div`
   }
 
   a {
-    font-size: 0.92rem;
-    color: ${token.ink};
-    transition: color 0.15s;
+    font-size: 0.9rem;
+    color: ${salon.inkSoft};
+    border-radius: 4px;
+    transition: color 0.15s ease;
   }
 
   a:hover {
-    color: ${token.goldDeep};
+    color: ${salon.ink};
+  }
+
+  a:focus-visible {
+    outline: 2px solid ${salon.accent};
+    outline-offset: 3px;
   }
 `;
 
@@ -145,13 +147,15 @@ const Bottom = styled(Container)`
   justify-content: space-between;
   align-items: center;
   margin-top: 48px;
-  padding-top: 24px;
-  border-top: 1px solid ${token.line};
-  font-size: 0.85rem;
-  color: ${token.inkSoft};
+  padding-top: 22px;
+  border-top: 1px solid ${salon.line};
+  font-family: ${salon.mono};
+  font-size: 0.76rem;
+  color: ${salon.inkSoft};
 
   ${mobile} {
     flex-direction: column;
+    align-items: flex-start;
     gap: 12px;
   }
 `;
@@ -159,6 +163,21 @@ const Bottom = styled(Container)`
 const Legal = styled.div`
   display: flex;
   gap: 20px;
+
+  a {
+    color: ${salon.inkSoft};
+    border-radius: 4px;
+    transition: color 0.15s ease;
+  }
+
+  a:hover {
+    color: ${salon.accent};
+  }
+
+  a:focus-visible {
+    outline: 2px solid ${salon.accent};
+    outline-offset: 3px;
+  }
 `;
 
 export function Footer() {
@@ -167,9 +186,7 @@ export function Footer() {
     <FooterRoot>
       <Grid>
         <Brand>
-          <BrandLink href="#top">
-            <Logo height={44} />
-          </BrandLink>
+          <BrandWordmark href="#top">Tailtelier</BrandWordmark>
           <p>{t("brandDescription")}</p>
         </Brand>
         {COLUMNS.map((col) => (

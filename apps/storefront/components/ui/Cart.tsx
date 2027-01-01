@@ -22,7 +22,7 @@ const token = {
  */
 export const CartEmpty = styled.div`
   text-align: center;
-  padding: 40px 0 20px;
+  padding: 40px 24px 20px;
   display: grid;
   gap: 18px;
   justify-items: center;
@@ -30,11 +30,5 @@ export const CartEmpty = styled.div`
   p {
     color: ${token.inkSoft};
     font-size: 1.05rem;
-  }
-
-  /* The shorthand padding above overrides the .container side gutters this is
-     composed with, so on phones the content ran edge to edge. Restore them. */
-  @media (max-width: 640px) {
-    padding-inline: 24px;
   }
 `;

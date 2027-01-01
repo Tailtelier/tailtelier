@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { AdminTopBar } from "@/components/AdminTopBar";
 import { SecuritySettings } from "@/components/SecuritySettings";
+import { AdminWorkbench } from "@/components/ui";
 import { safeReturnTo } from "@/lib/return-to";
 import { getAdminSession } from "@/lib/session";
 
@@ -33,7 +34,7 @@ export default async function MfaSetupPage({
   }
 
   return (
-    <>
+    <AdminWorkbench>
       <AdminTopBar userEmail={auth.user.email} mfaPending />
       <SecuritySettings
         user={auth.user}
@@ -43,6 +44,6 @@ export default async function MfaSetupPage({
         hasCredentialAccount={auth.hasCredentialAccount}
         returnTo={returnTo}
       />
-    </>
+    </AdminWorkbench>
   );
 }

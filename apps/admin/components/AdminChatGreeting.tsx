@@ -59,8 +59,13 @@ const Field = styled.div`
     color: ${token.ink};
     background: ${token.bg};
     border: 1px solid ${token.line};
-    border-radius: 12px;
+    border-radius: ${token.radius};
     resize: vertical;
+
+    &:focus-visible {
+      outline: 2px solid ${token.forest};
+      outline-offset: 1px;
+    }
   }
 `;
 

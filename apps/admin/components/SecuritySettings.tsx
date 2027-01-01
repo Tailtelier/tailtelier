@@ -46,10 +46,10 @@ const Stack = styled.div`
 `;
 
 const Banner = styled.div`
-  border: 1px solid ${token.gold};
-  background: ${token.bgSoft};
-  border-radius: 14px;
-  padding: 16px 20px;
+  border: 1px solid ${token.ochreLine};
+  background: ${token.ochreBg};
+  border-radius: ${token.radius};
+  padding: 14px 18px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -58,16 +58,17 @@ const Banner = styled.div`
 
   p {
     margin: 0;
-    font-size: 0.92rem;
-    color: ${token.ink};
+    font-size: 0.88rem;
+    color: ${token.ochreInk};
+    font-weight: 500;
   }
 `;
 
 const SuccessBanner = styled.div`
-  border: 1px solid #b9d7bf;
-  background: #f3faf4;
-  border-radius: 14px;
-  padding: 16px 20px;
+  border: 1px solid ${token.successLine};
+  background: ${token.successBg};
+  border-radius: ${token.radius};
+  padding: 14px 18px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -76,8 +77,8 @@ const SuccessBanner = styled.div`
 
   p {
     margin: 0;
-    font-size: 0.92rem;
-    color: #214a29;
+    font-size: 0.88rem;
+    color: ${token.success};
     font-weight: 500;
   }
 `;
@@ -92,22 +93,28 @@ const CardHeader = styled.div`
 `;
 
 const SectionTitle = styled.h2`
-  font-family: ${token.serif};
-  font-size: 1.2rem;
+  font-family: ${token.sans};
+  font-size: 1.04rem;
   font-weight: 600;
+  letter-spacing: -0.015em;
+  color: ${token.ink};
   margin: 0;
 `;
 
-const StatusPill = styled.span<{ active: boolean }>`
-  font-size: 0.75rem;
+const StatusPill = styled("span", {
+  shouldForwardProp: (prop) => prop !== "active",
+})<{ active: boolean }>`
+  font-family: ${token.mono};
+  font-size: 0.72rem;
   font-weight: 600;
+  line-height: 1.2;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid ${({ active }) => (active ? "#b9d7bf" : token.line)};
-  background: ${({ active }) => (active ? "#f3faf4" : token.bgSoft)};
-  color: ${({ active }) => (active ? "#214a29" : token.inkSoft)};
+  padding: 4px 9px;
+  border-radius: ${token.radiusSm};
+  border: 1px solid ${({ active }) => (active ? token.successLine : token.line)};
+  background: ${({ active }) => (active ? token.successBg : token.bgSoft)};
+  color: ${({ active }) => (active ? token.success : token.inkSoft)};
 `;
 
 const FormRow = styled.form`
@@ -126,24 +133,30 @@ const Field = styled.div`
   flex: 1 1 240px;
 
   label {
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     font-weight: 600;
     color: ${token.inkSoft};
   }
 
   input {
     font-family: ${token.sans};
-    font-size: 0.95rem;
-    padding: 10px 14px;
-    border-radius: 12px;
+    font-size: 0.92rem;
+    padding: 9px 12px;
+    border-radius: ${token.radiusSm};
     border: 1px solid ${token.line};
-    background: ${token.bg};
+    background: ${token.card};
     color: ${token.ink};
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  input:hover {
+    border-color: ${token.lineStrong};
   }
 
   input:focus {
-    outline: 2px solid ${token.gold};
-    outline-offset: 1px;
+    outline: none;
+    border-color: ${token.forest};
+    box-shadow: 0 0 0 3px rgba(21, 40, 34, 0.14);
   }
 `;
 
@@ -163,10 +176,12 @@ const EnrollmentGrid = styled.div`
 
 const SecretBox = styled.code`
   display: inline-block;
-  font-size: 0.86rem;
+  font-family: ${token.mono};
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
   background: ${token.bgSoft};
   border: 1px solid ${token.line};
-  border-radius: 10px;
+  border-radius: ${token.radiusSm};
   padding: 8px 12px;
   color: ${token.ink};
   word-break: break-all;
@@ -181,9 +196,11 @@ const BackupGrid = styled.div`
 `;
 
 const BackupCode = styled.code`
-  font-size: 0.85rem;
+  font-family: ${token.mono};
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: ${token.radiusSm};
   background: ${token.bgSoft};
   border: 1px solid ${token.line};
   text-align: center;
@@ -196,7 +213,7 @@ const List = styled.ul`
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 `;
 
 const ListItem = styled.li`
@@ -206,7 +223,7 @@ const ListItem = styled.li`
   justify-content: space-between;
   gap: 12px;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: ${token.radiusSm};
   border: 1px solid ${token.line};
   background: ${token.bgSoft};
 `;
@@ -224,6 +241,7 @@ const ItemMeta = styled.div`
 
   span {
     font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
     color: ${token.inkSoft};
     word-break: break-word;
   }

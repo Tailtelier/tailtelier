@@ -3,13 +3,15 @@
 import styled from "@emotion/styled";
 import { Button } from "@/components/ui/Button";
 
+import { visuallyHidden } from "@/components/ui/styles";
+
 /**
  * Styling primitives for the product buy form (components/ProductBuyForm.tsx).
  * Extracted from the former `.buy-*`, `.metal-*`, and `.upload-*` rules in
  * globals.css into reusable Emotion `styled` components, per the project
  * convention that component-scoped styling lives in `styled` components rather
  * than global CSS. Reuses the `--*` design tokens from `:root`, matching the
- * approach in components/Button.tsx and components/Eyebrow.tsx.
+ * approach in components/Button.tsx.
  *
  * Kept in one place so the metal selector, upload dropzone, and form layout
  * stay in sync anywhere a buy/configure flow needs them.
@@ -24,6 +26,7 @@ export const BuyFields = styled.form`
 
 // A single labelled field within the form.
 export const BuyField = styled.div`
+  position: relative;
   display: grid;
   gap: 10px;
 `;
@@ -59,28 +62,53 @@ export const MetalChip = styled.button`
   background: var(--card);
   border: 1px solid var(--line);
   color: var(--ink);
-  transition: border-color 0.15s, background 0.15s;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease,
+    transform 0.1s ease;
 
   &:hover {
     border-color: var(--gold);
   }
 
-  &[aria-pressed="true"] {
-    background: var(--ink);
-    color: var(--bg-soft);
-    border-color: var(--ink);
+  &:active {
+    transform: scale(0.98);
   }
+
+  &:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  &[aria-pressed="true"] {
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
+    border-color: var(--btn-primary-bg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    &:active {
+      transform: none;
+    }
+  }
+`;
+
+// The file <input>, kept visually hidden (instead of `display: none`) so
+// keyboard users can tab to it and open the file picker; triggered via the
+// dropzone/"Change" labels' htmlFor.
+export const UploadInput = styled.input`
+  ${visuallyHidden}
 `;
 
 /**
  * The dashed file-upload dropzone, shown before a photo is chosen. Rendered as
- * a <label htmlFor> tied to a visually hidden <UploadInput>, so the whole zone
- * is the click target that opens the file picker.
+ * a <label htmlFor> tied to the visually hidden <UploadInput>, so the whole zone
+ * is the click target and displays a brass focus ring when the input has focus.
  */
 export const UploadDropzone = styled.label`
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   border: 1.5px dashed var(--line);
   border-radius: 14px;
   padding: 18px;
@@ -88,18 +116,19 @@ export const UploadDropzone = styled.label`
   color: var(--ink-soft);
   font-size: 0.95rem;
   background: var(--bg-soft);
-  transition: border-color 0.15s, color 0.15s;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
 
   &:hover {
     border-color: var(--gold);
     color: var(--ink);
   }
-`;
 
-// The file <input>, kept in the DOM but visually hidden; triggered via the
-// dropzone/"Change" labels' htmlFor.
-export const UploadInput = styled.input`
-  display: none;
+  input[type="file"]:focus-visible + & {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+    border-color: var(--gold);
+    color: var(--ink);
+  }
 `;
 
 /**
@@ -149,6 +178,7 @@ export const UploadFileName = styled.span`
 export const UploadFileSize = styled.span`
   font-size: 0.78rem;
   color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
 `;
 
 /**
@@ -162,7 +192,8 @@ export const UploadStatus = styled.span`
   color: var(--ink-soft);
 
   &[data-state="done"] {
-    color: var(--gold);
+    color: var(--gold-deep);
+    font-weight: 500;
   }
 `;
 
@@ -184,11 +215,17 @@ const uploadActionStyles = `
   cursor: pointer;
   color: var(--ink-soft);
   text-decoration: underline;
-  text-underline-offset: 2px;
-  transition: color 0.15s;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease;
 
   &:hover {
     color: var(--ink);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+    border-radius: 3px;
   }
 `;
 
@@ -198,9 +235,17 @@ export const UploadAction = styled.button`
 `;
 
 // The "Change" action — a <label> tied to the hidden file input via htmlFor,
-// so clicking it re-opens the picker. Styled to match UploadAction.
+// so clicking it re-opens the picker. Styled to match UploadAction and shows a
+// brass focus ring when the hidden file input is focused via keyboard.
 export const UploadChange = styled.label`
   ${uploadActionStyles}
+
+  input[type="file"]:focus-visible ~ div & {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+    border-radius: 3px;
+    color: var(--ink);
+  }
 `;
 
 // Helper text shown beneath the upload dropzone.

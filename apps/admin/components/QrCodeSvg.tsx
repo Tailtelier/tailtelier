@@ -43,8 +43,8 @@ export function QrCodeSvg({
       style={{
         display: "block",
         background: "#ffffff",
-        borderRadius: 12,
-        border: "1px solid #e6ddcf",
+        borderRadius: 6,
+        border: "1px solid #d4dbd5",
       }}
     >
       <rect width={viewBoxSize} height={viewBoxSize} fill="#ffffff" />
@@ -55,7 +55,7 @@ export function QrCodeSvg({
           y={y + quietZone}
           width={1}
           height={1}
-          fill="#2b2620"
+          fill="#152822"
         />
       ))}
     </svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="abg" cx="50%" cy="38%" r="72%">
+      <stop offset="0%" stop-color="#214036"/>
+      <stop offset="62%" stop-color="#152822"/>
+      <stop offset="100%" stop-color="#0d1b16"/>
+    </radialGradient>
+    <radialGradient id="ashadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(6,15,11,0.72)"/>
+      <stop offset="76%" stop-color="rgba(6,15,11,0.4)"/>
+      <stop offset="100%" stop-color="rgba(6,15,11,0)"/>
+    </radialGradient>
+    <linearGradient id="apaper" x1="12%" y1="10%" x2="64%" y2="92%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="65%" stop-color="#f3f4f1"/>
+      <stop offset="100%" stop-color="#dde4df"/>
+    </linearGradient>
+    <linearGradient id="asage" x1="38%" y1="10%" x2="90%" y2="92%">
+      <stop offset="0%" stop-color="#e8f0eb"/>
+      <stop offset="60%" stop-color="#cddad2"/>
+      <stop offset="100%" stop-color="#9eb5a8"/>
+    </linearGradient>
+    <clipPath id="adisc"><circle cx="256" cy="286" r="184"/></clipPath>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#abg)"/>
+  <rect x="6" y="6" width="500" height="500" rx="108" fill="none" stroke="rgba(228,236,231,0.26)" stroke-width="8"/>
+  <circle cx="262" cy="304" r="208" fill="url(#ashadow)"/>
+  <path d="M 218 116 C 218 38, 294 38, 294 116" fill="none" stroke="#f3f4f1" stroke-width="26" stroke-linecap="round"/>
+  <g clip-path="url(#adisc)">
+    <polygon points="0,0 280,0 232,512 0,512" fill="url(#apaper)"/>
+    <polygon points="280,0 512,0 512,512 232,512" fill="url(#asage)"/>
+    <line x1="280" y1="0" x2="232" y2="512" stroke="rgba(255,255,255,0.65)" stroke-width="3"/>
+  </g>
+  <circle cx="256" cy="286" r="166" fill="none" stroke="rgba(21,40,34,0.2)" stroke-width="7"/>
+  <circle cx="256" cy="286" r="182" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="4"/>
+  <circle cx="256" cy="134" r="16" fill="#c06c1e"/>
+  <path d="M 259.0 372.1 C 163.2 313.3, 168.3 236.0, 221.2 232.6 C 247.2 230.9, 257.3 254.5, 259.0 267.9 C 260.7 254.5, 270.8 230.9, 296.8 232.6 C 349.7 236.0, 354.8 313.3, 259.0 372.1 Z" fill="rgba(255,255,255,0.55)"/>
+  <path d="M 256.0 368.6 C 160.2 309.8, 165.3 232.5, 218.2 229.1 C 244.2 227.4, 254.3 251.0, 256.0 264.4 C 257.7 251.0, 267.8 227.4, 293.8 229.1 C 346.7 232.5, 351.8 309.8, 256.0 368.6 Z" fill="#152822"/>
+</svg>

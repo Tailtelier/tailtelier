@@ -146,9 +146,21 @@ export function ProductBuyForm({
     null
   );
 
-  // A stable id so the dropzone/"Change" <label>s can target the hidden input,
-  // unique per product in case multiple buy forms share a page.
   const inputId = `pet-photo-${slug}`;
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const requested = new URLSearchParams(window.location.search).get("metal");
+    if (!requested) return;
+    const lower = requested.toLowerCase();
+    const matched = metals.find(
+      (m) =>
+        m.toLowerCase() === lower ||
+        (lower.includes("brass") && /brass|latón|黃銅/i.test(m)) ||
+        (lower.includes("steel") && /steel|acero|不鏽鋼/i.test(m))
+    );
+    if (matched) setMetal(matched);
+  }, [metals]);
 
   // Object URLs hold a reference to the file blob; revoke the last one when it
   // changes or the form unmounts so we don't leak memory.
@@ -286,7 +298,7 @@ export function ProductBuyForm({
         </MetalOptions>
       </BuyField>
 
-      <BuyField>
+      <BuyField id="upload">
         <BuyLabel>{t("uploadPhoto")}</BuyLabel>
         <UploadInput
           id={inputId}
@@ -322,6 +334,22 @@ export function ProductBuyForm({
           </UploadPreview>
         ) : (
           <UploadDropzone htmlFor={inputId}>
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+              style={{ flexShrink: 0 }}
+            >
+              <path
+                d="M12 16V4m0 0-4 4m4-4 4 4M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
             <span>{t("choosePhoto")}</span>
           </UploadDropzone>
         )}

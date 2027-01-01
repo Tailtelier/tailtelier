@@ -20,14 +20,20 @@ const token = {
   line: "#e6ddcf",
   gold: "#b08d57",
   goldDeep: "#8a6d3f",
-  radiusLg: "28px",
-  serif: "var(--font-fraunces), Georgia, serif",
-  sans: "var(--font-inter), system-ui, sans-serif",
+  radiusLg: "14px",
+  serif: "var(--font-display), Georgia, serif",
+  sans: "var(--font-sans), system-ui, sans-serif",
 };
+
+const mobile = "@media (max-width: 640px)";
 
 /** Hero band — no bottom padding, since the prose body follows immediately. */
 export const LegalHero = styled(Section)`
   padding-bottom: 0;
+
+  ${mobile} {
+    padding-bottom: 0;
+  }
 
   h1 {
     font-size: clamp(2.2rem, 4.4vw, 3.2rem);
@@ -37,6 +43,10 @@ export const LegalHero = styled(Section)`
 /** Prose body — tightened top padding to sit close under the hero. */
 export const LegalBody = styled(Section)`
   padding-top: 40px;
+
+  ${mobile} {
+    padding-top: 24px;
+  }
 `;
 
 /** A small "last updated" line that sits under the page heading. */
@@ -52,7 +62,7 @@ export const Updated = styled.p`
  * passes in as children, so the page bodies can be written as plain JSX.
  */
 export const Prose = styled.div`
-  max-width: 760px;
+  max-width: 68ch;
   color: ${token.ink};
   font-size: 1rem;
   line-height: 1.75;
@@ -114,7 +124,8 @@ export const Prose = styled.div`
   a {
     color: ${token.goldDeep};
     text-decoration: underline;
-    text-underline-offset: 2px;
+    text-underline-offset: 3px;
+    transition: color 0.15s ease;
   }
 
   a:hover {

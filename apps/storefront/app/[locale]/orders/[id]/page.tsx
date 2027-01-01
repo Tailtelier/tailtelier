@@ -9,7 +9,6 @@ import {
 import { OrderSummaryFold } from "@/components/OrderSummaryFold";
 import { OrderStatusProvider } from "@/components/context/OrderStatusContext";
 import { OrderProgress } from "@/components/OrderProgress";
-import { Eyebrow } from "@/components/ui/Eyebrow";
 import { TrackShipmentButton } from "@tailtelier/shared/ui/TrackShipmentButton";
 import {
   OrderFoldPhotoLink,
@@ -83,13 +82,12 @@ export default async function OrderDetailPage({
         <Section>
           <OrderPage>
             <Breadcrumb aria-label={t("orders.breadcrumbAriaLabel")}>
-              <Link href="/shop">{t("common.shop")}</Link>
-              <span>/</span>
-              <span>{t("orders.breadcrumbManage")}</span>
+              <Link href="/">{t("common.home")}</Link>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">{t("orders.breadcrumbManage")}</span>
             </Breadcrumb>
             <OrderHeader>
               <div>
-                <Eyebrow>{t("orders.manageEyebrow")}</Eyebrow>
                 <h1>{t("orders.gateTitle")}</h1>
                 <OrderMeta>{t("orders.gateLead")}</OrderMeta>
               </div>
@@ -131,20 +129,22 @@ export default async function OrderDetailPage({
         <OrderPage>
           <OrderStatusProvider initialStatus={order.status}>
             <Breadcrumb aria-label={t("orders.breadcrumbAriaLabel")}>
-              <Link href="/shop">{t("common.shop")}</Link>
-              <span>/</span>
-              <span>{t("orders.breadcrumbYourOrder")}</span>
+              <Link href="/">{t("common.home")}</Link>
+              <span aria-hidden="true">/</span>
+              <Link href="/orders">{t("orders.breadcrumbManage")}</Link>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">{t("orders.breadcrumbYourOrder")}</span>
             </Breadcrumb>
 
             <OrderHeader>
               <div>
-                <Eyebrow>
-                  {t("orders.orderNumber", { id: order.orderNumber })}
-                </Eyebrow>
                 <h1>{t("orders.yourOrder")}</h1>
-                {placed && (
-                  <OrderMeta>{t("orders.placed", { date: placed })}</OrderMeta>
-                )}
+                <OrderMeta>
+                  <strong>
+                    {t("orders.orderNumber", { id: order.orderNumber })}
+                  </strong>
+                  {placed ? ` · ${t("orders.placed", { date: placed })}` : ""}
+                </OrderMeta>
                 {order.status === "cancelled" && (
                   <OrderMeta>{t("orders.cancelledNotice")}</OrderMeta>
                 )}

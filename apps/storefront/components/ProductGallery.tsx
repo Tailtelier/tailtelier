@@ -26,10 +26,10 @@ const token = {
   bgSoft: "#fffdf9",
   line: "#e6ddcf",
   goldDeep: "#8a6d3f",
-  radius: "20px",
-  radiusLg: "28px",
-  shadow: "0 18px 40px -24px rgba(43, 38, 32, 0.45)",
-  sans: "var(--font-inter), system-ui, sans-serif",
+  radius: "10px",
+  radiusLg: "14px",
+  shadow: "0 18px 40px -24px rgba(43, 38, 32, 0.34)",
+  sans: "var(--font-sans), system-ui, sans-serif",
 };
 
 const tablet = "@media (max-width: 900px)";
@@ -37,18 +37,15 @@ const mobile = "@media (max-width: 640px)";
 
 const Frame = styled.div`
   position: sticky;
-  top: 96px;
+  top: 84px;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  /* Keep the photo column at its grid-allotted width: a 1fr track's implicit
-     min-width is min-content, so without this the thumbnail track's intrinsic
-     width would blow the column out (and the carousel would never overflow). */
   min-width: 0;
   background: ${token.bgSoft};
   border: 1px solid ${token.line};
   border-radius: ${token.radiusLg};
-  padding: 24px;
+  padding: 20px;
 
   ${tablet} {
     position: static;
@@ -61,7 +58,8 @@ const Main = styled.div`
   aspect-ratio: 1;
   border-radius: ${token.radius};
   overflow: hidden;
-  background: radial-gradient(circle at 32% 28%, #fffaf2, #efe6d6 70%, #e3d6bf);
+  background: #efe7da;
+  border: 1px solid ${token.line};
   box-shadow: ${token.shadow};
 
   img {
@@ -69,7 +67,6 @@ const Main = styled.div`
   }
 `;
 
-/** Round disc used for the icon fallback, matching the Medallion's disc. */
 const Disc = styled.div`
   position: absolute;
   inset: 0;
@@ -84,7 +81,6 @@ const Disc = styled.div`
   }
 `;
 
-/** The thumbnail carousel — a horizontally scrollable track with arrows. */
 const Carousel = styled.div`
   position: relative;
   min-width: 0;
@@ -97,9 +93,12 @@ const Track = styled.div`
   overflow-x: auto;
   scroll-behavior: smooth;
   scroll-snap-type: x proximity;
-  padding: 2px; /* room for the focus ring / active border */
+  padding: 2px;
 
-  /* Hide the native scrollbar; the arrows drive the scroll. */
+  @media (prefers-reduced-motion: reduce) {
+    scroll-behavior: auto;
+  }
+
   scrollbar-width: none;
   -ms-overflow-style: none;
   &::-webkit-scrollbar {
@@ -111,22 +110,29 @@ const Track = styled.div`
   }
 `;
 
-const Thumb = styled.button<{ $active: boolean }>`
+const Thumb = styled("button", {
+  shouldForwardProp: (prop) => prop !== "$active",
+})<{ $active: boolean }>`
   position: relative;
   width: 72px;
   height: 72px;
   flex: 0 0 auto;
   scroll-snap-align: start;
   padding: 0;
-  border-radius: 12px;
+  border-radius: 8px;
   overflow: hidden;
   cursor: pointer;
-  background: ${token.bgSoft};
-  border: 2px solid ${(p) => (p.$active ? token.goldDeep : token.line)};
+  background: #efe7da;
+  border: 1.5px solid ${(p) => (p.$active ? token.goldDeep : token.line)};
   transition: border-color 0.2s ease;
 
   &:hover {
     border-color: ${token.goldDeep};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${token.goldDeep};
+    outline-offset: 2px;
   }
 
   img {
@@ -139,7 +145,9 @@ const Thumb = styled.button<{ $active: boolean }>`
   }
 `;
 
-const Arrow = styled.button<{ $side: "left" | "right" }>`
+const Arrow = styled("button", {
+  shouldForwardProp: (prop) => prop !== "$side",
+})<{ $side: "left" | "right" }>`
   position: absolute;
   top: 50%;
   ${(p) => (p.$side === "left" ? "left: -8px;" : "right: -8px;")}
@@ -148,21 +156,26 @@ const Arrow = styled.button<{ $side: "left" | "right" }>`
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: 1px solid ${token.line};
+  border: 1px solid #d4c6b2;
   background: #ffffff;
-  color: ${token.goldDeep};
+  color: #2b2620;
   box-shadow: ${token.shadow};
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: opacity 0.2s ease, color 0.2s ease;
+  transition: opacity 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 
   &:hover {
-    color: #2b2620;
+    color: ${token.goldDeep};
+    border-color: ${token.goldDeep};
   }
 
-  /* Hidden (but kept in layout) when there's nothing to scroll to. */
+  &:focus-visible {
+    outline: 2px solid ${token.goldDeep};
+    outline-offset: 2px;
+  }
+
   &:disabled {
     opacity: 0;
     pointer-events: none;
@@ -175,12 +188,12 @@ const Arrow = styled.button<{ $side: "left" | "right" }>`
 `;
 
 const Tag = styled.span`
-  font-family: ${token.sans};
-  font-size: 0.72rem;
-  letter-spacing: 0.16em;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: ${token.goldDeep};
-  font-weight: 600;
+  font-weight: 500;
   text-align: center;
 `;
 
@@ -231,7 +244,38 @@ export function ProductGallery({
   const scrollByPage = (direction: 1 | -1) => {
     const el = trackRef.current;
     if (!el) return;
-    el.scrollBy?.({ left: direction * el.clientWidth * 0.8, behavior: "smooth" });
+    const reduce =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollBy?.({
+      left: direction * el.clientWidth * 0.8,
+      behavior: reduce ? "auto" : "smooth",
+    });
+  };
+
+  const handleTabKeyDown = (e: React.KeyboardEvent, idx: number) => {
+    if (
+      e.key !== "ArrowRight" &&
+      e.key !== "ArrowLeft" &&
+      e.key !== "Home" &&
+      e.key !== "End"
+    ) {
+      return;
+    }
+    e.preventDefault();
+    const nextIdx =
+      e.key === "Home"
+        ? 0
+        : e.key === "End"
+          ? visible.length - 1
+          : (idx + (e.key === "ArrowRight" ? 1 : -1) + visible.length) %
+            visible.length;
+    const nextImg = visible[nextIdx];
+    if (!nextImg) return;
+    setActiveSrc(nextImg.src);
+    const tabs =
+      trackRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    tabs?.[nextIdx]?.focus();
   };
 
   return (
@@ -278,7 +322,7 @@ export function ProductGallery({
             aria-label="Product photos"
             onScroll={updateArrows}
           >
-            {visible.map((img) => (
+            {visible.map((img, idx) => (
               <Thumb
                 key={img.src}
                 type="button"
@@ -287,6 +331,7 @@ export function ProductGallery({
                 aria-label={img.alt}
                 $active={active?.src === img.src}
                 onClick={() => setActiveSrc(img.src)}
+                onKeyDown={(e) => handleTabKeyDown(e, idx)}
               >
                 <Image
                   src={img.src}
