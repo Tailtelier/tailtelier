@@ -96,6 +96,22 @@ describe("useCart", () => {
     expect(result.current.items).toHaveLength(0);
   });
 
+  it("applies back-to-back removals in one batch and resets the design mode", () => {
+    const { result } = setup();
+    act(() => result.current.addItem(collarTag));
+    act(() => result.current.addItem({ ...collarTag, metal: "Sterling silver" }));
+    act(() => result.current.setDesignMode("skip"));
+
+    // Both calls run before a re-render, so neither may rely on stale items.
+    act(() => {
+      result.current.removeItem("collar-tags-Stainless steel");
+      result.current.removeItem("collar-tags-Sterling silver");
+    });
+
+    expect(result.current.items).toEqual([]);
+    expect(result.current.designMode).toBe("preview");
+  });
+
   it("opens the drawer when an item is added, and closeDrawer shuts it", () => {
     const { result } = setup();
     expect(result.current.drawerOpen).toBe(false);

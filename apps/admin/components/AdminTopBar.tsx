@@ -78,6 +78,7 @@ const NavLink = styled(Link)`
   font-size: 0.88rem;
   font-weight: 500;
   text-decoration: none;
+  white-space: nowrap;
   transition: background 0.15s ease, color 0.15s ease;
 
   &:hover {
@@ -280,6 +281,12 @@ export function AdminTopBar({
               aria-current={isActive("/orders") ? "page" : undefined}
             >
               Orders
+            </NavLink>
+            <NavLink
+              href="/greeting"
+              aria-current={isActive("/greeting") ? "page" : undefined}
+            >
+              Chat greeting
             </NavLink>
             <NavLink
               href="/audit"

@@ -37,8 +37,6 @@ const token = {
 // Horizontal padding shared by the panel's header, body and footer bands.
 const gutter = "22px";
 
-export type ChatSender = "customer" | "studio";
-
 // Outer panel wrapping the whole conversation: a header band (title + lead),
 // the scrollable body, and a footer band (composer + confirm).
 export const Chat = styled.div`
@@ -138,7 +136,8 @@ export const ChatLog = styled.div`
   padding-right: 4px;
 
   ${mobile} {
-    height: min(320px, 50vh);
+    /* Tall enough to show the whole automatic greeting without scrolling. */
+    height: min(420px, 64vh);
   }
 `;
 
@@ -163,47 +162,12 @@ export const ChatEmpty = styled.p`
   margin: auto 0;
 `;
 
-// A single message bubble. `sender` flips alignment and tone: the customer's
-// messages sit on the right (warm espresso), the studio's on the left (parchment).
-export const ChatBubble = styled("div", {
-  shouldForwardProp: (prop) => prop !== "sender",
-})<{ sender: ChatSender }>`
-  max-width: 78%;
-  padding: 10px 14px;
-  border-radius: 10px;
-  font-size: 0.95rem;
-  /* Break long unbroken strings (e.g. a pasted URL) so a message can't push
-     its bubble past the chat panel on narrow screens. */
-  overflow-wrap: anywhere;
-
-  p {
-    margin: 0;
-  }
-
-  ${({ sender }) =>
-    sender === "customer"
-      ? `
-        align-self: flex-end;
-        background: ${token.customerBg};
-        color: ${token.customerInk};
-        border-bottom-right-radius: 3px;
-      `
-      : `
-        align-self: flex-start;
-        background: ${token.bg};
-        color: ${token.ink};
-        border: 1px solid ${token.line};
-        border-bottom-left-radius: 3px;
-      `}
-`;
-
-export const ChatAuthor = styled.span`
-  display: block;
-  font-size: 0.72rem;
-  font-weight: 600;
-  opacity: 0.7;
-  margin-bottom: 3px;
-`;
+// Shared with the admin portal, which previews the greeting in the same bubble.
+export {
+  ChatAuthor,
+  ChatBubble,
+  type ChatSender,
+} from "@tailtelier/shared/ui/ChatBubble";
 
 // A photo attached to a message: a thumbnail that links to the full-size image
 // (opened in a new tab). Sits below the message text within a bubble, or alone
