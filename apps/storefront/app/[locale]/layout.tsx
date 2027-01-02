@@ -8,6 +8,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Reveal } from "@/components/Reveal";
 import { CartProvider } from "@/components/context/CartContext";
+import { AtelierShowcaseProvider } from "@/components/context/AtelierShowcaseContext";
 import { EmotionRegistry } from "@tailtelier/shared/ui/EmotionRegistry";
 import { PreviewNotice } from "@/components/PreviewNotice";
 import { JsonLd } from "@/components/JsonLd";
@@ -115,11 +116,13 @@ export default async function LocaleLayout({
         <EmotionRegistry>
           <NextIntlClientProvider>
             <CartProvider>
-              <Header />
-              {children}
-              <Footer />
-              <Reveal />
-              <PreviewNotice />
+              <AtelierShowcaseProvider>
+                <Header />
+                {children}
+                <Footer />
+                <Reveal />
+                <PreviewNotice />
+              </AtelierShowcaseProvider>
             </CartProvider>
           </NextIntlClientProvider>
         </EmotionRegistry>

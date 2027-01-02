@@ -225,14 +225,17 @@ const PhotoCard = styled.figure`
   box-shadow: ${salon.shadowSm};
 `;
 
-const PhotoBox = styled.div`
+const PhotoBox = styled("div", {
+  shouldForwardProp: (prop) => prop !== "$aspect" && prop !== "$objectPosition",
+})<{ $aspect?: string; $objectPosition?: string }>`
   position: relative;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: ${(p) => p.$aspect ?? "4 / 3"};
   width: 100%;
   background: #efe7da;
 
   img {
     object-fit: cover;
+    object-position: ${(p) => p.$objectPosition ?? "center center"};
   }
 `;
 
@@ -366,7 +369,7 @@ export function Feature() {
 
           <MediaCol data-reveal>
             <PhotoCard>
-              <PhotoBox>
+              <PhotoBox $aspect="5 / 4" $objectPosition="center 4%">
                 <Image
                   src="/bracelets/retriever-charm-wrist-gold.jpg"
                   alt={t("photoCompareCaption")}
@@ -378,7 +381,7 @@ export function Feature() {
             </PhotoCard>
 
             <PhotoCard>
-              <PhotoBox>
+              <PhotoBox $aspect="4 / 3" $objectPosition="center 36%">
                 <Image
                   src="/keychains/engraving-detail-macro.jpg"
                   alt={t("macroCaption")}

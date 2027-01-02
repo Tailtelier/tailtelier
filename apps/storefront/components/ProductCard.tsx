@@ -6,13 +6,19 @@ import styled from "@emotion/styled";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { revealStyles } from "@/components/Reveal";
+import {
+  ATELIER_KEEPSAKE_IMAGES,
+  METAL_QUERY_LABELS,
+  useAtelierShowcase,
+  type MetalKey,
+} from "@/components/context/AtelierShowcaseContext";
 import { ArrowRightIcon } from "@/components/ui/Icons";
 import type { Product } from "@/lib/products";
 import { salon } from "./salonTokens";
 
 const mobile = "@media (max-width: 640px)";
 
-const Card = styled(Link)`
+const Card = styled.article`
   ${revealStyles}
   display: flex;
   flex-direction: column;
@@ -20,22 +26,13 @@ const Card = styled(Link)`
   border: 1px solid ${salon.line};
   border-radius: ${salon.radius};
   padding: 14px;
-  transition: opacity 0.35s ease, transform 0.2s ease, border-color 0.2s ease,
-    box-shadow 0.22s ease;
+  transition: opacity 0.35s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.2s ease, box-shadow 0.22s ease;
 
   &:hover {
-    transform: translateY(-4px);
+    transform: translateY(-3px);
     border-color: ${salon.gold};
     box-shadow: ${salon.shadow};
-  }
-
-  &:active {
-    transform: translateY(-1px);
-  }
-
-  &:focus-visible {
-    outline: 2px solid ${salon.accent};
-    outline-offset: 2px;
   }
 
   &:hover [data-arrow] {
@@ -46,19 +43,32 @@ const Card = styled(Link)`
     transform: translateX(3px);
   }
 
-  &:hover img {
-    transform: scale(1.03);
+  &:hover [data-media] {
+    transform: scale(1.035);
   }
 
   @media (prefers-reduced-motion: reduce) {
     transition: border-color 0.2s ease, box-shadow 0.22s ease;
 
     &:hover,
-    &:active,
-    &:hover img,
+    &:hover [data-media],
     &:hover [data-arrow] svg {
       transform: none;
     }
+  }
+`;
+
+const CardLink = styled(Link)`
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  text-decoration: none;
+  color: inherit;
+  border-radius: ${salon.radiusSm};
+
+  &:focus-visible {
+    outline: 2px solid ${salon.accent};
+    outline-offset: 4px;
   }
 `;
 
@@ -68,21 +78,45 @@ const MediaFrame = styled.div`
   border-radius: ${salon.radiusSm};
   overflow: hidden;
   margin-bottom: 16px;
-  background: radial-gradient(circle at 35% 30%, #fffaf2, #ece2d2);
+  background: radial-gradient(
+    circle at 50% 44%,
+    ${salon.bgElevated} 0%,
+    ${salon.bg} 74%,
+    #eee6d8 100%
+  );
   border: 1px solid ${salon.line};
   display: flex;
   align-items: center;
   justify-content: center;
   color: ${salon.accent};
+  padding: 14px;
 
   svg {
     width: 48%;
     height: 48%;
   }
+`;
+
+const StudioImg = styled.img`
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 12px 16px rgba(43, 38, 32, 0.14));
+  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+`;
+
+const PhotoImgWrap = styled.div`
+  position: absolute;
+  inset: 0;
 
   img {
     object-fit: cover;
-    transition: transform 0.4s ease;
+    transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -105,7 +139,7 @@ const Tagline = styled.p`
   font-size: 0.88rem;
   line-height: 1.55;
   color: ${salon.inkSoft};
-  margin-bottom: 18px;
+  margin-bottom: 16px;
   min-height: 42px;
 
   ${mobile} {
@@ -123,15 +157,64 @@ const Meta = styled.div`
   border-top: 1px solid ${salon.line};
 `;
 
+const MetaLeft = styled.div`
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+`;
+
 const Price = styled.span`
   font-family: ${salon.mono};
   font-weight: 500;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   color: ${salon.ink};
   font-variant-numeric: tabular-nums;
 `;
 
-const LinkArrow = styled.span`
+const SwatchRow = styled.div`
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+`;
+
+const SwatchBtn = styled("button", {
+  shouldForwardProp: (prop) => prop !== "$active" && prop !== "$metal",
+})<{ $active: boolean; $metal: MetalKey }>`
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid ${(p) => (p.$active ? salon.accent : "transparent")};
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 160ms ease;
+
+  &:hover {
+    border-color: ${(p) => (p.$active ? salon.accent : salon.lineStrong)};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${salon.accent};
+    outline-offset: 2px;
+  }
+
+  &::before {
+    content: "";
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: ${(p) =>
+      p.$metal === "brass"
+        ? `linear-gradient(135deg, ${salon.espressoGold} 0%, ${salon.gold} 55%, ${salon.accent} 100%)`
+        : `linear-gradient(135deg, ${salon.bgElevated} 0%, ${salon.steel} 62%, ${salon.inkSoft} 100%)`};
+    box-shadow: inset 0 0 0 1px rgba(43, 38, 32, 0.2);
+  }
+`;
+
+const CustomizeLink = styled(Link)`
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -139,7 +222,18 @@ const LinkArrow = styled.span`
   font-size: 0.82rem;
   font-weight: 600;
   color: ${salon.accent};
+  text-decoration: none;
   transition: color 0.15s ease;
+
+  &:hover {
+    color: ${salon.ink};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${salon.accent};
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
 
   svg {
     transition: transform 0.18s ease;
@@ -148,33 +242,76 @@ const LinkArrow = styled.span`
 
 export function ProductCard({ product }: { product: Product }) {
   const t = useTranslations("productCard");
+  const tDock = useTranslations("hero.dock");
+  const { metal, setMetal } = useAtelierShowcase();
   const [imgFailed, setImgFailed] = useState(false);
+
+  const atelierAsset = ATELIER_KEEPSAKE_IMAGES[product.slug];
+  const atelierSrc = atelierAsset
+    ? metal === "brass"
+      ? atelierAsset.brass
+      : atelierAsset.steel
+    : null;
   const cover = product.images?.[0];
   const customizeLabel = t("customize").replace(/\s*→\s*$/, "");
+  const metalLabel = METAL_QUERY_LABELS[metal];
+  const detailHref = `/shop/${product.slug}?metal=${encodeURIComponent(metalLabel)}`;
 
   return (
-    <Card href={`/shop/${product.slug}`} data-reveal>
-      <MediaFrame>
-        {cover && !imgFailed ? (
-          <Image
-            src={cover.src}
-            alt={cover.alt}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 25vw"
-            onError={() => setImgFailed(true)}
-          />
-        ) : (
-          product.icon
-        )}
-      </MediaFrame>
-      <Title>{product.name}</Title>
-      <Tagline>{product.tagline}</Tagline>
+    <Card data-reveal>
+      <CardLink href={detailHref}>
+        <MediaFrame>
+          {atelierSrc && !imgFailed ? (
+            <StudioImg
+              data-media
+              src={atelierSrc}
+              alt={`${product.name} — ${metal === "brass" ? tDock("brass") : tDock("steel")}`}
+              loading="lazy"
+              onError={() => setImgFailed(true)}
+            />
+          ) : cover && !imgFailed ? (
+            <PhotoImgWrap data-media>
+              <Image
+                src={cover.src}
+                alt={cover.alt}
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 25vw"
+                onError={() => setImgFailed(true)}
+              />
+            </PhotoImgWrap>
+          ) : (
+            product.icon
+          )}
+        </MediaFrame>
+        <Title>{product.name}</Title>
+        <Tagline>{product.tagline}</Tagline>
+      </CardLink>
       <Meta>
-        <Price>{t("priceFrom", { price: product.priceFrom })}</Price>
-        <LinkArrow data-arrow>
+        <MetaLeft>
+          <Price>{t("priceFrom", { price: product.priceFrom })}</Price>
+          <SwatchRow role="group" aria-label={tDock("metalAria")}>
+            <SwatchBtn
+              type="button"
+              $metal="steel"
+              $active={metal === "steel"}
+              aria-label={tDock("steel")}
+              aria-pressed={metal === "steel"}
+              onClick={() => setMetal("steel")}
+            />
+            <SwatchBtn
+              type="button"
+              $metal="brass"
+              $active={metal === "brass"}
+              aria-label={tDock("brass")}
+              aria-pressed={metal === "brass"}
+              onClick={() => setMetal("brass")}
+            />
+          </SwatchRow>
+        </MetaLeft>
+        <CustomizeLink href={`${detailHref}#upload`} data-arrow>
           <span>{customizeLabel}</span>
           <ArrowRightIcon size={13} />
-        </LinkArrow>
+        </CustomizeLink>
       </Meta>
     </Card>
   );
