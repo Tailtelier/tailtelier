@@ -57,12 +57,16 @@ describe("Hero atelier scroll showcase", () => {
       "true"
     );
 
-    // Collar Tag exposes Front / Reverse toggle
+    // Collar Tag exposes Front / Reverse toggle and directional 01 ENGRAVE replay cue
     const frontBtn = screen.getByRole("button", { name: /^front$/i });
     const reverseBtn = screen.getByRole("button", { name: /^reverse$/i });
     expect(frontBtn).toHaveAttribute("aria-pressed", "true");
     await user.click(reverseBtn);
     expect(reverseBtn).toHaveAttribute("aria-pressed", "true");
+
+    const replayBtn = screen.getByRole("button", { name: /01 engrave/i });
+    expect(replayBtn.querySelector("svg")).toBeInTheDocument();
+    expect(document.querySelector('[stroke-dasharray]')).not.toBeInTheDocument();
 
     // Selecting Keychain updates the right rail and floating card and hides Front/Reverse
     await user.click(within(keepsakeRail).getByRole("tab", { name: /keychain/i }));
@@ -74,7 +78,7 @@ describe("Hero atelier scroll showcase", () => {
     );
   });
 
-  it("synchronizes Stainless Steel / Golden Brass toggle between Hero and #shop ProductCard", async () => {
+  it("synchronizes Stainless Steel / Golden Brass toggle between Hero and #shop ProductCard with preloaded dual layers", async () => {
     mockMatchMedia(true);
     const user = userEvent.setup();
     renderWithProviders(
@@ -86,6 +90,10 @@ describe("Hero atelier scroll showcase", () => {
 
     const cardImg = screen.getByAltText(/pet collar tags — stainless steel/i);
     expect(cardImg).toHaveAttribute("src", "/atelier/keepsake-collar-tag-steel.webp");
+
+    // Companion brass layer stays pre-mounted in the card stack for instant zero-flash crossfade
+    const cardArticle = cardImg.closest("article");
+    expect(cardArticle?.querySelector('img[src="/atelier/keepsake-collar-tag-brass.webp"]')).toBeInTheDocument();
 
     const brassButtons = screen.getAllByRole("button", { name: /golden brass/i });
     await user.click(brassButtons[0]);

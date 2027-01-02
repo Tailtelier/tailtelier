@@ -42,6 +42,27 @@ export function ArrowDownIcon({ size = 13 }: { size?: number }) {
   );
 }
 
+export function ArrowUpIcon({ size = 13 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      style={{ flexShrink: 0 }}
+    >
+      <path
+        d="M8 13V3M4.5 6.5L8 3l3.5 3.5"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function PlusIcon({ size = 15 }: { size?: number }) {
   return (
     <svg

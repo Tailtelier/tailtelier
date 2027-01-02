@@ -23,7 +23,7 @@ const NoticeBar = styled.aside`
   backdrop-filter: blur(12px);
   border-top: 1px solid ${salon.line};
   box-shadow: 0 -8px 24px -16px rgba(43, 38, 32, 0.16);
-  padding: 8px 28px;
+  padding: 8px 20px;
 
   ${mobile} {
     padding: 8px 14px;
@@ -31,7 +31,7 @@ const NoticeBar = styled.aside`
 `;
 
 const Inner = styled.div`
-  max-width: min(1320px, 100%);
+  max-width: min(1400px, 100%);
   margin: 0 auto;
   display: flex;
   align-items: center;

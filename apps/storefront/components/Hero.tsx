@@ -5,48 +5,75 @@ import styled from "@emotion/styled";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import {
+  ATELIER_CRAFT_LAYERS,
   ATELIER_KEEPSAKE_IMAGES,
   METAL_QUERY_LABELS,
   useAtelierShowcase,
   type MetalKey,
 } from "@/components/context/AtelierShowcaseContext";
 import { AtelierMetalToggle } from "@/components/AtelierMetalToggle";
-import { ArrowDownIcon, ArrowRightIcon } from "@/components/ui/Icons";
+import {
+  ArrowDownIcon,
+  ArrowRightIcon,
+  ArrowUpIcon,
+} from "@/components/ui/Icons";
+import craftPathRaw from "@/lib/atelier-craft-path.json";
 import { salon } from "./salonTokens";
 
 type CraftPhaseKey = "engrave" | "cut" | "polish";
 type KeepsakeSlug = "collar-tags" | "keychains" | "necklaces" | "bracelets";
 
-const CRAFT_PHASES: {
+type CraftPathData = {
+  cx: number;
+  cy: number;
+  r: number;
+  rows: [number, number, number][];
+  perimeter: [number, number][];
+  hole: [number, number][];
+};
+
+const CRAFT_PATH = craftPathRaw as CraftPathData;
+
+// Precompute cumulative serpentine scanline travel for uniform MOPA beam velocity
+const ROW_CUM_DIST: number[] = [];
+let TOTAL_SCAN_DIST = 0;
+for (let i = 0; i < CRAFT_PATH.rows.length; i++) {
+  ROW_CUM_DIST.push(TOTAL_SCAN_DIST);
+  const [, x0, x1] = CRAFT_PATH.rows[i];
+  TOTAL_SCAN_DIST += Math.max(0.008, x1 - x0);
+}
+
+// Single source of truth for scroll timeline & craft phase boundaries
+const P_CRAFT_END = 0.56;
+const P_FINALE_END = 0.74;
+
+const CRAFT_CUT_START = 0.42;
+const CRAFT_POLISH_START = 0.74;
+
+const CRAFT_PHASES: readonly {
   key: CraftPhaseKey;
   scrollTarget: number;
-  frameStart: number;
-  frameEnd: number;
 }[] = [
-  { key: "engrave", scrollTarget: 0.14, frameStart: 0, frameEnd: 13 },
-  { key: "cut", scrollTarget: 0.34, frameStart: 14, frameEnd: 25 },
-  { key: "polish", scrollTarget: 0.52, frameStart: 26, frameEnd: 35 },
+  { key: "engrave", scrollTarget: 0.14 },
+  { key: "cut", scrollTarget: 0.31 },
+  { key: "polish", scrollTarget: 0.49 },
 ];
+
+type Pos = { x: number; y: number };
 
 type KeepsakeSpec = {
   slug: KeepsakeSlug;
   num: string;
   price: number;
-  aspect: number; // width / height
+  aspect: number; // natural width / height
   baseWidthDesktop: number;
   baseWidthMobile: number;
   focusScaleDesktop: number;
   focusScaleMobile: number;
-  // Resting constellation position (% of stage width/height)
-  restDesktop: { x: number; y: number };
-  focusDesktop: { x: number; y: number };
-  // Curved Bezier control point (% of stage) for graceful forking from center
-  ctrlDesktop: { x: number; y: number };
-  restMobile: { x: number; y: number };
-  focusMobile: { x: number; y: number };
-  ctrlMobile: { x: number; y: number };
-  forkDelay: number;
-  // Hairline pin offset relative to piece center (% of piece box)
+  // Gentle arrival drift offset (px at 1280 baseline) as companion pieces glide softly into place
+  entryDrift: { dx: number; dy: number };
+  entryDelay: number;
+  // Hairline pin anchor relative to piece box (%)
   pinOffset: { x: number; y: number; align: "left" | "right" };
 };
 
@@ -56,83 +83,123 @@ const KEEPSAKES: readonly KeepsakeSpec[] = [
     num: "01",
     price: 49,
     aspect: 1,
-    baseWidthDesktop: 150,
-    baseWidthMobile: 108,
-    focusScaleDesktop: 1.72,
-    focusScaleMobile: 1.6,
-    restDesktop: { x: 40, y: 42 },
-    focusDesktop: { x: 47, y: 45 },
-    ctrlDesktop: { x: 46, y: 38 },
-    restMobile: { x: 25, y: 30 },
-    focusMobile: { x: 50, y: 38 },
-    ctrlMobile: { x: 34, y: 34 },
-    forkDelay: 0,
+    baseWidthDesktop: 192,
+    baseWidthMobile: 118,
+    focusScaleDesktop: 1.98,
+    focusScaleMobile: 1.78,
+    entryDrift: { dx: 0, dy: 0 },
+    entryDelay: 0,
     pinOffset: { x: 4, y: 24, align: "left" },
   },
   {
     slug: "keychains",
     num: "02",
     price: 44,
-    aspect: 768 / 960,
-    baseWidthDesktop: 148,
-    baseWidthMobile: 100,
-    focusScaleDesktop: 1.64,
-    focusScaleMobile: 1.56,
-    restDesktop: { x: 61, y: 25 },
-    focusDesktop: { x: 58, y: 43 },
-    ctrlDesktop: { x: 59, y: 34 },
-    restMobile: { x: 75, y: 29 },
-    focusMobile: { x: 50, y: 38 },
-    ctrlMobile: { x: 64, y: 32 },
-    forkDelay: 0.06,
+    aspect: 1440 / 1800,
+    baseWidthDesktop: 164,
+    baseWidthMobile: 104,
+    focusScaleDesktop: 1.92,
+    focusScaleMobile: 1.72,
+    entryDrift: { dx: 18, dy: -26 },
+    entryDelay: 0.08,
     pinOffset: { x: 96, y: 66, align: "right" },
   },
   {
     slug: "necklaces",
     num: "03",
     price: 69,
-    aspect: 768 / 960,
-    baseWidthDesktop: 156,
-    baseWidthMobile: 106,
-    focusScaleDesktop: 1.62,
-    focusScaleMobile: 1.54,
-    restDesktop: { x: 77, y: 48 },
-    focusDesktop: { x: 69, y: 47 },
-    ctrlDesktop: { x: 70, y: 36 },
-    restMobile: { x: 25, y: 52 },
-    focusMobile: { x: 50, y: 38 },
-    ctrlMobile: { x: 32, y: 48 },
-    forkDelay: 0.11,
+    aspect: 1440 / 1800,
+    baseWidthDesktop: 176,
+    baseWidthMobile: 110,
+    focusScaleDesktop: 1.9,
+    focusScaleMobile: 1.68,
+    entryDrift: { dx: 34, dy: -16 },
+    entryDelay: 0.16,
     pinOffset: { x: 94, y: 74, align: "right" },
   },
   {
     slug: "bracelets",
     num: "04",
     price: 59,
-    aspect: 840 / 640,
-    baseWidthDesktop: 202,
-    baseWidthMobile: 136,
-    focusScaleDesktop: 1.64,
-    focusScaleMobile: 1.52,
-    restDesktop: { x: 57, y: 75 },
-    focusDesktop: { x: 56, y: 54 },
-    ctrlDesktop: { x: 61, y: 63 },
-    restMobile: { x: 73, y: 52 },
-    focusMobile: { x: 50, y: 39 },
-    ctrlMobile: { x: 68, y: 48 },
-    forkDelay: 0.15,
+    aspect: 1920 / 1460,
+    baseWidthDesktop: 248,
+    baseWidthMobile: 148,
+    focusScaleDesktop: 1.92,
+    focusScaleMobile: 1.64,
+    entryDrift: { dx: 20, dy: 28 },
+    entryDelay: 0.24,
     pinOffset: { x: 94, y: 58, align: "right" },
   },
 ] as const;
 
-const SPRITE_COLS = 6;
-const SPRITE_FRAME = 448;
-const TOTAL_CRAFT_FRAMES = 36;
+// Choreographed desktop compositions (% of stage) per active selection.
+// Calibrated at 1280x664 and 1440x844 so the 4-piece finale fills ~65–75% of the stage,
+// the active piece enlarges ~1.9x–2.0x toward center-focus, and dimmed neighbors keep
+// generous daylight (especially >= 115px visual clearance between active 03 Necklace chain
+// and dimmed 02 Keychain rim at 1280px).
+const COMPOSITION_DESKTOP: Record<KeepsakeSlug, Record<KeepsakeSlug, Pos>> = {
+  "collar-tags": {
+    "collar-tags": { x: 45, y: 47 },
+    keychains: { x: 69, y: 20 },
+    necklaces: { x: 78, y: 50 },
+    bracelets: { x: 66, y: 79 },
+  },
+  keychains: {
+    "collar-tags": { x: 35, y: 36 },
+    keychains: { x: 55, y: 47 },
+    necklaces: { x: 77, y: 45 },
+    bracelets: { x: 75, y: 78 },
+  },
+  necklaces: {
+    "collar-tags": { x: 37, y: 52 },
+    keychains: { x: 40, y: 21 },
+    necklaces: { x: 64, y: 45 },
+    bracelets: { x: 49, y: 80 },
+  },
+  bracelets: {
+    "collar-tags": { x: 42, y: 23 },
+    keychains: { x: 60, y: 19 },
+    necklaces: { x: 78, y: 24 },
+    bracelets: { x: 56, y: 57 },
+  },
+};
 
-// Scroll timeline thresholds along [0, 1]
-const P_CRAFT_END = 0.56;
-const P_FORK_START = 0.56;
-const P_FORK_END = 0.78;
+const COMPOSITION_MOBILE: Record<KeepsakeSlug, Record<KeepsakeSlug, Pos>> = {
+  "collar-tags": {
+    "collar-tags": { x: 50, y: 37 },
+    keychains: { x: 18, y: 26 },
+    necklaces: { x: 84, y: 29 },
+    bracelets: { x: 80, y: 51 },
+  },
+  keychains: {
+    "collar-tags": { x: 18, y: 28 },
+    keychains: { x: 50, y: 37 },
+    necklaces: { x: 84, y: 29 },
+    bracelets: { x: 80, y: 51 },
+  },
+  necklaces: {
+    "collar-tags": { x: 18, y: 49 },
+    keychains: { x: 18, y: 25 },
+    necklaces: { x: 50, y: 37 },
+    bracelets: { x: 82, y: 51 },
+  },
+  bracelets: {
+    "collar-tags": { x: 20, y: 24 },
+    keychains: { x: 50, y: 22 },
+    necklaces: { x: 82, y: 25 },
+    bracelets: { x: 50, y: 42 },
+  },
+};
+
+type TextureSource = ImageBitmap | HTMLImageElement;
+
+type CraftTexturePack = {
+  rawSheet: TextureSource;
+  wasteSheet: TextureSource;
+  engravePlate: TextureSource;
+  rawDisc: TextureSource;
+  finalTag: TextureSource;
+};
 
 const tablet = "@media (max-width: 1120px)";
 const mobile = "@media (max-width: 720px)";
@@ -150,9 +217,179 @@ function easeOutCubic(t: number): number {
   return 1 - (1 - c) * (1 - c) * (1 - c);
 }
 
-function quadBezier(p0: number, p1: number, p2: number, t: number): number {
-  const u = 1 - t;
-  return u * u * p0 + 2 * u * t * p1 + t * t * p2;
+// Piecewise-linear mapping so the hairline progress rule lands on dot 02 at
+// exact CRAFT_CUT_START and dot 03 at exact CRAFT_POLISH_START.
+function craftToRailProgress(craftP: number): number {
+  if (craftP <= CRAFT_CUT_START) {
+    return (craftP / CRAFT_CUT_START) * 0.5;
+  }
+  if (craftP <= CRAFT_POLISH_START) {
+    return (
+      0.5 +
+      ((craftP - CRAFT_CUT_START) / (CRAFT_POLISH_START - CRAFT_CUT_START)) *
+        0.5
+    );
+  }
+  return 1;
+}
+
+// Sample a point and local tangent along a closed normalized polyline [0..1]
+function samplePolyline(
+  pts: [number, number][],
+  fraction: number,
+  w: number,
+  h: number
+): { x: number; y: number; tx: number; ty: number; count: number; frac: number } {
+  const n = pts.length;
+  const f = clamp01(fraction) * n;
+  const idx = Math.min(n - 1, Math.floor(f));
+  const nextIdx = (idx + 1) % n;
+  const sub = f - idx;
+  const p0 = pts[idx];
+  const p1 = pts[nextIdx];
+  return {
+    x: lerp(p0[0], p1[0], sub) * w,
+    y: lerp(p0[1], p1[1], sub) * h,
+    tx: (p1[0] - p0[0]) * w,
+    ty: (p1[1] - p0[1]) * h,
+    count: idx,
+    frac: sub,
+  };
+}
+
+function tracePolylineSegment(
+  ctx: CanvasRenderingContext2D,
+  pts: [number, number][],
+  fraction: number,
+  w: number,
+  h: number
+) {
+  const n = pts.length;
+  if (n < 2 || fraction <= 0.001) return;
+  const clamped = clamp01(fraction);
+  const full = clamped >= 0.999;
+  const f = clamped * n;
+  const idx = full ? n - 1 : Math.min(n - 1, Math.floor(f));
+  const sub = full ? 1 : f - idx;
+
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0] * w, pts[0][1] * h);
+  for (let i = 1; i <= idx; i++) {
+    ctx.lineTo(pts[i][0] * w, pts[i][1] * h);
+  }
+  if (full) {
+    ctx.closePath();
+  } else {
+    const p0 = pts[idx];
+    const p1 = pts[(idx + 1) % n];
+    ctx.lineTo(lerp(p0[0], p1[0], sub) * w, lerp(p0[1], p1[1], sub) * h);
+  }
+}
+
+// Restrained luxury MOPA fiber-laser pinpoint beam + 4 fast-fading ember flecks
+function drawMopaPinpoint(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  scale: number,
+  nowMs: number,
+  dirX: number,
+  intensity: number
+) {
+  if (intensity <= 0.02) return;
+  const flicker =
+    0.87 +
+    0.13 *
+      (0.58 * Math.sin(nowMs * 0.053) +
+        0.42 * Math.sin(nowMs * 0.131 + x * 0.07 + y * 0.05));
+  const a = clamp01(intensity * flicker);
+
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+
+  // 1) Minimal warm-gold outer halo (tight ~11px radius — no wide blurry bar)
+  const outerR = 11.5 * scale;
+  const outerGrad = ctx.createRadialGradient(x, y, 0, x, y, outerR);
+  outerGrad.addColorStop(0, `rgba(222, 182, 108, ${(0.24 * a).toFixed(3)})`);
+  outerGrad.addColorStop(0.45, `rgba(176, 141, 87, ${(0.08 * a).toFixed(3)})`);
+  outerGrad.addColorStop(1, "rgba(176, 141, 87, 0)");
+  ctx.fillStyle = outerGrad;
+  ctx.beginPath();
+  ctx.arc(x, y, outerR, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 2) Crisp champagne-gold inner focal ring (~4.5px radius)
+  const midR = 4.6 * scale;
+  const midGrad = ctx.createRadialGradient(x, y, 0, x, y, midR);
+  midGrad.addColorStop(0, `rgba(255, 246, 222, ${(0.82 * a).toFixed(3)})`);
+  midGrad.addColorStop(0.55, `rgba(232, 192, 118, ${(0.26 * a).toFixed(3)})`);
+  midGrad.addColorStop(1, "rgba(214, 174, 98, 0)");
+  ctx.fillStyle = midGrad;
+  ctx.beginPath();
+  ctx.arc(x, y, midR, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 3) Razor-sharp white-hot MOPA core (~1.85px radius)
+  const coreR = 1.85 * scale;
+  const coreGrad = ctx.createRadialGradient(x, y, 0, x, y, coreR);
+  coreGrad.addColorStop(0, `rgba(255, 255, 252, ${(0.98 * intensity).toFixed(3)})`);
+  coreGrad.addColorStop(0.6, `rgba(255, 249, 232, ${(0.86 * a).toFixed(3)})`);
+  coreGrad.addColorStop(1, "rgba(255, 240, 200, 0)");
+  ctx.fillStyle = coreGrad;
+  ctx.beginPath();
+  ctx.arc(x, y, coreR, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 4) Whisper-fine optical focus cross glint
+  const crossLen = 4.6 * scale;
+  ctx.strokeStyle = `rgba(255, 251, 240, ${(0.32 * a).toFixed(3)})`;
+  ctx.lineWidth = Math.max(0.7, 0.75 * scale);
+  ctx.beginPath();
+  ctx.moveTo(x - crossLen, y);
+  ctx.lineTo(x + crossLen, y);
+  ctx.moveTo(x, y - crossLen);
+  ctx.lineTo(x, y + crossLen);
+  ctx.stroke();
+
+  // 5) 4 tiny, fast-fading ember flecks ejecting along short restrained arcs
+  ctx.globalCompositeOperation = "source-over";
+  const EMBER_COUNT = 4;
+  for (let i = 0; i < EMBER_COUNT; i++) {
+    const lifeMs = 148 + i * 24;
+    const raw = nowMs / lifeMs + i * 0.29;
+    const phase = raw - Math.floor(raw);
+    const cycle = Math.floor(raw);
+    const h1 = Math.sin(cycle * 127.1 + i * 311.7) * 43758.5453;
+    const r1 = h1 - Math.floor(h1);
+    const h2 = Math.sin(cycle * 269.5 + i * 183.3) * 43758.5453;
+    const r2 = h2 - Math.floor(h2);
+
+    const baseAngle = dirX >= 0 ? Math.PI : 0;
+    const angle = baseAngle + (r1 - 0.5) * 1.45 - 0.32;
+    const dist = (9 + r2 * 13) * scale;
+    const ex = x + Math.cos(angle) * dist * phase;
+    const ey =
+      y + Math.sin(angle) * dist * phase + 5.2 * scale * phase * phase;
+    const fade = Math.pow(1 - phase, 1.75) * intensity;
+    if (fade <= 0.04) continue;
+
+    const r = Math.max(0.65, (1.55 - phase * 0.85) * scale);
+    // Subtle warm-amber micro-halo so tiny flecks read crisply even on bright steel
+    ctx.fillStyle = `rgba(176, 118, 38, ${(fade * 0.45).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(ex, ey, r * 1.9, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle =
+      phase < 0.36
+        ? `rgba(255, 250, 232, ${(fade * 0.96).toFixed(3)})`
+        : `rgba(226, 168, 72, ${(fade * 0.88).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(ex, ey, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
 }
 
 // ---------------------------------------------------------------------------
@@ -179,11 +416,11 @@ const StickyStage = styled.div`
   width: 100%;
   overflow: hidden;
   background: radial-gradient(
-      ellipse 68% 64% at 54% 46%,
-      ${salon.bgElevated} 0%,
-      ${salon.bg} 66%,
-      #f1eadf 100%
-    );
+    ellipse 68% 64% at 54% 46%,
+    ${salon.bgElevated} 0%,
+    ${salon.bg} 66%,
+    #f1eadf 100%
+  );
   border-bottom: 1px solid ${salon.line};
 
   ${mobile} {
@@ -263,16 +500,16 @@ const AtelierHairlineGrid = styled.div`
 
 const StageHeader = styled.div`
   position: absolute;
-  top: 26px;
+  top: 24px;
   left: 28px;
   z-index: 14;
-  max-width: 480px;
+  max-width: 440px;
   pointer-events: none;
 
   ${tablet} {
-    top: 22px;
+    top: 20px;
     left: 22px;
-    max-width: 390px;
+    max-width: 370px;
   }
 
   ${mobile} {
@@ -286,7 +523,7 @@ const StageHeader = styled.div`
 const StageHeading = styled.h1`
   font-family: ${salon.serif};
   font-weight: 400;
-  font-size: clamp(1.95rem, 2.95vw, 2.8rem);
+  font-size: clamp(1.95rem, 2.85vw, 2.75rem);
   line-height: 1.06;
   letter-spacing: -0.02em;
   color: ${salon.ink};
@@ -318,34 +555,34 @@ const CraftAnchor = styled.div`
   left: 54%;
   top: 47%;
   transform: translate(-50%, -50%);
-  width: clamp(248px, min(36vw, 50vh), 400px);
-  height: clamp(248px, min(36vw, 50vh), 400px);
+  width: clamp(260px, min(38vw, 54vh), 420px);
+  height: clamp(260px, min(38vw, 54vh), 420px);
 
   ${tablet} {
     left: 52%;
-    width: clamp(230px, min(40vw, 46vh), 360px);
-    height: clamp(230px, min(40vw, 46vh), 360px);
+    width: clamp(240px, min(42vw, 48vh), 376px);
+    height: clamp(240px, min(42vw, 48vh), 376px);
   }
 
   ${mobile} {
     left: 50%;
     top: 40%;
-    width: min(64vw, 250px);
-    height: min(64vw, 250px);
+    width: min(66vw, 260px);
+    height: min(66vw, 260px);
   }
 `;
 
 const CraftShadow = styled.div`
   position: absolute;
-  inset: 14% 12% 4% 12%;
+  inset: 14% 12% 3% 12%;
   border-radius: 50%;
   background: radial-gradient(
     circle at 50% 54%,
-    rgba(43, 38, 32, 0.2) 0%,
+    rgba(43, 38, 32, 0.21) 0%,
     rgba(43, 38, 32, 0.08) 48%,
     rgba(43, 38, 32, 0) 74%
   );
-  transform: translateY(14px);
+  transform: translateY(15px);
   pointer-events: none;
 `;
 
@@ -374,15 +611,6 @@ const CraftCanvas = styled("canvas", {
   opacity: ${(p) => (p.$ready ? 1 : 0)};
 `;
 
-const ForkPathsSvg = styled.svg`
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 3;
-  pointer-events: none;
-`;
-
 const PiecesLayer = styled.div`
   position: absolute;
   inset: 0;
@@ -402,12 +630,33 @@ const PieceSlot = styled("div", {
   will-change: transform, opacity;
   transition: ${(p) =>
     p.$interactive
-      ? "transform 520ms cubic-bezier(0.16, 1, 0.3, 1), opacity 380ms cubic-bezier(0.16, 1, 0.3, 1), filter 380ms ease"
+      ? "transform 540ms cubic-bezier(0.16, 1, 0.3, 1), opacity 380ms cubic-bezier(0.16, 1, 0.3, 1)"
       : "none"};
 
   @media (prefers-reduced-motion: reduce) {
     transition: opacity 220ms ease;
   }
+`;
+
+const PieceGroundShadow = styled("span", {
+  shouldForwardProp: (prop) => prop !== "$selected" && prop !== "$dimmed",
+})<{ $selected: boolean; $dimmed: boolean }>`
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: -4%;
+  height: 15%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(43, 38, 32, 0.19) 0%,
+    rgba(43, 38, 32, 0.07) 52%,
+    rgba(43, 38, 32, 0) 76%
+  );
+  opacity: ${(p) => (p.$selected ? 0.95 : p.$dimmed ? 0.45 : 0.72)};
+  transform: scale(${(p) => (p.$selected ? 1.04 : 0.92)});
+  pointer-events: none;
+  transition: opacity 320ms ease, transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
 `;
 
 const PieceButton = styled("button", {
@@ -423,21 +672,21 @@ const PieceButton = styled("button", {
   background: transparent;
   cursor: pointer;
   transform-style: preserve-3d;
-  opacity: ${(p) => (p.$dimmed ? 0.44 : 1)};
+  opacity: ${(p) => (p.$dimmed ? 0.27 : 1)};
   filter: ${(p) =>
     p.$selected
-      ? "drop-shadow(0 22px 26px rgba(43, 38, 32, 0.18))"
+      ? "drop-shadow(0 20px 26px rgba(43, 38, 32, 0.18))"
       : p.$dimmed
-        ? "saturate(0.84) drop-shadow(0 10px 14px rgba(43, 38, 32, 0.1))"
+        ? "blur(1.5px) saturate(0.82) drop-shadow(0 8px 12px rgba(43, 38, 32, 0.08))"
         : "drop-shadow(0 14px 18px rgba(43, 38, 32, 0.13))"};
-  transition: opacity 320ms cubic-bezier(0.16, 1, 0.3, 1),
-    filter 360ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 340ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 380ms cubic-bezier(0.16, 1, 0.3, 1);
 
   &:hover {
-    opacity: ${(p) => (p.$dimmed ? 0.84 : 1)};
+    opacity: ${(p) => (p.$dimmed ? 0.88 : 1)};
     filter: ${(p) =>
       p.$selected
-        ? "drop-shadow(0 24px 28px rgba(43, 38, 32, 0.2))"
+        ? "drop-shadow(0 22px 28px rgba(43, 38, 32, 0.21))"
         : "drop-shadow(0 16px 20px rgba(43, 38, 32, 0.15))"};
   }
 
@@ -484,17 +733,33 @@ const CoinFace = styled("div", {
   transform: ${(p) => (p.$back ? "rotateY(180deg)" : "none")};
 `;
 
-const PieceImg = styled.img`
+const MetalStack = styled.div`
+  position: relative;
+  width: 100%;
+  height: 100%;
+`;
+
+const PieceImg = styled("img", {
+  shouldForwardProp: (prop) => prop !== "$visible",
+})<{ $visible: boolean }>`
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
   display: block;
+  opacity: ${(p) => (p.$visible ? 1 : 0)};
   user-select: none;
   pointer-events: none;
+  transition: opacity 220ms ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 `;
 
-// Whisper-quiet hairline pin replacing oversized hotspot circles;
-// counter-scaled by --pin-inv-scale so pins stay razor-delicate even on 1.7x selected pieces.
+// Whisper-quiet hairline pin; counter-scaled by --pin-inv-scale so pins stay
+// razor-delicate even on ~2x enlarged pieces.
 const HairlinePin = styled("span", {
   shouldForwardProp: (prop) =>
     prop !== "$active" &&
@@ -623,8 +888,8 @@ const RailList = styled("div", {
     content: "";
     position: absolute;
     right: 4px;
-    top: 10px;
-    bottom: 10px;
+    top: 14px;
+    bottom: 14px;
     width: 1px;
     background: ${salon.lineStrong};
   }
@@ -646,8 +911,8 @@ const RailList = styled("div", {
 const HairlineProgressRule = styled.span`
   position: absolute;
   right: 4px;
-  top: 10px;
-  bottom: 10px;
+  top: 14px;
+  bottom: 14px;
   width: 1px;
   background: ${salon.accent};
   transform-origin: top center;
@@ -829,9 +1094,9 @@ const RailPieceName = styled("span", {
 const FloatingCard = styled.aside`
   position: absolute;
   left: 28px;
-  bottom: 66px;
+  bottom: 64px;
   z-index: 15;
-  width: 326px;
+  width: 318px;
   max-width: calc(100vw - 64px);
   padding: 18px 20px 18px;
   background: rgba(255, 253, 249, 0.92);
@@ -845,8 +1110,8 @@ const FloatingCard = styled.aside`
 
   ${tablet} {
     left: 22px;
-    bottom: 64px;
-    width: 304px;
+    bottom: 62px;
+    width: 298px;
     padding: 15px 16px;
   }
 
@@ -1009,8 +1274,11 @@ const QuietScrollBtn = styled.button`
   background: none;
   border: 0;
   padding: 4px 2px;
-  font-family: ${salon.sans};
-  font-size: 0.78rem;
+  font-family: ${salon.mono};
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
   color: ${salon.inkSoft};
   cursor: pointer;
   white-space: nowrap;
@@ -1032,7 +1300,7 @@ const BottomHint = styled("div", {
 })<{ $hidden: boolean }>`
   position: absolute;
   right: 28px;
-  bottom: 66px;
+  bottom: 64px;
   z-index: 12;
   display: inline-flex;
   align-items: center;
@@ -1066,14 +1334,13 @@ export function Hero() {
   const [selectedSlug, setSelectedSlug] = useState<KeepsakeSlug>("collar-tags");
   const [tagSide, setTagSide] = useState<"front" | "reverse">("front");
   const [canvasReady, setCanvasReady] = useState(false);
-  const [stageDims, setStageDims] = useState({ w: 1280, h: 720 });
 
   const runwayRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const craftWrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const maskCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const progressRuleRef = useRef<HTMLSpanElement>(null);
-  const forkSvgRef = useRef<SVGSVGElement>(null);
   const pieceRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const targetPRef = useRef<number>(0);
@@ -1081,13 +1348,14 @@ export function Hero() {
   const metalRef = useRef<MetalKey>(metal);
   const selectedSlugRef = useRef<KeepsakeSlug>(selectedSlug);
   const interactiveRef = useRef<boolean>(false);
+  const stageVisibleRef = useRef<boolean>(true);
   const manualOverrideRef = useRef<number | null>(null);
   const manualScrollYRef = useRef<number>(0);
   const wakeLoopRef = useRef<() => void>(() => {});
 
-  const sheetsRef = useRef<{
-    steel: HTMLImageElement | null;
-    brass: HTMLImageElement | null;
+  const texturesRef = useRef<{
+    steel: CraftTexturePack | null;
+    brass: CraftTexturePack | null;
   }>({ steel: null, brass: null });
 
   // Detect prefers-reduced-motion once on client
@@ -1124,21 +1392,20 @@ export function Hero() {
     wakeLoopRef.current();
   }, [selectedSlug]);
 
-  // Track stage dimensions for exact curved Bezier pixel placement
+  // Pause live MOPA laser micro-flicker when Hero scrolls completely offscreen
   useEffect(() => {
-    const stageEl = stageRef.current;
-    if (!stageEl) return;
-    const update = () => {
-      const rect = stageEl.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        setStageDims({ w: rect.width, h: rect.height });
-      }
-    };
-    update();
-    if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(update);
-    ro.observe(stageEl);
-    return () => ro.disconnect();
+    const runway = runwayRef.current;
+    if (!runway || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.some((e) => e.isIntersecting);
+        stageVisibleRef.current = visible;
+        if (visible) wakeLoopRef.current();
+      },
+      { threshold: 0.01 }
+    );
+    io.observe(runway);
+    return () => io.disconnect();
   }, []);
 
   // Scroll listener mapping pinned runway travel -> continuous [0, 1]
@@ -1171,36 +1438,74 @@ export function Hero() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [reducedMotion]);
 
-  // Preload GPU-rendered 36-frame sprite sheets & run demand-driven 60fps loop
+  // Pre-decode Retina craft layers to GPU ImageBitmaps & run 60fps damped loop
   useEffect(() => {
     let cancelled = false;
     let rafId = 0;
+    let lastTs = 0;
     let lastPhase: CraftPhaseKey = "engrave";
     let lastInteractive = false;
 
-    function loadImg(src: string): Promise<HTMLImageElement> {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.decoding = "async";
-        img.onload = () => {
-          if (typeof img.decode === "function") {
-            img.decode().catch(() => {}).then(() => resolve(img));
+    async function loadTexture(src: string): Promise<TextureSource> {
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.decoding = "async";
+        el.onload = () => {
+          if (typeof el.decode === "function") {
+            el.decode().catch(() => {}).then(() => resolve(el));
           } else {
-            resolve(img);
+            resolve(el);
           }
         };
-        img.onerror = reject;
-        img.src = src;
-        if (img.complete && img.naturalWidth > 0) {
-          resolve(img);
-        }
+        el.onerror = reject;
+        el.src = src;
+        if (el.complete && el.naturalWidth > 0) resolve(el);
       });
+      if (typeof window.createImageBitmap === "function") {
+        try {
+          return await window.createImageBitmap(img);
+        } catch {
+          return img;
+        }
+      }
+      return img;
     }
 
-    function drawCraftFrame(frameFloat: number, activeMetal: MetalKey) {
+    async function loadMetalPack(key: MetalKey): Promise<CraftTexturePack> {
+      const urls = ATELIER_CRAFT_LAYERS[key];
+      const [rawSheet, wasteSheet, engravePlate, rawDisc, finalTag] =
+        await Promise.all([
+          loadTexture(urls.rawSheet),
+          loadTexture(urls.wasteSheet),
+          loadTexture(urls.engravePlate),
+          loadTexture(urls.rawDisc),
+          loadTexture(urls.finalTag),
+        ]);
+      return { rawSheet, wasteSheet, engravePlate, rawDisc, finalTag };
+    }
+
+    function ensureMaskCanvas(cw: number, ch: number): HTMLCanvasElement {
+      let mc = maskCanvasRef.current;
+      if (!mc) {
+        mc = document.createElement("canvas");
+        maskCanvasRef.current = mc;
+      }
+      if (mc.width !== cw || mc.height !== ch) {
+        mc.width = cw;
+        mc.height = ch;
+      }
+      return mc;
+    }
+
+    function drawCraftCanvas(
+      craftProgress: number,
+      activeMetal: MetalKey,
+      nowMs: number
+    ): boolean {
       const canvas = canvasRef.current;
-      const sheet = sheetsRef.current[activeMetal];
-      if (!canvas || !sheet) return;
+      const tex = texturesRef.current[activeMetal];
+      if (!canvas || !tex) return false;
+
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const cw = Math.max(1, Math.round(canvas.clientWidth * dpr));
       const ch = Math.max(1, Math.round(canvas.clientHeight * dpr));
@@ -1209,46 +1514,257 @@ export function Hero() {
         canvas.height = ch;
       }
       const ctx = canvas.getContext("2d");
-      if (!ctx) return;
+      if (!ctx) return false;
 
+      const s = cw / 420; // Normalized visual scale relative to 420px reference
       ctx.clearRect(0, 0, cw, ch);
-      const clamped = Math.max(0, Math.min(TOTAL_CRAFT_FRAMES - 1, frameFloat));
-      const idx0 = Math.floor(clamped);
-      const idx1 = Math.min(TOTAL_CRAFT_FRAMES - 1, idx0 + 1);
-      const blend = clamped - idx0;
 
-      const drawCell = (idx: number, alpha: number) => {
-        if (alpha <= 0.004) return;
-        const row = Math.floor(idx / SPRITE_COLS);
-        const col = idx % SPRITE_COLS;
+      // -------------------------------------------------------------------
+      // Phase 01 — ENGRAVE: Serpentine MOPA fiber-laser pinpoint + 2x mask
+      // -------------------------------------------------------------------
+      if (craftProgress < CRAFT_CUT_START) {
+        const engraveT = clamp01(craftProgress / CRAFT_CUT_START);
+        ctx.drawImage(tex.rawSheet, 0, 0, cw, ch);
+
+        if (engraveT <= 0.002) {
+          return false;
+        }
+
+        if (engraveT >= 0.996 || CRAFT_PATH.rows.length === 0) {
+          ctx.drawImage(tex.engravePlate, 0, 0, cw, ch);
+          return false;
+        }
+
+        // Locate exact serpentine scan row and x position along cumulative distance
+        const targetDist = engraveT * TOTAL_SCAN_DIST;
+        let rowIdx = 0;
+        let lo = 0;
+        let hi = CRAFT_PATH.rows.length - 1;
+        while (lo <= hi) {
+          const mid = (lo + hi) >> 1;
+          if (ROW_CUM_DIST[mid] <= targetDist) {
+            rowIdx = mid;
+            lo = mid + 1;
+          } else {
+            hi = mid - 1;
+          }
+        }
+
+        const [rowY, xLeft, xRight] = CRAFT_PATH.rows[rowIdx];
+        const rowLen = Math.max(0.008, xRight - xLeft);
+        const rowFrac = clamp01((targetDist - ROW_CUM_DIST[rowIdx]) / rowLen);
+        const dir = rowIdx % 2 === 0 ? 1 : -1;
+        const beamX =
+          (dir > 0 ? lerp(xLeft, xRight, rowFrac) : lerp(xRight, xLeft, rowFrac)) *
+          cw;
+        const beamY = rowY * ch;
+
+        const prevY =
+          rowIdx > 0
+            ? (CRAFT_PATH.rows[rowIdx - 1][0] + rowY) * 0.5 * ch
+            : Math.max(0, beamY - 2 * s);
+        const nextY =
+          rowIdx < CRAFT_PATH.rows.length - 1
+            ? (rowY + CRAFT_PATH.rows[rowIdx + 1][0]) * 0.5 * ch
+            : Math.min(ch, beamY + 2 * s);
+
+        // Atomic GPU clip revealing 2x photorealistic etched portrait ONLY
+        // on completed rows above + partial active scanline strictly behind pinpoint
         ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.drawImage(
-          sheet,
-          col * SPRITE_FRAME,
-          row * SPRITE_FRAME,
-          SPRITE_FRAME,
-          SPRITE_FRAME,
-          0,
-          0,
-          cw,
-          ch
-        );
+        ctx.beginPath();
+        if (prevY > 0) {
+          ctx.rect(0, 0, cw, prevY);
+        }
+        const bandH = Math.max(1.5, nextY - prevY);
+        if (dir > 0) {
+          ctx.rect(0, prevY, Math.max(0, beamX), bandH);
+        } else {
+          ctx.rect(beamX, prevY, Math.max(0, cw - beamX), bandH);
+        }
+        ctx.clip();
+        ctx.drawImage(tex.engravePlate, 0, 0, cw, ch);
         ctx.restore();
-      };
 
-      drawCell(idx0, 1);
-      if (idx1 !== idx0 && blend > 0.01) {
-        drawCell(idx1, blend);
+        // Tiny localized cooling trail (~14px strictly behind pinpoint on active row)
+        const trailLen = 14 * s;
+        const trailStart =
+          dir > 0 ? Math.max(xLeft * cw, beamX - trailLen) : beamX;
+        const trailEnd =
+          dir > 0 ? beamX : Math.min(xRight * cw, beamX + trailLen);
+        if (trailEnd - trailStart > 1) {
+          const tGrad = ctx.createLinearGradient(
+            dir > 0 ? trailStart : trailEnd,
+            beamY,
+            dir > 0 ? trailEnd : trailStart,
+            beamY
+          );
+          tGrad.addColorStop(0, "rgba(176, 141, 87, 0)");
+          tGrad.addColorStop(1, "rgba(255, 224, 158, 0.45)");
+          ctx.strokeStyle = tGrad;
+          ctx.lineWidth = Math.max(1, 1.2 * s);
+          ctx.beginPath();
+          ctx.moveTo(trailStart, beamY);
+          ctx.lineTo(trailEnd, beamY);
+          ctx.stroke();
+        }
+
+        drawMopaPinpoint(ctx, beamX, beamY, s, nowMs, dir, 1);
+        return true; // Laser actively firing -> keep subtle micro-flicker alive
       }
+
+      // -------------------------------------------------------------------
+      // Phase 02 — CUT: Perimeter + eyelet kerf tracing -> clean separation
+      // -------------------------------------------------------------------
+      if (craftProgress < CRAFT_POLISH_START) {
+        const cutT = clamp01(
+          (craftProgress - CRAFT_CUT_START) /
+            (CRAFT_POLISH_START - CRAFT_CUT_START)
+        );
+        const TRACE_END = 0.64;
+
+        if (cutT <= TRACE_END) {
+          const traceT = cutT / TRACE_END;
+          const outerT = clamp01(traceT / 0.86);
+          const holeT = clamp01((traceT - 0.86) / 0.14);
+
+          ctx.drawImage(tex.rawSheet, 0, 0, cw, ch);
+          ctx.drawImage(tex.engravePlate, 0, 0, cw, ch);
+
+          // Recessed dark oxidized laser kerf along traced perimeter & eyelet hole
+          const kerfColor =
+            activeMetal === "brass"
+              ? "rgba(34, 23, 10, 0.86)"
+              : "rgba(19, 23, 29, 0.86)";
+          ctx.save();
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+
+          // Outer disc + smooth-min eyelet lug contour
+          ctx.strokeStyle = "rgba(255, 246, 222, 0.24)";
+          ctx.lineWidth = 3.1 * s;
+          tracePolylineSegment(ctx, CRAFT_PATH.perimeter, outerT, cw, ch);
+          ctx.stroke();
+
+          ctx.strokeStyle = kerfColor;
+          ctx.lineWidth = 1.9 * s;
+          tracePolylineSegment(ctx, CRAFT_PATH.perimeter, outerT, cw, ch);
+          ctx.stroke();
+
+          // Top eyelet punch hole
+          if (holeT > 0.005) {
+            ctx.strokeStyle = kerfColor;
+            ctx.lineWidth = 1.75 * s;
+            tracePolylineSegment(ctx, CRAFT_PATH.hole, holeT, cw, ch);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Active MOPA cut pinpoint at exact perimeter/hole frontier
+          const tip =
+            holeT > 0.005
+              ? samplePolyline(CRAFT_PATH.hole, holeT, cw, ch)
+              : samplePolyline(CRAFT_PATH.perimeter, outerT, cw, ch);
+          drawMopaPinpoint(ctx, tip.x, tip.y, s, nowMs, tip.tx, 1);
+          return true;
+        }
+
+        // Sub-phase B: Clean offcut waste sheet expansion & fade revealing rawDisc
+        const sepT = easeOutCubic((cutT - TRACE_END) / (1 - TRACE_END));
+        ctx.drawImage(tex.rawDisc, 0, 0, cw, ch);
+
+        const wasteAlpha = 1 - sepT;
+        if (wasteAlpha > 0.005) {
+          const wasteScale = 1 + sepT * 0.085;
+          const wasteDy = sepT * 18 * s;
+          ctx.save();
+          ctx.globalAlpha = wasteAlpha;
+          ctx.translate(cw * 0.5, ch * 0.5 + wasteDy);
+          ctx.scale(wasteScale, wasteScale);
+          ctx.drawImage(tex.wasteSheet, -cw * 0.5, -ch * 0.5, cw, ch);
+          ctx.restore();
+        }
+        return false;
+      }
+
+      // -------------------------------------------------------------------
+      // Phase 03 — POLISH: Anisotropic satin studio sheen sweep -> finalTag
+      // -------------------------------------------------------------------
+      const polishT = clamp01(
+        (craftProgress - CRAFT_POLISH_START) / (1 - CRAFT_POLISH_START)
+      );
+
+      if (polishT >= 0.992) {
+        ctx.drawImage(tex.finalTag, 0, 0, cw, ch);
+        return false;
+      }
+
+      ctx.drawImage(tex.rawDisc, 0, 0, cw, ch);
+
+      const mc = ensureMaskCanvas(cw, ch);
+      const mctx = mc.getContext("2d");
+      if (mctx) {
+        // 1) Reveal full-res polished keepsake progressively behind the diagonal sweep
+        const front = lerp(-0.18, 1.18, polishT);
+        mctx.globalCompositeOperation = "source-over";
+        mctx.clearRect(0, 0, cw, ch);
+        mctx.drawImage(tex.finalTag, 0, 0, cw, ch);
+        mctx.globalCompositeOperation = "destination-in";
+        const revealGrad = mctx.createLinearGradient(0, 0, cw, ch);
+        const s0 = clamp01(front - 0.14);
+        const s1 = clamp01(front + 0.14);
+        revealGrad.addColorStop(0, "rgba(0,0,0,1)");
+        revealGrad.addColorStop(s0, "rgba(0,0,0,1)");
+        revealGrad.addColorStop(s1, "rgba(0,0,0,0)");
+        revealGrad.addColorStop(1, "rgba(0,0,0,0)");
+        mctx.fillStyle = revealGrad;
+        mctx.fillRect(0, 0, cw, ch);
+        mctx.globalCompositeOperation = "source-over";
+        ctx.drawImage(mc, 0, 0, cw, ch);
+
+        // 2) Clipped anisotropic studio sheen band strictly inside the disc silhouette
+        const sheenStrength = Math.sin(polishT * Math.PI) * 0.36;
+        if (sheenStrength > 0.01) {
+          mctx.globalCompositeOperation = "source-over";
+          mctx.clearRect(0, 0, cw, ch);
+          mctx.drawImage(tex.finalTag, 0, 0, cw, ch);
+          mctx.globalCompositeOperation = "source-in";
+          const bandGrad = mctx.createLinearGradient(0, 0, cw, ch);
+          const b0 = clamp01(front - 0.16);
+          const bMid = clamp01(front);
+          const b1 = clamp01(front + 0.16);
+          const sheenRgb =
+            activeMetal === "brass" ? "255, 245, 214" : "250, 252, 255";
+          bandGrad.addColorStop(0, `rgba(${sheenRgb}, 0)`);
+          bandGrad.addColorStop(b0, `rgba(${sheenRgb}, 0)`);
+          bandGrad.addColorStop(
+            bMid,
+            `rgba(${sheenRgb}, ${sheenStrength.toFixed(3)})`
+          );
+          bandGrad.addColorStop(b1, `rgba(${sheenRgb}, 0)`);
+          bandGrad.addColorStop(1, `rgba(${sheenRgb}, 0)`);
+          mctx.fillStyle = bandGrad;
+          mctx.fillRect(0, 0, cw, ch);
+          mctx.globalCompositeOperation = "source-over";
+
+          ctx.save();
+          ctx.globalCompositeOperation = "screen";
+          ctx.drawImage(mc, 0, 0, cw, ch);
+          ctx.restore();
+        }
+      }
+      return false;
     }
 
-    function paint(): boolean {
+    function paint(nowMs: number): boolean {
       const stageEl = stageRef.current;
       if (!stageEl) return false;
       const sw = stageEl.clientWidth || 1280;
-      const sh = stageEl.clientHeight || 720;
+      const sh = stageEl.clientHeight || 664;
       const isMob = sw <= 720;
+
+      // Frame-rate independent exponential scroll damping (silky at 60Hz & 120Hz)
+      const dt = lastTs > 0 ? Math.min(0.05, (nowMs - lastTs) / 1000) : 1 / 60;
+      lastTs = nowMs;
 
       let animating = false;
       const target = targetPRef.current;
@@ -1256,29 +1772,34 @@ export function Hero() {
         currentPRef.current = target;
       } else {
         const delta = target - currentPRef.current;
-        if (Math.abs(delta) < 0.00035) {
+        if (Math.abs(delta) < 0.0003) {
           currentPRef.current = target;
         } else {
-          currentPRef.current += delta * 0.11;
+          const factor = 1 - Math.exp(-10.5 * dt);
+          currentPRef.current += delta * factor;
           animating = true;
         }
       }
 
       const p = currentPRef.current;
       const craftProgress = clamp01(p / P_CRAFT_END);
-      const forkProgress = clamp01((p - P_FORK_START) / (P_FORK_END - P_FORK_START));
-      const isInteractive = p >= 0.72;
+      const settleProgress = clamp01(
+        (p - P_CRAFT_END) / (P_FINALE_END - P_CRAFT_END)
+      );
+      const isInteractive = p >= P_FINALE_END - 0.004;
 
       if (progressRuleRef.current) {
-        progressRuleRef.current.style.setProperty(
-          "--craft-p",
-          craftProgress.toFixed(4)
-        );
+        const railP = craftToRailProgress(craftProgress);
+        progressRuleRef.current.style.setProperty("--craft-p", railP.toFixed(4));
       }
 
-      // Sync discrete React state ONLY at clean phase boundaries
+      // Sync discrete React state at exact unified boundaries
       const nextPhase: CraftPhaseKey =
-        craftProgress < 0.38 ? "engrave" : craftProgress < 0.72 ? "cut" : "polish";
+        craftProgress < CRAFT_CUT_START
+          ? "engrave"
+          : craftProgress < CRAFT_POLISH_START
+            ? "cut"
+            : "polish";
       if (nextPhase !== lastPhase) {
         lastPhase = nextPhase;
         setPhase(nextPhase);
@@ -1289,140 +1810,120 @@ export function Hero() {
         setInteractiveMode(isInteractive);
       }
 
-      // 1) Craft macro hero disc frame render & clean handoff fade at fork onset
+      // 1) Craft macro hero disc render & seamless fade into Piece 01 at P_CRAFT_END
       const craftOpacity =
-        forkProgress <= 0.01 ? 1 : 1 - clamp01((forkProgress - 0.01) / 0.09);
+        settleProgress <= 0.01
+          ? 1
+          : 1 - clamp01((settleProgress - 0.01) / 0.12);
       if (craftWrapRef.current) {
         craftWrapRef.current.style.opacity = craftOpacity.toFixed(4);
       }
       if (craftOpacity > 0.005) {
-        drawCraftFrame(craftProgress * (TOTAL_CRAFT_FRAMES - 1), metalRef.current);
+        const beamActive = drawCraftCanvas(
+          craftProgress,
+          metalRef.current,
+          nowMs
+        );
+        if (beamActive && !reducedMotion && stageVisibleRef.current) {
+          animating = true;
+        }
       }
 
-      // 2) Fork Bezier hairline paths visibility (quiet bloom during fork, then vanish)
-      if (forkSvgRef.current) {
-        const pathAlpha =
-          forkProgress > 0.02 && forkProgress < 0.98
-            ? Math.sin(forkProgress * Math.PI) * 0.55
-            : 0;
-        forkSvgRef.current.style.opacity = pathAlpha.toFixed(4);
-      }
-
-      // 3) Position all 4 keepsakes cleanly along curved Bezier paths -> Interactive finish
+      // 2) Graceful no-fork settle & 65–75% stage-filling interactive constellation
       const originX = (isMob ? 0.5 : 0.54) * sw;
       const originY = (isMob ? 0.4 : 0.47) * sh;
       const macroSize = isMob
-        ? Math.min(sw * 0.64, 250)
+        ? Math.min(sw * 0.66, 260)
         : sw <= 1120
-          ? Math.max(230, Math.min(Math.min(sw * 0.4, sh * 0.46), 360))
-          : Math.max(248, Math.min(Math.min(sw * 0.36, sh * 0.5), 400));
+          ? Math.max(240, Math.min(Math.min(sw * 0.42, sh * 0.48), 376))
+          : Math.max(260, Math.min(Math.min(sw * 0.38, sh * 0.54), 420));
 
-      // Compute active focus anchor so non-selected pieces gently yield breathing room
-      const activeSpec =
-        KEEPSAKES.find((k) => k.slug === selectedSlugRef.current) ?? KEEPSAKES[0];
-      const activeFocus = isMob ? activeSpec.focusMobile : activeSpec.focusDesktop;
-      const activeFocusX = (activeFocus.x / 100) * sw;
-      const activeFocusY = (activeFocus.y / 100) * sh;
+      const stageScale = isMob
+        ? Math.max(0.84, Math.min(1.12, sw / 390))
+        : Math.max(0.76, Math.min(1.22, Math.min(sw / 1280, sh / 664)));
+
+      const activeLayout = isMob
+        ? COMPOSITION_MOBILE[selectedSlugRef.current]
+        : COMPOSITION_DESKTOP[selectedSlugRef.current];
 
       KEEPSAKES.forEach((item, index) => {
         const el = pieceRefs.current[index];
         if (!el) return;
 
-        const baseW = isMob ? item.baseWidthMobile : item.baseWidthDesktop;
+        const baseW =
+          (isMob ? item.baseWidthMobile : item.baseWidthDesktop) * stageScale;
         const baseH = baseW / item.aspect;
-        const rest = isMob ? item.restMobile : item.restDesktop;
-        const focus = isMob ? item.focusMobile : item.focusDesktop;
-        const ctrl = isMob ? item.ctrlMobile : item.ctrlDesktop;
-
-        const restX = (rest.x / 100) * sw;
-        const restY = (rest.y / 100) * sh;
-        const focusX = (focus.x / 100) * sw;
-        const focusY = (focus.y / 100) * sh;
-        const ctrlX = (ctrl.x / 100) * sw;
-        const ctrlY = (ctrl.y / 100) * sh;
-
+        const slotPos = activeLayout[item.slug];
+        const targetX = (slotPos.x / 100) * sw;
+        const targetY = (slotPos.y / 100) * sh;
         const isSelected = selectedSlugRef.current === item.slug;
 
-        if (forkProgress <= 0.004) {
+        const focusScale = isMob
+          ? item.focusScaleMobile
+          : item.focusScaleDesktop;
+        const dimScale = isMob ? 0.72 : 0.88;
+        const finalScale = isSelected ? focusScale : dimScale;
+
+        if (settleProgress <= 0.004) {
           // Hidden cleanly while Craft Intro owns center stage
-          el.style.width = `${baseW}px`;
-          el.style.height = `${baseH}px`;
+          el.style.width = `${baseW.toFixed(1)}px`;
+          el.style.height = `${baseH.toFixed(1)}px`;
           el.style.opacity = "0";
           el.style.setProperty("--pin-inv-scale", "1");
-          el.style.transform = `translate3d(${(originX - baseW * 0.5).toFixed(1)}px, ${(originY - baseH * 0.5).toFixed(1)}px, 0) scale(${(macroSize / baseW).toFixed(4)})`;
+          if (index === 0) {
+            el.style.transform = `translate3d(${(originX - baseW * 0.5).toFixed(1)}px, ${(originY - baseH * 0.5).toFixed(1)}px, 0) scale(${(macroSize / baseW).toFixed(4)})`;
+          } else {
+            const startX = targetX + item.entryDrift.dx * stageScale;
+            const startY = targetY + item.entryDrift.dy * stageScale;
+            el.style.transform = `translate3d(${(startX - baseW * 0.5).toFixed(1)}px, ${(startY - baseH * 0.5).toFixed(1)}px, 0) scale(${(finalScale * 0.88).toFixed(4)})`;
+          }
           return;
         }
 
-        // Local staggered fork curve per piece
-        const localRaw = clamp01(
-          (forkProgress - item.forkDelay) / Math.max(0.2, 1 - item.forkDelay)
-        );
-        const t = easeOutCubic(localRaw);
+        let x: number;
+        let y: number;
+        let scale: number;
+        let opacity: number;
 
-        // During Interactive Finish (forkProgress === 1), selected piece enlarges 1.5x–1.8x
-        // toward focal sweet spot while the other 3 gently yield breathing room!
-        const settleFocusT = easeOutCubic(clamp01((forkProgress - 0.72) / 0.28));
-
-        let yieldX = 0;
-        let yieldY = 0;
-        if (!isSelected && !isMob && settleFocusT > 0.01) {
-          const dx = restX - activeFocusX;
-          const dy = restY - activeFocusY;
-          const dist = Math.hypot(dx, dy) || 1;
-          // Gentle radial nudge (~38px max when nearby) so dimmed neighbors never touch enlarged piece
-          const push = Math.max(0, 1 - dist / (sw * 0.32)) * 46 * settleFocusT;
-          yieldX = (dx / dist) * push;
-          yieldY = (dy / dist) * push * 0.65;
+        if (index === 0) {
+          // Piece 01 Collar Tag settles gracefully straight from the polished macro disc
+          const t = easeOutCubic(settleProgress);
+          const handoffScale = macroSize / baseW;
+          x = lerp(originX, targetX, t);
+          y = lerp(originY, targetY, t);
+          scale = lerp(handoffScale, finalScale, t);
+          opacity = clamp01(settleProgress / 0.1);
+        } else {
+          // Companion pieces softly fade & glide gently into position (no literal fork!)
+          const localRaw = clamp01(
+            (settleProgress - item.entryDelay) / Math.max(0.25, 1 - item.entryDelay)
+          );
+          const t = easeOutCubic(localRaw);
+          const startX = targetX + item.entryDrift.dx * stageScale;
+          const startY = targetY + item.entryDrift.dy * stageScale;
+          x = lerp(startX, targetX, t);
+          y = lerp(startY, targetY, t);
+          scale = lerp(finalScale * 0.88, finalScale, t);
+          opacity = easeOutCubic(clamp01(localRaw / 0.62));
         }
 
-        const targetX = isSelected
-          ? lerp(restX, focusX, settleFocusT)
-          : Math.min(sw * 0.81, Math.max(sw * 0.34, restX + yieldX));
-        const targetY = isSelected
-          ? lerp(restY, focusY, settleFocusT)
-          : Math.min(sh * 0.8, Math.max(sh * 0.18, restY + yieldY));
-
-        const x =
-          forkProgress >= 0.995
-            ? targetX
-            : quadBezier(originX, ctrlX, targetX, t);
-        const y =
-          forkProgress >= 0.995
-            ? targetY
-            : quadBezier(originY, ctrlY, targetY, t);
-
-        // Piece 01 Collar Tag starts at exact macroSize (seamless handoff from Frame 35!)
-        // Companion pieces emerge gracefully from behind the polished disc
-        const startScale = index === 0 ? macroSize / baseW : 0.42;
-        const focusScale = isMob ? item.focusScaleMobile : item.focusScaleDesktop;
-        const restScale = isInteractive && !isSelected ? 0.86 : 1;
-        const finalScale = isSelected
-          ? lerp(1, focusScale, settleFocusT)
-          : lerp(1, restScale, settleFocusT);
-        const scale =
-          forkProgress >= 0.995
-            ? finalScale
-            : lerp(startScale, finalScale, t);
-
-        const pieceOpacity =
-          index === 0
-            ? clamp01(forkProgress / 0.08)
-            : easeOutCubic(clamp01(localRaw / 0.34));
-
-        el.style.width = `${baseW}px`;
-        el.style.height = `${baseH}px`;
-        el.style.opacity = pieceOpacity.toFixed(4);
-        el.style.setProperty("--pin-inv-scale", (1 / Math.max(0.5, scale)).toFixed(4));
+        el.style.width = `${baseW.toFixed(1)}px`;
+        el.style.height = `${baseH.toFixed(1)}px`;
+        el.style.opacity = opacity.toFixed(4);
+        el.style.setProperty(
+          "--pin-inv-scale",
+          (1 / Math.max(0.5, scale)).toFixed(4)
+        );
         el.style.transform = `translate3d(${(x - baseW * 0.5).toFixed(1)}px, ${(y - baseH * 0.5).toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
       });
 
       return animating;
     }
 
-    function tick() {
+    function tick(now: number) {
       rafId = 0;
       if (cancelled) return;
-      if (paint()) {
+      if (paint(now)) {
         rafId = window.requestAnimationFrame(tick);
       }
     }
@@ -1430,36 +1931,36 @@ export function Hero() {
     function wakeLoop() {
       if (cancelled) return;
       if (rafId === 0) {
+        lastTs = 0;
         rafId = window.requestAnimationFrame(tick);
       }
     }
 
     wakeLoopRef.current = wakeLoop;
 
-    // Load active metal first for snappy reveal, then warm the companion metal
+    // Pre-decode active metal first for snappy reveal, then companion metal in parallel
     const initialMetal = metalRef.current;
     const otherMetal: MetalKey = initialMetal === "steel" ? "brass" : "steel";
 
-    loadImg(`/atelier/craft-sheet-${initialMetal}.webp`)
-      .then((img) => {
+    loadMetalPack(initialMetal)
+      .then((pack) => {
         if (cancelled) return;
-        sheetsRef.current[initialMetal] = img;
-        paint();
+        texturesRef.current[initialMetal] = pack;
+        paint(performance.now());
         setCanvasReady(true);
         wakeLoop();
-        return loadImg(`/atelier/craft-sheet-${otherMetal}.webp`);
+        return loadMetalPack(otherMetal);
       })
-      .then((img2) => {
-        if (cancelled || !img2) return;
-        sheetsRef.current[otherMetal] = img2;
+      .then((pack2) => {
+        if (cancelled || !pack2) return;
+        texturesRef.current[otherMetal] = pack2;
         wakeLoop();
       })
       .catch(() => {
         // Poster fallback stays cleanly visible
       });
 
-    // Initial layout pass so reduced-motion or scroll-restored states paint immediately
-    paint();
+    paint(performance.now());
     window.addEventListener("resize", wakeLoop);
 
     return () => {
@@ -1554,9 +2055,6 @@ export function Hero() {
 
   const activeKeepsake =
     KEEPSAKES.find((k) => k.slug === selectedSlug) ?? KEEPSAKES[0];
-  const isMob = stageDims.w <= 720;
-  const originX = (isMob ? 0.5 : 0.54) * stageDims.w;
-  const originY = (isMob ? 0.4 : 0.47) * stageDims.h;
   const metalLabel = METAL_QUERY_LABELS[metal];
   const customizeHref = `/shop/${activeKeepsake.slug}?metal=${encodeURIComponent(metalLabel)}#upload`;
 
@@ -1575,41 +2073,12 @@ export function Hero() {
           </StageHeading>
         </StageHeader>
 
-        {/* Subtle curved Bezier guide hairlines visible gently during the fork */}
-        <ForkPathsSvg
-          ref={forkSvgRef}
-          viewBox={`0 0 ${Math.max(1, stageDims.w)} ${Math.max(1, stageDims.h)}`}
-          preserveAspectRatio="none"
-          aria-hidden="true"
-          style={{ opacity: 0 }}
-        >
-          {KEEPSAKES.map((item) => {
-            const rest = isMob ? item.restMobile : item.restDesktop;
-            const ctrl = isMob ? item.ctrlMobile : item.ctrlDesktop;
-            const rx = (rest.x / 100) * stageDims.w;
-            const ry = (rest.y / 100) * stageDims.h;
-            const cx = (ctrl.x / 100) * stageDims.w;
-            const cy = (ctrl.y / 100) * stageDims.h;
-            return (
-              <path
-                key={item.slug}
-                d={`M ${originX.toFixed(1)} ${originY.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${rx.toFixed(1)} ${ry.toFixed(1)}`}
-                fill="none"
-                stroke={salon.gold}
-                strokeOpacity="0.38"
-                strokeWidth="1"
-                strokeDasharray="3 5"
-              />
-            );
-          })}
-        </ForkPathsSvg>
-
-        {/* Act 1 — Single macro hero disc driven by 36-frame GPU sprite sheet */}
+        {/* Act 1 — Single macro hero disc driven by 60fps MOPA fiber-laser canvas */}
         <CraftStageWrap ref={craftWrapRef}>
           <CraftAnchor>
             <CraftShadow aria-hidden="true" />
             <CraftPoster
-              src={`/atelier/craft-poster-${metal}.webp`}
+              src={ATELIER_CRAFT_LAYERS[metal].rawSheet}
               alt={t("craftSteps.engrave.caption")}
               $hidden={canvasReady}
               fetchPriority="high"
@@ -1623,17 +2092,17 @@ export function Hero() {
           </CraftAnchor>
         </CraftStageWrap>
 
-        {/* Act 2 & 3 — Curved forking into all 4 distinct-pet solid-metal keepsakes */}
+        {/* Act 2 & 3 — Smooth settle & 4-piece Retina keepsake finale */}
         <PiecesLayer>
           {KEEPSAKES.map((item, index) => {
             const imgs = ATELIER_KEEPSAKE_IMAGES[item.slug];
             const isSelected = interactiveMode && selectedSlug === item.slug;
             const isDimmed = interactiveMode && selectedSlug !== item.slug;
             const isCollarTag = item.slug === "collar-tags";
-            const showReverse = isCollarTag && isSelected && tagSide === "reverse";
-            const frontSrc = metal === "brass" ? imgs.brass : imgs.steel;
-            const reverseSrc =
-              metal === "brass" ? imgs.reverseBrass : imgs.reverseSteel;
+            const showReverse =
+              isCollarTag && isSelected && tagSide === "reverse";
+            const pieceAlt = `${t(`pieces.${item.slug}.name`)} (${t(`pieces.${item.slug}.pet`)})`;
+            const reverseAlt = `${t(`pieces.${item.slug}.name`)} — ${t("reverse")}`;
 
             return (
               <PieceSlot
@@ -1645,6 +2114,11 @@ export function Hero() {
                 $interactive={interactiveMode}
                 $dimmed={isDimmed}
               >
+                <PieceGroundShadow
+                  $selected={isSelected}
+                  $dimmed={isDimmed}
+                  aria-hidden="true"
+                />
                 <PieceButton
                   type="button"
                   $selected={isSelected}
@@ -1653,28 +2127,64 @@ export function Hero() {
                   aria-label={`${item.num} ${t(`pieces.${item.slug}.name`)} — $${item.price}`}
                   onClick={() => handleKeepsakeSelect(item.slug)}
                 >
-                  {isCollarTag && reverseSrc ? (
+                  {isCollarTag && imgs.reverseSteel && imgs.reverseBrass ? (
                     <CoinFlipStage>
                       <CoinFlipInner $flipped={showReverse}>
                         <CoinFace>
-                          <PieceImg
-                            src={frontSrc}
-                            alt={`${t(`pieces.${item.slug}.name`)} (${t(`pieces.${item.slug}.pet`)})`}
-                          />
+                          <MetalStack>
+                            <PieceImg
+                              src={imgs.steel}
+                              alt={metal === "steel" ? pieceAlt : ""}
+                              aria-hidden={metal !== "steel" ? true : undefined}
+                              $visible={metal === "steel"}
+                              decoding="async"
+                            />
+                            <PieceImg
+                              src={imgs.brass}
+                              alt={metal === "brass" ? pieceAlt : ""}
+                              aria-hidden={metal !== "brass" ? true : undefined}
+                              $visible={metal === "brass"}
+                              decoding="async"
+                            />
+                          </MetalStack>
                         </CoinFace>
                         <CoinFace $back>
-                          <PieceImg
-                            src={reverseSrc}
-                            alt={`${t(`pieces.${item.slug}.name`)} — ${t("reverse")}`}
-                          />
+                          <MetalStack>
+                            <PieceImg
+                              src={imgs.reverseSteel}
+                              alt={metal === "steel" ? reverseAlt : ""}
+                              aria-hidden={metal !== "steel" ? true : undefined}
+                              $visible={metal === "steel"}
+                              decoding="async"
+                            />
+                            <PieceImg
+                              src={imgs.reverseBrass}
+                              alt={metal === "brass" ? reverseAlt : ""}
+                              aria-hidden={metal !== "brass" ? true : undefined}
+                              $visible={metal === "brass"}
+                              decoding="async"
+                            />
+                          </MetalStack>
                         </CoinFace>
                       </CoinFlipInner>
                     </CoinFlipStage>
                   ) : (
-                    <PieceImg
-                      src={frontSrc}
-                      alt={`${t(`pieces.${item.slug}.name`)} (${t(`pieces.${item.slug}.pet`)})`}
-                    />
+                    <MetalStack>
+                      <PieceImg
+                        src={imgs.steel}
+                        alt={metal === "steel" ? pieceAlt : ""}
+                        aria-hidden={metal !== "steel" ? true : undefined}
+                        $visible={metal === "steel"}
+                        decoding="async"
+                      />
+                      <PieceImg
+                        src={imgs.brass}
+                        alt={metal === "brass" ? pieceAlt : ""}
+                        aria-hidden={metal !== "brass" ? true : undefined}
+                        $visible={metal === "brass"}
+                        decoding="async"
+                      />
+                    </MetalStack>
                   )}
 
                   {/* Whisper-quiet hairline pin */}
@@ -1765,7 +2275,8 @@ export function Hero() {
             <>
               <CardTopRow>
                 <CardIndex>
-                  {t(`craftSteps.${phase}.num`)} · {t(`craftSteps.${phase}.code`)}
+                  {t(`craftSteps.${phase}.num`)} ·{" "}
+                  {t(`craftSteps.${phase}.code`)}
                 </CardIndex>
               </CardTopRow>
               <CardTitle>{t(`craftSteps.${phase}.label`)}</CardTitle>
@@ -1831,6 +2342,7 @@ export function Hero() {
                   onClick={() => scrubToProgress(0.14)}
                 >
                   <span>01 {t("craftSteps.engrave.code")}</span>
+                  <ArrowUpIcon size={12} />
                 </QuietScrollBtn>
               </CardActionRow>
             </>

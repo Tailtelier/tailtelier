@@ -97,13 +97,30 @@ const MediaFrame = styled.div`
   }
 `;
 
-const StudioImg = styled.img`
+const StudioStack = styled.div`
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+`;
+
+const StudioImg = styled("img", {
+  shouldForwardProp: (prop) => prop !== "$visible",
+})<{ $visible: boolean }>`
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
   display: block;
+  opacity: ${(p) => (p.$visible ? 1 : 0)};
+  pointer-events: none;
   filter: drop-shadow(0 12px 16px rgba(43, 38, 32, 0.14));
-  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 220ms ease;
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
@@ -247,11 +264,6 @@ export function ProductCard({ product }: { product: Product }) {
   const [imgFailed, setImgFailed] = useState(false);
 
   const atelierAsset = ATELIER_KEEPSAKE_IMAGES[product.slug];
-  const atelierSrc = atelierAsset
-    ? metal === "brass"
-      ? atelierAsset.brass
-      : atelierAsset.steel
-    : null;
   const cover = product.images?.[0];
   const customizeLabel = t("customize").replace(/\s*→\s*$/, "");
   const metalLabel = METAL_QUERY_LABELS[metal];
@@ -261,14 +273,27 @@ export function ProductCard({ product }: { product: Product }) {
     <Card data-reveal>
       <CardLink href={detailHref}>
         <MediaFrame>
-          {atelierSrc && !imgFailed ? (
-            <StudioImg
-              data-media
-              src={atelierSrc}
-              alt={`${product.name} — ${metal === "brass" ? tDock("brass") : tDock("steel")}`}
-              loading="lazy"
-              onError={() => setImgFailed(true)}
-            />
+          {atelierAsset && !imgFailed ? (
+            <StudioStack data-media>
+              <StudioImg
+                src={atelierAsset.steel}
+                alt={metal === "steel" ? `${product.name} — ${tDock("steel")}` : ""}
+                aria-hidden={metal !== "steel" ? true : undefined}
+                $visible={metal === "steel"}
+                loading="eager"
+                decoding="async"
+                onError={() => setImgFailed(true)}
+              />
+              <StudioImg
+                src={atelierAsset.brass}
+                alt={metal === "brass" ? `${product.name} — ${tDock("brass")}` : ""}
+                aria-hidden={metal !== "brass" ? true : undefined}
+                $visible={metal === "brass"}
+                loading="eager"
+                decoding="async"
+                onError={() => setImgFailed(true)}
+              />
+            </StudioStack>
           ) : cover && !imgFailed ? (
             <PhotoImgWrap data-media>
               <Image
