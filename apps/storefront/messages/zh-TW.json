@@ -135,6 +135,67 @@
       "brass": "實心黃銅",
       "designWithUs": "與我們一同設計",
       "leaveItToUs": "全權交給工坊"
+    },
+    "atelier": {
+      "headingBefore": "刻入",
+      "headingAccent": "實心金屬",
+      "headingAfter": "，",
+      "headingLine2": "先校稿再為毛孩精雕。",
+      "craftRailAria": "工坊製作階段",
+      "keepsakeRailAria": "紀念作品選擇列",
+      "stageAria": "Tailtelier 工坊手作工序與四款紀念作品",
+      "front": "正面",
+      "reverse": "背面",
+      "sideAria": "項圈吊牌正反面",
+      "customize": "開始客製",
+      "scrollCue": "向下捲動細看工序",
+      "inspectHint": "點擊任一作品放大檢視雕刻細節",
+      "craftSteps": {
+        "engrave": {
+          "num": "01",
+          "code": "ENGRAVE",
+          "label": "細雕",
+          "caption": "依寵物原照逐行雷射深雕出毛流與神韻。"
+        },
+        "cut": {
+          "num": "02",
+          "code": "CUT",
+          "label": "精切",
+          "caption": "沿外緣輪廓自實心金屬原板精準切離。"
+        },
+        "polish": {
+          "num": "03",
+          "code": "POLISH",
+          "label": "拋光",
+          "caption": "手工細修邊角，呈現溫潤緞面光澤。"
+        }
+      },
+      "pieces": {
+        "collar-tags": {
+          "num": "01",
+          "name": "項圈吊牌",
+          "pet": "Peanut",
+          "note": "實心 30mm 圓牌深雕，背面可加刻名字與心意。"
+        },
+        "keychains": {
+          "num": "02",
+          "name": "鑰匙圈",
+          "pet": "Luna",
+          "note": "實心鏤空輪廓肖像，搭配厚實金屬鑰匙環。"
+        },
+        "necklaces": {
+          "num": "03",
+          "name": "項鍊",
+          "pet": "Willow",
+          "note": "細緻肖像墜飾，搭配可調式盒仔鍊。"
+        },
+        "bracelets": {
+          "num": "04",
+          "name": "手鍊",
+          "pet": "Biscuit",
+          "note": "低調優雅的日常手鍊，將神韻戴在腕間。"
+        }
+      }
     }
   },
   "valueStrip": {

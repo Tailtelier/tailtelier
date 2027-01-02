@@ -37,7 +37,7 @@
   "previewNotice": {
     "eyebrow": "Vista previa",
     "title": "Todavía no estamos abiertos",
-    "body": "Tailtelier aún se está puliendo y todavía no acepta pedidos reales. Mira con calma: el pago es solo de muestra, así que no se cobrará ni se enviará nada.",
+    "body": "Tailtelier aún no acepta pedidos reales — explora con calma; el pago de muestra no cobra ni envía nada.",
     "dismiss": "Entendido, quiero echar un vistazo",
     "close": "Cerrar aviso"
   },
@@ -135,6 +135,67 @@
       "brass": "Latón dorado",
       "designWithUs": "Diseña con nosotros",
       "leaveItToUs": "Déjalo en nuestras manos"
+    },
+    "atelier": {
+      "headingBefore": "En metal ",
+      "headingAccent": "macizo",
+      "headingAfter": ",",
+      "headingLine2": "aprobado antes de cortar.",
+      "craftRailAria": "Fases del oficio",
+      "keepsakeRailAria": "Selector de piezas de la colección",
+      "stageAria": "Secuencia de oficio y colección Tailtelier",
+      "front": "Frente",
+      "reverse": "Reverso",
+      "sideAria": "Cara de la placa",
+      "customize": "Personalizar",
+      "scrollCue": "Desliza para ver el oficio",
+      "inspectHint": "Selecciona una pieza para ver el grabado",
+      "craftSteps": {
+        "engrave": {
+          "num": "01",
+          "code": "GRABADO",
+          "label": "Grabar",
+          "caption": "Grabado línea por línea del retrato desde tu foto."
+        },
+        "cut": {
+          "num": "02",
+          "code": "CORTE",
+          "label": "Cortar",
+          "caption": "Separación precisa del contorno desde lámina maciza."
+        },
+        "polish": {
+          "num": "03",
+          "code": "PULIDO",
+          "label": "Pulir",
+          "caption": "Acabado a mano hasta un brillo satinado sereno."
+        }
+      },
+      "pieces": {
+        "collar-tags": {
+          "num": "01",
+          "name": "Placa para collar",
+          "pet": "Peanut",
+          "note": "Disco macizo de 30 mm con inscripción opcional al reverso."
+        },
+        "keychains": {
+          "num": "02",
+          "name": "Llavero",
+          "pet": "Luna",
+          "note": "Retrato calado en metal sólido con argolla reforzada."
+        },
+        "necklaces": {
+          "num": "03",
+          "name": "Collar",
+          "pet": "Willow",
+          "note": "Dije de retrato fino con cadena caja ajustable."
+        },
+        "bracelets": {
+          "num": "04",
+          "name": "Pulsera",
+          "pet": "Biscuit",
+          "note": "Dije discreto grabado en una cadena ligera de uso diario."
+        }
+      }
     }
   },
   "valueStrip": {

@@ -37,7 +37,7 @@
   "previewNotice": {
     "eyebrow": "Preview",
     "title": "We're not quite open yet",
-    "body": "Tailtelier is still being polished and isn't taking real orders yet. Feel free to look around — checkout is just for preview, so nothing will be charged or shipped.",
+    "body": "Tailtelier isn't taking real orders yet — feel free to explore; preview checkout won't charge or ship.",
     "dismiss": "Got it, let me look around",
     "close": "Close notice"
   },
@@ -135,6 +135,67 @@
       "brass": "Golden Brass",
       "designWithUs": "Design with Us",
       "leaveItToUs": "Leave It to Us"
+    },
+    "atelier": {
+      "headingBefore": "Struck in ",
+      "headingAccent": "solid",
+      "headingAfter": " metal,",
+      "headingLine2": "proofed before it’s cut.",
+      "craftRailAria": "Atelier craft phases",
+      "keepsakeRailAria": "Keepsake collection selector",
+      "stageAria": "Tailtelier craft sequence and keepsake collection",
+      "front": "Front",
+      "reverse": "Reverse",
+      "sideAria": "Collar tag side",
+      "customize": "Customize",
+      "scrollCue": "Scroll to craft",
+      "inspectHint": "Select any piece to inspect engraving",
+      "craftSteps": {
+        "engrave": {
+          "num": "01",
+          "code": "ENGRAVE",
+          "label": "Engrave",
+          "caption": "Line-by-line portrait etching from your pet’s photo."
+        },
+        "cut": {
+          "num": "02",
+          "code": "CUT",
+          "label": "Cut",
+          "caption": "Precision perimeter separation from raw solid sheet."
+        },
+        "polish": {
+          "num": "03",
+          "code": "POLISH",
+          "label": "Polish",
+          "caption": "Hand-finished to a quiet satin-mirror sheen."
+        }
+      },
+      "pieces": {
+        "collar-tags": {
+          "num": "01",
+          "name": "Collar Tag",
+          "pet": "Peanut",
+          "note": "Solid 30mm engraved disc with optional reverse inscription."
+        },
+        "keychains": {
+          "num": "02",
+          "name": "Keychain",
+          "pet": "Luna",
+          "note": "Contour-cut portrait fob on a weighted split ring."
+        },
+        "necklaces": {
+          "num": "03",
+          "name": "Necklace",
+          "pet": "Willow",
+          "note": "Fine-detail portrait pendant on an adjustable box chain."
+        },
+        "bracelets": {
+          "num": "04",
+          "name": "Bracelet",
+          "pet": "Biscuit",
+          "note": "Understated engraved charm on an everyday wrist chain."
+        }
+      }
     }
   },
   "valueStrip": {
