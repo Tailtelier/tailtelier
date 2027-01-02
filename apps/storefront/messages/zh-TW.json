@@ -91,6 +91,9 @@
     "eyebrow": "手工實心金屬寵物紀念飾品",
     "titleLine1": "先確認校稿，",
     "titleLine2": "再刻入實心金屬。",
+    "titleLine2Pre": "再刻入",
+    "titleLine2Accent": "實心金屬",
+    "titleLine2Post": "。",
     "lead": "從一張珍藏的寵物照片出發，經由專屬校稿確認後，以實心不鏽鋼或實心黃銅手工精雕完成。",
     "ctaPrimary": "上傳寵物照片",
     "ctaSecondary": "了解校稿流程",
@@ -101,6 +104,49 @@
     "badgeLoved": "超過 50,000 隻毛孩的最愛",
     "scrollHint": "向下捲動細看工藝",
     "collectionIndex": "工坊典藏系列索引",
+    "craftSteps": {
+      "engrave": {
+        "label": "雷射精雕",
+        "caption": "溫潤金色雷射光點逐行勾勒毛流神韻，細緻刻入拉絲素面金屬圓牌。"
+      },
+      "cut": {
+        "label": "輪廓精切",
+        "caption": "極細金線沿輪廓俐落切出形體，外圈餘料隨即柔和退去。"
+      },
+      "polish": {
+        "label": "手工拋光",
+        "caption": "柔和的斜向棚燈光澤緩緩掠過，呈現溫潤的緞面鏡光質感。"
+      },
+      "collectionCaption": "四款實心金屬紀念品——點選任一作品即可平滑放大、細看雕刻細節。"
+    },
+    "keepsakes": {
+      "collar": {
+        "name": "項圈名牌",
+        "subtitle": "雙面實心金屬圓牌，正面精雕肖像，背面可刻名字與聯絡電話。"
+      },
+      "keychain": {
+        "name": "鑰匙圈",
+        "subtitle": "依毛孩輪廓精切的實心金屬掛牌，搭配粗鏈與圓環。"
+      },
+      "necklace": {
+        "name": "項鍊",
+        "subtitle": "鏤空心形肖像墜飾，搭配細緻方盒鍊。"
+      },
+      "bracelet": {
+        "name": "手鍊",
+        "subtitle": "精雕輪廓肖像小墜飾，串接輕巧細鍊，適合日常配戴。"
+      }
+    },
+    "controls": {
+      "front": "正面",
+      "reverse": "背面",
+      "faceAria": "切換項圈名牌正面肖像與背面刻字",
+      "craftRailAria": "工藝工序步驟",
+      "keepsakeRailAria": "選擇欲細看的紀念品",
+      "backToCraft": "工藝序幕",
+      "viewAll": "全部四款",
+      "inspectPiece": "細看 {name}"
+    },
     "stages": {
       "photo": {
         "num": "01",

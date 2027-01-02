@@ -23,7 +23,11 @@ const NoticeBar = styled.aside`
   backdrop-filter: blur(12px);
   border-top: 1px solid ${salon.line};
   box-shadow: 0 -8px 24px -16px rgba(43, 38, 32, 0.16);
-  padding: 8px 28px;
+  padding: 8px 24px;
+
+  @media (max-width: 1360px) {
+    padding: 8px 20px;
+  }
 
   ${mobile} {
     padding: 8px 14px;
@@ -31,7 +35,7 @@ const NoticeBar = styled.aside`
 `;
 
 const Inner = styled.div`
-  max-width: ${salon.maxw};
+  max-width: 1320px;
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -45,46 +49,56 @@ const Inner = styled.div`
 
 const Copy = styled.div`
   display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: flex-start;
+  gap: 9px;
   min-width: 0;
+  flex: 1 1 auto;
+
+  ${mobile} {
+    align-items: center;
+  }
+`;
+
+const CopyText = styled.p`
+  margin: 0;
+  color: ${salon.inkSoft};
+  font-family: ${salon.sans};
+  font-size: 0.75rem;
+  line-height: 1.45;
+  overflow-wrap: break-word;
 
   strong {
     font-family: ${salon.sans};
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 600;
     color: ${salon.ink};
-    white-space: nowrap;
-  }
-
-  p {
-    margin: 0;
-    color: ${salon.inkSoft};
-    font-family: ${salon.sans};
-    font-size: 0.76rem;
-    line-height: 1.4;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    margin-right: 7px;
     white-space: nowrap;
   }
 
   ${mobile} {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
     strong {
       font-size: 0.72rem;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      margin-right: 0;
     }
-    p {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
+  }
+`;
+
+const CopyBody = styled.span`
+  ${mobile} {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 `;
 
@@ -94,6 +108,11 @@ const Dot = styled.span`
   border-radius: 50%;
   background: ${salon.gold};
   flex-shrink: 0;
+  margin-top: 6px;
+
+  ${mobile} {
+    margin-top: 0;
+  }
 `;
 
 const Controls = styled.div`
@@ -191,8 +210,10 @@ export function PreviewNotice() {
       <Inner>
         <Copy>
           <Dot aria-hidden="true" />
-          <strong id="preview-notice-title">{t("title")}</strong>
-          <p>{t("body")}</p>
+          <CopyText>
+            <strong id="preview-notice-title">{t("title")}</strong>
+            <CopyBody>{t("body")}</CopyBody>
+          </CopyText>
         </Copy>
         <Controls>
           <DismissBtn type="button" onClick={close}>

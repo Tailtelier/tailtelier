@@ -91,6 +91,9 @@
     "eyebrow": "Recuerdos artesanales para mascotas",
     "titleLine1": "Aprobado antes",
     "titleLine2": "de grabar el metal.",
+    "titleLine2Pre": "de grabar el ",
+    "titleLine2Accent": "metal",
+    "titleLine2Post": ".",
     "lead": "Una foto de tu mascota, revisada junto a nuestro taller y acabada a mano en acero inoxidable o latón dorado macizo.",
     "ctaPrimary": "Subir foto",
     "ctaSecondary": "Ver pruebas",
@@ -101,6 +104,49 @@
     "badgeLoved": "Amado por más de 50,000 mascotas",
     "scrollHint": "Desliza para explorar",
     "collectionIndex": "ÍNDICE DE LA COLECCIÓN",
+    "craftSteps": {
+      "engrave": {
+        "label": "GRABAR",
+        "caption": "Un haz láser dorado traza cada rasgo línea por línea sobre el disco cepillado."
+      },
+      "cut": {
+        "label": "CORTAR",
+        "caption": "Un corte perimetral fino libera la silueta mientras el borde sobrante se desvanece."
+      },
+      "polish": {
+        "label": "PULIR",
+        "caption": "Un brillo diagonal de estudio eleva el metal a un acabado satinado espejo."
+      },
+      "collectionCaption": "Cuatro piezas en metal macizo — selecciona cualquiera para acercar y ver el grabado."
+    },
+    "keepsakes": {
+      "collar": {
+        "name": "Placa para collar",
+        "subtitle": "Disco macizo de doble cara con retrato al frente y nombre y teléfono al reverso."
+      },
+      "keychain": {
+        "name": "Llavero",
+        "subtitle": "Silueta recortada en metal macizo con cadena reforzada y argolla plana."
+      },
+      "necklace": {
+        "name": "Collar",
+        "subtitle": "Colgante de corazón calado con retrato suspendido en una fina cadena veneciana."
+      },
+      "bracelet": {
+        "name": "Pulsera",
+        "subtitle": "Dije de silueta esculpida unido a una delicada cadena para uso diario."
+      }
+    },
+    "controls": {
+      "front": "Frente",
+      "reverse": "Reverso",
+      "faceAria": "Alternar entre frente con retrato y reverso grabado",
+      "craftRailAria": "Pasos del proceso artesanal",
+      "keepsakeRailAria": "Seleccionar una pieza para inspeccionar",
+      "backToCraft": "Proceso",
+      "viewAll": "Ver 4",
+      "inspectPiece": "Inspeccionar {name}"
+    },
     "stages": {
       "photo": {
         "num": "01",

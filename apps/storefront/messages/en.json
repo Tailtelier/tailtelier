@@ -37,7 +37,7 @@
   "previewNotice": {
     "eyebrow": "Preview",
     "title": "We're not quite open yet",
-    "body": "Tailtelier is still being polished and isn't taking real orders yet. Feel free to look around — checkout is just for preview, so nothing will be charged or shipped.",
+    "body": "Tailtelier is still being polished and isn't taking real orders yet. Look around freely — checkout is preview-only; nothing is charged or shipped.",
     "dismiss": "Got it, let me look around",
     "close": "Close notice"
   },
@@ -91,6 +91,9 @@
     "eyebrow": "Handcrafted pet keepsakes",
     "titleLine1": "Proofed before",
     "titleLine2": "metal is cut.",
+    "titleLine2Pre": "",
+    "titleLine2Accent": "metal",
+    "titleLine2Post": " is cut.",
     "lead": "One uploaded pet photo, proofed with our studio and hand-finished in solid stainless steel or golden brass.",
     "ctaPrimary": "Upload Pet Photo",
     "ctaSecondary": "Inspect proofing",
@@ -101,6 +104,49 @@
     "badgeLoved": "Loved by 50,000+ pets",
     "scrollHint": "Scroll to inspect",
     "collectionIndex": "THE SALON COLLECTION INDEX",
+    "craftSteps": {
+      "engrave": {
+        "label": "ENGRAVE",
+        "caption": "Warm-gold laser pinpoint traces every fur contour line-by-line into a brushed blank disc."
+      },
+      "cut": {
+        "label": "CUT",
+        "caption": "A hairline perimeter trace frees the silhouette while the outer margin softly dissolves."
+      },
+      "polish": {
+        "label": "POLISH",
+        "caption": "Slow diagonal studio sheen lifts the disc into a satin-mirror finish."
+      },
+      "collectionCaption": "Four solid-metal keepsakes — select any piece to zoom and inspect its engraving."
+    },
+    "keepsakes": {
+      "collar": {
+        "name": "Collar Tag",
+        "subtitle": "Double-sided solid disc with portrait front and engraved name & number reverse."
+      },
+      "keychain": {
+        "name": "Keychain",
+        "subtitle": "Contour-cut portrait fob with sturdy curb link chain and split keyring."
+      },
+      "necklace": {
+        "name": "Necklace",
+        "subtitle": "Open-heart portrait pendant suspended on a delicate box chain."
+      },
+      "bracelet": {
+        "name": "Bracelet",
+        "subtitle": "Sculpted contour portrait charm linked to a fine everyday chain."
+      }
+    },
+    "controls": {
+      "front": "Front",
+      "reverse": "Reverse",
+      "faceAria": "Switch between front portrait and reverse engraving",
+      "craftRailAria": "Craft introduction steps",
+      "keepsakeRailAria": "Select a keepsake to inspect",
+      "backToCraft": "Craft intro",
+      "viewAll": "All 4",
+      "inspectPiece": "Inspect {name}"
+    },
     "stages": {
       "photo": {
         "num": "01",

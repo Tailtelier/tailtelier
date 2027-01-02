@@ -7,6 +7,8 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { revealStyles } from "@/components/Reveal";
 import { ArrowRightIcon } from "@/components/ui/Icons";
+import { useMetalPreference } from "@/components/context/MetalPreferenceContext";
+import { SHOWCASE_RENDER_BY_SLUG } from "@/components/showcase/showcaseData";
 import type { Product } from "@/lib/products";
 import { salon } from "./salonTokens";
 
@@ -62,13 +64,18 @@ const Card = styled(Link)`
   }
 `;
 
-const MediaFrame = styled.div`
+const MediaFrame = styled("div", {
+  shouldForwardProp: (prop) => prop !== "$studioCutout",
+})<{ $studioCutout?: boolean }>`
   position: relative;
   aspect-ratio: 4 / 3;
   border-radius: ${salon.radiusSm};
   overflow: hidden;
   margin-bottom: 16px;
-  background: radial-gradient(circle at 35% 30%, #fffaf2, #ece2d2);
+  background: ${(p) =>
+    p.$studioCutout
+      ? `radial-gradient(circle at 46% 36%, ${salon.bgElevated} 0%, ${salon.bg} 74%, #efe8dc 100%)`
+      : "radial-gradient(circle at 35% 30%, #fffaf2, #ece2d2)"};
   border: 1px solid ${salon.line};
   display: flex;
   align-items: center;
@@ -81,8 +88,13 @@ const MediaFrame = styled.div`
   }
 
   img {
-    object-fit: cover;
-    transition: transform 0.4s ease;
+    object-fit: ${(p) => (p.$studioCutout ? "contain" : "cover")};
+    padding: ${(p) => (p.$studioCutout ? "14px" : "0")};
+    filter: ${(p) =>
+      p.$studioCutout
+        ? "drop-shadow(0 12px 18px rgba(43, 38, 32, 0.16))"
+        : "none"};
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -146,19 +158,33 @@ const LinkArrow = styled.span`
   }
 `;
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({
+  product,
+  showMetalPreview = false,
+}: {
+  product: Product;
+  showMetalPreview?: boolean;
+}) {
   const t = useTranslations("productCard");
+  const { metal, metalQuery } = useMetalPreference();
   const [imgFailed, setImgFailed] = useState(false);
+
+  const matchedRender = showMetalPreview
+    ? SHOWCASE_RENDER_BY_SLUG[product.slug]?.[metal]
+    : undefined;
   const cover = product.images?.[0];
+  const imgSrc = matchedRender ?? cover?.src;
+  const isStudioCutout = Boolean(matchedRender);
   const customizeLabel = t("customize").replace(/\s*→\s*$/, "");
+  const cardHref = `/shop/${product.slug}?metal=${encodeURIComponent(metalQuery)}`;
 
   return (
-    <Card href={`/shop/${product.slug}`} data-reveal>
-      <MediaFrame>
-        {cover && !imgFailed ? (
+    <Card href={cardHref} data-reveal>
+      <MediaFrame $studioCutout={isStudioCutout}>
+        {imgSrc && !imgFailed ? (
           <Image
-            src={cover.src}
-            alt={cover.alt}
+            src={imgSrc}
+            alt={cover?.alt ?? product.name}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 25vw"
             onError={() => setImgFailed(true)}
