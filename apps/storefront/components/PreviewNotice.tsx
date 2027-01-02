@@ -36,7 +36,7 @@ const Inner = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 16px;
 
   ${mobile} {
     gap: 10px;
@@ -45,46 +45,56 @@ const Inner = styled.div`
 
 const Copy = styled.div`
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
   min-width: 0;
+  flex: 1 1 auto;
+
+  ${mobile} {
+    align-items: center;
+  }
+`;
+
+const CopyText = styled.p`
+  margin: 0;
+  color: ${salon.inkSoft};
+  font-family: ${salon.sans};
+  font-size: 0.76rem;
+  line-height: 1.45;
+  overflow-wrap: break-word;
 
   strong {
     font-family: ${salon.sans};
     font-size: 0.78rem;
     font-weight: 600;
     color: ${salon.ink};
-    white-space: nowrap;
-  }
-
-  p {
-    margin: 0;
-    color: ${salon.inkSoft};
-    font-family: ${salon.sans};
-    font-size: 0.76rem;
-    line-height: 1.4;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    margin-right: 8px;
     white-space: nowrap;
   }
 
   ${mobile} {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
     strong {
       font-size: 0.72rem;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      margin-right: 0;
     }
-    p {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
+  }
+`;
+
+const CopyBody = styled.span`
+  ${mobile} {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 `;
 
@@ -94,6 +104,11 @@ const Dot = styled.span`
   border-radius: 50%;
   background: ${salon.gold};
   flex-shrink: 0;
+  margin-top: 6px;
+
+  ${mobile} {
+    margin-top: 0;
+  }
 `;
 
 const Controls = styled.div`
@@ -191,8 +206,10 @@ export function PreviewNotice() {
       <Inner>
         <Copy>
           <Dot aria-hidden="true" />
-          <strong id="preview-notice-title">{t("title")}</strong>
-          <p>{t("body")}</p>
+          <CopyText>
+            <strong id="preview-notice-title">{t("title")}</strong>
+            <CopyBody>{t("body")}</CopyBody>
+          </CopyText>
         </Copy>
         <Controls>
           <DismissBtn type="button" onClick={close}>
