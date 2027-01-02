@@ -1,5 +1,5 @@
 import type { MetalKey } from "@/components/context/MetalPreferenceContext";
-import { COLLAR_DISC_GEOMETRY } from "./showcaseData";
+import { COLLAR_DISC_GEOMETRY, PHASE_BOUNDS } from "./showcaseData";
 
 export interface CraftLoadedImages {
   blankSteel: HTMLImageElement;
@@ -69,7 +69,7 @@ export function computeMacroCenter(
   const isCompact = stageWidth <= 720;
   return {
     x: stageWidth * 0.5,
-    y: stageHeight * (isCompact ? 0.5 : 0.49),
+    y: stageHeight * (isCompact ? 0.48 : 0.455),
   };
 }
 
@@ -112,7 +112,7 @@ function drawAtelierDatumHairlines(
   ctx.strokeStyle = "rgba(176, 141, 87, 0.24)";
   ctx.lineWidth = Math.max(1, 0.9 * dpr);
 
-  const outerR = discR * 1.44;
+  const outerR = discR * 1.64;
   ctx.beginPath();
   ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
   ctx.stroke();
@@ -566,8 +566,9 @@ export function renderCraftIntroFrame(params: CraftDrawParams): void {
 
   ctx.clearRect(0, 0, width, height);
 
-  // Fade canvas smoothly out during the handoff to the 4-piece DOM stage (p: 0.58 -> 0.62)
-  const handoffAlpha = 1 - smoothstep(0.58, 0.62, progress);
+  // Fade canvas smoothly out during the handoff to the 4-piece DOM stage
+  const handoffAlpha =
+    1 - smoothstep(PHASE_BOUNDS.polishEnd, PHASE_BOUNDS.polishEnd + 0.04, progress);
   if (handoffAlpha <= 0.004) return;
 
   const cssW = width / dpr;
@@ -583,12 +584,20 @@ export function renderCraftIntroFrame(params: CraftDrawParams): void {
   const discCy = imgTop + macroSize * COLLAR_DISC_GEOMETRY.cy;
   const discR = macroSize * COLLAR_DISC_GEOMETRY.r;
 
-  // Phase curves inside Craft Intro [0.00 .. 0.58]
-  const engravePhase = clamp01(progress / 0.24);
+  // Phase curves inside Craft Intro [0.00 .. 0.65]
+  const engraveSpan = PHASE_BOUNDS.engraveEnd;
+  const cutSpan = PHASE_BOUNDS.cutEnd - PHASE_BOUNDS.engraveEnd;
+  const polishSpan = PHASE_BOUNDS.polishEnd - PHASE_BOUNDS.cutEnd;
+
+  const engravePhase = clamp01(progress / engraveSpan);
   const engraveT = reducedMotion ? 1 : lerp(0.4, 1, easeOutCubic(engravePhase));
-  const cutT = reducedMotion ? 1 : clamp01((progress - 0.24) / 0.18);
-  const dissolveT = smoothstep(0.48, 1.0, cutT);
-  const polishT = reducedMotion ? 1 : clamp01((progress - 0.42) / 0.16);
+  const cutT = reducedMotion
+    ? 1
+    : clamp01((progress - PHASE_BOUNDS.engraveEnd) / cutSpan);
+  const dissolveT = smoothstep(0.46, 1.0, cutT);
+  const polishT = reducedMotion
+    ? 1
+    : clamp01((progress - PHASE_BOUNDS.cutEnd) / polishSpan);
 
   // Keep raw disc circular during 01 Engrave; reveal the freed eyelet + split ring smoothly
   // as the perimeter cut completes and the waste margin dissolves!

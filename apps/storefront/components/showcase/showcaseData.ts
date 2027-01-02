@@ -8,15 +8,39 @@ export interface CraftStepSpec {
   num: string;
   /** Target scroll progress [0..1] when clicking this craft step */
   targetProgress: number;
-  /** Start and end of this step inside the craft intro phase [0..0.58] */
+  /** Start and end of this step inside the craft intro phase [0..0.65] */
   range: readonly [number, number];
 }
 
+/**
+ * Scroll progress thresholds across the pinned runway [0..1]:
+ * - 0.00 -> 0.22: 01 ENGRAVE
+ * - 0.22 -> 0.48: 02 CUT (widened range so large wheel steps never blow past it)
+ * - 0.48 -> 0.65: 03 POLISH
+ * - 0.65 -> 0.82: Smooth settle + 3 companion pieces gently glide & fade in
+ * - 0.82 -> 1.00: Interactive 4-piece finale
+ */
+export const PHASE_BOUNDS = {
+  engraveEnd: 0.22,
+  cutEnd: 0.48,
+  polishEnd: 0.65,
+  settleEnd: 0.82,
+} as const;
+
 export const CRAFT_STEPS: readonly CraftStepSpec[] = [
-  { key: "engrave", num: "01", targetProgress: 0.08, range: [0, 0.24] },
-  { key: "cut", num: "02", targetProgress: 0.34, range: [0.24, 0.42] },
-  { key: "polish", num: "03", targetProgress: 0.52, range: [0.42, 0.58] },
+  { key: "engrave", num: "01", targetProgress: 0.08, range: [0, PHASE_BOUNDS.engraveEnd] },
+  { key: "cut", num: "02", targetProgress: 0.35, range: [PHASE_BOUNDS.engraveEnd, PHASE_BOUNDS.cutEnd] },
+  { key: "polish", num: "03", targetProgress: 0.57, range: [PHASE_BOUNDS.cutEnd, PHASE_BOUNDS.polishEnd] },
 ] as const;
+
+/** Percentage bounds of the opaque metal silhouette inside each transparent PNG */
+export interface HitBoxPct {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  radius?: string;
+}
 
 export interface ShowcaseKeepsake {
   slug: KeepsakeSlug;
@@ -30,11 +54,13 @@ export interface ShowcaseKeepsake {
   reverseAssets?: Record<MetalKey, string>;
   /** Native aspect ratio (width / height) of the clean transparent PNG */
   aspect: number;
-  /** Normalized resting position [xPct, yPct] inside the desktop gallery stage after forking */
+  /** Tight clickable hit-box matching only the actual opaque metal silhouette */
+  hitBox: HitBoxPct;
+  /** Normalized resting position [xPct, yPct] inside the desktop gallery stage (~65-75% fill) */
   restDesktop: readonly [number, number];
-  /** Normalized curved Bézier control point [cxPct, cyPct] during the fork from stage center */
-  curveCtrlDesktop: readonly [number, number];
-  /** Optical focus target [xPct, yPct] on desktop when zoomed so engraving reads unobstructed */
+  /** Gentle entrance offset [dxPx, dyPx] for pieces 02-04 as they fade & glide in */
+  entryOffsetDesktop: readonly [number, number];
+  /** Optical center-focus target [xPct, yPct] on desktop when zoomed */
   focusDesktop: readonly [number, number];
   /** Normalized resting position [xPct, yPct] on mobile portrait (< 720px) */
   restMobile: readonly [number, number];
@@ -44,7 +70,7 @@ export interface ShowcaseKeepsake {
   restWidthDesktop: number;
   /** Resting width as fraction of stage width on mobile */
   restWidthMobile: number;
-  /** Smooth zoom multiplier when selected (within 1.5x-1.8x range) */
+  /** Deep zoom multiplier when selected (~1.8x-2.05x desktop) */
   zoomScale: number;
   /** Offset of whisper-quiet hairline pin relative to piece box [% left, % top] */
   pinPos: readonly [number, number];
@@ -69,15 +95,16 @@ export const SHOWCASE_KEEPSAKES: readonly ShowcaseKeepsake[] = [
       brass: "/showcase/collar-reverse-brass.png",
     },
     aspect: 1,
-    restDesktop: [21, 39],
-    curveCtrlDesktop: [34, 25],
-    focusDesktop: [50, 47],
-    restMobile: [27, 32],
-    focusMobile: [50, 39],
-    restWidthDesktop: 0.275,
-    restWidthMobile: 0.36,
-    zoomScale: 1.66,
-    pinPos: [14, 22],
+    hitBox: { left: 17, top: 8, width: 66, height: 83, radius: "48%" },
+    restDesktop: [20, 49],
+    entryOffsetDesktop: [0, 0],
+    focusDesktop: [50, 49],
+    restMobile: [26, 34],
+    focusMobile: [50, 41],
+    restWidthDesktop: 0.39,
+    restWidthMobile: 0.42,
+    zoomScale: 1.96,
+    pinPos: [14, 16],
     pinSide: "left",
   },
   {
@@ -91,15 +118,16 @@ export const SHOWCASE_KEEPSAKES: readonly ShowcaseKeepsake[] = [
       brass: "/showcase/keychain-brass.png",
     },
     aspect: 864 / 1152,
-    restDesktop: [38, 50],
-    curveCtrlDesktop: [44, 30],
-    focusDesktop: [51, 47],
-    restMobile: [73, 32],
-    focusMobile: [50, 39],
-    restWidthDesktop: 0.215,
-    restWidthMobile: 0.29,
-    zoomScale: 1.62,
-    pinPos: [16, 74],
+    hitBox: { left: 31, top: 7, width: 38, height: 86, radius: "18px" },
+    restDesktop: [38.5, 53],
+    entryOffsetDesktop: [-16, 26],
+    focusDesktop: [51, 49],
+    restMobile: [74, 35],
+    focusMobile: [50, 41],
+    restWidthDesktop: 0.32,
+    restWidthMobile: 0.33,
+    zoomScale: 1.95,
+    pinPos: [22, 88],
     pinSide: "left",
   },
   {
@@ -113,15 +141,16 @@ export const SHOWCASE_KEEPSAKES: readonly ShowcaseKeepsake[] = [
       brass: "/showcase/necklace-brass.png",
     },
     aspect: 864 / 1152,
-    restDesktop: [56, 35],
-    curveCtrlDesktop: [54, 22],
-    focusDesktop: [52, 43],
-    restMobile: [28, 50],
-    focusMobile: [50, 39],
-    restWidthDesktop: 0.245,
-    restWidthMobile: 0.34,
-    zoomScale: 1.64,
-    pinPos: [82, 68],
+    hitBox: { left: 24, top: 22, width: 52, height: 53, radius: "24px" },
+    restDesktop: [54.5, 34],
+    entryOffsetDesktop: [14, -22],
+    focusDesktop: [51.5, 56],
+    restMobile: [27, 63],
+    focusMobile: [50, 44],
+    restWidthDesktop: 0.35,
+    restWidthMobile: 0.38,
+    zoomScale: 1.96,
+    pinPos: [88, 56],
     pinSide: "right",
   },
   {
@@ -135,15 +164,16 @@ export const SHOWCASE_KEEPSAKES: readonly ShowcaseKeepsake[] = [
       brass: "/showcase/bracelet-brass.png",
     },
     aspect: 1152 / 864,
-    restDesktop: [68, 60],
-    curveCtrlDesktop: [61, 42],
-    focusDesktop: [54, 49],
-    restMobile: [72, 50],
-    focusMobile: [50, 40],
-    restWidthDesktop: 0.34,
-    restWidthMobile: 0.42,
-    zoomScale: 1.62,
-    pinPos: [68, 22],
+    hitBox: { left: 4, top: 34, width: 92, height: 32, radius: "20px" },
+    restDesktop: [61, 66],
+    entryOffsetDesktop: [26, 18],
+    focusDesktop: [53.5, 49],
+    restMobile: [72, 62],
+    focusMobile: [50, 42],
+    restWidthDesktop: 0.45,
+    restWidthMobile: 0.48,
+    zoomScale: 1.9,
+    pinPos: [84, 77],
     pinSide: "right",
   },
 ] as const;

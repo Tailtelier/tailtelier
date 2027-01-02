@@ -13,6 +13,7 @@ import { salon } from "./salonTokens";
 import {
   COLLAR_BLANK_ASSETS,
   CRAFT_STEPS,
+  PHASE_BOUNDS,
   SHOWCASE_KEEPSAKES,
   type CraftStepKey,
   type KeepsakeSlug,
@@ -22,13 +23,14 @@ import {
   computeMacroCenter,
   computeMacroSize,
   easeInOutCubic,
+  easeOutCubic,
   lerp,
   renderCraftIntroFrame,
   smoothstep,
   type CraftLoadedImages,
 } from "./showcase/craftRenderer";
 
-const tablet = "@media (max-width: 1080px)";
+const tablet = "@media (max-width: 1120px)";
 const mobile = "@media (max-width: 720px)";
 
 /* ============================================================================
@@ -37,11 +39,11 @@ const mobile = "@media (max-width: 720px)";
 
 const HeroRunway = styled.section`
   position: relative;
-  height: calc(clamp(620px, calc(100svh - 56px), 920px) + 2750px);
+  height: calc(clamp(620px, calc(100svh - 56px), 920px) + 3300px);
   background: ${salon.bg};
 
   ${mobile} {
-    height: calc(calc(100svh - 56px) + 2150px);
+    height: calc(calc(100svh - 56px) + 2400px);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -95,6 +97,61 @@ const AtelierFrameLines = styled.div`
 
   ${mobile} {
     inset: 10px 14px 52px 14px;
+  }
+`;
+
+/** Warm linen tonal pool & architectural tabletop baseline grounding the 4-piece finale */
+const FinaleGroundLayer = styled.div`
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+`;
+
+const FinaleTonalPool = styled.div`
+  position: absolute;
+  left: 4%;
+  right: 17%;
+  top: 14%;
+  bottom: 10%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse 66% 58% at 48% 55%,
+    rgba(222, 211, 194, 0.56) 0%,
+    rgba(235, 226, 211, 0.28) 54%,
+    rgba(247, 243, 236, 0) 82%
+  );
+
+  ${mobile} {
+    left: 2%;
+    right: 2%;
+    top: 16%;
+    bottom: 22%;
+  }
+`;
+
+const FinaleGroundDatum = styled("div", {
+  shouldForwardProp: (prop) => prop !== "$quiet",
+})<{ $quiet: boolean }>`
+  position: absolute;
+  left: 7%;
+  right: 22%;
+  bottom: 13.5%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(176, 141, 87, 0) 0%,
+    rgba(176, 141, 87, 0.28) 14%,
+    rgba(176, 141, 87, 0.28) 86%,
+    rgba(176, 141, 87, 0) 100%
+  );
+  opacity: ${(p) => (p.$quiet ? 0.35 : 1)};
+  transition: opacity 0.4s ease;
+
+  ${mobile} {
+    display: none;
   }
 `;
 
@@ -192,7 +249,7 @@ const CraftCanvas = styled("canvas", {
   width: 100%;
   height: 100%;
   display: block;
-  z-index: 2;
+  z-index: 3;
   opacity: ${(p) => (p.$ready ? 1 : 0)};
   pointer-events: none;
 `;
@@ -205,7 +262,7 @@ const InitialFallbackWrap = styled("div", {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 2;
+  z-index: 3;
   opacity: ${(p) => (p.$hidden ? 0 : 1)};
   pointer-events: none;
   transition: opacity 0.25s ease;
@@ -224,17 +281,8 @@ const InitialFallbackWrap = styled("div", {
 `;
 
 /* ============================================================================
- * FORK TRAJECTORY HAIRLINES + 4 INTERACTIVE KEEPSAKES
+ * 4 INTERACTIVE KEEPSAKES (TIGHT HITBOXES + SOFT CONTACT SHADOWS + CLEAN FLIP)
  * ========================================================================== */
-
-const TrajectorySvg = styled.svg`
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 3;
-  pointer-events: none;
-`;
 
 const KeepsakeStageLayer = styled.div`
   position: absolute;
@@ -251,11 +299,15 @@ const PieceTrajectorySlot = styled.div`
   pointer-events: none;
 `;
 
-const PieceButton = styled("button", {
+/**
+ * Non-interactive transform shell so transparent PNG margins never intercept clicks
+ * intended for neighboring pieces behind or beside a zoomed keepsake.
+ */
+const PieceVisualWrap = styled("div", {
   shouldForwardProp: (prop) =>
     prop !== "$focused" &&
     prop !== "$dimmed" &&
-    prop !== "$interactive" &&
+    prop !== "$hovered" &&
     prop !== "$zoomScale" &&
     prop !== "$nudgeX" &&
     prop !== "$nudgeY" &&
@@ -263,55 +315,33 @@ const PieceButton = styled("button", {
 })<{
   $focused: boolean;
   $dimmed: boolean;
-  $interactive: boolean;
+  $hovered: boolean;
   $zoomScale: number;
   $nudgeX: number;
   $nudgeY: number;
   $dimNudgeX: number;
 }>`
   position: relative;
-  display: block;
   width: 100%;
   height: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: ${(p) => (p.$interactive ? "pointer" : "default")};
-  pointer-events: ${(p) => (p.$interactive ? "auto" : "none")};
-  perspective: 1100px;
+  pointer-events: none;
   transform-origin: center center;
-  transform: ${(p) =>
-    p.$focused
-      ? `translate3d(${p.$nudgeX}px, ${p.$nudgeY}px, 0) scale(${p.$zoomScale})`
-      : p.$dimmed
-        ? `translate3d(${p.$dimNudgeX}px, 0, 0) scale(0.9)`
-        : "translate3d(0, 0, 0) scale(1)"};
-  opacity: ${(p) => (p.$dimmed ? 0.28 : 1)};
-  filter: ${(p) =>
-    p.$focused
-      ? "drop-shadow(0 28px 34px rgba(43, 38, 32, 0.2))"
-      : p.$dimmed
-        ? "saturate(0.74) drop-shadow(0 8px 14px rgba(43, 38, 32, 0.08))"
-        : "drop-shadow(0 16px 22px rgba(43, 38, 32, 0.14))"};
-  transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.48s cubic-bezier(0.22, 1, 0.36, 1);
-
-  &:hover {
-    opacity: ${(p) => (p.$dimmed ? 0.72 : 1)};
-    transform: ${(p) =>
-      p.$focused
-        ? `translate3d(${p.$nudgeX}px, ${p.$nudgeY}px, 0) scale(${p.$zoomScale})`
-        : p.$dimmed
-          ? `translate3d(${p.$dimNudgeX}px, -2px, 0) scale(0.95)`
-          : "translate3d(0, -3px, 0) scale(1.03)"};
-  }
-
-  &:focus-visible {
-    outline: 2px solid ${salon.accent};
-    outline-offset: 8px;
-    border-radius: 12px;
-  }
+  transform: ${(p) => {
+    if (p.$focused) {
+      return `translate3d(${p.$nudgeX}px, ${p.$nudgeY}px, 0) scale(${p.$zoomScale})`;
+    }
+    if (p.$dimmed) {
+      return p.$hovered
+        ? `translate3d(${p.$dimNudgeX}px, -3px, 0) scale(0.93)`
+        : `translate3d(${p.$dimNudgeX}px, 0, 0) scale(0.87)`;
+    }
+    return p.$hovered
+      ? "translate3d(0, -4px, 0) scale(1.035)"
+      : "translate3d(0, 0, 0) scale(1)";
+  }};
+  opacity: ${(p) => (p.$dimmed ? (p.$hovered ? 0.82 : 0.27) : 1)};
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 
   @media (prefers-reduced-motion: reduce) {
     transition: opacity 0.2s ease;
@@ -319,55 +349,91 @@ const PieceButton = styled("button", {
       p.$focused
         ? `translate3d(${p.$nudgeX}px, ${p.$nudgeY}px, 0) scale(${p.$zoomScale})`
         : "translate3d(0, 0, 0) scale(1)"};
-
-    &:hover {
-      transform: ${(p) =>
-        p.$focused
-          ? `translate3d(${p.$nudgeX}px, ${p.$nudgeY}px, 0) scale(${p.$zoomScale})`
-          : "translate3d(0, 0, 0) scale(1)"};
-    }
   }
 `;
 
-const FlipCardInner = styled("span", {
-  shouldForwardProp: (prop) => prop !== "$flipped",
-})<{ $flipped: boolean }>`
+/** Media wrapper applies subtle blur strictly to dimmed non-hovered neighbors */
+const PieceMediaWrap = styled("div", {
+  shouldForwardProp: (prop) => prop !== "$blurred",
+})<{ $blurred: boolean }>`
   position: relative;
-  display: block;
   width: 100%;
   height: 100%;
-  transform-style: preserve-3d;
-  transform: ${(p) => (p.$flipped ? "rotateY(180deg)" : "rotateY(0deg)")};
-  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
+  pointer-events: none;
+  filter: ${(p) => (p.$blurred ? "blur(1.5px) saturate(0.76)" : "none")};
+  transition: filter 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 `;
 
-const PieceFace = styled("span", {
-  shouldForwardProp: (prop) => prop !== "$back",
-})<{ $back?: boolean }>`
+/** Soft directional contact shadow anchoring each piece onto the warm linen stage */
+const PieceContactShadow = styled("span", {
+  shouldForwardProp: (prop) =>
+    prop !== "$left" &&
+    prop !== "$top" &&
+    prop !== "$width" &&
+    prop !== "$focused" &&
+    prop !== "$dimmed",
+})<{
+  $left: number;
+  $top: number;
+  $width: number;
+  $focused: boolean;
+  $dimmed: boolean;
+}>`
+  position: absolute;
+  left: ${(p) => `${p.$left}%`};
+  top: ${(p) => `${p.$top}%`};
+  width: ${(p) => `${p.$width}%`};
+  height: 10%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(43, 38, 32, 0.19) 0%,
+    rgba(43, 38, 32, 0.07) 52%,
+    rgba(43, 38, 32, 0) 76%
+  );
+  filter: blur(7px);
+  pointer-events: none;
+  opacity: ${(p) => (p.$dimmed ? 0.3 : p.$focused ? 0.65 : 0.92)};
+  transform: ${(p) =>
+    p.$focused
+      ? "translate3d(0, 12px, 0) scale(1.06)"
+      : "translate3d(0, 0, 0) scale(1)"};
+  transition: opacity 0.45s ease, transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+`;
+
+/**
+ * Overlapping crossfade + subtle 3D coin turn for Collar Tag Front / Reverse.
+ * Outgoing face holds 80ms before dissolving while incoming turns in immediately,
+ * keeping combined metallic disc opacity > 90% at mid-flip so it never disappears.
+ */
+const FaceLayer = styled("span", {
+  shouldForwardProp: (prop) => prop !== "$active" && prop !== "$side",
+})<{ $active: boolean; $side: "front" | "reverse" }>`
   position: absolute;
   inset: 0;
   display: block;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  transform: ${(p) => (p.$back ? "rotateY(180deg)" : "none")};
+  pointer-events: none;
+  opacity: ${(p) => (p.$active ? 1 : 0)};
+  transform: ${(p) =>
+    p.$active
+      ? "perspective(1100px) rotateY(0deg) scale(1)"
+      : p.$side === "front"
+        ? "perspective(1100px) rotateY(-22deg) scale(0.95)"
+        : "perspective(1100px) rotateY(22deg) scale(0.95)"};
+  transition: ${(p) =>
+    p.$active
+      ? "opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s cubic-bezier(0.22, 1, 0.36, 1)"
+      : "opacity 0.32s ease-in 0.08s, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)"};
 
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    display: block;
-    user-select: none;
-    pointer-events: none;
+  @media (prefers-reduced-motion: reduce) {
+    transform: none;
+    transition: opacity 0.16s ease;
   }
 `;
 
 const MetalCrossfadeImg = styled("img", {
-  shouldForwardProp: (prop) => prop !== "$visible",
-})<{ $visible: boolean }>`
+  shouldForwardProp: (prop) => prop !== "$visible" && prop !== "$shadow",
+})<{ $visible: boolean; $shadow: "rest" | "focused" | "dimmed" }>`
   position: absolute;
   inset: 0;
   width: 100%;
@@ -375,12 +441,54 @@ const MetalCrossfadeImg = styled("img", {
   object-fit: contain;
   display: block;
   opacity: ${(p) => (p.$visible ? 1 : 0)};
-  transition: opacity 0.34s ease;
+  filter: ${(p) =>
+    p.$shadow === "focused"
+      ? "drop-shadow(0 26px 32px rgba(43, 38, 32, 0.2))"
+      : p.$shadow === "dimmed"
+        ? "drop-shadow(0 8px 14px rgba(43, 38, 32, 0.08))"
+        : "drop-shadow(0 16px 22px rgba(43, 38, 32, 0.15))"};
+  transition: opacity 0.34s ease, filter 0.45s ease;
   user-select: none;
   pointer-events: none;
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
+  }
+`;
+
+/** Tight clickable hit target matching strictly the opaque metal silhouette */
+const PieceHitButton = styled("button", {
+  shouldForwardProp: (prop) =>
+    prop !== "$interactive" &&
+    prop !== "$left" &&
+    prop !== "$top" &&
+    prop !== "$width" &&
+    prop !== "$height" &&
+    prop !== "$radius",
+})<{
+  $interactive: boolean;
+  $left: number;
+  $top: number;
+  $width: number;
+  $height: number;
+  $radius: string;
+}>`
+  position: absolute;
+  left: ${(p) => `${p.$left}%`};
+  top: ${(p) => `${p.$top}%`};
+  width: ${(p) => `${p.$width}%`};
+  height: ${(p) => `${p.$height}%`};
+  border-radius: ${(p) => p.$radius};
+  padding: 0;
+  border: 0;
+  background: transparent;
+  z-index: 3;
+  cursor: ${(p) => (p.$interactive ? "pointer" : "default")};
+  pointer-events: ${(p) => (p.$interactive ? "auto" : "none")};
+
+  &:focus-visible {
+    outline: 2px solid ${salon.accent};
+    outline-offset: 6px;
   }
 `;
 
@@ -392,12 +500,14 @@ const HairlinePin = styled("span", {
   shouldForwardProp: (prop) =>
     prop !== "$active" &&
     prop !== "$visible" &&
+    prop !== "$dimmed" &&
     prop !== "$side" &&
     prop !== "$left" &&
     prop !== "$top",
 })<{
   $active: boolean;
   $visible: boolean;
+  $dimmed: boolean;
   $side: "left" | "right";
   $left: number;
   $top: number;
@@ -411,7 +521,8 @@ const HairlinePin = styled("span", {
   gap: 5px;
   transform: ${(p) =>
     p.$side === "left" ? "translate(-100%, -50%)" : "translate(0, -50%)"};
-  opacity: ${(p) => (p.$visible ? (p.$active ? 1 : 0.72) : 0)};
+  opacity: ${(p) =>
+    !p.$visible ? 0 : p.$active ? 1 : p.$dimmed ? 0.52 : 0.78};
   pointer-events: none;
   transition: opacity 0.35s ease;
 
@@ -598,26 +709,27 @@ const ScrollCueRow = styled("a", {
  * ========================================================================== */
 
 const SelectorRail = styled("aside", {
-  shouldForwardProp: (prop) => prop !== "$visible",
-})<{ $visible: boolean }>`
+  shouldForwardProp: (prop) => prop !== "$visible" && prop !== "$cardOpen",
+})<{ $visible: boolean; $cardOpen: boolean }>`
   position: absolute;
-  right: 48px;
+  right: 36px;
   top: 50%;
   transform: translateY(-50%)
     translateX(${(p) => (p.$visible ? "0" : "14px")});
   z-index: 8;
-  width: 214px;
+  width: 196px;
   display: flex;
   flex-direction: column;
-  padding-left: 18px;
+  padding-left: 16px;
   border-left: 1px solid ${salon.lineStrong};
   opacity: ${(p) => (p.$visible ? 1 : 0)};
   pointer-events: ${(p) => (p.$visible ? "auto" : "none")};
   transition: opacity 0.42s ease, transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
 
   ${tablet} {
-    right: 28px;
-    width: 196px;
+    right: 22px;
+    width: 178px;
+    padding-left: 14px;
   }
 
   ${mobile} {
@@ -625,7 +737,7 @@ const SelectorRail = styled("aside", {
     top: auto;
     right: 16px;
     left: 16px;
-    bottom: 248px;
+    bottom: ${(p) => (p.$cardOpen ? "246px" : "66px")};
     width: auto;
     flex-direction: row;
     align-items: center;
@@ -634,6 +746,8 @@ const SelectorRail = styled("aside", {
     border-left: 0;
     gap: 6px;
     transform: translateY(${(p) => (p.$visible ? "0" : "8px")});
+    transition: opacity 0.42s ease, bottom 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -668,7 +782,7 @@ const SelectorBtn = styled("button", {
   align-items: baseline;
   justify-content: space-between;
   gap: 10px;
-  padding: 11px 6px 11px 0;
+  padding: 11px 4px 11px 0;
   border: 0;
   border-bottom: 1px solid ${salon.line};
   background: transparent;
@@ -684,12 +798,16 @@ const SelectorBtn = styled("button", {
   &::before {
     content: "";
     position: absolute;
-    left: -19px;
+    left: -17px;
     top: 10px;
     bottom: 10px;
     width: 2px;
     background: ${(p) => (p.$active ? salon.accent : "transparent")};
     transition: background 0.22s ease;
+
+    ${tablet} {
+      left: -15px;
+    }
   }
 
   &:hover {
@@ -796,6 +914,7 @@ const RailMicroBtn = styled("button", {
   padding: 2px 0;
   font-family: ${salon.mono};
   font-size: 0.67rem;
+  font-weight: ${(p) => (p.$active ? 600 : 400)};
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: ${(p) => (p.$active ? salon.accent : salon.inkMuted)};
@@ -824,22 +943,24 @@ const FloatingCard = styled("div", {
   left: 48px;
   bottom: 72px;
   z-index: 8;
-  width: 326px;
+  width: 316px;
   max-width: calc(100% - 56px);
   padding: 18px 20px;
-  background: rgba(255, 253, 249, 0.94);
+  background: rgba(255, 253, 249, 0.95);
   backdrop-filter: blur(14px);
   border: 1px solid ${salon.lineStrong};
   border-radius: ${salon.radius};
   box-shadow: ${salon.shadowSm};
   opacity: ${(p) => (p.$visible ? 1 : 0)};
+  visibility: ${(p) => (p.$visible ? "visible" : "hidden")};
   transform: translateY(${(p) => (p.$visible ? "0" : "12px")});
   pointer-events: ${(p) => (p.$visible ? "auto" : "none")};
-  transition: opacity 0.42s ease, transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.36s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear ${(p) => (p.$visible ? "0s" : "0.36s")};
 
   ${tablet} {
     left: 28px;
-    width: 308px;
+    width: 296px;
     padding: 16px 18px;
   }
 
@@ -853,7 +974,8 @@ const FloatingCard = styled("div", {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    transition: opacity 0.2s ease;
+    transition: opacity 0.2s ease,
+      visibility 0s linear ${(p) => (p.$visible ? "0s" : "0.2s")};
     transform: none;
   }
 `;
@@ -1059,11 +1181,13 @@ export function Hero() {
   const [reducedMotion, setReducedMotion] = useState(false);
   const [activeCraftStep, setActiveCraftStep] =
     useState<CraftStepKey>("engrave");
-  const [phaseMode, setPhaseMode] = useState<"craft" | "fork" | "interactive">(
+  const [phaseMode, setPhaseMode] = useState<"craft" | "settle" | "interactive">(
     "craft"
   );
-  const [selectedSlug, setSelectedSlug] = useState<KeepsakeSlug>("collar-tags");
-  const [isZoomed, setIsZoomed] = useState(true);
+  const [selectedSlug, setSelectedSlug] = useState<KeepsakeSlug | null>(null);
+  const [cardKeepsakeSlug, setCardKeepsakeSlug] =
+    useState<KeepsakeSlug>("collar-tags");
+  const [hoveredSlug, setHoveredSlug] = useState<KeepsakeSlug | null>(null);
   const [collarFace, setCollarFace] = useState<"front" | "reverse">("front");
   const [stageDims, setStageDims] = useState<{ w: number; h: number }>({
     w: 1280,
@@ -1073,9 +1197,9 @@ export function Hero() {
   const runwayRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const groundLayerRef = useRef<HTMLDivElement>(null);
   const craftFillRef = useRef<HTMLSpanElement>(null);
   const pieceOuterRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const pathRefs = useRef<(SVGPathElement | null)[]>([]);
 
   // Animation refs (zero React re-render per scroll/animation frame)
   const targetPRef = useRef<number>(0);
@@ -1102,6 +1226,18 @@ export function Hero() {
     }
     wakeLoopRef.current();
   }, [metal]);
+
+  // Escape resets active piece selection cleanly back to the ALL 4 overview
+  useEffect(() => {
+    if (selectedSlug === null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSelectedSlug(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedSlug]);
 
   // Detect prefers-reduced-motion cleanly
   useEffect(() => {
@@ -1192,9 +1328,15 @@ export function Hero() {
     if (reducedRef.current) {
       targetPRef.current = targetP;
       currentPRef.current = targetP;
-      setPhaseMode(targetP >= 0.72 ? "interactive" : "craft");
-      if (targetP < 0.24) setActiveCraftStep("engrave");
-      else if (targetP < 0.42) setActiveCraftStep("cut");
+      setPhaseMode(
+        targetP >= PHASE_BOUNDS.settleEnd
+          ? "interactive"
+          : targetP >= PHASE_BOUNDS.polishEnd
+            ? "settle"
+            : "craft"
+      );
+      if (targetP < PHASE_BOUNDS.engraveEnd) setActiveCraftStep("engrave");
+      else if (targetP < PHASE_BOUNDS.cutEnd) setActiveCraftStep("cut");
       else setActiveCraftStep("polish");
       wakeLoopRef.current();
       return;
@@ -1209,7 +1351,7 @@ export function Hero() {
     window.scrollTo({ top: Math.max(0, desiredScrollY), behavior: "smooth" });
   }, []);
 
-  // Preload craft disc textures and run synchronized 60fps canvas + trajectory loop
+  // Preload craft disc textures and run synchronized 60fps canvas + settle loop
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -1220,7 +1362,7 @@ export function Hero() {
     let rafId = 0;
     let lastTs = 0;
     let lastStep: CraftStepKey = "engrave";
-    let lastMode: "craft" | "fork" | "interactive" = reducedRef.current
+    let lastMode: "craft" | "settle" | "interactive" = reducedRef.current
       ? "interactive"
       : "craft";
 
@@ -1246,45 +1388,38 @@ export function Hero() {
       return dpr;
     }
 
-    function updateForkDomNodes(p: number) {
+    function updateSettleDomNodes(p: number) {
       const { w: sw, h: sh } = stageDimsRef.current;
       const isCompact = sw <= 720;
       const minDim = Math.min(sw, sh);
       const macroSize = computeMacroSize(sw, sh);
       const origin = computeMacroCenter(sw, sh);
 
-      // Fork interpolation: p = 0.58 -> 0.80
-      const rawFork = clamp01((p - 0.58) / 0.22);
-      const forkT = easeInOutCubic(rawFork);
-      const showDomLayer = p >= 0.565;
+      // Post-polish settle interpolation: p = 0.65 -> 0.82
+      const settleSpan = Math.max(
+        0.01,
+        PHASE_BOUNDS.settleEnd - PHASE_BOUNDS.polishEnd
+      );
+      const rawSettle = clamp01((p - PHASE_BOUNDS.polishEnd) / settleSpan);
+      const heroSettleT = easeInOutCubic(rawSettle);
+      const showDomLayer = p >= PHASE_BOUNDS.polishEnd - 0.015;
 
-      // Update curved hairline trajectory SVG strokes
-      const pathFade =
-        smoothstep(0.02, 0.24, rawFork) *
-        (1 - smoothstep(0.74, 1.0, rawFork) * 0.86);
+      // Smoothly bring in the warm linen tonal grounding beneath the 4-piece finale
+      if (groundLayerRef.current) {
+        const groundOpacity = showDomLayer
+          ? smoothstep(0.06, 0.86, rawSettle)
+          : 0;
+        groundLayerRef.current.style.opacity = groundOpacity.toFixed(3);
+      }
 
       for (let i = 0; i < SHOWCASE_KEEPSAKES.length; i++) {
         const item = SHOWCASE_KEEPSAKES[i];
         const outerEl = pieceOuterRefs.current[i];
-        const pathEl = pathRefs.current[i];
 
         const restX =
           (isCompact ? item.restMobile[0] : item.restDesktop[0]) * 0.01 * sw;
         const restY =
           (isCompact ? item.restMobile[1] : item.restDesktop[1]) * 0.01 * sh;
-        const ctrlX = isCompact
-          ? lerp(origin.x, restX, 0.5)
-          : item.curveCtrlDesktop[0] * 0.01 * sw;
-        const ctrlY = isCompact
-          ? lerp(origin.y, restY, 0.35) - 24
-          : item.curveCtrlDesktop[1] * 0.01 * sh;
-
-        // Quadratic Bézier position along curved path from macro center -> resting gallery slot
-        const omt = 1 - forkT;
-        const curX =
-          omt * omt * origin.x + 2 * omt * forkT * ctrlX + forkT * forkT * restX;
-        const curY =
-          omt * omt * origin.y + 2 * omt * forkT * ctrlY + forkT * forkT * restY;
 
         // Rest box dimensions preserving each render's clean native aspect ratio
         const restW = isCompact
@@ -1292,47 +1427,63 @@ export function Hero() {
           : minDim * item.restWidthDesktop;
         const restH = restW / item.aspect;
 
-        if (outerEl) {
-          if (!showDomLayer) {
-            outerEl.style.opacity = "0";
-            outerEl.style.visibility = "hidden";
-          } else {
-            outerEl.style.visibility = "visible";
-            outerEl.style.width = `${restW.toFixed(1)}px`;
-            outerEl.style.height = `${restH.toFixed(1)}px`;
+        if (!outerEl) continue;
 
-            // Piece 01 starts at exact macroSize (seamless handoff from finished disc!),
-            // while pieces 02-04 emerge gracefully from beneath the finished disc.
-            const baseScale =
-              i === 0
-                ? lerp(macroSize / Math.max(1, restW), 1, forkT)
-                : lerp(0.46, 1, easeInOutCubic(clamp01((rawFork - 0.04) / 0.88)));
-
-            const entryOpacity =
-              i === 0
-                ? smoothstep(0.57, 0.6, p)
-                : smoothstep(0.06, 0.36, rawFork);
-
-            outerEl.style.opacity = entryOpacity.toFixed(3);
-            outerEl.style.transform = `translate3d(${(curX - restW * 0.5).toFixed(
-              1
-            )}px, ${(curY - restH * 0.5).toFixed(1)}px, 0) scale(${baseScale.toFixed(
-              4
-            )})`;
-          }
+        if (!showDomLayer) {
+          outerEl.style.opacity = "0";
+          outerEl.style.visibility = "hidden";
+          continue;
         }
 
-        if (pathEl) {
-          const d = `M ${origin.x.toFixed(1)} ${origin.y.toFixed(
+        outerEl.style.visibility = "visible";
+        outerEl.style.width = `${restW.toFixed(1)}px`;
+        outerEl.style.height = `${restH.toFixed(1)}px`;
+
+        if (i === 0) {
+          // Piece 01 (Collar Tag) takes over seamlessly at exact macro center & scale,
+          // then settles calmly along a straight damped glide into its resting slot.
+          const curX = lerp(origin.x, restX, heroSettleT);
+          const curY = lerp(origin.y, restY, heroSettleT);
+          const baseScale = lerp(
+            macroSize / Math.max(1, restW),
+            1,
+            heroSettleT
+          );
+          const entryOpacity = smoothstep(
+            PHASE_BOUNDS.polishEnd - 0.005,
+            PHASE_BOUNDS.polishEnd + 0.025,
+            p
+          );
+          outerEl.style.opacity = entryOpacity.toFixed(3);
+          outerEl.style.transform = `translate3d(${(curX - restW * 0.5).toFixed(
             1
-          )} Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${restX.toFixed(
+          )}px, ${(curY - restH * 0.5).toFixed(1)}px, 0) scale(${baseScale.toFixed(
+            4
+          )})`;
+        } else {
+          // Pieces 02-04 fade and glide gently into place around the settling hero disc.
+          // Right-hand pieces (Necklace, Bracelet) materialize first while Collar Tag
+          // clears center-left, then Keychain glides in cleanly with zero overlap.
+          const staggerByIndex = [0, 0.46, 0.22, 0.34] as const;
+          const staggerStart = staggerByIndex[i] ?? 0.24;
+          const pieceProgress = clamp01(
+            (rawSettle - staggerStart) / Math.max(0.12, 1 - staggerStart)
+          );
+          const pieceEase = easeOutCubic(pieceProgress);
+
+          const offsetX = isCompact ? 0 : item.entryOffsetDesktop[0];
+          const offsetY = isCompact ? 18 : item.entryOffsetDesktop[1];
+          const curX = lerp(restX + offsetX, restX, pieceEase);
+          const curY = lerp(restY + offsetY, restY, pieceEase);
+          const baseScale = lerp(0.92, 1, pieceEase);
+          const entryOpacity = smoothstep(0.0, 0.78, pieceProgress);
+
+          outerEl.style.opacity = entryOpacity.toFixed(3);
+          outerEl.style.transform = `translate3d(${(curX - restW * 0.5).toFixed(
             1
-          )} ${restY.toFixed(1)}`;
-          pathEl.setAttribute("d", d);
-          const len = pathEl.getTotalLength?.() || 400;
-          pathEl.style.strokeDasharray = `${len.toFixed(1)}`;
-          pathEl.style.strokeDashoffset = `${(len * (1 - forkT)).toFixed(1)}`;
-          pathEl.style.opacity = (showDomLayer ? pathFade : 0).toFixed(3);
+          )}px, ${(curY - restH * 0.5).toFixed(1)}px, 0) scale(${baseScale.toFixed(
+            4
+          )})`;
         }
       }
     }
@@ -1353,7 +1504,7 @@ export function Hero() {
         if (Math.abs(delta) < 0.0003) {
           currentPRef.current = targetPRef.current;
         } else {
-          currentPRef.current += delta * 0.095;
+          currentPRef.current += delta * 0.11;
           animating = true;
         }
       }
@@ -1381,14 +1532,18 @@ export function Hero() {
       const p = currentPRef.current;
 
       // 3) Calm idle laser pinpoint micro-sweep strictly during 01 Engrave while onscreen
-      if (!reducedRef.current && inViewportRef.current && p < 0.22) {
+      if (
+        !reducedRef.current &&
+        inViewportRef.current &&
+        p < PHASE_BOUNDS.engraveEnd
+      ) {
         idleTimeRef.current += dt * 1.45;
         animating = true;
       }
 
-      // Update single hairline progress rule across Craft Intro [0 .. 0.58]
+      // Update single hairline progress rule across Craft Intro [0 .. PHASE_BOUNDS.polishEnd]
       if (craftFillRef.current) {
-        const craftNorm = clamp01(p / 0.58);
+        const craftNorm = clamp01(p / PHASE_BOUNDS.polishEnd);
         craftFillRef.current.style.setProperty(
           "--craft-p",
           Math.max(0.06, craftNorm).toFixed(4)
@@ -1397,17 +1552,31 @@ export function Hero() {
 
       // Discrete React state updates only on phase boundary crossings
       const nextStep: CraftStepKey =
-        p < 0.24 ? "engrave" : p < 0.42 ? "cut" : "polish";
+        p < PHASE_BOUNDS.engraveEnd
+          ? "engrave"
+          : p < PHASE_BOUNDS.cutEnd
+            ? "cut"
+            : "polish";
       if (nextStep !== lastStep) {
         lastStep = nextStep;
         setActiveCraftStep(nextStep);
       }
 
-      const nextMode: "craft" | "fork" | "interactive" =
-        p < 0.58 ? "craft" : p < 0.78 ? "fork" : "interactive";
+      const nextMode: "craft" | "settle" | "interactive" =
+        p < PHASE_BOUNDS.polishEnd
+          ? "craft"
+          : p < PHASE_BOUNDS.settleEnd
+            ? "settle"
+            : "interactive";
       if (nextMode !== lastMode) {
+        const leftInteractive =
+          lastMode === "interactive" && nextMode !== "interactive";
         lastMode = nextMode;
         setPhaseMode(nextMode);
+        if (leftInteractive) {
+          setSelectedSlug(null);
+          setHoveredSlug(null);
+        }
       }
 
       // Render macro Craft Intro on canvas
@@ -1428,8 +1597,8 @@ export function Hero() {
         });
       }
 
-      // Update curved Bézier DOM positions for the 4 keepsakes
-      updateForkDomNodes(p);
+      // Update settled DOM positions for the 4 keepsakes
+      updateSettleDomNodes(p);
 
       return animating;
     }
@@ -1476,7 +1645,7 @@ export function Hero() {
       });
 
     // Also position DOM nodes on initial mount (especially for reduced motion)
-    updateForkDomNodes(currentPRef.current);
+    updateSettleDomNodes(currentPRef.current);
 
     return () => {
       cancelled = true;
@@ -1487,28 +1656,40 @@ export function Hero() {
 
   const isInteractive = phaseMode === "interactive" || reducedMotion;
   const isCompact = stageDims.w <= 720;
+  const hasSelection = selectedSlug !== null;
+  const isCardVisible = isInteractive && hasSelection;
 
-  const activeKeepsake =
-    SHOWCASE_KEEPSAKES.find((k) => k.slug === selectedSlug) ??
+  const focusedKeepsake =
+    selectedSlug !== null
+      ? (SHOWCASE_KEEPSAKES.find((k) => k.slug === selectedSlug) ?? null)
+      : null;
+
+  const cardKeepsake =
+    SHOWCASE_KEEPSAKES.find((k) => k.slug === cardKeepsakeSlug) ??
     SHOWCASE_KEEPSAKES[0];
 
   const handlePieceSelect = useCallback(
     (slug: KeepsakeSlug, toggleIfAlreadySelected = false) => {
       if (phaseMode !== "interactive" && !reducedRef.current) {
         setSelectedSlug(slug);
-        setIsZoomed(true);
-        scrollToProgress(0.92);
+        setCardKeepsakeSlug(slug);
+        scrollToProgress(0.94);
         return;
       }
       if (toggleIfAlreadySelected && selectedSlug === slug) {
-        setIsZoomed((prev) => !prev);
+        setSelectedSlug(null);
       } else {
         setSelectedSlug(slug);
-        setIsZoomed(true);
+        setCardKeepsakeSlug(slug);
       }
     },
     [phaseMode, selectedSlug, scrollToProgress]
   );
+
+  const handleResetToAll = useCallback(() => {
+    setSelectedSlug(null);
+    setHoveredSlug(null);
+  }, []);
 
   const handleRailKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
@@ -1533,12 +1714,13 @@ export function Hero() {
     [handlePieceSelect]
   );
 
+  // Switch top-left copy cleanly as soon as the post-polish settle transition begins
   const phaseCaptionText =
-    phaseMode === "interactive"
-      ? t("craftSteps.collectionCaption")
-      : t(`craftSteps.${activeCraftStep}.caption`);
+    phaseMode === "craft" && !reducedMotion
+      ? t(`craftSteps.${activeCraftStep}.caption`)
+      : t("craftSteps.collectionCaption");
 
-  const commissionHref = `/shop/${activeKeepsake.slug}?metal=${encodeURIComponent(
+  const commissionHref = `/shop/${cardKeepsake.slug}?metal=${encodeURIComponent(
     metalQuery
   )}#upload`;
 
@@ -1546,6 +1728,12 @@ export function Hero() {
     <HeroRunway ref={runwayRef} aria-label={t("eyebrow")}>
       <StickyStage ref={stageRef}>
         <AtelierFrameLines aria-hidden="true" />
+
+        {/* Warm linen tonal grounding & tabletop hairline behind the 4-piece finale */}
+        <FinaleGroundLayer ref={groundLayerRef} aria-hidden="true">
+          <FinaleTonalPool />
+          <FinaleGroundDatum $quiet={hasSelection} />
+        </FinaleGroundLayer>
 
         {/* Stage Heading (with italic Inria Serif accent word) + Shared Metal Toggle */}
         <StageHeader>
@@ -1590,46 +1778,44 @@ export function Hero() {
           aria-hidden="true"
         />
 
-        {/* Whisper-thin warm-gold curved forking trajectories */}
-        <TrajectorySvg aria-hidden="true">
-          {SHOWCASE_KEEPSAKES.map((item, i) => (
-            <path
-              key={item.slug}
-              ref={(el) => {
-                pathRefs.current[i] = el;
-              }}
-              fill="none"
-              stroke="rgba(176, 141, 87, 0.38)"
-              strokeWidth="1"
-              strokeLinecap="round"
-            />
-          ))}
-        </TrajectorySvg>
-
-        {/* 4 Clickable Keepsakes fanning out into Interactive Finish */}
+        {/* 4 Clickable Keepsakes settling cleanly into the Interactive Finale */}
         <KeepsakeStageLayer>
           {SHOWCASE_KEEPSAKES.map((item, i) => {
             const isSelected = selectedSlug === item.slug;
-            const isFocused = isInteractive && isZoomed && isSelected;
-            const isDimmed = isInteractive && isZoomed && !isSelected;
+            const isFocused = isInteractive && isSelected;
+            const isDimmed = isInteractive && hasSelection && !isSelected;
+            const isHovered = isInteractive && hoveredSlug === item.slug;
 
             const restPt = isCompact ? item.restMobile : item.restDesktop;
             const focusPt = isCompact ? item.focusMobile : item.focusDesktop;
             const nudgeX = ((focusPt[0] - restPt[0]) / 100) * stageDims.w;
             const nudgeY = ((focusPt[1] - restPt[1]) / 100) * stageDims.h;
-            const activeFocusX = (
-              isCompact ? activeKeepsake.focusMobile : activeKeepsake.focusDesktop
-            )[0];
+
+            const activeFocusX = focusedKeepsake
+              ? (isCompact
+                  ? focusedKeepsake.focusMobile
+                  : focusedKeepsake.focusDesktop)[0]
+              : 50;
+
             const dimNudgeX = isCompact
               ? 0
               : restPt[0] < activeFocusX
-                ? -Math.min(72, stageDims.w * 0.055)
-                : Math.min(52, stageDims.w * 0.038);
+                ? item.slug === "collar-tags"
+                  ? -Math.min(64, stageDims.w * 0.05)
+                  : -Math.min(104, stageDims.w * 0.082)
+                : item.slug === "bracelets"
+                  ? Math.min(72, stageDims.w * 0.056)
+                  : Math.min(106, stageDims.w * 0.083);
 
             const pieceName = t(`keepsakes.${item.msgKey}.name`);
             const showReverse = Boolean(
               item.hasReverse && collarFace === "reverse"
             );
+            const shadowMode = isFocused
+              ? "focused"
+              : isDimmed
+                ? "dimmed"
+                : "rest";
 
             return (
               <PieceTrajectorySlot
@@ -1637,88 +1823,122 @@ export function Hero() {
                 ref={(el) => {
                   pieceOuterRefs.current[i] = el;
                 }}
-                style={{ zIndex: isFocused ? 6 : isSelected ? 5 : 4 }}
+                style={{ zIndex: isFocused ? 6 : isHovered ? 5 : 4 }}
               >
-                <PieceButton
-                  type="button"
+                <PieceVisualWrap
                   $focused={isFocused}
                   $dimmed={isDimmed}
-                  $interactive={isInteractive}
-                  $zoomScale={isCompact ? 1.52 : item.zoomScale}
+                  $hovered={isHovered}
+                  $zoomScale={isCompact ? 1.56 : item.zoomScale}
                   $nudgeX={nudgeX}
                   $nudgeY={nudgeY}
                   $dimNudgeX={dimNudgeX}
-                  tabIndex={isInteractive ? 0 : -1}
-                  aria-pressed={isSelected}
-                  aria-label={t("controls.inspectPiece", { name: pieceName })}
-                  onClick={() => handlePieceSelect(item.slug, true)}
                 >
-                  {item.hasReverse && item.reverseAssets ? (
-                    <FlipCardInner $flipped={showReverse}>
-                      <PieceFace>
+                  {/* Soft contact shadow anchored beneath each piece's opaque silhouette */}
+                  <PieceContactShadow
+                    $left={item.hitBox.left + item.hitBox.width * 0.08}
+                    $top={Math.min(92, item.hitBox.top + item.hitBox.height - 2)}
+                    $width={item.hitBox.width * 0.84}
+                    $focused={isFocused}
+                    $dimmed={isDimmed}
+                    aria-hidden="true"
+                  />
+
+                  <PieceMediaWrap $blurred={isDimmed && !isHovered}>
+                    {item.hasReverse && item.reverseAssets ? (
+                      <>
+                        <FaceLayer $active={!showReverse} $side="front">
+                          <MetalCrossfadeImg
+                            src={item.assets.steel}
+                            alt={`${pieceName} — ${t("dock.steel")}`}
+                            $visible={metal === "steel"}
+                            $shadow={shadowMode}
+                            decoding="async"
+                          />
+                          <MetalCrossfadeImg
+                            src={item.assets.brass}
+                            alt={`${pieceName} — ${t("dock.brass")}`}
+                            $visible={metal === "brass"}
+                            $shadow={shadowMode}
+                            decoding="async"
+                          />
+                        </FaceLayer>
+                        <FaceLayer $active={showReverse} $side="reverse">
+                          <MetalCrossfadeImg
+                            src={item.reverseAssets.steel}
+                            alt={`${pieceName} ${t("controls.reverse")} — ${t(
+                              "dock.steel"
+                            )}`}
+                            $visible={metal === "steel"}
+                            $shadow={shadowMode}
+                            decoding="async"
+                          />
+                          <MetalCrossfadeImg
+                            src={item.reverseAssets.brass}
+                            alt={`${pieceName} ${t("controls.reverse")} — ${t(
+                              "dock.brass"
+                            )}`}
+                            $visible={metal === "brass"}
+                            $shadow={shadowMode}
+                            decoding="async"
+                          />
+                        </FaceLayer>
+                      </>
+                    ) : (
+                      <>
                         <MetalCrossfadeImg
                           src={item.assets.steel}
                           alt={`${pieceName} — ${t("dock.steel")}`}
                           $visible={metal === "steel"}
+                          $shadow={shadowMode}
                           decoding="async"
                         />
                         <MetalCrossfadeImg
                           src={item.assets.brass}
                           alt={`${pieceName} — ${t("dock.brass")}`}
                           $visible={metal === "brass"}
+                          $shadow={shadowMode}
                           decoding="async"
                         />
-                      </PieceFace>
-                      <PieceFace $back>
-                        <MetalCrossfadeImg
-                          src={item.reverseAssets.steel}
-                          alt={`${pieceName} ${t("controls.reverse")} — ${t(
-                            "dock.steel"
-                          )}`}
-                          $visible={metal === "steel"}
-                          decoding="async"
-                        />
-                        <MetalCrossfadeImg
-                          src={item.reverseAssets.brass}
-                          alt={`${pieceName} ${t("controls.reverse")} — ${t(
-                            "dock.brass"
-                          )}`}
-                          $visible={metal === "brass"}
-                          decoding="async"
-                        />
-                      </PieceFace>
-                    </FlipCardInner>
-                  ) : (
-                    <>
-                      <MetalCrossfadeImg
-                        src={item.assets.steel}
-                        alt={`${pieceName} — ${t("dock.steel")}`}
-                        $visible={metal === "steel"}
-                        decoding="async"
-                      />
-                      <MetalCrossfadeImg
-                        src={item.assets.brass}
-                        alt={`${pieceName} — ${t("dock.brass")}`}
-                        $visible={metal === "brass"}
-                        decoding="async"
-                      />
-                    </>
-                  )}
+                      </>
+                    )}
+                  </PieceMediaWrap>
 
-                  {/* Whisper-quiet hairline pin replacing oversized hotspot circles */}
+                  {/* Tight opaque-metal hit button so transparent margins never block neighbors */}
+                  <PieceHitButton
+                    type="button"
+                    data-piece-slug={item.slug}
+                    $interactive={isInteractive}
+                    $left={item.hitBox.left}
+                    $top={item.hitBox.top}
+                    $width={item.hitBox.width}
+                    $height={item.hitBox.height}
+                    $radius={item.hitBox.radius ?? "16px"}
+                    tabIndex={isInteractive ? 0 : -1}
+                    aria-pressed={isSelected}
+                    aria-label={t("controls.inspectPiece", { name: pieceName })}
+                    onMouseEnter={() => setHoveredSlug(item.slug)}
+                    onMouseLeave={() =>
+                      setHoveredSlug((cur) => (cur === item.slug ? null : cur))
+                    }
+                    onClick={() => handlePieceSelect(item.slug, true)}
+                  />
+
+                  {/* Whisper-quiet hairline pin cleanly offset from piece rims */}
                   <HairlinePin
-                    $active={isSelected}
+                    $active={isHovered}
                     $visible={isInteractive && !isFocused}
+                    $dimmed={isDimmed}
                     $side={item.pinSide}
                     $left={item.pinPos[0]}
                     $top={item.pinPos[1]}
                     aria-hidden="true"
                   >
-                    <PinPoint $active={isSelected} />
-                    <PinStem $active={isSelected} />
-                    <PinNum $active={isSelected}>{item.index}</PinNum>
+                    <PinPoint $active={isHovered} />
+                    <PinStem $active={isHovered} />
+                    <PinNum $active={isHovered}>{item.index}</PinNum>
                   </HairlinePin>
-                </PieceButton>
+                </PieceVisualWrap>
               </PieceTrajectorySlot>
             );
           })}
@@ -1757,11 +1977,11 @@ export function Hero() {
 
         <ScrollCueRow
           href="#shop"
-          $hidden={isInteractive}
+          $hidden={phaseMode !== "craft" || reducedMotion}
           onClick={(e) => {
             if (!reducedMotion && phaseMode === "craft") {
               e.preventDefault();
-              scrollToProgress(0.92);
+              scrollToProgress(0.94);
             }
           }}
         >
@@ -1772,6 +1992,7 @@ export function Hero() {
         {/* Right-Side Selector Rail (synced with 4 keepsakes & floating bottom-left card) */}
         <SelectorRail
           $visible={isInteractive}
+          $cardOpen={isCardVisible}
           aria-label={t("controls.keepsakeRailAria")}
         >
           <SelectorList
@@ -1780,15 +2001,18 @@ export function Hero() {
           >
             {SHOWCASE_KEEPSAKES.map((item, idx) => {
               const isSelected = selectedSlug === item.slug;
+              const isTabStop =
+                isInteractive &&
+                (isSelected || (selectedSlug === null && idx === 0));
               return (
                 <SelectorBtn
                   key={item.slug}
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
-                  tabIndex={isInteractive ? (isSelected ? 0 : -1) : -1}
+                  tabIndex={isTabStop ? 0 : -1}
                   $active={isSelected}
-                  onClick={() => handlePieceSelect(item.slug, false)}
+                  onClick={() => handlePieceSelect(item.slug, isCompact)}
                   onKeyDown={(e) => handleRailKeyDown(e, idx)}
                 >
                   <SelectorLeft>
@@ -1816,25 +2040,26 @@ export function Hero() {
             )}
             <RailMicroBtn
               type="button"
-              $active={!isZoomed}
-              aria-pressed={!isZoomed}
-              onClick={() => setIsZoomed((prev) => !prev)}
+              $active={!hasSelection}
+              aria-pressed={!hasSelection}
+              onClick={handleResetToAll}
             >
               {t("controls.viewAll")}
             </RailMicroBtn>
           </RailFooterControls>
         </SelectorRail>
 
-        {/* Floating Bottom-Left Card */}
-        <FloatingCard $visible={isInteractive}>
+        {/* Floating Bottom-Left Card (shown only when a keepsake is actively selected) */}
+        <FloatingCard $visible={isCardVisible} aria-hidden={!isCardVisible}>
           <CardTopRow>
             <CardMetaMono>
-              {activeKeepsake.index} · ${activeKeepsake.price}
+              {cardKeepsake.index} · ${cardKeepsake.price}
             </CardMetaMono>
-            {activeKeepsake.hasReverse && (
+            {cardKeepsake.hasReverse && (
               <FaceToggle role="group" aria-label={t("controls.faceAria")}>
                 <FaceBtn
                   type="button"
+                  tabIndex={isCardVisible ? 0 : -1}
                   $active={collarFace === "front"}
                   aria-pressed={collarFace === "front"}
                   onClick={() => setCollarFace("front")}
@@ -1843,6 +2068,7 @@ export function Hero() {
                 </FaceBtn>
                 <FaceBtn
                   type="button"
+                  tabIndex={isCardVisible ? 0 : -1}
                   $active={collarFace === "reverse"}
                   aria-pressed={collarFace === "reverse"}
                   onClick={() => setCollarFace("reverse")}
@@ -1854,10 +2080,10 @@ export function Hero() {
           </CardTopRow>
 
           <CardTitle>
-            {t(`keepsakes.${activeKeepsake.msgKey}.name`)}
+            {t(`keepsakes.${cardKeepsake.msgKey}.name`)}
           </CardTitle>
           <CardSubtitle>
-            {t(`keepsakes.${activeKeepsake.msgKey}.subtitle`)}
+            {t(`keepsakes.${cardKeepsake.msgKey}.subtitle`)}
           </CardSubtitle>
 
           <CardDivider aria-hidden="true" />
@@ -1865,6 +2091,7 @@ export function Hero() {
           <ModeRow role="group" aria-label={t("dock.modeAria")}>
             <ModeBtn
               type="button"
+              tabIndex={isCardVisible ? 0 : -1}
               $active={designMode === "preview"}
               aria-pressed={designMode === "preview"}
               onClick={() => setDesignMode("preview")}
@@ -1873,6 +2100,7 @@ export function Hero() {
             </ModeBtn>
             <ModeBtn
               type="button"
+              tabIndex={isCardVisible ? 0 : -1}
               $active={designMode === "skip"}
               aria-pressed={designMode === "skip"}
               onClick={() => setDesignMode("skip")}
@@ -1883,6 +2111,7 @@ export function Hero() {
 
           <CardCta
             href={commissionHref}
+            tabIndex={isCardVisible ? 0 : -1}
             onClick={() => setDesignMode(designMode)}
           >
             <span>{t("ctaPrimary")}</span>
